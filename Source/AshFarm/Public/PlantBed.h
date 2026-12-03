@@ -1,0 +1,106 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "PlantBed.generated.h"
+
+class UBoxComponent;
+class USceneComponent;
+class UStaticMeshComponent;
+
+UENUM(BlueprintType)
+enum class ESoilQuality : uint8
+{
+    Poor UMETA(DisplayName = "贫瘠"),
+    Normal UMETA(DisplayName = "普通"),
+    Fertile UMETA(DisplayName = "肥沃")
+};
+
+UCLASS(Blueprintable, ClassGroup = "AshFarm|种植系统")
+class ASHFARM_API APlantBed : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    APlantBed();
+    ~APlantBed();
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "种植床|身份", meta = (ClampMin = "0", DisplayName = "床位编号"))
+    int32 BedID = 0;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|土壤", meta = (ClampMin = "0.0", DisplayName = "土壤肥力"))
+    float SoilFertility = 50.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|土壤", meta = (ClampMin = "1.0", DisplayName = "最大肥力"))
+    float MaxFertility = 100.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|土壤", meta = (ClampMin = "0.0", DisplayName = "水分含量"))
+    float Moisture = 50.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|土壤", meta = (ClampMin = "1.0", DisplayName = "最大水分"))
+    float MaxMoisture = 100.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|土壤", meta = (DisplayName = "土壤温度"))
+    float Temperature = 20.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|环境", meta = (ClampMin = "0.0", DisplayName = "辐射值"))
+    float RadiationLevel = 0.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|环境", meta = (ClampMin = "0.0", DisplayName = "毒素值"))
+    float Toxicity = 0.0f;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "种植床|土壤", meta = (DisplayName = "土壤品质"))
+    ESoilQuality SoilQuality = ESoilQuality::Normal;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|规则", meta = (ClampMin = "0.0", DisplayName = "肥力每秒流失"))
+    float FertilityLossPerSecond = 0.05f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|规则", meta = (ClampMin = "0.0", DisplayName = "生长演示每秒进度"))
+    float BaseGrowthPerSecond = 1.0f;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "种植床|规则", meta = (DisplayName = "启用生长演示"))
+    bool bSimulateGrowth = false;
+
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "种植床|规则", meta = (DisplayName = "生长演示进度"))
+    float GrowthProgress = 0.0f;
+
+    UFUNCTION(BlueprintPure, Category = "种植床|土壤", meta = (DisplayName = "获取土壤肥力"))
+    float GetSoilFertility() const;
+
+    UFUNCTION(BlueprintCallable, Category = "种植床|土壤", meta = (DisplayName = "设置土壤肥力"))
+    void SetSoilFertility(float Fertility);
+
+    UFUNCTION(BlueprintPure, Category = "种植床|土壤", meta = (DisplayName = "获取土壤生长倍率"))
+    float GetGrowthSpeedMultiplier() const;
+
+    UFUNCTION(BlueprintPure, Category = "种植床|土壤", meta = (DisplayName = "获取土壤品质文字"))
+    FText GetSoilQualityText() const;
+
+    UFUNCTION(CallInEditor, BlueprintCallable, Category = "种植床|土壤", meta = (DisplayName = "刷新土壤品质"))
+    void RefreshSoilState();
+
+    UFUNCTION(BlueprintPure, Category = "种植床|统计", meta = (DisplayName = "获取运行中的种植床数量"))
+    static int32 GetTotalCount();
+
+protected:
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
+    TObjectPtr<USceneComponent> Root;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
+    TObjectPtr<UStaticMeshComponent> Mesh;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
+    TObjectPtr<UBoxComponent> CollisionBox;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
+    TObjectPtr<USceneComponent> PlantingPoint;
+
+    virtual void OnConstruction(const FTransform& Transform) override;
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaTime) override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+    static int32 TotalCount;
+    bool bCountedInPlay = false;
+};

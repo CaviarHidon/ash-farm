@@ -1,0 +1,25 @@
+# Unreal Engine generated files
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/.vs/
+/.vscode/
+/.idea/
+
+# IDE and local machine files
+*.sln
+*.slnx
+*.suo
+*.VC.db
+*.VC.opendb
+*.code-workspace
+*.log
+
+# Local per-user editor data
+/Content/Developers/
+/Config/DefaultEditorPerProjectUserSettings.ini
+/.ignore
+
+# Vendor package browser capture (not a game asset)
+*.mht
