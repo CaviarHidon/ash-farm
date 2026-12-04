@@ -1,0 +1,26 @@
+{
+  "engine": "5.8.4-58902052",
+  "configuration": "AshFarmEditor Win64 Development",
+  "baseline": "97c165a1d8699edd4818461c6ee30c07d337c44c",
+  "succeeded": 4,
+  "succeededWithWarnings": 0,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "AshFarm.M03.BedHarvestAndReplant",
+      "state": "Success"
+    },
+    {
+      "name": "AshFarm.M03.Configuration",
+      "state": "Success"
+    },
+    {
+      "name": "AshFarm.M03.EnvironmentAndLifecycle",
+      "state": "Success"
+    },
+    {
+      "name": "AshFarm.M03.M02WaterRegression",
+      "state": "Success"
+    }
+  ]
+}

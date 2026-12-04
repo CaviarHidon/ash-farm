@@ -2,11 +2,14 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "PlantTypes.h"
 #include "PlantBed.generated.h"
 
 class UBoxComponent;
 class USceneComponent;
 class UStaticMeshComponent;
+class UDataTable;
+class UPlantBase;
 
 UENUM(BlueprintType)
 enum class ESoilQuality : uint8
@@ -91,6 +94,42 @@ public:
     UFUNCTION(BlueprintPure, Category = "种植床|统计", meta = (DisplayName = "获取运行中的种植床数量"))
     static int32 GetTotalCount();
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "种植床|作物", meta = (DisplayName = "作物配置表", RequiredAssetDataTags = "RowStructure=/Script/AshFarm.PlantConfig"))
+    TObjectPtr<UDataTable> PlantConfigTable;
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "种植床|作物", meta = (DisplayName = "测试种子行名"))
+    FName SeedRow = TEXT("Carrot");
+
+    UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "种植床|作物", meta = (DisplayName = "运行时自动种植测试种子"))
+    bool bPlantOnBeginPlay = false;
+
+    UPROPERTY(Transient, Instanced, VisibleInstanceOnly, BlueprintReadOnly, Category = "种植床|作物", meta = (DisplayName = "当前作物"))
+    TObjectPtr<UPlantBase> CurrentPlant;
+
+    UFUNCTION(BlueprintCallable, Category = "种植床|作物", meta = (DisplayName = "按配置行种植"))
+    bool PlantSeed(FName RowName);
+
+    UFUNCTION(BlueprintCallable, Category = "种植床|作物", meta = (DisplayName = "收获并交付整批产物"))
+    bool Harvest(UObject* Receiver);
+
+    UFUNCTION(BlueprintPure, Category = "种植床|作物", meta = (DisplayName = "获取作物环境"))
+    FPlantEnvironment GetPlantEnvironment() const;
+
+    void AdvancePlantGrowth(float DeltaSeconds);
+
+    UPROPERTY(EditInstanceOnly, Category = "种植床|M03测试", meta = (DisplayName = "收获测试接收器", MustImplement = "/Script/AshFarm.PlantHarvestReceiver"))
+    TObjectPtr<AActor> DebugHarvestReceiver;
+
+    UPROPERTY(EditInstanceOnly, Category = "种植床|M03测试", meta = (ClampMin = "0.01", DisplayName = "测试推进秒数"))
+    float DebugGrowthSeconds = 10.0f;
+
+    UFUNCTION(CallInEditor, BlueprintCallable, Category = "种植床|M03测试", meta = (DisplayName = "测试种植", DevelopmentOnly))
+    void DebugPlantSeed();
+    UFUNCTION(CallInEditor, BlueprintCallable, Category = "种植床|M03测试", meta = (DisplayName = "测试推进生长", DevelopmentOnly))
+    void DebugAdvanceGrowth();
+    UFUNCTION(CallInEditor, BlueprintCallable, Category = "种植床|M03测试", meta = (DisplayName = "测试收获", DevelopmentOnly))
+    void DebugHarvest();
+
 protected:
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
     TObjectPtr<USceneComponent> Root;
@@ -104,6 +143,9 @@ protected:
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
     TObjectPtr<USceneComponent> PlantingPoint;
 
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
+    TObjectPtr<UStaticMeshComponent> CropMesh;
+
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaTime) override;
@@ -112,4 +154,8 @@ protected:
 private:
     static int32 TotalCount;
     bool bCountedInPlay = false;
+    bool bHarvestInProgress = false;
+    int32 DisplayedCropStage = INDEX_NONE;
+    void UpdateCropVisual();
+    bool CanRunCropOperation() const;
 };

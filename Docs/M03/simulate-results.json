@@ -1,0 +1,71 @@
+{
+  "steps": [
+    {
+      "step": "dry_growth_paused",
+      "bed": 2,
+      "crop": "Carrot",
+      "progress": 0.0,
+      "moisture": 0.0,
+      "mesh": "/Game/PolygonFarm/Meshes/Plants/SM_Prop_Carrot_01_S.SM_Prop_Carrot_01_S",
+      "receipts": 0
+    },
+    {
+      "step": "watering_resumed_growth",
+      "bed": 2,
+      "crop": "Carrot",
+      "progress": 0.1767766922712326,
+      "moisture": 22.348350524902344,
+      "mesh": "/Game/PolygonFarm/Meshes/Plants/SM_Prop_Carrot_01_S.SM_Prop_Carrot_01_S",
+      "receipts": 0
+    },
+    {
+      "step": "carrot_mature",
+      "bed": 2,
+      "crop": "Carrot",
+      "progress": 1.0,
+      "moisture": 87.65164947509766,
+      "mesh": "/Game/PolygonFarm/Meshes/Plants/SM_Prop_Carrot_01_L.SM_Prop_Carrot_01_L",
+      "receipts": 0
+    },
+    {
+      "step": "cabbage_mature",
+      "bed": 3,
+      "crop": "Cabbage",
+      "progress": 1.0,
+      "moisture": 64.0,
+      "mesh": "/Game/PolygonFarm/Meshes/Plants/SM_Prop_Cabbage_01_L.SM_Prop_Cabbage_01_L",
+      "receipts": 0
+    },
+    {
+      "step": "delivery_rejected_crop_retained",
+      "bed": 2,
+      "crop": "Carrot",
+      "progress": 1.0,
+      "moisture": 87.65164947509766,
+      "mesh": "/Game/PolygonFarm/Meshes/Plants/SM_Prop_Carrot_01_L.SM_Prop_Carrot_01_L",
+      "receipts": 0
+    },
+    {
+      "step": "carrot_delivered_bed_cleared",
+      "bed": 2,
+      "crop": null,
+      "progress": null,
+      "moisture": 87.65164947509766,
+      "mesh": null,
+      "receipts": 1
+    },
+    {
+      "step": "same_bed_cabbage_cycle_delivered",
+      "bed": 2,
+      "crop": null,
+      "progress": null,
+      "moisture": 64.0,
+      "mesh": null,
+      "receipts": 2
+    }
+  ],
+  "bed_count": 6,
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "reloaded": true,
+  "result": "PASS"
+}

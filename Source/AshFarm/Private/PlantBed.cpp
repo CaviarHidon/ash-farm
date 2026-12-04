@@ -6,6 +6,11 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Engine/DataTable.h"
+#include "PlantBase.h"
+#include "PlantHarvestReceiver.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogAshFarmCropBed, Log, All);
 
 int32 APlantBed::TotalCount = 0;
 
@@ -35,6 +40,11 @@ APlantBed::APlantBed()
     PlantingPoint = CreateDefaultSubobject<USceneComponent>(TEXT("PlantingPoint"));
     PlantingPoint->SetupAttachment(Root);
 
+    CropMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CropMesh"));
+    CropMesh->SetupAttachment(PlantingPoint);
+    CropMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CropMesh->SetGenerateOverlapEvents(false);
+
     if (BedMesh.Succeeded())
     {
         const FBoxSphereBounds Bounds = BedMesh.Object->GetBounds();
@@ -61,7 +71,7 @@ void APlantBed::OnConstruction(const FTransform& Transform)
     bool bHasBlueprintDisplayMesh = false;
     for (UStaticMeshComponent* Component : MeshComponents)
     {
-        if (Component != Mesh && Component && Component->GetStaticMesh())
+        if (Component != Mesh && Component != CropMesh && Component && Component->GetStaticMesh())
         {
             bHasBlueprintDisplayMesh = true;
             break;
@@ -79,6 +89,10 @@ void APlantBed::BeginPlay()
     bCountedInPlay = true;
     UE_LOG(LogTemp, Log, TEXT("PlantBed %d ready: fertility %.1f, moisture %.1f, radiation %.1f"),
         BedID, SoilFertility, Moisture, RadiationLevel);
+    if (bPlantOnBeginPlay)
+    {
+        PlantSeed(SeedRow);
+    }
 }
 
 void APlantBed::Tick(float DeltaTime)
@@ -90,8 +104,12 @@ void APlantBed::Tick(float DeltaTime)
         SetSoilFertility(SoilFertility - FertilityLossPerSecond * DeltaTime);
     }
 
-    // This is a bed-level demonstration; the real crop lifecycle belongs to M03.
-    if (bSimulateGrowth && Moisture > KINDA_SMALL_NUMBER && GrowthProgress < 100.0f)
+    if (IsValid(CurrentPlant))
+    {
+        AdvancePlantGrowth(DeltaTime);
+    }
+    // Keep M01's optional demonstration compatible on beds without a real crop.
+    else if (bSimulateGrowth && Moisture > KINDA_SMALL_NUMBER && GrowthProgress < 100.0f)
     {
         GrowthProgress = FMath::Clamp(
             GrowthProgress + BaseGrowthPerSecond * GetGrowthSpeedMultiplier() * DeltaTime,
@@ -105,6 +123,7 @@ void APlantBed::Tick(float DeltaTime)
 
 void APlantBed::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    CurrentPlant = nullptr;
     if (bCountedInPlay)
     {
         --TotalCount;
@@ -221,4 +240,141 @@ void APlantBed::RefreshSoilState()
 int32 APlantBed::GetTotalCount()
 {
     return TotalCount;
+}
+
+bool APlantBed::CanRunCropOperation() const
+{
+    return GetWorld() && GetWorld()->IsGameWorld() && !IsActorBeingDestroyed();
+}
+
+bool APlantBed::PlantSeed(FName RowName)
+{
+    if (!CanRunCropOperation() || bHarvestInProgress || IsValid(CurrentPlant))
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed rejected: requires a free runtime bed"), BedID);
+        return false;
+    }
+    if (RowName.IsNone() || !IsValid(PlantConfigTable) || PlantConfigTable->GetRowStruct() != FPlantConfig::StaticStruct())
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed rejected: invalid table or row name"), BedID);
+        return false;
+    }
+    const FPlantConfig* Config = PlantConfigTable->FindRow<FPlantConfig>(RowName, TEXT("M03 PlantSeed"), false);
+    FString Reason;
+    if (!Config || !UPlantBase::ValidateConfig(*Config, Reason))
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed %s rejected: %s"), BedID, *RowName.ToString(),
+            Config ? *Reason : TEXT("UnknownRow"));
+        return false;
+    }
+    // Load and validate all three assets before changing the bed.
+    if (!Config->SeedlingMesh.LoadSynchronous() || !Config->GrowingMesh.LoadSynchronous() || !Config->MatureMesh.LoadSynchronous())
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed rejected: missing stage mesh"), BedID);
+        return false;
+    }
+    UPlantBase* Plant = NewObject<UPlantBase>(this, Config->PlantClass);
+    if (!Plant || !Plant->Initialize(RowName, *Config))
+    {
+        return false;
+    }
+    CurrentPlant = Plant;
+    bSimulateGrowth = false;
+    GrowthProgress = 0.0f;
+    DisplayedCropStage = INDEX_NONE;
+    UpdateCropVisual();
+    UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d planted %s (seed %s)"), BedID,
+        *RowName.ToString(), *Config->SeedItemId.ToString());
+    return true;
+}
+
+FPlantEnvironment APlantBed::GetPlantEnvironment() const
+{
+    FPlantEnvironment Environment;
+    Environment.AvailableWater = GetMoisture();
+    Environment.MoistureRatio = FMath::IsFinite(MaxMoisture) && MaxMoisture > 0.0f ? GetMoisture() / MaxMoisture : 0.0f;
+    Environment.FertilityRatio = FMath::IsFinite(MaxFertility) && MaxFertility > 0.0f ? GetSoilFertility() / MaxFertility : 0.0f;
+    Environment.SoilGrowthMultiplier = GetGrowthSpeedMultiplier();
+    Environment.Temperature = Temperature;
+    Environment.Radiation = RadiationLevel;
+    Environment.Toxicity = Toxicity;
+    return Environment;
+}
+
+void APlantBed::AdvancePlantGrowth(float DeltaSeconds)
+{
+    if (!CanRunCropOperation() || bHarvestInProgress || !IsValid(CurrentPlant))
+    {
+        return;
+    }
+    const float UsedWater = CurrentPlant->Grow(DeltaSeconds, GetPlantEnvironment());
+    if (UsedWater > 0.0f)
+    {
+        Moisture = FMath::Clamp(GetMoisture() - UsedWater, 0.0f, FMath::Max(1.0f, MaxMoisture));
+    }
+    UpdateCropVisual();
+}
+
+void APlantBed::UpdateCropVisual()
+{
+    if (!IsValid(CurrentPlant))
+    {
+        CropMesh->SetStaticMesh(nullptr);
+        DisplayedCropStage = INDEX_NONE;
+        return;
+    }
+    const int32 Stage = CurrentPlant->GetVisualStage();
+    if (Stage != DisplayedCropStage)
+    {
+        const FPlantConfig& Config = CurrentPlant->GetConfig();
+        CropMesh->SetStaticMesh(CurrentPlant->GetStageMesh().LoadSynchronous());
+        CropMesh->SetRelativeScale3D(Config.MeshScale);
+        CropMesh->SetRelativeLocation(Config.MeshOffset);
+        CropMesh->SetVisibility(true);
+        DisplayedCropStage = Stage;
+    }
+}
+
+bool APlantBed::Harvest(UObject* Receiver)
+{
+    if (!CanRunCropOperation() || bHarvestInProgress || !IsValid(CurrentPlant) || !CurrentPlant->IsMature())
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest rejected: no mature crop or operation in progress"), BedID);
+        return false;
+    }
+    if (!IsValid(Receiver) || !Receiver->GetClass()->ImplementsInterface(UPlantHarvestReceiver::StaticClass())
+        || (Receiver->GetWorld() && Receiver->GetWorld() != GetWorld()))
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest rejected: invalid receiver"), BedID);
+        return false;
+    }
+    TGuardValue<bool> Guard(bHarvestInProgress, true);
+    const FPlantYield Yield = CurrentPlant->GetYield();
+    if (!IPlantHarvestReceiver::Execute_TryReceiveHarvest(Receiver, Yield))
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest rejected by receiver; mature crop retained"), BedID);
+        return false;
+    }
+    CurrentPlant = nullptr;
+    UpdateCropVisual();
+    UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest delivered %s x%d; bed cleared"), BedID, *Yield.ItemId.ToString(), Yield.Amount);
+    return true;
+}
+
+void APlantBed::DebugPlantSeed()
+{
+    PlantSeed(SeedRow);
+}
+
+void APlantBed::DebugAdvanceGrowth()
+{
+    if (CanRunCropOperation())
+    {
+        AdvancePlantGrowth(DebugGrowthSeconds);
+    }
+}
+
+void APlantBed::DebugHarvest()
+{
+    Harvest(DebugHarvestReceiver);
 }
