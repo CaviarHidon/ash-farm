@@ -1,0 +1,173 @@
+#include "HandPump.h"
+
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
+#include "PlantBed.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogAshFarmWater, Log, All);
+
+AHandPump::AHandPump()
+{
+    PrimaryActorTick.bCanEverTick = false;
+
+    Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+    SetRootComponent(Root);
+
+    Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
+    Mesh->SetupAttachment(Root);
+}
+
+void AHandPump::BeginPlay()
+{
+    MaxWater = FMath::IsFinite(MaxWater) ? FMath::Max(0.0f, MaxWater) : 0.0f;
+    CurrentWater = FMath::IsFinite(InitialWater) ? FMath::Clamp(InitialWater, 0.0f, MaxWater) : 0.0f;
+
+    Super::BeginPlay();
+}
+
+float AHandPump::GetCurrentWater() const
+{
+    return CurrentWater;
+}
+
+float AHandPump::PressPump()
+{
+    const TCHAR* Operation = TEXT("PressPump");
+    const float WaterBefore = CurrentWater;
+    if (bIsBroken)
+    {
+        return ReportWaterOperation(Operation, TEXT("Damaged"), WaterPerPress, 0.0f, WaterBefore);
+    }
+    if (!FMath::IsFinite(WaterPerPress) || WaterPerPress <= 0.0f)
+    {
+        return ReportWaterOperation(Operation, TEXT("InvalidAmount"), WaterPerPress, 0.0f, WaterBefore);
+    }
+    if (WaterBefore >= MaxWater)
+    {
+        return ReportWaterOperation(Operation, TEXT("Full"), WaterPerPress, 0.0f, WaterBefore);
+    }
+
+    const float Pumped = FMath::Min(WaterPerPress, MaxWater - WaterBefore);
+    CurrentWater = FMath::Min(MaxWater, WaterBefore + Pumped);
+    const float Actual = CurrentWater - WaterBefore;
+    return ReportWaterOperation(Operation, Actual > 0.0f ? nullptr : TEXT("NoChange"), WaterPerPress, Actual, WaterBefore);
+}
+
+float AHandPump::TakeWater(float RequestedAmount)
+{
+    const TCHAR* Operation = TEXT("TakeWater");
+    const float WaterBefore = CurrentWater;
+    if (bIsBroken)
+    {
+        return ReportWaterOperation(Operation, TEXT("Damaged"), RequestedAmount, 0.0f, WaterBefore);
+    }
+    if (!FMath::IsFinite(RequestedAmount) || RequestedAmount <= 0.0f)
+    {
+        return ReportWaterOperation(Operation, TEXT("InvalidAmount"), RequestedAmount, 0.0f, WaterBefore);
+    }
+    if (WaterBefore <= 0.0f)
+    {
+        return ReportWaterOperation(Operation, TEXT("NoWater"), RequestedAmount, 0.0f, WaterBefore);
+    }
+
+    CurrentWater = WaterBefore - FMath::Min(RequestedAmount, WaterBefore);
+    const float Actual = WaterBefore - CurrentWater;
+    return ReportWaterOperation(Operation, Actual > 0.0f ? nullptr : TEXT("NoChange"), RequestedAmount, Actual, WaterBefore);
+}
+
+float AHandPump::WaterBed(APlantBed* TargetBed, float RequestedAmount)
+{
+    const TCHAR* Operation = TEXT("WaterBed");
+    const float WaterBefore = CurrentWater;
+    if (!IsValid(TargetBed) || TargetBed->IsActorBeingDestroyed() || !GetWorld() || TargetBed->GetWorld() != GetWorld())
+    {
+        return ReportWaterOperation(Operation, TEXT("InvalidBed"), RequestedAmount, 0.0f, WaterBefore);
+    }
+
+    const float MoistureBefore = TargetBed->GetMoisture();
+    if (bIsBroken)
+    {
+        return ReportWaterOperation(Operation, TEXT("Damaged"), RequestedAmount, 0.0f, WaterBefore, TargetBed, MoistureBefore);
+    }
+    if (!FMath::IsFinite(RequestedAmount) || RequestedAmount <= 0.0f)
+    {
+        return ReportWaterOperation(Operation, TEXT("InvalidAmount"), RequestedAmount, 0.0f, WaterBefore, TargetBed, MoistureBefore);
+    }
+    if (WaterBefore <= 0.0f)
+    {
+        return ReportWaterOperation(Operation, TEXT("NoWater"), RequestedAmount, 0.0f, WaterBefore, TargetBed, MoistureBefore);
+    }
+
+    const float BedCapacity = TargetBed->GetRemainingMoistureCapacity();
+    if (BedCapacity <= 0.0f)
+    {
+        return ReportWaterOperation(Operation, TEXT("BedSaturated"), RequestedAmount, 0.0f, WaterBefore, TargetBed, MoistureBefore);
+    }
+
+    const float OfferedWater = FMath::Min3(RequestedAmount, WaterBefore, BedCapacity);
+    const float Actual = TargetBed->ApplyWater(OfferedWater);
+    CurrentWater = FMath::Max(0.0f, WaterBefore - Actual);
+    return ReportWaterOperation(Operation, Actual > 0.0f ? nullptr : TEXT("NoChange"), RequestedAmount, Actual,
+        WaterBefore, TargetBed, MoistureBefore);
+}
+
+void AHandPump::DebugPressPump()
+{
+    if (CanRunEditorTest())
+    {
+        PressPump();
+    }
+}
+
+void AHandPump::DebugTakeWater()
+{
+    if (CanRunEditorTest())
+    {
+        TakeWater(DebugAmount);
+    }
+}
+
+void AHandPump::DebugWaterBed()
+{
+    if (CanRunEditorTest())
+    {
+        WaterBed(DebugTargetBed, DebugAmount);
+    }
+}
+
+bool AHandPump::CanRunEditorTest() const
+{
+    const UWorld* World = GetWorld();
+    if (World && World->IsGameWorld())
+    {
+        return true;
+    }
+
+    UE_LOG(LogAshFarmWater, Log, TEXT("%s editor test requires Simulate or Play In Editor"), *GetName());
+    return false;
+}
+
+float AHandPump::ReportWaterOperation(const TCHAR* Operation, const TCHAR* Rejection, float Requested, float Actual,
+    float WaterBefore, const APlantBed* TargetBed, float MoistureBefore) const
+{
+    const TCHAR* Result = TEXT("Rejected");
+    if (!Rejection)
+    {
+        Result = Actual < Requested ? TEXT("Partial") : TEXT("Success");
+    }
+    const TCHAR* Reason = Rejection ? Rejection : TEXT("None");
+    const FString PumpName = GetName();
+    if (TargetBed)
+    {
+        UE_LOG(LogAshFarmWater, Log, TEXT("%s %s %s reason=%s requested=%.3f actual=%.3f water=%.3f->%.3f bed=%d moisture=%.3f->%.3f"),
+            *PumpName, Operation, Result, Reason, Requested, Actual, WaterBefore, CurrentWater,
+            TargetBed->BedID, MoistureBefore, TargetBed->GetMoisture());
+    }
+    else
+    {
+        UE_LOG(LogAshFarmWater, Log, TEXT("%s %s %s reason=%s requested=%.3f actual=%.3f water=%.3f->%.3f"),
+            *PumpName, Operation, Result, Reason, Requested, Actual, WaterBefore, CurrentWater);
+    }
+    return Actual;
+}

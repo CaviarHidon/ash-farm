@@ -70,6 +70,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "种植床|土壤", meta = (DisplayName = "设置土壤肥力"))
     void SetSoilFertility(float Fertility);
 
+    UFUNCTION(BlueprintPure, Category = "种植床|土壤", meta = (DisplayName = "获取土壤湿度"))
+    float GetMoisture() const;
+
+    UFUNCTION(BlueprintPure, Category = "种植床|土壤", meta = (DisplayName = "获取剩余湿度容量"))
+    float GetRemainingMoistureCapacity() const;
+
+    UFUNCTION(BlueprintCallable, Category = "种植床|土壤", meta = (DisplayName = "给种植床加水"))
+    float ApplyWater(float Amount);
+
     UFUNCTION(BlueprintPure, Category = "种植床|土壤", meta = (DisplayName = "获取土壤生长倍率"))
     float GetGrowthSpeedMultiplier() const;
 

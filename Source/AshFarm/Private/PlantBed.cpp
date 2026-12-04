@@ -124,6 +124,40 @@ void APlantBed::SetSoilFertility(float Fertility)
     RefreshSoilState();
 }
 
+float APlantBed::GetMoisture() const
+{
+    return Moisture;
+}
+
+float APlantBed::GetRemainingMoistureCapacity() const
+{
+    if (!FMath::IsFinite(Moisture) || !FMath::IsFinite(MaxMoisture)
+        || Moisture < 0.0f || MaxMoisture < 1.0f)
+    {
+        return 0.0f;
+    }
+
+    return FMath::Max(0.0f, MaxMoisture - Moisture);
+}
+
+float APlantBed::ApplyWater(float Amount)
+{
+    if (!FMath::IsFinite(Amount) || Amount <= 0.0f)
+    {
+        return 0.0f;
+    }
+
+    const float AddedMoisture = FMath::Min(Amount, GetRemainingMoistureCapacity());
+    if (AddedMoisture <= 0.0f)
+    {
+        return 0.0f;
+    }
+
+    const float PreviousMoisture = Moisture;
+    Moisture = FMath::Clamp(PreviousMoisture + AddedMoisture, 0.0f, MaxMoisture);
+    return Moisture - PreviousMoisture;
+}
+
 float APlantBed::GetGrowthSpeedMultiplier() const
 {
     switch (SoilQuality)
