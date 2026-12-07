@@ -3,7 +3,10 @@
 #include "Misc/AutomationTest.h"
 #include "Tests/AutomationCommon.h"
 #include "Engine/DataTable.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/GameInstance.h"
 #include "Components/StaticMeshComponent.h"
+#include "AshFarmInventorySubsystem.h"
 #include "HandPump.h"
 #include "M03HarvestReceiver.h"
 #include "PlantBase.h"
@@ -132,6 +135,10 @@ bool FM03BedTest::RunTest(const FString& Parameters)
     FTestWorldWrapper Fixture;
     if (!Fixture.CreateTestWorld(EWorldType::Game)) return false;
     UWorld* World = Fixture.GetTestWorld();
+    auto* Inventory = World->GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>();
+    if (!TestNotNull(TEXT("Game instance warehouse supplies seeds"), Inventory)) return false;
+    Inventory->AddResource(TEXT("Seed_Carrot"), 1);
+    Inventory->AddResource(TEXT("Seed_Cabbage"), 2);
     auto* Bed = World->SpawnActor<APlantBed>();
     auto* OtherBed = World->SpawnActor<APlantBed>();
     auto* Pump = World->SpawnActor<AHandPump>();

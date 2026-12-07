@@ -112,6 +112,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "种植床|作物", meta = (DisplayName = "收获并交付整批产物"))
     bool Harvest(UObject* Receiver);
 
+    UFUNCTION(BlueprintCallable, Category = "种植床|仓库", meta = (DisplayName = "收获至农场仓库"))
+    bool HarvestToWarehouse();
+
+    UFUNCTION(CallInEditor, Category = "种植床|仓库", meta = (DisplayName = "收获至农场仓库"))
+    void DebugHarvestToWarehouse();
+
     UFUNCTION(BlueprintPure, Category = "种植床|作物", meta = (DisplayName = "获取作物环境"))
     FPlantEnvironment GetPlantEnvironment() const;
 
@@ -127,7 +133,7 @@ public:
     void DebugPlantSeed();
     UFUNCTION(CallInEditor, BlueprintCallable, Category = "种植床|M03测试", meta = (DisplayName = "测试推进生长", DevelopmentOnly))
     void DebugAdvanceGrowth();
-    UFUNCTION(CallInEditor, BlueprintCallable, Category = "种植床|M03测试", meta = (DisplayName = "测试收获", DevelopmentOnly))
+    UFUNCTION(CallInEditor, BlueprintCallable, Category = "种植床|M03测试", meta = (DisplayName = "测试接收器回执（不入库）", DevelopmentOnly))
     void DebugHarvest();
 
 protected:
@@ -154,7 +160,7 @@ protected:
 private:
     static int32 TotalCount;
     bool bCountedInPlay = false;
-    bool bHarvestInProgress = false;
+    bool bCropOperationInProgress = false;
     int32 DisplayedCropStage = INDEX_NONE;
     void UpdateCropVisual();
     bool CanRunCropOperation() const;

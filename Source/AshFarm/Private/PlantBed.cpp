@@ -1,5 +1,7 @@
 #include "PlantBed.h"
 
+#include "AshFarmInventorySubsystem.h"
+#include "Engine/GameInstance.h"
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -249,11 +251,12 @@ bool APlantBed::CanRunCropOperation() const
 
 bool APlantBed::PlantSeed(FName RowName)
 {
-    if (!CanRunCropOperation() || bHarvestInProgress || IsValid(CurrentPlant))
+    if (!CanRunCropOperation() || bCropOperationInProgress || IsValid(CurrentPlant))
     {
         UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed rejected: requires a free runtime bed"), BedID);
         return false;
     }
+    TGuardValue<bool> Guard(bCropOperationInProgress, true);
     if (RowName.IsNone() || !IsValid(PlantConfigTable) || PlantConfigTable->GetRowStruct() != FPlantConfig::StaticStruct())
     {
         UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed rejected: invalid table or row name"), BedID);
@@ -267,6 +270,20 @@ bool APlantBed::PlantSeed(FName RowName)
             Config ? *Reason : TEXT("UnknownRow"));
         return false;
     }
+    UAshFarmInventorySubsystem* Inventory = UGameInstance::GetSubsystem<UAshFarmInventorySubsystem>(GetGameInstance());
+    const FName SeedId = Config->SeedItemId;
+    if (!Inventory || !Inventory->HasCategory(SeedId, TEXT("Seed"))
+        || !Inventory->HasCategory(Config->HarvestItemId, TEXT("Harvest")))
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed rejected: unregistered seed or harvest for %s"), BedID, *RowName.ToString());
+        return false;
+    }
+    if (Inventory->GetQuantity(SeedId) < 1)
+    {
+        UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d PlantSeed rejected: missing seed %s"), BedID, *SeedId.ToString());
+        return false;
+    }
+
     // Load and validate all three assets before changing the bed.
     if (!Config->SeedlingMesh.LoadSynchronous() || !Config->GrowingMesh.LoadSynchronous() || !Config->MatureMesh.LoadSynchronous())
     {
@@ -278,13 +295,19 @@ bool APlantBed::PlantSeed(FName RowName)
     {
         return false;
     }
+    // Stock listeners run synchronously. They must see the new crop and cannot operate on this bed again.
     CurrentPlant = Plant;
+    if (Inventory->RemoveResource(SeedId, 1) != 1)
+    {
+        CurrentPlant = nullptr;
+        return false;
+    }
     bSimulateGrowth = false;
     GrowthProgress = 0.0f;
     DisplayedCropStage = INDEX_NONE;
     UpdateCropVisual();
     UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d planted %s (seed %s)"), BedID,
-        *RowName.ToString(), *Config->SeedItemId.ToString());
+        *RowName.ToString(), *SeedId.ToString());
     return true;
 }
 
@@ -303,7 +326,7 @@ FPlantEnvironment APlantBed::GetPlantEnvironment() const
 
 void APlantBed::AdvancePlantGrowth(float DeltaSeconds)
 {
-    if (!CanRunCropOperation() || bHarvestInProgress || !IsValid(CurrentPlant))
+    if (!CanRunCropOperation() || bCropOperationInProgress || !IsValid(CurrentPlant))
     {
         return;
     }
@@ -337,7 +360,7 @@ void APlantBed::UpdateCropVisual()
 
 bool APlantBed::Harvest(UObject* Receiver)
 {
-    if (!CanRunCropOperation() || bHarvestInProgress || !IsValid(CurrentPlant) || !CurrentPlant->IsMature())
+    if (!CanRunCropOperation() || bCropOperationInProgress || !IsValid(CurrentPlant) || !CurrentPlant->IsMature())
     {
         UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest rejected: no mature crop or operation in progress"), BedID);
         return false;
@@ -348,7 +371,7 @@ bool APlantBed::Harvest(UObject* Receiver)
         UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest rejected: invalid receiver"), BedID);
         return false;
     }
-    TGuardValue<bool> Guard(bHarvestInProgress, true);
+    TGuardValue<bool> Guard(bCropOperationInProgress, true);
     const FPlantYield Yield = CurrentPlant->GetYield();
     if (!IPlantHarvestReceiver::Execute_TryReceiveHarvest(Receiver, Yield))
     {
@@ -364,6 +387,16 @@ bool APlantBed::Harvest(UObject* Receiver)
 void APlantBed::DebugPlantSeed()
 {
     PlantSeed(SeedRow);
+}
+
+bool APlantBed::HarvestToWarehouse()
+{
+    return Harvest(UGameInstance::GetSubsystem<UAshFarmInventorySubsystem>(GetGameInstance()));
+}
+
+void APlantBed::DebugHarvestToWarehouse()
+{
+    HarvestToWarehouse();
 }
 
 void APlantBed::DebugAdvanceGrowth()
