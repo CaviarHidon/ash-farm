@@ -2,10 +2,20 @@
 
 #include "AshFarmInventorySubsystem.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#if WITH_EDITOR
+#include "Engine/BlueprintGeneratedClass.h"
+#endif
+#include "Framework/Application/SlateApplication.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/Text/STextBlock.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogAshFarmWarehouse, Log, All);
 
@@ -25,6 +35,238 @@ AAshFarmWarehouse::AAshFarmWarehouse()
     AccessZone->SetCollisionResponseToAllChannels(ECR_Ignore);
     AccessZone->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     AccessZone->SetGenerateOverlapEvents(false);
+
+    TerminalScreen = CreateDefaultSubobject<UWidgetComponent>(TEXT("TerminalScreen"));
+    TerminalScreen->SetupAttachment(GetRootComponent());
+    TerminalScreen->SetWidgetSpace(EWidgetSpace::World);
+    TerminalScreen->SetPivot(FVector2D::ZeroVector);
+    TerminalScreen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    TerminalScreen->SetGenerateOverlapEvents(false);
+    TerminalScreen->SetWindowFocusable(false);
+    TerminalScreen->SetManuallyRedraw(true);
+    TerminalScreen->SetVisibility(false);
+}
+
+void AAshFarmWarehouse::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    if (WarehouseMesh->ComponentHasTag(TEXT("Shell")))
+    {
+        WarehouseMesh->SetStaticMesh(nullptr);
+        WarehouseMesh->ComponentTags.Remove(TEXT("Shell"));
+    }
+    if (StationParts.IsEmpty())
+    {
+        return;
+    }
+
+    // Construction-script components are serialized with placed actors and replaced on reconstruction.
+    auto AttachPart = [this](USceneComponent* Component, const FVector& Location, USceneComponent* Parent = nullptr)
+    {
+        Component->CreationMethod = EComponentCreationMethod::UserConstructionScript;
+        Component->SetupAttachment(Parent ? Parent : GetRootComponent());
+        Component->SetRelativeLocation(Location);
+        Component->RegisterComponent();
+    };
+    TMap<FName, UStaticMeshComponent*> PartComponents;
+    for (const FAshFarmStationPart& Part : StationParts)
+    {
+        if (!Part.Mesh)
+        {
+            continue;
+        }
+        if (Part.PartId == TEXT("Shell"))
+        {
+            WarehouseMesh->SetStaticMesh(Part.Mesh);
+            WarehouseMesh->SetRelativeLocation(Part.Location);
+            WarehouseMesh->ComponentTags.AddUnique(Part.PartId);
+            WarehouseMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            PartComponents.Add(Part.PartId, WarehouseMesh);
+            continue;
+        }
+        UStaticMeshComponent* Visual = NewObject<UStaticMeshComponent>(this);
+        Visual->SetStaticMesh(Part.Mesh);
+        Visual->ComponentTags.Add(Part.PartId);
+        Visual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Visual->SetGenerateOverlapEvents(false);
+        if (Part.PartId.ToString().StartsWith(TEXT("Stock_")))
+        {
+            Visual->SetVisibility(false);
+        }
+        AttachPart(Visual, Part.Location);
+        PartComponents.Add(Part.PartId, Visual);
+    }
+    for (const FAshFarmStationBlocker& Blocker : StationBlockers)
+    {
+        UBoxComponent* Solid = NewObject<UBoxComponent>(this);
+        Solid->SetBoxExtent(Blocker.Extent, false);
+        Solid->SetCollisionProfileName(TEXT("BlockAll"));
+        Solid->SetGenerateOverlapEvents(false);
+        UStaticMeshComponent* Part = PartComponents.FindRef(Blocker.PartId);
+        const FVector LocalCenter = Part ? Blocker.Center - Part->GetRelativeLocation() : Blocker.Center;
+        AttachPart(Solid, LocalCenter, Part);
+    }
+    for (const TPair<FName, FVector>& Marker : StationMarkers)
+    {
+        if (Marker.Key == TEXT("Access") || Marker.Key == TEXT("WarmLight") || Marker.Key == TEXT("CoolLight"))
+        {
+            continue;
+        }
+        USceneComponent* Point = NewObject<USceneComponent>(this);
+        Point->ComponentTags.Add(Marker.Key);
+        AttachPart(Point, Marker.Value);
+    }
+    if (const FVector* Access = StationMarkers.Find(TEXT("Access")))
+    {
+        AccessZone->ComponentTags.AddUnique(TEXT("Access"));
+        AccessZone->SetRelativeLocation(*Access);
+    }
+
+    const FVector* TopLeft = StationMarkers.Find(TEXT("Screen"));
+    const FVector* TopRight = StationMarkers.Find(TEXT("ScreenRight"));
+    const FVector* BottomLeft = StationMarkers.Find(TEXT("ScreenBottom"));
+    if (TopLeft && TopRight && BottomLeft)
+    {
+        const FVector Across = *TopRight - *TopLeft;
+        const FVector Down = *BottomLeft - *TopLeft;
+        if (Across.Size() > 1 && Down.Size() > 1)
+        {
+            // WidgetComponent draws right along local -Y, down along -Z, and faces +X.
+            const FRotator Rotation = FRotationMatrix::MakeFromYZ(-Across, -Down).Rotator();
+            const float Scale = Across.Size() / 640.f;
+            TerminalScreen->SetRelativeLocationAndRotation(*TopLeft + Rotation.Vector() * .4f, Rotation);
+            TerminalScreen->SetRelativeScale3D(FVector(Scale));
+            TerminalScreen->SetDrawSize(FVector2D(640, FMath::Max(1, FMath::RoundToInt(Down.Size() / Scale))));
+            TerminalScreen->SetVisibility(true);
+        }
+    }
+
+    auto AddLight = [&](FName Name, const FColor& Color, float Lumens)
+    {
+        if (const FVector* Location = StationMarkers.Find(Name))
+        {
+            UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
+            Light->ComponentTags.Add(Name);
+            Light->SetLightColor(Color);
+            Light->SetIntensityUnits(ELightUnits::Lumens);
+            Light->SetIntensity(Lumens);
+            Light->SetAttenuationRadius(400.f);
+            Light->SetCastShadows(false);
+            AttachPart(Light, *Location);
+        }
+    };
+    AddLight(TEXT("WarmLight"), FColor(255, 195, 136), 600.f);
+    AddLight(TEXT("CoolLight"), FColor(170, 217, 255), 750.f);
+}
+
+void AAshFarmWarehouse::RebuildStationLayout()
+{
+#if WITH_EDITOR
+    if (HasAnyFlags(RF_ClassDefaultObject))
+    {
+        // Editor scripting changes native defaults after BP compilation. Refresh the
+        // optimized copy list so the first actor receives them in this same session.
+        if (UBlueprintGeneratedClass* BPClass = Cast<UBlueprintGeneratedClass>(GetClass()))
+        {
+            BPClass->UpdateCustomPropertyListForPostConstruction();
+        }
+        return;
+    }
+    RerunConstructionScripts();
+#endif
+}
+
+void AAshFarmWarehouse::BeginPlay()
+{
+    Super::BeginPlay();
+    if (UAshFarmInventorySubsystem* Inventory = GetInventory())
+    {
+        BoundInventory = Inventory;
+        Inventory->OnStockChanged.AddUniqueDynamic(this, &AAshFarmWarehouse::OnStationStockChanged);
+        Inventory->OnCapacityChanged.AddUniqueDynamic(this, &AAshFarmWarehouse::OnStationCapacityChanged);
+        RefreshStationDisplay();
+    }
+}
+
+void AAshFarmWarehouse::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if (UAshFarmInventorySubsystem* Inventory = BoundInventory.Get())
+    {
+        Inventory->OnStockChanged.RemoveDynamic(this, &AAshFarmWarehouse::OnStationStockChanged);
+        Inventory->OnCapacityChanged.RemoveDynamic(this, &AAshFarmWarehouse::OnStationCapacityChanged);
+    }
+    BoundInventory.Reset();
+    ReadoutBlock.Reset();
+    Super::EndPlay(Reason);
+}
+
+FText AAshFarmWarehouse::GetTerminalReadout() const
+{
+    return ReadoutBlock.IsValid() ? ReadoutBlock->GetText() : FText::GetEmpty();
+}
+
+void AAshFarmWarehouse::OnStationStockChanged(FName ResourceId, int32 NewQuantity, int32 Delta)
+{
+    RefreshStationDisplay();
+}
+
+void AAshFarmWarehouse::OnStationCapacityChanged(int32 NewCapacity)
+{
+    RefreshStationDisplay();
+}
+
+void AAshFarmWarehouse::RefreshStationDisplay()
+{
+    const UAshFarmInventorySubsystem* Inventory = BoundInventory.Get();
+    if (!Inventory)
+    {
+        return;
+    }
+
+    TInlineComponentArray<UStaticMeshComponent*> Meshes(this);
+    for (UStaticMeshComponent* Visual : Meshes)
+    {
+        for (const FName& Tag : Visual->ComponentTags)
+        {
+            const FString Id = Tag.ToString();
+            FString Resource, Level;
+            if (Id.StartsWith(TEXT("Stock_")) && Id.Mid(6).Split(TEXT("_"), &Resource, &Level, ESearchCase::CaseSensitive, ESearchDir::FromEnd))
+            {
+                const int32 Threshold = Level == TEXT("1") ? 1 : Level == TEXT("2") ? 4 : Level == TEXT("3") ? 10 : MAX_int32;
+                Visual->SetVisibility(Inventory->GetQuantity(FName(*Resource)) >= Threshold);
+                break;
+            }
+        }
+    }
+    if (!TerminalScreen->IsVisible() || !FSlateApplication::IsInitialized())
+    {
+        return;
+    }
+    FString Readout = FText::Format(NSLOCTEXT("AshFarm", "StationCapacity", "库存  {0} / {1}"),
+        FText::AsNumber(Inventory->GetUsedCapacity()), FText::AsNumber(Inventory->GetCapacity())).ToString();
+    for (const FAshFarmInventoryEntry& Entry : Inventory->GetEntries(NAME_None, true))
+    {
+        Readout.Appendf(TEXT("\n%s   %d"),
+            Entry.DisplayName.IsEmpty() ? *Entry.ResourceId.ToString() : *Entry.DisplayName.ToString(), Entry.Quantity);
+    }
+    if (!ReadoutBlock.IsValid())
+    {
+        TerminalScreen->SetSlateWidget(
+            SNew(SBorder)
+            .BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+            .BorderBackgroundColor(FLinearColor(.015f, .045f, .051f, 1))
+            .Padding(8)
+            [
+                SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                [
+                    SAssignNew(ReadoutBlock, STextBlock)
+                    .Font(FCoreStyle::GetDefaultFontStyle("Regular", 24))
+                    .ColorAndOpacity(FLinearColor(.82f, 1.f, .90f))
+                ]
+            ]);
+    }
+    ReadoutBlock->SetText(FText::FromString(Readout));
+    TerminalScreen->RequestRedraw();
 }
 
 UAshFarmInventorySubsystem* AAshFarmWarehouse::GetInventory() const

@@ -23,3 +23,6 @@
 
 # Vendor package browser capture (not a game asset)
 *.mht
+
+# Local Blender/Python authoring cache
+/Tools/M04/Warehouse/__pycache__/
