@@ -27,6 +27,23 @@ AAshFarmWarehouse::AAshFarmWarehouse()
     AccessZone->SetGenerateOverlapEvents(false);
 }
 
+void AAshFarmWarehouse::OnFarmSelected_Implementation(APlayerController* Controller)
+{
+    WarehouseMesh->SetRenderCustomDepth(true);
+    WarehouseMesh->SetCustomDepthStencilValue(1);
+    UE_LOG(LogAshFarmWarehouse, Display, TEXT("Selected warehouse %s"), *GetName());
+}
+
+void AAshFarmWarehouse::OnFarmDeselected_Implementation(APlayerController* Controller)
+{
+    WarehouseMesh->SetRenderCustomDepth(false);
+}
+
+void AAshFarmWarehouse::OnFarmInteracted_Implementation(APlayerController* Controller)
+{
+    PrintInventory();
+}
+
 UAshFarmInventorySubsystem* AAshFarmWarehouse::GetInventory() const
 {
     if (IsActorBeingDestroyed() || !GetWorld() || !GetWorld()->IsGameWorld())

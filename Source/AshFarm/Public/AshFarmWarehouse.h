@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PlantHarvestReceiver.h"
+#include "FarmInteractable.h"
 #include "AshFarmWarehouse.generated.h"
 
 class UAshFarmInventorySubsystem;
@@ -11,12 +12,16 @@ class UStaticMeshComponent;
 
 /** A placeable access point to this farm's shared inventory. */
 UCLASS(Blueprintable, ClassGroup = "AshFarm")
-class ASHFARM_API AAshFarmWarehouse : public AActor, public IPlantHarvestReceiver
+class ASHFARM_API AAshFarmWarehouse : public AActor, public IPlantHarvestReceiver, public IFarmInteractable
 {
     GENERATED_BODY()
 
 public:
     AAshFarmWarehouse();
+
+    virtual void OnFarmSelected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmDeselected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmInteracted_Implementation(APlayerController* Controller) override;
 
     UFUNCTION(BlueprintPure, Category = "仓库", meta = (DisplayName = "获取农场库存"))
     UAshFarmInventorySubsystem* GetInventory() const;

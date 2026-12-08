@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "FarmInteractable.h"
 #include "HandPump.generated.h"
 
 class APlantBed;
@@ -9,12 +10,16 @@ class USceneComponent;
 class UStaticMeshComponent;
 
 UCLASS(Blueprintable, ClassGroup = "AshFarm|供水系统")
-class ASHFARM_API AHandPump : public AActor
+class ASHFARM_API AHandPump : public AActor, public IFarmInteractable
 {
     GENERATED_BODY()
 
 public:
     AHandPump();
+
+    virtual void OnFarmSelected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmDeselected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmInteracted_Implementation(APlayerController* Controller) override;
 
     UFUNCTION(BlueprintPure, Category = "手压井|供水", meta = (DisplayName = "获取当前井水量"))
     float GetCurrentWater() const;

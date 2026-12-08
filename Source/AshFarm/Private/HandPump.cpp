@@ -18,6 +18,24 @@ AHandPump::AHandPump()
     Mesh->SetupAttachment(Root);
 }
 
+void AHandPump::OnFarmSelected_Implementation(APlayerController* Controller)
+{
+    Mesh->SetRenderCustomDepth(true);
+    Mesh->SetCustomDepthStencilValue(1);
+    UE_LOG(LogAshFarmWater, Display, TEXT("Selected pump %s: %.1f water%s"),
+        *GetName(), CurrentWater, bIsBroken ? TEXT(" (damaged)") : TEXT(""));
+}
+
+void AHandPump::OnFarmDeselected_Implementation(APlayerController* Controller)
+{
+    Mesh->SetRenderCustomDepth(false);
+}
+
+void AHandPump::OnFarmInteracted_Implementation(APlayerController* Controller)
+{
+    PressPump();
+}
+
 void AHandPump::BeginPlay()
 {
     MaxWater = FMath::IsFinite(MaxWater) ? FMath::Max(0.0f, MaxWater) : 0.0f;

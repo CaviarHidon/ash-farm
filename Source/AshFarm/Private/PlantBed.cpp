@@ -16,6 +16,51 @@ DEFINE_LOG_CATEGORY_STATIC(LogAshFarmCropBed, Log, All);
 
 int32 APlantBed::TotalCount = 0;
 
+void APlantBed::SetFarmSelectionHighlight(bool bSelected)
+{
+    TArray<UStaticMeshComponent*> Components;
+    GetComponents<UStaticMeshComponent>(Components);
+    for (UStaticMeshComponent* Component : Components)
+    {
+        if (IsValid(Component) && Component->GetStaticMesh() && Component != CropMesh)
+        {
+            Component->SetRenderCustomDepth(bSelected);
+            Component->SetCustomDepthStencilValue(1);
+        }
+    }
+}
+
+void APlantBed::OnFarmSelected_Implementation(APlayerController* Controller)
+{
+    SetFarmSelectionHighlight(true);
+    UE_LOG(LogAshFarmCropBed, Display, TEXT("Selected bed %d: %s, fertility %.1f, moisture %.1f"),
+        BedID, *GetSoilQualityText().ToString(), SoilFertility, Moisture);
+}
+
+void APlantBed::OnFarmDeselected_Implementation(APlayerController* Controller)
+{
+    SetFarmSelectionHighlight(false);
+}
+
+void APlantBed::OnFarmInteracted_Implementation(APlayerController* Controller)
+{
+    if (IsValid(CurrentPlant))
+    {
+        if (CurrentPlant->IsMature())
+        {
+            HarvestToWarehouse();
+        }
+        else
+        {
+            UE_LOG(LogAshFarmCropBed, Display, TEXT("Bed %d crop is not mature"), BedID);
+        }
+    }
+    else
+    {
+        PlantSeed(SeedRow);
+    }
+}
+
 APlantBed::APlantBed()
 {
     PrimaryActorTick.bCanEverTick = true;

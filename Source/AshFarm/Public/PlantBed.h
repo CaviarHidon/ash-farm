@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PlantTypes.h"
+#include "FarmInteractable.h"
 #include "PlantBed.generated.h"
 
 class UBoxComponent;
@@ -20,7 +21,7 @@ enum class ESoilQuality : uint8
 };
 
 UCLASS(Blueprintable, ClassGroup = "AshFarm|种植系统")
-class ASHFARM_API APlantBed : public AActor
+class ASHFARM_API APlantBed : public AActor, public IFarmInteractable
 {
     GENERATED_BODY()
 
@@ -106,6 +107,10 @@ public:
     UPROPERTY(Transient, Instanced, VisibleInstanceOnly, BlueprintReadOnly, Category = "种植床|作物", meta = (DisplayName = "当前作物"))
     TObjectPtr<UPlantBase> CurrentPlant;
 
+    virtual void OnFarmSelected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmDeselected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmInteracted_Implementation(APlayerController* Controller) override;
+
     UFUNCTION(BlueprintCallable, Category = "种植床|作物", meta = (DisplayName = "按配置行种植"))
     bool PlantSeed(FName RowName);
 
@@ -162,6 +167,7 @@ private:
     bool bCountedInPlay = false;
     bool bCropOperationInProgress = false;
     int32 DisplayedCropStage = INDEX_NONE;
+    void SetFarmSelectionHighlight(bool bSelected);
     void UpdateCropVisual();
     bool CanRunCropOperation() const;
 };
