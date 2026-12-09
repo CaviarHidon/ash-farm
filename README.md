@@ -10,6 +10,8 @@
 
 ## 打开项目
 
+Windows 下双击项目根目录的 **查看灰线仓库.cmd**，即可在 Main 中从仓库入口开始模拟。按住鼠标右键配合 WASD 移动，左侧门内的登记台会显示本局库存。工程已经打开时，再次双击会切回原窗口。
+
 使用 Unreal Engine 5.8 打开 `AshFarm.uproject`。编辑器和游戏的默认地图为 `/Game/0_/Maps/Main`；首次打开需要构建 `AshFarmEditor` C++ 模块。
 
 ## M01：种植床与土壤
