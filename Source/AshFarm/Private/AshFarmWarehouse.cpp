@@ -1,6 +1,7 @@
 #include "AshFarmWarehouse.h"
 
 #include "AshFarmInventorySubsystem.h"
+#include "FarmHighlightComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -25,18 +26,18 @@ AAshFarmWarehouse::AAshFarmWarehouse()
     AccessZone->SetCollisionResponseToAllChannels(ECR_Ignore);
     AccessZone->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     AccessZone->SetGenerateOverlapEvents(false);
+    HighlightComponent = CreateDefaultSubobject<UFarmHighlightComponent>(TEXT("HighlightComponent"));
 }
 
 void AAshFarmWarehouse::OnFarmSelected_Implementation(APlayerController* Controller)
 {
-    WarehouseMesh->SetRenderCustomDepth(true);
-    WarehouseMesh->SetCustomDepthStencilValue(1);
+    if (HighlightComponent) HighlightComponent->SetHighlighted(true);
     UE_LOG(LogAshFarmWarehouse, Display, TEXT("Selected warehouse %s"), *GetName());
 }
 
 void AAshFarmWarehouse::OnFarmDeselected_Implementation(APlayerController* Controller)
 {
-    WarehouseMesh->SetRenderCustomDepth(false);
+    if (HighlightComponent) HighlightComponent->SetHighlighted(false);
 }
 
 void AAshFarmWarehouse::OnFarmInteracted_Implementation(APlayerController* Controller)

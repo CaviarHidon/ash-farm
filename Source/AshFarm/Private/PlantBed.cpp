@@ -1,6 +1,8 @@
 #include "PlantBed.h"
 
 #include "AshFarmInventorySubsystem.h"
+#include "FarmHighlightComponent.h"
+#include "GreenhouseCoverComponent.h"
 #include "Engine/GameInstance.h"
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
@@ -16,30 +18,16 @@ DEFINE_LOG_CATEGORY_STATIC(LogAshFarmCropBed, Log, All);
 
 int32 APlantBed::TotalCount = 0;
 
-void APlantBed::SetFarmSelectionHighlight(bool bSelected)
-{
-    TArray<UStaticMeshComponent*> Components;
-    GetComponents<UStaticMeshComponent>(Components);
-    for (UStaticMeshComponent* Component : Components)
-    {
-        if (IsValid(Component) && Component->GetStaticMesh() && Component != CropMesh)
-        {
-            Component->SetRenderCustomDepth(bSelected);
-            Component->SetCustomDepthStencilValue(1);
-        }
-    }
-}
-
 void APlantBed::OnFarmSelected_Implementation(APlayerController* Controller)
 {
-    SetFarmSelectionHighlight(true);
+    if (HighlightComponent) HighlightComponent->SetHighlighted(true);
     UE_LOG(LogAshFarmCropBed, Display, TEXT("Selected bed %d: %s, fertility %.1f, moisture %.1f"),
         BedID, *GetSoilQualityText().ToString(), SoilFertility, Moisture);
 }
 
 void APlantBed::OnFarmDeselected_Implementation(APlayerController* Controller)
 {
-    SetFarmSelectionHighlight(false);
+    if (HighlightComponent) HighlightComponent->SetHighlighted(false);
 }
 
 void APlantBed::OnFarmInteracted_Implementation(APlayerController* Controller)
@@ -86,6 +74,8 @@ APlantBed::APlantBed()
 
     PlantingPoint = CreateDefaultSubobject<USceneComponent>(TEXT("PlantingPoint"));
     PlantingPoint->SetupAttachment(Root);
+
+    HighlightComponent = CreateDefaultSubobject<UFarmHighlightComponent>(TEXT("HighlightComponent"));
 
     CropMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CropMesh"));
     CropMesh->SetupAttachment(PlantingPoint);
@@ -360,6 +350,12 @@ FPlantEnvironment APlantBed::GetPlantEnvironment() const
 {
     FPlantEnvironment Environment;
     Environment.AvailableWater = GetMoisture();
+    if (const UGreenhouseCoverComponent* Cover = FindComponentByClass<UGreenhouseCoverComponent>();
+        IsValid(Cover) && Cover->IsRegistered() && Cover->IsActive())
+    {
+        Environment.WaterUseMultiplier = FMath::IsFinite(Cover->WaterUseMultiplier)
+            ? FMath::Clamp(Cover->WaterUseMultiplier, 0.0f, 1.0f) : 1.0f;
+    }
     Environment.MoistureRatio = FMath::IsFinite(MaxMoisture) && MaxMoisture > 0.0f ? GetMoisture() / MaxMoisture : 0.0f;
     Environment.FertilityRatio = FMath::IsFinite(MaxFertility) && MaxFertility > 0.0f ? GetSoilFertility() / MaxFertility : 0.0f;
     Environment.SoilGrowthMultiplier = GetGrowthSpeedMultiplier();

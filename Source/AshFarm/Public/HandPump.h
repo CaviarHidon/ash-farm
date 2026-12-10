@@ -6,6 +6,8 @@
 #include "HandPump.generated.h"
 
 class APlantBed;
+class UFarmCoolingComponent;
+class UFarmHighlightComponent;
 class USceneComponent;
 class UStaticMeshComponent;
 
@@ -50,6 +52,12 @@ protected:
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "手压井|组件")
     TObjectPtr<UStaticMeshComponent> Mesh;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "手压井|组件")
+    TObjectPtr<UFarmHighlightComponent> HighlightComponent;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "手压井|组件")
+    TObjectPtr<UFarmCoolingComponent> CoolingComponent;
 
 private:
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "手压井|供水",

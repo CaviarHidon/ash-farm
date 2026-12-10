@@ -1,5 +1,7 @@
 #include "HandPump.h"
 
+#include "FarmCoolingComponent.h"
+#include "FarmHighlightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -16,24 +18,28 @@ AHandPump::AHandPump()
 
     Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
     Mesh->SetupAttachment(Root);
+    HighlightComponent = CreateDefaultSubobject<UFarmHighlightComponent>(TEXT("HighlightComponent"));
+    CoolingComponent = CreateDefaultSubobject<UFarmCoolingComponent>(TEXT("CoolingComponent"));
 }
 
 void AHandPump::OnFarmSelected_Implementation(APlayerController* Controller)
 {
-    Mesh->SetRenderCustomDepth(true);
-    Mesh->SetCustomDepthStencilValue(1);
+    if (HighlightComponent) HighlightComponent->SetHighlighted(true);
     UE_LOG(LogAshFarmWater, Display, TEXT("Selected pump %s: %.1f water%s"),
         *GetName(), CurrentWater, bIsBroken ? TEXT(" (damaged)") : TEXT(""));
 }
 
 void AHandPump::OnFarmDeselected_Implementation(APlayerController* Controller)
 {
-    Mesh->SetRenderCustomDepth(false);
+    if (HighlightComponent) HighlightComponent->SetHighlighted(false);
 }
 
 void AHandPump::OnFarmInteracted_Implementation(APlayerController* Controller)
 {
-    PressPump();
+    if (!CoolingComponent || CoolingComponent->TryActivate())
+    {
+        PressPump();
+    }
 }
 
 void AHandPump::BeginPlay()

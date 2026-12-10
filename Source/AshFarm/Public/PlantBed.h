@@ -7,6 +7,8 @@
 #include "PlantBed.generated.h"
 
 class UBoxComponent;
+class UFarmHighlightComponent;
+class UGreenhouseCoverComponent;
 class USceneComponent;
 class UStaticMeshComponent;
 class UDataTable;
@@ -157,6 +159,9 @@ protected:
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
     TObjectPtr<UStaticMeshComponent> CropMesh;
 
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
+    TObjectPtr<UFarmHighlightComponent> HighlightComponent;
+
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaTime) override;
@@ -167,7 +172,6 @@ private:
     bool bCountedInPlay = false;
     bool bCropOperationInProgress = false;
     int32 DisplayedCropStage = INDEX_NONE;
-    void SetFarmSelectionHighlight(bool bSelected);
     void UpdateCropVisual();
     bool CanRunCropOperation() const;
 };

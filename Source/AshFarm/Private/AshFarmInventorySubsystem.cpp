@@ -17,6 +17,10 @@ void UAshFarmInventorySubsystem::Initialize(FSubsystemCollectionBase& Collection
         RegisterResource(Definition);
     }
     RegisterPlantResources();
+    if (HasCategory(TEXT("Wood"), TEXT("Material")))
+    {
+        AddResource(TEXT("Wood"), FMath::Max(0, StartingWood));
+    }
     for (const FAshFarmResourceDefinition& Definition : Definitions)
     {
         if (Definition.Category == SeedCategory)

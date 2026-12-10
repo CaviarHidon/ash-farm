@@ -6,6 +6,7 @@
 
 class UInputAction;
 class UInputMappingContext;
+class AFarmBuilding;
 
 /** Mouse selection and keyboard camera controls for the farm map. */
 UCLASS()
@@ -31,6 +32,12 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Farm|Movement")
     bool SetFarmDestination(FVector Destination);
 
+    UFUNCTION(BlueprintCallable, Category = "Farm|Building")
+    AFarmBuilding* BuildAt(FVector Location, FName RecipeId);
+
+    UFUNCTION(BlueprintCallable, Category = "Farm|Building")
+    bool UpgradeSelectedBed();
+
     virtual void Tick(float DeltaSeconds) override;
 
 protected:
@@ -41,6 +48,10 @@ private:
     TWeakObjectPtr<AActor> SelectedActor;
     FVector MoveDestination = FVector::ZeroVector;
     bool bMovingToDestination = false;
+    bool bBuildMode = false;
+    bool bBuildPreviewValid = false;
+    FVector BuildPreviewLocation = FVector::ZeroVector;
+    FName BuildRecipeId = NAME_None;
 
     UPROPERTY(Transient)
     TObjectPtr<UInputMappingContext> FarmMapping;
@@ -63,10 +74,21 @@ private:
     TObjectPtr<UInputAction> ZoomInAction;
     UPROPERTY(Transient)
     TObjectPtr<UInputAction> ZoomOutAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> BuildAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> UpgradeAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> CancelBuildAction;
 
     void HandleSelect();
     void HandleContext();
     void HandleInteract();
+    void HandleBuild();
+    void HandleUpgrade();
+    void HandleCancelBuild();
+    void UpdateBuildPreview();
+    void CancelBuildMode();
     void PanForward();
     void PanBackward();
     void PanLeft();

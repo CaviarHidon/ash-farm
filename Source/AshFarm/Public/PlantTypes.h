@@ -18,6 +18,8 @@ struct ASHFARM_API FPlantEnvironment
     float MoistureRatio = 0.5f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
     float AvailableWater = 50.0f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float WaterUseMultiplier = 1.0f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
     float FertilityRatio = 0.5f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")

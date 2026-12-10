@@ -7,6 +7,7 @@
 #include "AshFarmWarehouse.generated.h"
 
 class UAshFarmInventorySubsystem;
+class UFarmHighlightComponent;
 class UBoxComponent;
 class UStaticMeshComponent;
 
@@ -43,4 +44,7 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "仓库|组件", meta = (DisplayName = "入口查询区"))
     TObjectPtr<UBoxComponent> AccessZone;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "仓库|组件")
+    TObjectPtr<UFarmHighlightComponent> HighlightComponent;
 };

@@ -1,0 +1,2 @@
+Name,TypeTag,BuildingClass,Mesh,WoodCost,CollisionExtent
+Shelter,Farm.Building.Shelter,/Script/AshFarm.FarmBuilding,/Game/PolygonFarm/Meshes/Buildings/SM_Bld_Barn_03.SM_Bld_Barn_03,4,"(X=170,Y=170,Z=180)"
