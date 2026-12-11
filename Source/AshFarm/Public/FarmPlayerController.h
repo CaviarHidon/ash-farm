@@ -1,0 +1,101 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "FarmPlayerController.generated.h"
+
+class UInputAction;
+class UInputMappingContext;
+class AFarmBuilding;
+
+/** Mouse selection and keyboard camera controls for the farm map. */
+UCLASS()
+class ASHFARM_API AFarmPlayerController : public APlayerController
+{
+    GENERATED_BODY()
+
+public:
+    AFarmPlayerController();
+
+    UFUNCTION(BlueprintCallable, Category = "Farm|Interaction")
+    bool SelectFarmActor(AActor* Actor);
+
+    UFUNCTION(BlueprintCallable, Category = "Farm|Interaction")
+    bool InteractWithSelected();
+
+    UFUNCTION(BlueprintPure, Category = "Farm|Interaction")
+    AActor* GetSelectedFarmActor() const;
+
+    UFUNCTION(BlueprintCallable, Category = "Farm|Interaction")
+    bool TraceFarmActor(FHitResult& Hit) const;
+
+    UFUNCTION(BlueprintCallable, Category = "Farm|Movement")
+    bool SetFarmDestination(FVector Destination);
+
+    UFUNCTION(BlueprintCallable, Category = "Farm|Building")
+    AFarmBuilding* BuildAt(FVector Location, FName RecipeId);
+
+    UFUNCTION(BlueprintCallable, Category = "Farm|Building")
+    bool UpgradeSelectedBed();
+
+    virtual void Tick(float DeltaSeconds) override;
+
+protected:
+    virtual void SetupInputComponent() override;
+    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+    TWeakObjectPtr<AActor> SelectedActor;
+    FVector MoveDestination = FVector::ZeroVector;
+    bool bMovingToDestination = false;
+    bool bBuildMode = false;
+    bool bBuildPreviewValid = false;
+    FVector BuildPreviewLocation = FVector::ZeroVector;
+    FName BuildRecipeId = NAME_None;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UInputMappingContext> FarmMapping;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> SelectAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> InteractAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> ContextAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> PanForwardAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> PanBackwardAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> PanLeftAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> PanRightAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> ZoomInAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> ZoomOutAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> BuildAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> UpgradeAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> CancelBuildAction;
+
+    void HandleSelect();
+    void HandleContext();
+    void HandleInteract();
+    void HandleBuild();
+    void HandleUpgrade();
+    void HandleCancelBuild();
+    void UpdateBuildPreview();
+    void CancelBuildMode();
+    void PanForward();
+    void PanBackward();
+    void PanLeft();
+    void PanRight();
+    void ZoomIn();
+    void ZoomOut();
+    void Pan(const FVector& Direction);
+    void Zoom(float Delta);
+    void ClearSelection();
+};

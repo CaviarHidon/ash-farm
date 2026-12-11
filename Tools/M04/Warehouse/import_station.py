@@ -2,6 +2,7 @@
 
 Imports ArtSource/Greyline and installs the station on Main. Set
 ASHFARM_STATION_ASSETS_ONLY=1 to import meshes and materials in a content-only host.
+ASHFARM_STATION_MAP_ONLY=1 installs the existing Blueprint on the team's Main map.
 """
 import json
 import os
@@ -17,6 +18,7 @@ MAIN = "/Game/0_/Maps/Main"
 BP_PATH = PACKAGE + "/BP_Warehouse"
 LABEL = "M04_Greyline_Warehouse"
 GROUND_LABEL = "M04_Greyline_ServiceGround"
+PLACEHOLDER = "Warehouse_M05_01"
 LIB = ue.EditorAssetLibrary
 MAT = ue.MaterialEditingLibrary
 TOOLS = ue.AssetToolsHelpers.get_asset_tools()
@@ -237,7 +239,10 @@ def farm_snapshot(actors):
                        ref(actor.get_editor_property("debug_harvest_receiver")))
         elif isinstance(actor, ue.HandPump):
             details = (ref(actor.get_editor_property("debug_target_bed")),)
-        elif not (isinstance(actor, (ue.M03HarvestReceiver, ue.PlayerStart)) or actor.get_name() == "Floor_0"):
+        elif actor.get_name() == "Floor_0":
+            details = tuple(str(tag) for tag in actor.get_editor_property("tags"))
+        elif not (isinstance(actor, (ue.M03HarvestReceiver, ue.PlayerStart)) or
+                  actor.get_actor_label() == "FarmNavBounds_M05"):
             continue
         p, rot, scale = actor.get_actor_location(), actor.get_actor_rotation(), actor.get_actor_scale3d()
         result[actor.get_name()] = (actor.get_actor_label(), ref(actor.get_class()),
@@ -260,6 +265,11 @@ def install_on_main(bp):
     matches = [a for a in actors if a.get_actor_label() == LABEL]
     if len(matches) > 1 or (matches and matches[0].get_class() != bp.generated_class()):
         raise RuntimeError("The named station is ambiguous")
+    # Replace only the original native M05 stand-in. Never delete a teammate's custom warehouse.
+    others = [a for a in actors if isinstance(a, ue.AshFarmWarehouse) and a not in matches]
+    if others and (len(others) != 1 or others[0].get_actor_label() != PLACEHOLDER or
+                   others[0].get_class() != ue.AshFarmWarehouse.static_class()):
+        raise RuntimeError("Unexpected warehouse on Main. Check its references before replacing it.")
     # The entrance faces -X toward the farm. The apron overlaps the original floor.
     position, facing = ue.Vector(1520, -1200, 16), ue.Rotator(yaw=90)
     station = matches[0] if matches else editor.spawn_actor_from_class(bp.generated_class(), position, facing)
@@ -285,6 +295,10 @@ def install_on_main(bp):
     ground.set_actor_scale3d(ue.Vector(1.42, 2.08, floor.get_actor_scale3d().z))
     for i in range(floor.static_mesh_component.get_num_materials()):
         ground.static_mesh_component.set_material(i, floor.static_mesh_component.get_material(i))
+    if others and not editor.destroy_actor(others[0]):
+        raise RuntimeError("Could not replace the M05 stand-in")
+    if farm_snapshot(main_actors()) != previous_farm:
+        raise RuntimeError("Farm references changed while replacing the warehouse. Main was not saved.")
     if not ue.EditorLoadingAndSavingUtils.save_map(world, MAIN):
         raise RuntimeError("Saving Main failed")
     if not ue.EditorLoadingAndSavingUtils.load_map(MAIN):
@@ -292,12 +306,18 @@ def install_on_main(bp):
     persisted = main_actors()
     if farm_snapshot(persisted) != previous_farm:
         raise RuntimeError("Saved Main differs in the preexisting farm setup")
-    stations = [a for a in persisted if a.get_actor_label() == LABEL and isinstance(a, ue.AshFarmWarehouse)]
-    if len(stations) != 1 or not stations[0].get_components_by_tag(ue.StaticMeshComponent, "Shell"):
+    stations = [a for a in persisted if isinstance(a, ue.AshFarmWarehouse)]
+    if (len(stations) != 1 or stations[0].get_actor_label() != LABEL or
+            stations[0].get_class() != bp.generated_class() or
+            not stations[0].get_components_by_tag(ue.StaticMeshComponent, "Shell")):
         raise RuntimeError("Saved Main did not restore the assembled station")
 
 
 def run():
+    if os.environ.get("ASHFARM_STATION_MAP_ONLY") == "1":
+        install_on_main(load(BP_PATH))
+        ue.log("ASHFARM_GREYLINE_MAP_READY")
+        return
     spec = json.loads((ART / "Export" / "station.json").read_text(encoding="utf-8-sig"))
     if spec["units"] != "cm" or not spec["groups"]:
         raise ValueError("The station manifest must contain centimetre assets")

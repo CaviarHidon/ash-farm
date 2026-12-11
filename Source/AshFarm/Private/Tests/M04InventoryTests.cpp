@@ -8,7 +8,13 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/DataTable.h"
 #include "Engine/GameInstance.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
+#include "FarmBuilding.h"
+#include "FarmBuildingSubsystem.h"
+#include "FarmHighlightComponent.h"
+#include "FarmPlayerController.h"
 #include "PlantBase.h"
 #include "PlantBed.h"
 #include "PlantHarvestReceiver.h"
@@ -18,12 +24,13 @@ namespace M04Tests
 {
     constexpr auto Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
-    AAshFarmWarehouse* SpawnStation(UWorld* World, FAutomationTestBase& Test)
+    AAshFarmWarehouse* SpawnStation(UWorld* World, FAutomationTestBase& Test,
+        FVector Position = FVector::ZeroVector, FRotator Facing = FRotator::ZeroRotator)
     {
         UClass* Class = LoadClass<AAshFarmWarehouse>(nullptr,
             TEXT("/Game/0_/Warehouse/Greyline/BP_Warehouse.BP_Warehouse_C"));
         if (!Test.TestNotNull(TEXT("Greyline station Blueprint is available"), Class)) return nullptr;
-        AAshFarmWarehouse* Station = World->SpawnActor<AAshFarmWarehouse>(Class, FVector::ZeroVector, FRotator::ZeroRotator);
+        AAshFarmWarehouse* Station = World->SpawnActor<AAshFarmWarehouse>(Class, Position, Facing);
         Test.TestNotNull(TEXT("Greyline station spawns"), Station);
         return Station;
     }
@@ -235,7 +242,57 @@ bool FM04StockDisplayTest::RunTest(const FString& Parameters)
     FHitResult Hit;
     const FVector Eye = Center + FVector(0, 95, 61);
     TestTrue(TEXT("Aiming at the terminal hits its query volume first"),
-        World->LineTraceSingleByChannel(Hit, Eye, Center + FVector(0, -100, 53), ECC_Visibility) && Hit.GetComponent() == Query);
+        World->LineTraceSingleByChannel(Hit, Eye, Center + FVector(0, -100, 53), ECC_Visibility,
+            FCollisionQueryParams(SCENE_QUERY_STAT(GreylineAccess), true)) && Hit.GetComponent() == Query);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGreylineConstructionTest, "AshFarm.M06.GreylineInteractionAndBuilding", M04Tests::Flags)
+bool FGreylineConstructionTest::RunTest(const FString& Parameters)
+{
+    FTestWorldWrapper Fixture;
+    UAshFarmInventorySubsystem* Stock = M04Tests::StartEmptyWarehouse(Fixture, *this);
+    if (!Stock) return false;
+    UWorld* World = Fixture.GetTestWorld();
+    AStaticMeshActor* Floor = World->SpawnActor<AStaticMeshActor>();
+    UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/MapTemplates/SM_Template_Map_Floor.SM_Template_Map_Floor"));
+    AFarmPlayerController* Controller = World->SpawnActor<AFarmPlayerController>();
+    APlantBed* Bed = World->SpawnActor<APlantBed>();
+    if (!TestNotNull(TEXT("Ground actor"), Floor) || !TestNotNull(TEXT("Ground mesh"), Mesh)
+        || !TestNotNull(TEXT("Farm controller"), Controller) || !TestNotNull(TEXT("Bed"), Bed)) return false;
+    Floor->Tags.Add(TEXT("FarmGround"));
+    Floor->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+    Floor->SetActorScale3D(FVector(2, 3, 1));
+    Stock->AddResource(TEXT("Wood"), 12);
+    if (!Fixture.BeginPlayInTestWorld()) return false;
+
+    const FVector Dock(600, -600, 0);
+    UFarmBuildingSubsystem* Buildings = World->GetSubsystem<UFarmBuildingSubsystem>();
+    if (!TestNotNull(TEXT("Building subsystem"), Buildings)) return false;
+    TestTrue(TEXT("Dock location starts clear"), Buildings->CanBuild(TEXT("Shelter"), Dock));
+    AAshFarmWarehouse* Station = M04Tests::SpawnStation(World, *this, FVector(1520, -1200, 16), FRotator(0, 90, 0));
+    if (!Station) return false;
+    UFarmHighlightComponent* Highlight = Station->FindComponentByClass<UFarmHighlightComponent>();
+    if (!TestNotNull(TEXT("Station has a selection component"), Highlight)) return false;
+    FHitResult Hit;
+    const FVector Roof = Station->GetActorLocation() + FVector(0, 0, 1200);
+    TestTrue(TEXT("Top-down cursor reaches the station"),
+        World->LineTraceSingleByChannel(Hit, Roof, Roof - FVector(0, 0, 1400), ECC_Visibility,
+            FCollisionQueryParams(SCENE_QUERY_STAT(GreylineSelect), true)) && Hit.GetActor() == Station);
+    TestTrue(TEXT("Controller selects Greyline"), Controller->SelectFarmActor(Hit.GetActor()) && Highlight->IsHighlighted());
+    TestTrue(TEXT("Warehouse interaction dispatched"), Controller->InteractWithSelected());
+    TestNull(TEXT("Shelter cannot occupy the loading lane"), Controller->BuildAt(Dock, TEXT("Shelter")));
+    TestEqual(TEXT("Interaction and refusal keep wood"), Stock->GetQuantity(TEXT("Wood")), 12);
+    M04Tests::CheckShelf(*this, *Station, TEXT("Wood"), 3);
+    TestNotNull(TEXT("Free ground accepts shelter"), Controller->BuildAt(FVector(600, 600, 0), TEXT("Shelter")));
+    TestEqual(TEXT("Construction uses four wood"), Stock->GetQuantity(TEXT("Wood")), 8);
+    M04Tests::CheckShelf(*this, *Station, TEXT("Wood"), 2);
+    TestTrue(TEXT("Terminal updates after construction"), Station->GetTerminalReadout().ToString().Contains(TEXT("8 / 100")));
+    TestTrue(TEXT("Switch to bed clears warehouse highlight"), Controller->SelectFarmActor(Bed) && !Highlight->IsHighlighted());
+    TestTrue(TEXT("Selected bed receives greenhouse"), Controller->UpgradeSelectedBed());
+    TestEqual(TEXT("Upgrade spends three more wood"), Stock->GetQuantity(TEXT("Wood")), 5);
+    TestTrue(TEXT("Terminal updates after upgrade"), Station->GetTerminalReadout().ToString().Contains(TEXT("5 / 100")));
+    M04Tests::CheckShelf(*this, *Station, TEXT("Wood"), 2);
     return true;
 }
 

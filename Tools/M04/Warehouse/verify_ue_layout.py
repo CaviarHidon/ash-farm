@@ -137,14 +137,26 @@ def verify(report):
     if not world:
         raise RuntimeError(f"Unable to load {MAIN}")
     actors = ue.get_editor_subsystem(ue.EditorActorSubsystem).get_all_level_actors()
-    stations = [a for a in actors if a.get_actor_label() == STATION and isinstance(a, ue.AshFarmWarehouse)]
-    if len(stations) != 1:
+    stations = [a for a in actors if isinstance(a, ue.AshFarmWarehouse)]
+    if len(stations) != 1 or stations[0].get_actor_label() != STATION:
         raise RuntimeError(f"Expected one placed {STATION}, found {len(stations)}")
     station = stations[0]
     original_floor = next((a for a in actors if a.get_name() == "Floor_0"), None)
     extension = next((a for a in actors if a.get_actor_label() == EXTENSION), None)
     if not original_floor or not extension:
         raise RuntimeError("Missing Main's original farm floor or the dock extension")
+    if [a for a in actors if a.actor_has_tag("FarmGround")] != [original_floor]:
+        raise RuntimeError("Only the original farm floor should be buildable")
+    if not any(a.get_actor_label() == "FarmNavBounds_M05" for a in actors):
+        raise RuntimeError("Missing M05 navigation bounds")
+    if not station.get_component_by_class(ue.FarmHighlightComponent):
+        raise RuntimeError("Station is missing the shared selection component")
+    counts = {kind.__name__: sum(isinstance(a, kind) for a in actors)
+              for kind in (ue.PlantBed, ue.HandPump, ue.M03HarvestReceiver, ue.PlayerStart)}
+    if tuple(counts.values()) != (6, 1, 1, 1):
+        raise RuntimeError(f"Unexpected Main actor counts: {counts}")
+    report["farm"] = dict(counts, warehouse=station.get_class().get_name(),
+                          buildable_ground=original_floor.get_name(), navigation="FarmNavBounds_M05")
     transform = station.get_actor_transform()
 
     def to_world(xyz):

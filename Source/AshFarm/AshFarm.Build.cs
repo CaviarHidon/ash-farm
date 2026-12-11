@@ -14,6 +14,7 @@ public class AshFarm : ModuleRules
 			"Engine",
 			"InputCore",
 			"EnhancedInput",
+			"GameplayTags",
 			"AIModule",
 			"NavigationSystem",
 			"StateTreeModule",

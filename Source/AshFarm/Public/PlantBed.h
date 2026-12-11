@@ -3,9 +3,12 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "PlantTypes.h"
+#include "FarmInteractable.h"
 #include "PlantBed.generated.h"
 
 class UBoxComponent;
+class UFarmHighlightComponent;
+class UGreenhouseCoverComponent;
 class USceneComponent;
 class UStaticMeshComponent;
 class UDataTable;
@@ -20,7 +23,7 @@ enum class ESoilQuality : uint8
 };
 
 UCLASS(Blueprintable, ClassGroup = "AshFarm|种植系统")
-class ASHFARM_API APlantBed : public AActor
+class ASHFARM_API APlantBed : public AActor, public IFarmInteractable
 {
     GENERATED_BODY()
 
@@ -106,6 +109,10 @@ public:
     UPROPERTY(Transient, Instanced, VisibleInstanceOnly, BlueprintReadOnly, Category = "种植床|作物", meta = (DisplayName = "当前作物"))
     TObjectPtr<UPlantBase> CurrentPlant;
 
+    virtual void OnFarmSelected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmDeselected_Implementation(APlayerController* Controller) override;
+    virtual void OnFarmInteracted_Implementation(APlayerController* Controller) override;
+
     UFUNCTION(BlueprintCallable, Category = "种植床|作物", meta = (DisplayName = "按配置行种植"))
     bool PlantSeed(FName RowName);
 
@@ -151,6 +158,9 @@ protected:
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
     TObjectPtr<UStaticMeshComponent> CropMesh;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
+    TObjectPtr<UFarmHighlightComponent> HighlightComponent;
 
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void BeginPlay() override;

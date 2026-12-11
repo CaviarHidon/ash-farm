@@ -91,7 +91,12 @@ float UPlantBase::Grow(float DeltaSeconds, const FPlantEnvironment& Environment)
     }
 
     float DeltaProgress = FMath::Min(1.0f - Progress, DeltaSeconds / Config.GrowthSeconds * Multiplier);
-    const float WaterPerCycle = Config.WaterUsePerGrowthSecond * Config.GrowthSeconds;
+    if (!FMath::IsFinite(Environment.WaterUseMultiplier) || Environment.WaterUseMultiplier < 0.0f)
+    {
+        return 0.0f;
+    }
+    const float WaterPerCycle = Config.WaterUsePerGrowthSecond * Config.GrowthSeconds
+        * FMath::Clamp(Environment.WaterUseMultiplier, 0.0f, 1.0f);
     if (WaterPerCycle > 0.0f)
     {
         DeltaProgress = FMath::Min(DeltaProgress, Environment.AvailableWater / WaterPerCycle);

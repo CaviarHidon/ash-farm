@@ -96,6 +96,9 @@ private:
     int32 StartingSeedsPerType = 3;
 
     UPROPERTY(Config)
+    int32 StartingWood = 0;
+
+    UPROPERTY(Config)
     TSoftObjectPtr<UDataTable> PlantConfigTable;
 
     UPROPERTY(Config)
