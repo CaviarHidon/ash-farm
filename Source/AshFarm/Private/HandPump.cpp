@@ -1,11 +1,15 @@
 #include "HandPump.h"
 
 #include "FarmCoolingComponent.h"
+#include "FarmEventSubsystem.h"
 #include "FarmHighlightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "PlantBed.h"
+#if WITH_EDITOR
+#include "UObject/UnrealType.h"
+#endif
 
 DEFINE_LOG_CATEGORY_STATIC(LogAshFarmWater, Log, All);
 
@@ -47,6 +51,7 @@ void AHandPump::BeginPlay()
     MaxWater = FMath::IsFinite(MaxWater) ? FMath::Max(0.0f, MaxWater) : 0.0f;
     CurrentWater = FMath::IsFinite(InitialWater) ? FMath::Clamp(InitialWater, 0.0f, MaxWater) : 0.0f;
 
+    if (bIsBroken) Durability = 0.0f;
     Super::BeginPlay();
 }
 
@@ -136,6 +141,73 @@ float AHandPump::WaterBed(APlantBed* TargetBed, float RequestedAmount)
         WaterBefore, TargetBed, MoistureBefore);
 }
 
+void AHandPump::PublishValueEvent(const FGameplayTag& Tag, float Previous, float Current)
+{
+    UWorld* World = GetWorld();
+    if (!World || !HasActorBegunPlay() || IsActorBeingDestroyed()) return;
+    if (UFarmEventSubsystem* Events = World->GetSubsystem<UFarmEventSubsystem>())
+    {
+        FFarmEvent Event;
+        Event.Tag = Tag;
+        Event.Source = this;
+        Event.PreviousValue = Previous;
+        Event.Value = Current;
+        Events->Publish(Event);
+    }
+}
+
+void AHandPump::SetDurability(float NewDurability)
+{
+    if (!FMath::IsFinite(NewDurability)) return;
+    const float Previous = Durability;
+    const float Current = FMath::Clamp(NewDurability, 0.0f, 100.0f);
+    Durability = Current;
+    bIsBroken = Current == 0.0f;
+    if (Previous == Current) return;
+
+    PublishValueEvent(FarmEvents::PumpDurabilityChanged(), Previous, Current);
+    if (Current == 0.0f)
+    {
+        PublishValueEvent(FarmEvents::PumpBroken(), Previous, Current);
+    }
+    else if (Previous > LowDurabilityThreshold && Current <= LowDurabilityThreshold)
+    {
+        PublishValueEvent(FarmEvents::PumpDurabilityLow(), Previous, Current);
+    }
+}
+
+void AHandPump::SetBroken(bool bBroken)
+{
+    // Unchecking the legacy switch repairs a broken pump without healing a working one.
+    if (bBroken)
+    {
+        SetDurability(0.0f);
+    }
+    else
+    {
+        SetDurability(Durability == 0.0f ? 100.0f : Durability);
+    }
+}
+
+#if WITH_EDITOR
+void AHandPump::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
+{
+    if (PropertyChangedEvent.GetPropertyName() == GET_MEMBER_NAME_CHECKED(AHandPump, bIsBroken))
+    {
+        SetBroken(bIsBroken);
+    }
+    Super::PostEditChangeProperty(PropertyChangedEvent);
+}
+#endif
+
+void AHandPump::DebugSetDurability()
+{
+    if (CanRunEditorTest())
+    {
+        SetDurability(DebugDurability);
+    }
+}
+
 void AHandPump::DebugPressPump()
 {
     if (CanRunEditorTest())
@@ -173,7 +245,7 @@ bool AHandPump::CanRunEditorTest() const
 }
 
 float AHandPump::ReportWaterOperation(const TCHAR* Operation, const TCHAR* Rejection, float Requested, float Actual,
-    float WaterBefore, const APlantBed* TargetBed, float MoistureBefore) const
+    float WaterBefore, const APlantBed* TargetBed, float MoistureBefore)
 {
     const TCHAR* Result = TEXT("Rejected");
     if (!Rejection)
@@ -192,6 +264,15 @@ float AHandPump::ReportWaterOperation(const TCHAR* Operation, const TCHAR* Rejec
     {
         UE_LOG(LogAshFarmWater, Log, TEXT("%s %s %s reason=%s requested=%.3f actual=%.3f water=%.3f->%.3f"),
             *PumpName, Operation, Result, Reason, Requested, Actual, WaterBefore, CurrentWater);
+    }
+    if (Actual > 0.0f)
+    {
+        const float WaterAfter = CurrentWater;
+        PublishValueEvent(FarmEvents::PumpWaterChanged(), WaterBefore, WaterAfter);
+        if (WaterBefore > LowWaterThreshold && WaterAfter <= LowWaterThreshold)
+        {
+            PublishValueEvent(FarmEvents::PumpWaterLow(), WaterBefore, WaterAfter);
+        }
     }
     return Actual;
 }

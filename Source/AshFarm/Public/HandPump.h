@@ -5,6 +5,7 @@
 #include "FarmInteractable.h"
 #include "HandPump.generated.h"
 
+struct FGameplayTag;
 class APlantBed;
 class UFarmCoolingComponent;
 class UFarmHighlightComponent;
@@ -26,6 +27,18 @@ public:
     UFUNCTION(BlueprintPure, Category = "手压井|供水", meta = (DisplayName = "获取当前井水量"))
     float GetCurrentWater() const;
 
+    UFUNCTION(BlueprintPure, Category = "手压井|耐久")
+    float GetDurability() const { return Durability; }
+
+    UFUNCTION(BlueprintCallable, Category = "手压井|耐久")
+    void SetDurability(float NewDurability);
+
+    UFUNCTION(BlueprintSetter, Category = "手压井|耐久")
+    void SetBroken(bool bBroken);
+
+    UFUNCTION(CallInEditor, Category = "手压井|测试", meta = (DisplayName = "应用测试耐久"))
+    void DebugSetDurability();
+
     UFUNCTION(BlueprintCallable, Category = "手压井|供水", meta = (DisplayName = "压水"))
     float PressPump();
 
@@ -46,6 +59,9 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+#if WITH_EDITOR
+    virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
+#endif
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "手压井|组件")
     TObjectPtr<USceneComponent> Root;
@@ -72,7 +88,20 @@ private:
         meta = (AllowPrivateAccess = "true", ClampMin = "0.0", DisplayName = "每次压水量"))
     float WaterPerPress = 30.0f;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "手压井|供水",
+    UPROPERTY(EditDefaultsOnly, Category = "手压井|预警", meta = (ClampMin = "0.0", DisplayName = "低水位阈值"))
+    float LowWaterThreshold = 10.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "手压井|预警", meta = (ClampMin = "0.0", ClampMax = "100.0", DisplayName = "低耐久阈值"))
+    float LowDurabilityThreshold = 20.0f;
+
+    UPROPERTY(Transient, VisibleInstanceOnly, BlueprintReadOnly, Category = "手压井|耐久",
+        meta = (AllowPrivateAccess = "true", DisplayName = "当前耐久"))
+    float Durability = 100.0f;
+
+    UPROPERTY(EditInstanceOnly, Category = "手压井|测试", meta = (ClampMin = "0.0", ClampMax = "100.0", DisplayName = "测试耐久值"))
+    float DebugDurability = 100.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintSetter = SetBroken, Category = "手压井|供水",
         meta = (AllowPrivateAccess = "true", DisplayName = "设备损坏"))
     bool bIsBroken = false;
 
@@ -87,6 +116,7 @@ private:
     float DebugAmount = 25.0f;
 
     bool CanRunEditorTest() const;
+    void PublishValueEvent(const FGameplayTag& Tag, float Previous, float Current);
     float ReportWaterOperation(const TCHAR* Operation, const TCHAR* Rejection, float Requested, float Actual,
-        float WaterBefore, const APlantBed* TargetBed = nullptr, float MoistureBefore = 0.0f) const;
+        float WaterBefore, const APlantBed* TargetBed = nullptr, float MoistureBefore = 0.0f);
 };
