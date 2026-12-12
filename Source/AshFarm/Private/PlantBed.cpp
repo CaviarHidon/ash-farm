@@ -1,6 +1,7 @@
 #include "PlantBed.h"
 
 #include "AshFarmInventorySubsystem.h"
+#include "FarmEventSubsystem.h"
 #include "FarmHighlightComponent.h"
 #include "GreenhouseCoverComponent.h"
 #include "Engine/GameInstance.h"
@@ -371,12 +372,28 @@ void APlantBed::AdvancePlantGrowth(float DeltaSeconds)
     {
         return;
     }
+    const float PreviousProgress = CurrentPlant->GetProgress();
     const float UsedWater = CurrentPlant->Grow(DeltaSeconds, GetPlantEnvironment());
     if (UsedWater > 0.0f)
     {
         Moisture = FMath::Clamp(GetMoisture() - UsedWater, 0.0f, FMath::Max(1.0f, MaxMoisture));
     }
     UpdateCropVisual();
+
+    if (PreviousProgress < 1.0f && CurrentPlant->IsMature())
+    {
+        if (UFarmEventSubsystem* Events = GetWorld()->GetSubsystem<UFarmEventSubsystem>())
+        {
+            FFarmEvent Event;
+            Event.Tag = FarmEvents::CropMatured();
+            Event.Source = this;
+            Event.BedId = BedID;
+            Event.ItemId = CurrentPlant->GetYield().CropRow;
+            Event.PreviousValue = PreviousProgress;
+            Event.Value = CurrentPlant->GetProgress();
+            Events->Publish(Event);
+        }
+    }
 }
 
 void APlantBed::UpdateCropVisual()
