@@ -1,0 +1,231 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main loaded",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "scene beds, pumps, stations",
+      "actual": [
+        6,
+        1,
+        1
+      ],
+      "expected": [
+        6,
+        1,
+        1
+      ]
+    },
+    {
+      "check": "opening wood / used / capacity",
+      "actual": [
+        12,
+        16,
+        100
+      ],
+      "expected": [
+        12,
+        16,
+        100
+      ]
+    },
+    {
+      "check": "station terminal capacity",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "bed zero crop",
+      "actual": "Carrot",
+      "expected": "Carrot"
+    },
+    {
+      "check": "left click selects pump",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "E pumps water",
+      "actual": 30.0,
+      "expected": 30
+    },
+    {
+      "check": "one HUD callback after opening twice",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "HUD shows pumped water",
+      "actual": 30.0,
+      "expected": 30
+    },
+    {
+      "check": "actual water transferred",
+      "actual": 25.0,
+      "expected": 25
+    },
+    {
+      "check": "remaining pump water",
+      "actual": 5.0,
+      "expected": 5
+    },
+    {
+      "check": "HUD receives updated water",
+      "actual": 5.0,
+      "expected": 5
+    },
+    {
+      "check": "FarmHints closes the display",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "remaining water can be removed",
+      "actual": 5.0,
+      "expected": 5
+    },
+    {
+      "check": "no callback after closing hints",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "reopened HUD reads water snapshot",
+      "actual": 0.0,
+      "expected": 0
+    },
+    {
+      "check": "first crop mature",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "first maturity notification",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "hint identifies bed and crop",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "full station refuses harvest",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "ripe crop remains",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "retry harvest",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maturity notifications after rejection and retry",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "second crop on same bed",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "fresh construction world wood",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "loading apron rejects shelter",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rejected dock keeps wood",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "shelter deducts four wood",
+      "actual": 8,
+      "expected": 8
+    },
+    {
+      "check": "no premature low-wood alert",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "left click selects bed zero",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "U installs greenhouse and crosses threshold",
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "check": "repeat U keeps wood and alert count",
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "check": "second genuine crossing",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "replenishment suppresses delayed reminder",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "pending reminder at end of PIE",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "new session has clean rule counters",
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "check": "new HUD receives exactly one callback",
+      "actual": 1,
+      "expected": 1
+    }
+  ],
+  "maturity_hint": "床位 0 的 Carrot 已成熟",
+  "shelter_target_cm": [
+    -600,
+    200,
+    0
+  ],
+  "result": "PASS"
+}

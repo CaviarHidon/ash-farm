@@ -1,0 +1,21 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "world": "/Game/0_/Maps/UEDPIE_0_Main.Main",
+  "bed_count": 6,
+  "pumps": 1,
+  "warehouses": 1,
+  "station_class": "/Game/0_/Warehouse/Greyline/BP_Warehouse.BP_Warehouse_C",
+  "seeds": [
+    "Carrot",
+    "Cabbage",
+    null,
+    null,
+    null,
+    null
+  ],
+  "wood": 12,
+  "used": 16,
+  "capacity": 100,
+  "terminal": "库存  16 / 100\n水   0\n木材   12\n卷心菜种子   2\n卷心菜   0\n胡萝卜种子   2\n胡萝卜   0",
+  "result": "PASS"
+}

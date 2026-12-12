@@ -1,0 +1,316 @@
+{
+  "platform": "Win64 Development Editor",
+  "engine": "5.8.4",
+  "baseline": "73de5d5",
+  "implementation": "0f74b86",
+  "runs": [
+    {
+      "stage": "baseline",
+      "reportCreatedOn": "2026.12.12-03.48.08",
+      "succeeded": 10,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "tests": [
+        {
+          "fullTestPath": "AshFarm.M03.BedHarvestAndReplant",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 1.1376924514770508
+        },
+        {
+          "fullTestPath": "AshFarm.M03.Configuration",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.009536396712064743
+        },
+        {
+          "fullTestPath": "AshFarm.M03.EnvironmentAndLifecycle",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.015085101127624512
+        },
+        {
+          "fullTestPath": "AshFarm.M03.M02WaterRegression",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.022606901824474335
+        },
+        {
+          "fullTestPath": "AshFarm.M04.GreylineStockDisplay",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.027094099670648575
+        },
+        {
+          "fullTestPath": "AshFarm.M04.InventoryCapacityAndQueries",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.017687998712062836
+        },
+        {
+          "fullTestPath": "AshFarm.M04.PlantConsumeAndWarehouseHarvest",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.020198598504066467
+        },
+        {
+          "fullTestPath": "AshFarm.M05.SelectSwitchAndDestroy",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.06627300381660461
+        },
+        {
+          "fullTestPath": "AshFarm.M06.BuildAndUpgrade",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.03379390016198158
+        },
+        {
+          "fullTestPath": "AshFarm.M06.GreylineInteractionAndBuilding",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.0345906987786293
+        }
+      ]
+    },
+    {
+      "stage": "routing",
+      "reportCreatedOn": "2026.12.12-03.51.34",
+      "succeeded": 1,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "tests": [
+        {
+          "fullTestPath": "AshFarm.M07.ExactTagRouting",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.015496499836444855
+        }
+      ]
+    },
+    {
+      "stage": "maturity",
+      "reportCreatedOn": "2026.12.12-03.52.38",
+      "succeeded": 1,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "tests": [
+        {
+          "fullTestPath": "AshFarm.M07.CropMaturityLifecycle",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.8035259246826172
+        }
+      ]
+    },
+    {
+      "stage": "pump",
+      "reportCreatedOn": "2026.12.12-03.54.53",
+      "succeeded": 1,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "tests": [
+        {
+          "fullTestPath": "AshFarm.M07.PumpStateTransitions",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.8859981894493103
+        }
+      ]
+    },
+    {
+      "stage": "inventory",
+      "reportCreatedOn": "2026.12.12-04.00.39",
+      "succeeded": 5,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "tests": [
+        {
+          "fullTestPath": "AshFarm.M07.BedSelectionTrace",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 1.2878327369689941
+        },
+        {
+          "fullTestPath": "AshFarm.M07.CropMaturityLifecycle",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.0795937031507492
+        },
+        {
+          "fullTestPath": "AshFarm.M07.ExactTagRouting",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.033483803272247314
+        },
+        {
+          "fullTestPath": "AshFarm.M07.InventoryConstructionEvents",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.09252789616584778
+        },
+        {
+          "fullTestPath": "AshFarm.M07.PumpStateTransitions",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.03119710087776184
+        }
+      ]
+    },
+    {
+      "stage": "subscribers",
+      "reportCreatedOn": "2026.12.12-04.02.37",
+      "succeeded": 1,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "tests": [
+        {
+          "fullTestPath": "AshFarm.M07.SubscriberLifecycle",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.7022613286972046
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "reportCreatedOn": "2026.12.12-04.03.29",
+      "succeeded": 16,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "tests": [
+        {
+          "fullTestPath": "AshFarm.M03.BedHarvestAndReplant",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.3803514838218689
+        },
+        {
+          "fullTestPath": "AshFarm.M03.Configuration",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.01694589853286743
+        },
+        {
+          "fullTestPath": "AshFarm.M03.EnvironmentAndLifecycle",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.01660029962658882
+        },
+        {
+          "fullTestPath": "AshFarm.M03.M02WaterRegression",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.030021101236343384
+        },
+        {
+          "fullTestPath": "AshFarm.M04.GreylineStockDisplay",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.025350302457809448
+        },
+        {
+          "fullTestPath": "AshFarm.M04.InventoryCapacityAndQueries",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.01882610097527504
+        },
+        {
+          "fullTestPath": "AshFarm.M04.PlantConsumeAndWarehouseHarvest",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.02530059963464737
+        },
+        {
+          "fullTestPath": "AshFarm.M05.SelectSwitchAndDestroy",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.024086300283670425
+        },
+        {
+          "fullTestPath": "AshFarm.M06.BuildAndUpgrade",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.02472589910030365
+        },
+        {
+          "fullTestPath": "AshFarm.M06.GreylineInteractionAndBuilding",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.021537799388170242
+        },
+        {
+          "fullTestPath": "AshFarm.M07.BedSelectionTrace",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.022192202508449554
+        },
+        {
+          "fullTestPath": "AshFarm.M07.CropMaturityLifecycle",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.020934298634529114
+        },
+        {
+          "fullTestPath": "AshFarm.M07.ExactTagRouting",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.01898079738020897
+        },
+        {
+          "fullTestPath": "AshFarm.M07.InventoryConstructionEvents",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.026419401168823242
+        },
+        {
+          "fullTestPath": "AshFarm.M07.PumpStateTransitions",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.020979799330234528
+        },
+        {
+          "fullTestPath": "AshFarm.M07.SubscriberLifecycle",
+          "state": "Success",
+          "errors": 0,
+          "warnings": 0,
+          "duration": 0.048632699996232986
+        }
+      ]
+    }
+  ]
+}
