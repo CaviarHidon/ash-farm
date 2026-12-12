@@ -5,6 +5,8 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "FarmEventSubsystem.generated.h"
 
+class UAshFarmInventorySubsystem;
+
 namespace FarmEvents
 {
     ASHFARM_API FGameplayTag CropMatured();
@@ -62,8 +64,12 @@ public:
     UFUNCTION(BlueprintCallable, Category="Farm|Events")
     UFarmEventChannel* GetChannel(FGameplayTag Tag);
 
-    /** Synchronous notification after the publisher has committed its state. */
-    void Publish(const FFarmEvent& Event);
+    /** Deliver committed transitions in order, including changes made by listeners. */
+    void Publish(const FFarmEvent& Event, FGameplayTag FollowupTag = FGameplayTag());
+    UFUNCTION(BlueprintPure, Category="Farm|Events")
+    bool GetStockLowThreshold(FName ResourceId, int32& OutThreshold) const;
+    virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+    virtual void OnWorldEndPlay(UWorld& InWorld) override;
     virtual void Deinitialize() override;
 
 protected:
@@ -72,5 +78,20 @@ protected:
 private:
     UPROPERTY(Transient)
     TMap<FGameplayTag, TObjectPtr<UFarmEventChannel>> Channels;
+    UPROPERTY(Transient)
+    TArray<FFarmEvent> PendingEvents;
+    bool bDispatching = false;
     bool bShuttingDown = false;
+
+    /** Only configured resource IDs produce low-stock transitions. */
+    UPROPERTY(Config)
+    TMap<FName, int32> LowStockThresholds;
+    TWeakObjectPtr<UAshFarmInventorySubsystem> BoundInventory;
+    int32 LastCapacity = 0;
+
+    UFUNCTION()
+    void HandleStockChanged(FName ResourceId, int32 NewQuantity, int32 Delta);
+    UFUNCTION()
+    void HandleCapacityChanged(int32 NewCapacity);
+    void UnbindInventory();
 };

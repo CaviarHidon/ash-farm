@@ -121,6 +121,8 @@ void APlantBed::OnConstruction(const FTransform& Transform)
 
 void APlantBed::BeginPlay()
 {
+    // Apply after loading the Blueprint/placed instance's overlap profile.
+    CollisionBox->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     Super::BeginPlay();
     RefreshSoilState();
     ++TotalCount;
