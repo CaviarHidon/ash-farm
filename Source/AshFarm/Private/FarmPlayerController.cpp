@@ -6,6 +6,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "FarmInteractable.h"
+#include "FarmEventHUD.h"
 #include "FarmBuildingSubsystem.h"
 #include "FarmBuilding.h"
 #include "PlantBed.h"
@@ -319,4 +320,13 @@ void AFarmPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     ClearSelection();
     Super::EndPlay(EndPlayReason);
+}
+
+void AFarmPlayerController::FarmHints()
+{
+    if (AFarmEventHUD* Hints = Cast<AFarmEventHUD>(GetHUD()))
+    {
+        if (Hints->AreHintsOpen()) Hints->CloseHints();
+        else Hints->OpenHints();
+    }
 }

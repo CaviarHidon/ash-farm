@@ -17,6 +17,10 @@ class ASHFARM_API AFarmPlayerController : public APlayerController
 public:
     AFarmPlayerController();
 
+    /** Toggle the event readout from the in-game console. */
+    UFUNCTION(Exec)
+    void FarmHints();
+
     UFUNCTION(BlueprintCallable, Category = "Farm|Interaction")
     bool SelectFarmActor(AActor* Actor);
 
