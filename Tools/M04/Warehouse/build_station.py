@@ -27,16 +27,16 @@ PALETTE = {
     "concrete":finish("b7b6ac",.82,texture="concrete_wall_009"),
     "concrete_dark":finish("727a76",.85,texture="concrete_wall_009"),
     "floor":finish("8a908b",.67,texture="concrete_wall_009"),
-    "painted":finish("506871",.43,.39),
+    "painted":finish("427daa",.50,.39,texture="rusty_metal_sheet"),
     "steel":finish("606a6f",.40,.82), "dark":finish("26353b",.44,.58),
     "zinc":finish("97a3a4",.37,.78), "rubber":finish("252a2a",.79,.01),
     "orange":finish("db6834",.49,.21), "yellow":finish("dcb662",.52,.12),
-    "cyan":finish("80f5ed",.27,.12,3.4), "warm":finish("ffd29b",.3,.05,4),
+    "cyan":finish("45f5ff",.27,.12,6.0), "warm":finish("ffd29b",.3,.05,4),
     "rust":finish("98694f",.80,.30,texture="rusty_metal_04"),
     "tread":finish("878981",.56,.65,texture="metal_plate"),
     "glass":finish("98b9bd",.12,.05), "ink":finish("1b282a",.64),
     "white":finish("d0d2c5",.54,.09), "blue":finish("477f95",.43,.3),
-    "wood":finish("947651",.79), "canvas":finish("b5ac85",.88),
+    "wood":finish("cfa777",.79,texture="weathered_brown_planks"), "canvas":finish("b5ac85",.88),
     "carrot":finish("cf672b",.71), "leaf":finish("788965",.72),
 }
 
@@ -132,7 +132,7 @@ def bake_labels(station):
         bpy.data.curves.remove(curve)
 
 
-def make_part(name, geo, pivot, coll, materials):
+def make_part(name, geo, pivot, coll, materials, tiles=None):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([tuple((v[i]-pivot[i])/100 for i in range(3)) for v in geo.vertices],[],geo.faces)
     mesh.update()
@@ -142,9 +142,11 @@ def make_part(name, geo, pivot, coll, materials):
     uv = mesh.uv_layers.new(name="UV0")
     # Project by face normal at constant physical scale across all modular pieces.
     for poly in mesh.polygons:
-        axis = max(range(3),key=lambda i:abs(poly.normal[i]))
+        # The continuous height field needs shared XY UVs even on steep ridges.
+        axis = 2 if name.startswith("Basin") else max(range(3),key=lambda i:abs(poly.normal[i]))
         first,second = ((1,2),(0,2),(0,1))[axis]
-        tile = 50 if geo.slots[poly.material_index] == "tread" else 200
+        tile = (tiles or {}).get(geo.slots[poly.material_index],
+                                 50 if geo.slots[poly.material_index] == "tread" else 200)
         for loop in poly.loop_indices:
             v = geo.vertices[mesh.loops[loop].vertex_index]
             uv.data[loop].uv = (v[first]/tile,v[second]/tile)
@@ -160,7 +162,7 @@ def collection(name):
     return coll
 
 
-def export_part(obj, boxes):
+def export_part(obj, boxes, directory=EXPORT):
     from station_geometry import Station
     bpy.ops.object.select_all(action="DESELECT")
     original = obj.location.copy()
@@ -179,10 +181,10 @@ def export_part(obj, boxes):
         bpy.context.scene.collection.objects.link(proxy)
         proxy.select_set(True)
         proxies.append(proxy)
-    bpy.ops.export_scene.fbx(filepath=str(EXPORT/(obj.name+".fbx")),use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(directory/(obj.name+".fbx")),use_selection=True,
         object_types={"MESH"},use_mesh_modifiers=True, add_leaf_bones=False,
         axis_forward="-Y", axis_up="Z",apply_unit_scale=True,apply_scale_options="FBX_SCALE_UNITS",
-        use_tspace=False,bake_anim=False,path_mode="STRIP",mesh_smooth_type="FACE")
+        use_tspace=False,bake_anim=False,path_mode="STRIP",mesh_smooth_type="FACE",colors_type='LINEAR')
     for proxy in proxies:
         mesh=proxy.data
         bpy.data.objects.remove(proxy,do_unlink=True)
@@ -194,6 +196,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--render",action="store_true")
     parser.add_argument("--no-export",action="store_true")
+    parser.add_argument("--parts",nargs="+",help="Only overwrite these FBX files during an incremental export")
     args=parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system="METRIC"
@@ -212,7 +215,7 @@ def main():
         coll=stock if name.startswith("Stock_") else structure if name in {"Shell","Roof","Canopy","Shutter","Apron","Partitions","PeopleDoor","ServiceDuct"} else fixtures
         obj=make_part(name,geo,pivot,coll,materials)
         groups.append(dict(name=name,file=name+".fbx",pivot=pivot,materials=geo.slots,collision=station.collisions[name]))
-        if not args.no_export:
+        if not args.no_export and (not args.parts or name in args.parts):
             export_part(obj,station.collisions[name])
     anchors=collection("04 | Gameplay anchors")
     for name,xyz in station.markers.items():

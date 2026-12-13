@@ -1,0 +1,290 @@
+{
+  "units": "cm",
+  "groups": [
+    {
+      "name": "Basin_00",
+      "file": "Basin_00.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin_01",
+      "file": "Basin_01.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin_02",
+      "file": "Basin_02.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin_10",
+      "file": "Basin_10.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin",
+      "file": "Basin.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin_12",
+      "file": "Basin_12.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin_20",
+      "file": "Basin_20.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin_21",
+      "file": "Basin_21.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Basin_22",
+      "file": "Basin_22.fbx",
+      "materials": [
+        "alluvium"
+      ]
+    },
+    {
+      "name": "Road",
+      "file": "Road.fbx",
+      "materials": [
+        "tarmac",
+        "ochre",
+        "shale",
+        "basalt",
+        "concrete_dark",
+        "ink",
+        "orange",
+        "rust",
+        "dark",
+        "painted",
+        "cyan",
+        "white",
+        "yellow"
+      ]
+    },
+    {
+      "name": "Windbreak",
+      "file": "Windbreak.fbx",
+      "materials": [
+        "concrete_dark",
+        "rust",
+        "ochre",
+        "dark",
+        "steel",
+        "painted"
+      ]
+    },
+    {
+      "name": "Viaduct",
+      "file": "Viaduct.fbx",
+      "materials": [
+        "concrete_dark",
+        "concrete",
+        "rubber",
+        "rust",
+        "floor",
+        "steel",
+        "dark",
+        "zinc",
+        "painted",
+        "ink",
+        "basalt"
+      ]
+    },
+    {
+      "name": "Power",
+      "file": "Power.fbx",
+      "materials": [
+        "concrete_dark",
+        "dark",
+        "rust",
+        "steel",
+        "painted",
+        "ink"
+      ]
+    },
+    {
+      "name": "Relics",
+      "file": "Relics.fbx",
+      "materials": [
+        "rust",
+        "dark",
+        "white",
+        "steel",
+        "painted",
+        "concrete_dark",
+        "ink",
+        "concrete"
+      ]
+    },
+    {
+      "name": "Snags",
+      "file": "Snags.fbx",
+      "materials": [
+        "bark",
+        "bone"
+      ]
+    },
+    {
+      "name": "Outcrops",
+      "file": "Outcrops.fbx",
+      "materials": [
+        "sandstone",
+        "shale",
+        "basalt"
+      ]
+    },
+    {
+      "name": "Scrub",
+      "file": "Scrub.fbx",
+      "materials": [
+        "straw",
+        "brush"
+      ]
+    }
+  ],
+  "materials": {
+    "alluvium": {
+      "color": [
+        0.8588235294117647,
+        0.7725490196078432,
+        0.6196078431372549
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "dirt_aerial_03"
+    },
+    "gravel": {
+      "color": [
+        0.9098039215686274,
+        0.8,
+        0.6745098039215687
+      ],
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "dry_ground_rocks"
+    },
+    "tarmac": {
+      "color": [
+        0.6745098039215687,
+        0.6392156862745098,
+        0.5843137254901961
+      ],
+      "roughness": 0.87,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "worn_asphalt"
+    },
+    "sandstone": {
+      "color": [
+        0.7764705882352941,
+        0.592156862745098,
+        0.44313725490196076
+      ],
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "cliff_side"
+    },
+    "shale": {
+      "color": [
+        0.5333333333333333,
+        0.42745098039215684,
+        0.3686274509803922
+      ],
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "cliff_side"
+    },
+    "basalt": {
+      "color": [
+        0.3176470588235294,
+        0.3137254901960784,
+        0.30980392156862746
+      ],
+      "roughness": 0.95,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "cliff_side"
+    },
+    "straw": {
+      "color": [
+        0.7843137254901961,
+        0.6196078431372549,
+        0.3803921568627451
+      ],
+      "roughness": 0.93,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    },
+    "brush": {
+      "color": [
+        0.45098039215686275,
+        0.4117647058823529,
+        0.2627450980392157
+      ],
+      "roughness": 0.96,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    },
+    "bone": {
+      "color": [
+        0.6901960784313725,
+        0.6039215686274509,
+        0.4745098039215686
+      ],
+      "roughness": 0.87,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    },
+    "bark": {
+      "color": [
+        0.3333333333333333,
+        0.2549019607843137,
+        0.21568627450980393
+      ],
+      "roughness": 0.9,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    },
+    "ochre": {
+      "color": [
+        0.7607843137254902,
+        0.5882352941176471,
+        0.3176470588235294
+      ],
+      "roughness": 0.85,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    }
+  }
+}

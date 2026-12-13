@@ -50,7 +50,7 @@ def _terminal(s):
     s.box(group, "painted", (x, y + 33, 53), (150, 5, 51), bevel=1)
     for px in (x - 72, x + 72):
         s.box(group, "zinc", (px, y - 31, 69), (4, 8, 26), bevel=0.7)
-    s.box(group, "orange", (x, y - 43, 86), (154, 2, 3))
+    s.box(group, "orange", (x, y - 41, 86), (154, 6, 3))
     s.box(group, "dark", (x, y + 15, 95), (66, 29, 6), bevel=1)
     s.box(group, "steel", (x, y + 20, 108), (20, 14, 27), bevel=1)
     s.box(group, "painted", (x, y + 17, 148), (156, 24, 87), bevel=3)
@@ -61,7 +61,24 @@ def _terminal(s):
             s.cyl(group, "zinc", (px, y + 2, pz), (px, y, pz), 1.25, sides=6)
     for i in range(5):
         s.box(group, "dark", (x + 53 + i * 3.4, y + 15, 192), (1.2, 12, 1))
-    s.box(group, "cyan", (x + 61, y, 108), (9, 1.5, 1.5))
+    # A bolted station identifier, a caged pilot light and a reinforced bezel.
+    # Keep the world-space inventory widget entirely inside the opening.
+    s.box(group, "dark", (x - 23, y + 10, 197), (100, 8, 12), bevel=1.4)
+    s.box(group, "orange", (x - 64, y + 5.5, 197), (13, 1.4, 9))
+    s.text(group, "ink", "04", (x - 64, y + 4.5, 197), 5)
+    s.text(group, "white", "GREYLINE  /  STOCK", (x - 16, y + 5.7, 197), 5.3)
+    for px in (x - 75.5, x + 75.5):
+        s.box(group, "rubber", (px,y + 4,148), (5,9,54), bevel=1)
+        for z in (126,133,140,147,154,161,168):
+            s.box(group, "steel", (px,y - .7,z), (4,1.2,2))
+    s.box(group, "rubber", (x + 58, y + 3, 107), (23, 6, 4.5), bevel=.8)
+    for i, coat in enumerate(("dark","yellow","cyan")):
+        s.box(group, coat, (x + 51 + i*7, y - .4, 107), (5,1.5,1.8))
+    # Serial plate and replaceable fuse drawer at knee height.
+    s.box(group, "dark", (x - 30, y - 40, 78), (70,4,12), bevel=.7)
+    s.text(group,"white","AF-04    24 V    DC",(x - 30,y - 42.4,78),5)
+    for px in (x - 61, x + 1):
+        s.cyl(group,"zinc",(px,y-42,78),(px,y-43,78),1.4,6)
 
     # Separate, tactile keyboard and guarded acknowledge button on the leading edge.
     s.box(group, "dark", (x - 10, y - 24, 94.5), (88, 29, 5), bevel=1.3)
@@ -88,12 +105,12 @@ def _terminal(s):
     _frame_table(s, group, x, y, 81, 128, 82, top="wood")
     for i in range(3):
         py = y - 36 + 33 * i
-        s.box(group, "painted", (x, py, 84), (56, 27, 3), bevel=0.7)
+        s.box(group, "painted", (x, py, 83.75), (56, 27, 3.5), bevel=0.7)
         for px in (x - 27, x + 27):
             s.box(group, "steel", (px, py, 88), (2.5, 27, 10))
         s.box(group, "steel", (x, py + 13, 90), (55, 2, 13))
         s.box(group, "white", (x - 2, py - 1, 86.4), (43, 21, 2), rot=(0, 0, -3 + i * 2))
-        s.box(group, "orange", (x + 14, py - 3, 88), (5, 13, 0.8))
+        s.box(group, "orange", (x + 14, py - 3, 87.8), (5, 13, 0.8))
 
 
 def _sorting_station(s):
@@ -109,6 +126,9 @@ def _sorting_station(s):
         s.cyl(group, "zinc", (x - 91 + i * 7.5, y - 32, 95),
               (x - 91 + i * 7.5, y + 26, 95), 1.5, sides=6)
     s.box(group, "painted", (x - 55, y + 13, 59), (77, 53, 32), bevel=1.4)
+    # Under-counter drawer hangs from two runners, not from the front handle.
+    for px in (x-88,x-22):
+        s.box(group,"steel",(px,y+11,81.5),(6,56,13))
     s.box(group, "dark", (x - 55, y + 40, 61), (29, 2, 6), bevel=0.7)
     s.box(group, "orange", (x - 55, y + 40, 51), (18, 1.5, 3))
 
@@ -139,10 +159,10 @@ def _receiving(s):
     for i in range(7):
         angle = math.radians(18 + i * 24)
         dx, dz = math.cos(angle), math.sin(angle)
-        s.beam(group, "ink", (x - 10 + 12 * dx, y - 18, 155 + 12 * dz),
-               (x - 10 + 15 * dx, y - 18, 155 + 15 * dz), 1.1)
+        s.beam(group, "ink", (x - 10 + 12 * dx, y - 17.5, 155 + 12 * dz),
+               (x - 10 + 15 * dx, y - 17.5, 155 + 15 * dz), 1.1)
     s.beam(group, "orange", (x - 10, y - 18.5, 155), (x - 17, y - 18.5, 164), 1.7)
-    s.cyl(group, "ink", (x - 10, y - 18, 155), (x - 10, y - 19.5, 155), 2, sides=8)
+    s.cyl(group, "ink", (x - 10, y - 17, 155), (x - 10, y - 19.5, 155), 2, sides=8)
     for i, material in enumerate(("cyan", "yellow", "dark")):
         s.cyl(group, material, (x + 16, y - 15, 166 - i * 10),
               (x + 16, y - 18, 166 - i * 10), 2.8, sides=8)
@@ -209,7 +229,13 @@ def _seed_room(s):
         group = bank + "SeedCabinet"
         width, depth = 211, 83
         s.box(group, "dark", (x, y, 5), (width - 12, depth - 8, 10), bevel=0.9)
-        s.box(group, "painted", (x, y, 54), (width, depth, 90), bevel=1.4)
+        # Hollow carcass. The former solid block filled the open drawer and
+        # obscured its runners. Keep the outside footprint and drawer pivots.
+        for side in (-1,1):
+            s.box(group,"painted",(x+side*103,y,54),(5,depth,89),bevel=.7)
+        s.box(group,"dark",(x,y+39,54),(201,5,89))
+        for pz in (12,39.5,66.5,95):
+            s.box(group,"steel",(x,y+1,pz),(201,81,1.8))
         # Seed display above the drawer banks remains visibly empty when stock is zero.
         for px in (x - 103, x + 103):
             s.box(group, "painted", (px, y, 142), (5, depth, 89))
@@ -224,9 +250,11 @@ def _seed_room(s):
             # One upper drawer is cracked open; its wall, base and runner remain visible.
             py = y - (13 if i == 2 and bank == "Carrot" else 0)
             drawer = bank + "SeedDrawer" + ("Low", "Mid", "Top")[i]
-            s.box(drawer, "dark", (x, py - 12, pz - 10), (190, 54, 2))
+            s.box(drawer, "dark", (x, py - 13, pz - 10), (190, 56, 2))
+            s.box(drawer, "zinc", (x, py + 14, pz - 4), (189,2,13))
             for px in (x - 95, x + 95):
-                s.box(drawer, "zinc", (px, py - 12, pz - 4), (2, 54, 13))
+                s.box(drawer, "zinc", (px, py - 13, pz - 4), (2, 56, 13))
+                s.box(group, "steel", (x+(px-x)*98/95, y - 7, pz - 2), (5,64,4))
             s.box(drawer, "zinc", (x, py - 43, pz), (201, 5, 25), bevel=0.9)
             s.box(drawer, "dark", (x - 54, py - 46.5, pz), (27, 2.5, 7), bevel=0.5)
             s.box(drawer, "white", (x - 54, py - 48, pz), (21, 1, 4.5))
@@ -283,7 +311,7 @@ def _seed_sampling(s):
         s.box(group, "painted", (px, y + 37, 117), (3, 4, 56))
     s.box(group, "steel", (x, y + 36, 142), (176, 5, 8), bevel=0.5)
     for px, tag, label in ((x + 10, "carrot", "CARROT"), (x + 60, "leaf", "CABBAGE")):
-        s.box(group, "white", (px, y + 32, 138), (41, 2, 12), bevel=0.6)
+        s.box(group, "white", (px, y + 32.5, 138), (41, 3, 12), bevel=0.6)
         s.box(group, tag, (px - 16, y + 30.5, 138), (3, 1, 9))
         s.text(group, "ink", label, (px + 2, y + 30.5, 138), 4.2)
     s.marker("Sample", (x + 14, y - 98, 103))
@@ -331,7 +359,7 @@ def _produce_tray(s, group, x, y, z, accent):
             s.box(group, "wood", (x, py, z + h), (53, 2.5, 4.3))
         for px in (x - 26, x + 26):
             s.box(group, "wood", (px, y, z + h), (2.5, 54, 4.3))
-    s.box(group, accent, (x - 13, y - 29, z + 8), (12, 1.3, 5))
+    s.box(group, accent, (x - 13, y - 28.8, z + 8), (12, 1.3, 5))
 
 
 def _carrot(s, group, x, y, z, yaw):
@@ -404,11 +432,13 @@ def _turnover_rack(s):
             _produce_tray(s, stock, x, y - 6, 111, "carrot" if resource == "Crop_Carrot" else "leaf")
             if resource == "Crop_Carrot":
                 for i, offset in enumerate((-15, 0, 15)):
-                    _carrot(s, stock, x + offset, y - 10 + i % 2 * 7, 125,
-                            math.radians(-20 + i * 19 + level * 2))
+                    # Tray bottom is 111 + 3.6 cm. The low point of the root
+                    # is 0.97 cm below its axis. Keep all leaves inside the rails.
+                    _carrot(s, stock, x + offset, y - 11 + i % 2 * 4, 115.57,
+                            math.radians(8 - i * 9 + level))
             else:
-                _cabbage(s, stock, x - 10, y - 16, 121, 12, 0.3 * level)
-                _cabbage(s, stock, x + 11, y + 3, 121, 13, 0.4 + 0.4 * level)
+                _cabbage(s, stock, x - 10, y - 16, 114.6, 11.5, 0.3 * level)
+                _cabbage(s, stock, x + 10, y + 4, 114.6, 11.5, 0.4 + 0.4 * level)
             s.pivot(stock, (x, y - 6, 111))
 
 
@@ -434,16 +464,18 @@ def _repair_bench(s):
         s.beam(group, "zinc", (px - 5, py, h + 1), (px - 4, py, h + 7), 3.8)
         s.beam(group, "zinc", (px, py, h - 4), (px + 5, py, h + 1), 3.8)
         s.beam(group, "zinc", (px + 5, py, h + 1), (px + 4, py, h + 7), 3.8)
-        s.cyl(group, "dark", (px, py + 4, h - 1), (px, py - 2.5, h - 1), 1.3, sides=6)
+        s.cyl(group, "dark", (px, py + 6, h - 1), (px, py - 2.5, h - 1), 1.3, sides=6)
     for i in range(3):
         px = x - 8 + i * 13
         s.cyl(group, "zinc", (px, py, 138), (px, py, 168), 1.5, sides=6)
         s.cyl(group, "orange" if i == 1 else "rubber", (px, py, 168), (px, py, 183), 3, sides=8)
+    s.box(group, "steel", (x+5,py+1,166), (39,9,3))
+    s.cyl(group, "dark", (x+50,py+6,166), (x+50,py-3,166), 3, sides=8)
     s.beam(group, "rubber", (x + 40, py, 148), (x + 50, py, 169), 4)
     s.beam(group, "rubber", (x + 59, py, 148), (x + 50, py, 169), 4)
     s.beam(group, "zinc", (x + 47, py, 168), (x + 54, py, 179), 2.5)
     s.beam(group, "zinc", (x + 53, py, 168), (x + 47, py, 179), 2.5)
-    s.box(group, "dark", (x + 82, py, 158), (16, 6, 33), bevel=1)
+    s.box(group, "dark", (x + 82, py+.5, 158), (16, 9, 33), bevel=1)
     s.box(group, "glass", (x + 82, py - 3.8, 164), (11, 1.4, 9))
     s.cyl(group, "orange", (x + 82, py - 4, 153), (x + 82, py - 6, 153), 3, sides=8)
 
@@ -519,6 +551,7 @@ def _compressor(s):
     s.box(group, "orange", (x + 15, y - 6, 110), (18, 28, 19), bevel=2.5)
     s.box(group, "painted", (x + 39, y, 101), (34, 38, 27), bevel=2)
     for yy in (y - 9, y + 9):
+        s.box(group, "dark", (x+39,yy,121), (23,10,15))
         for h in (115, 120, 125, 130):
             s.box(group, "zinc", (x + 39, yy, h), (30, 14, 3), bevel=0.7)
     # High-pressure regulator, dial and manual isolation wheel.
@@ -588,7 +621,7 @@ def _filtration(s):
 
     # Actual fan blades, spaced from a radial guard and three separate wire rings.
     fx, fz = x + 48, 121
-    s.cyl(group, "dark", (fx, fy, fz), (fx, fy - 4, fz), 39, sides=20)
+    s.cyl(group, "dark", (fx, fy+1, fz), (fx, fy - 4, fz), 39, sides=20)
     for i in range(7):
         a = math.tau * i / 7
         points = [(fx + r*math.cos(a+da), fz + r*math.sin(a+da))
@@ -599,7 +632,9 @@ def _filtration(s):
         faces = [tuple(range(count)), tuple(reversed(range(count, count*2)))]
         faces.extend((i, count+i, count+(i+1)%count, (i+1)%count) for i in range(count))
         s.prism(group, "orange", front + back, faces)
-    s.cyl(group, "steel", (fx, fy - 5, fz), (fx, fy - 11, fz), 8, sides=12)
+    s.cyl(group, "steel", (fx, fy - 4, fz), (fx, fy - 11, fz), 8, sides=12)
+    for dx in (-37,37):
+        s.cyl(group, "dark", (fx+dx,fy-3,fz),(fx+dx,fy-13,fz),2.4,8)
     for r in (13, 25, 38):
         _front_ring(s, group, "zinc", fx, fy - 13, fz, r, 1 if r < 38 else 2.2, 16)
     for i in range(4):
@@ -617,7 +652,7 @@ def _filtration(s):
     s.box(group, "steel", (dx, 578, top), (86, 4, 65), bevel=1)
     for xx in (dx - 39, dx + 39):
         for zz in (top - 28, top + 28):
-            s.cyl(group, "zinc", (xx, 575, zz), (xx, 574, zz), 2.6, sides=6)
+            s.cyl(group, "zinc", (xx, 576, zz), (xx, 574, zz), 2.6, sides=6)
     # Compressed air runs to the cartridge back-pulse manifold on its side.
     s.cyl(group, "rust", (593, 246, 121), (643, 246, 121), 3.1, sides=10)
     s.cyl(group, "steel", (638, 246, 121), (651, 246, 121), 5.5, sides=8)
@@ -630,7 +665,7 @@ def _service_locker(s):
     s.box(group, "dark", (x, y, 5), (82, 68, 10), bevel=0.8)
     s.box(group, "painted", (x, y, 90), (89, 69, 165), bevel=1.7)
     s.box(group, "ink", (x, y - 35, 101), (80, 2, 127), bevel=1)
-    s.box(group, "yellow", (x, y - 36, 26), (61, 2, 2.5))
+    s.box(group, "yellow", (x, y - 35.5, 26), (61, 2, 2.5))
     s.collider(group, (x, y, 86), (90, 70, 172))
     panel = "ServiceLockerDoor"
     front = y - 37

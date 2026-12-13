@@ -21,7 +21,9 @@
 - **查看模型**　Windows 下双击项目根目录的 **查看灰线仓库.cmd**，即可在 Main 中从仓库入口开始模拟。按住鼠标右键配合 WASD 移动，左侧门内的登记台会显示本局库存。工程已经打开时，再次双击会切回原窗口。
 - **试玩交互**　打开 `AshFarm.uproject`，在默认地图 `/Game/0_/Maps/Main` 中选择 Play。左键选中仓库后按 E 或直接右键查询，结果显示在 Output Log。按 B 在空地建造，选中床位后按 U 升级温室。两项操作都会同步扣除仓库木材。
 
-![灰线种子保全站入口与装卸棚](ArtSource/Greyline/Preview/UE_Main_Approach.png)
+![干湖盆地、灰线种子保全站与农田](ArtSource/Greyline/Preview/UE_Main_Basin.png)
+
+[仓库入口](ArtSource/Greyline/Preview/UE_Main_Approach.png) · [装卸前场](ArtSource/Greyline/Preview/UE_Main_Loading.png) · [登记台与实时库存](ArtSource/Greyline/Preview/UE_Main_Registration.png)
 
 ## M01：种植床与土壤
 

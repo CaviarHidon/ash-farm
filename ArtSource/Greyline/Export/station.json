@@ -20,8 +20,8 @@
         "dark",
         "warm",
         "cyan",
-        "rust",
         "orange",
+        "rust",
         "rubber",
         "blue",
         "white",
@@ -460,6 +460,18 @@
             13,
             88
           ]
+        },
+        {
+          "center": [
+            914,
+            501,
+            237
+          ],
+          "size": [
+            28,
+            67,
+            440
+          ]
         }
       ]
     },
@@ -478,7 +490,13 @@
         "glass",
         "dark",
         "orange",
-        "concrete"
+        "concrete",
+        "rubber",
+        "ink",
+        "yellow",
+        "rust",
+        "warm",
+        "white"
       ],
       "collision": []
     },
@@ -546,6 +564,7 @@
         "orange",
         "dark",
         "warm",
+        "ink",
         "white"
       ],
       "collision": [
@@ -923,14 +942,14 @@
       "collision": [
         {
           "center": [
-            975,
-            -742,
-            23.213333333333335
+            -227.5,
+            -697,
+            25.5
           ],
           "size": [
-            115,
-            105,
-            54
+            123,
+            130,
+            61
           ]
         }
       ]
@@ -1240,7 +1259,10 @@
         "zinc",
         "orange",
         "ink",
-        "cyan"
+        "rubber",
+        "yellow",
+        "cyan",
+        "white"
       ],
       "collision": [
         {
@@ -1406,6 +1428,7 @@
       "materials": [
         "dark",
         "painted",
+        "steel",
         "zinc",
         "white"
       ],
@@ -1534,6 +1557,7 @@
       "materials": [
         "dark",
         "painted",
+        "steel",
         "zinc",
         "white"
       ],
@@ -2274,14 +2298,14 @@
     },
     "painted": {
       "color": [
-        0.3137254901960784,
-        0.40784313725490196,
-        0.44313725490196076
+        0.25882352941176473,
+        0.49019607843137253,
+        0.6666666666666666
       ],
-      "roughness": 0.43,
+      "roughness": 0.5,
       "metallic": 0.39,
       "emission": 0.0,
-      "texture": null
+      "texture": "rusty_metal_sheet"
     },
     "steel": {
       "color": [
@@ -2351,13 +2375,13 @@
     },
     "cyan": {
       "color": [
-        0.5019607843137255,
+        0.27058823529411763,
         0.9607843137254902,
-        0.9294117647058824
+        1.0
       ],
       "roughness": 0.27,
       "metallic": 0.12,
-      "emission": 3.4,
+      "emission": 6.0,
       "texture": null
     },
     "warm": {
@@ -2439,14 +2463,14 @@
     },
     "wood": {
       "color": [
-        0.5803921568627451,
-        0.4627450980392157,
-        0.3176470588235294
+        0.8117647058823529,
+        0.6549019607843137,
+        0.4666666666666667
       ],
       "roughness": 0.79,
       "metallic": 0.0,
       "emission": 0.0,
-      "texture": null
+      "texture": "weathered_brown_planks"
     },
     "canvas": {
       "color": [

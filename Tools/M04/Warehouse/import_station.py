@@ -56,7 +56,7 @@ def load(path):
     return asset
 
 
-def texture_assets(materials):
+def texture_assets(materials, reuse=False):
     textures = {}
     for slug in sorted({m["texture"] for m in materials.values() if m.get("texture")}):
         for kind in ("color", "normaldx", "orm"):
@@ -65,6 +65,9 @@ def texture_assets(materials):
             if not source.is_file():
                 raise RuntimeError("Missing texture source " + str(source))
             folder = PACKAGE + "/Textures"
+            if reuse and LIB.does_asset_exist(folder + "/" + name):
+                textures[slug, kind] = load(folder + "/" + name)
+                continue
             TOOLS.import_asset_tasks([import_task(source, folder, name)])
             tex = load(folder + "/" + name)
             tex.set_editor_property("srgb", kind == "color")
@@ -119,6 +122,47 @@ def make_material(key, spec, textures):
     color = node(ue.MaterialExpressionConstant3Vector, -850, -280)
     slug = spec.get("texture")
     tint = [srgb_to_linear(v) for v in spec["color"][:3]]
+    if key == "alluvium":
+        # UV0 covers 22.5 m. A non-integer ratio keeps the pebbles out of phase with larger marks.
+        attr = node(ue.MaterialExpressionVertexColor, -1360, -570)
+        uv = node(ue.MaterialExpressionTextureCoordinate, -1540, 450)
+        uv.set_editor_property("u_tiling", 8.65)
+        uv.set_editor_property("v_tiling", 8.65)
+
+        def layer(kind, sampler, y):
+            soil = sampled(kind, sampler, y)
+            rock = node(ue.MaterialExpressionTextureSample, -860, y+245)
+            rock.set_editor_property("texture", textures["dry_ground_rocks", kind])
+            rock.set_editor_property("sampler_type", sampler)
+            connect(uv, "", rock, "UVs")
+            blend = node(ue.MaterialExpressionLinearInterpolate, -490, y)
+            connect(soil, "RGB", blend, "A")
+            connect(rock, "RGB", blend, "B")
+            connect(attr, "R", blend, "Alpha")
+            return blend
+
+        color.set_editor_property("constant", ue.LinearColor(.95,1.11,1.34,1))
+        light = node(ue.MaterialExpressionMultiply, -530, -280)
+        connect(attr, "G", light, "A")
+        connect(color, "", light, "B")
+        base = node(ue.MaterialExpressionMultiply, -220, -180)
+        connect(layer("color", ue.MaterialSamplerType.SAMPLERTYPE_COLOR, 0), "", base, "A")
+        connect(light, "", base, "B")
+        prop(base, "", ue.MaterialProperty.MP_BASE_COLOR)
+        normal = node(ue.MaterialExpressionNormalize, -200, 520)
+        connect(layer("normaldx", ue.MaterialSamplerType.SAMPLERTYPE_NORMAL, 510), "", normal, "")
+        prop(normal, "", ue.MaterialProperty.MP_NORMAL)
+        packed = layer("orm", ue.MaterialSamplerType.SAMPLERTYPE_MASKS, 1020)
+        for channel, dest in (("r",ue.MaterialProperty.MP_AMBIENT_OCCLUSION),
+                              ("g",ue.MaterialProperty.MP_ROUGHNESS)):
+            mask = node(ue.MaterialExpressionComponentMask, -210, 960 if channel == "r" else 1170)
+            for c in "rgba":
+                mask.set_editor_property(c, c==channel)
+            connect(packed, "", mask, "")
+            prop(mask, "", dest)
+        MAT.recompile_material(mat)
+        save(mat)
+        return mat
     if slug:
         strength = .48 if key == "concrete" else .71
         tint = [1 - strength + strength * v for v in tint]
@@ -149,7 +193,7 @@ def make_material(key, spec, textures):
     return mat
 
 
-def import_meshes(groups, materials):
+def import_meshes(groups, materials, scenery=False):
     # Legacy FBX puts each combined mesh into the verified x,-y,z coordinate system.
     ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
     options = ue.FbxImportUI()
@@ -167,8 +211,12 @@ def import_meshes(groups, materials):
     data.force_front_x_axis = False
     data.transform_vertex_to_absolute = True
     data.auto_generate_collision = False
+    if scenery:
+        data.set_editor_property("vertex_color_import_option",ue.VertexColorImportOption.REPLACE)
+        data.set_editor_property("generate_lightmap_u_vs",False)
     folder = PACKAGE + "/Meshes"
-    tasks = [import_task(ART / "Export" / group["file"], folder, "SM_" + group["name"], options) for group in groups]
+    source = ART / ("Basin" if scenery else "Export")
+    tasks = [import_task(source / group["file"], folder, "SM_" + group["name"], options) for group in groups]
     TOOLS.import_asset_tasks(tasks)
     meshes = {}
     for group in groups:
@@ -183,6 +231,9 @@ def import_meshes(groups, materials):
             if key not in materials:
                 raise RuntimeError("Unmapped FBX material on " + group["name"] + ": " + key)
             mesh.set_material(i, materials[key])
+        if scenery and group["name"] != "Scrub":
+            body = mesh.get_editor_property("body_setup")
+            body.set_editor_property("collision_trace_flag",ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         save(mesh)
         meshes[group["name"]] = mesh
     return meshes
@@ -271,7 +322,7 @@ def install_on_main(bp):
                    others[0].get_class() != ue.AshFarmWarehouse.static_class()):
         raise RuntimeError("Unexpected warehouse on Main. Check its references before replacing it.")
     # The entrance faces -X toward the farm. The apron overlaps the original floor.
-    position, facing = ue.Vector(1520, -1200, 16), ue.Rotator(yaw=90)
+    position, facing = ue.Vector(1520, -1760, 16), ue.Rotator(yaw=90)
     station = matches[0] if matches else editor.spawn_actor_from_class(bp.generated_class(), position, facing)
     if not station:
         raise RuntimeError("Station did not spawn")
@@ -280,23 +331,26 @@ def install_on_main(bp):
     station.rebuild_station_layout()
     if not station.get_components_by_tag(ue.StaticMeshComponent, "Shell"):
         raise RuntimeError("Warehouse layout not constructed; Main was not saved")
-    # Continue the existing template floor under the portion beyond its east edge.
+    # The new pedestrian ramp crosses the old edge. Underlap Floor_0 without
+    # ever taking its construction traces or its FarmGround tag.
     grounds = [a for a in actors if a.get_actor_label() == GROUND_LABEL]
     if len(grounds) > 1:
         raise RuntimeError("Duplicate service ground")
     floor = next((a for a in actors if a.get_name() == "Floor_0"), None)
     if not floor:
         raise RuntimeError("Original Main floor missing")
-    ground_pos = ue.Vector(1710, -1190, floor.get_actor_location().z - 2)
+    ground_pos = ue.Vector(1240, -1760, floor.get_actor_location().z - .6)
     ground = grounds[0] if grounds else editor.spawn_actor_from_class(ue.StaticMeshActor, ground_pos)
     ground.set_actor_label(GROUND_LABEL)
     ground.set_actor_location(ground_pos, False, True)
     ground.static_mesh_component.set_static_mesh(floor.static_mesh_component.static_mesh)
-    ground.set_actor_scale3d(ue.Vector(1.42, 2.08, floor.get_actor_scale3d().z))
+    ground.set_actor_scale3d(ue.Vector(2.4, 2.12, floor.get_actor_scale3d().z))
     for i in range(floor.static_mesh_component.get_num_materials()):
         ground.static_mesh_component.set_material(i, floor.static_mesh_component.get_material(i))
     if others and not editor.destroy_actor(others[0]):
         raise RuntimeError("Could not replace the M05 stand-in")
+    if (ART / "Basin" / "basin.json").is_file():
+        install_basin(editor, floor, ground)
     if farm_snapshot(main_actors()) != previous_farm:
         raise RuntimeError("Farm references changed while replacing the warehouse. Main was not saved.")
     if not ue.EditorLoadingAndSavingUtils.save_map(world, MAIN):
@@ -311,6 +365,66 @@ def install_on_main(bp):
             stations[0].get_class() != bp.generated_class() or
             not stations[0].get_components_by_tag(ue.StaticMeshComponent, "Shell")):
         raise RuntimeError("Saved Main did not restore the assembled station")
+
+
+def basin_spec():
+    return json.loads((ART / "Basin" / "basin.json").read_text(encoding="utf-8"))
+
+
+def install_basin(editor, floor, ground):
+    # Preserve the template's collision, build area and all existing references.
+    # Only the terrain is drawn. No grid, overlap or exposed slab edges.
+    for support in (floor, ground):
+        support.static_mesh_component.set_visibility(False, False)
+        support.static_mesh_component.set_editor_property("cast_shadow", False)
+    actors = main_actors()
+    for group in basin_spec()["groups"]:
+        name = group["name"]
+        label = "Greyline_" + name
+        mesh = load(PACKAGE + "/Meshes/SM_" + name)
+        existing = [a for a in actors if a.get_actor_label() == label]
+        if len(existing)>1 or (existing and not isinstance(existing[0],ue.StaticMeshActor)):
+            raise RuntimeError("Conflicting scenery actor " + label)
+        loc = ue.Vector(0,0,0)
+        actor = existing[0] if existing else editor.spawn_actor_from_class(ue.StaticMeshActor, loc)
+        actor.set_actor_label(label)
+        actor.set_folder_path("Greyline/Basin")
+        actor.set_actor_location_and_rotation(loc,ue.Rotator(yaw=90),False,True)
+        comp = actor.static_mesh_component
+        comp.set_static_mesh(mesh)
+        comp.set_collision_profile_name("NoCollision")
+        if name != "Scrub":
+            # Pawn support outside the farm, without intercepting selection or build rays.
+            ignore = comp.get_collision_response_to_channel(ue.CollisionChannel.ECC_VISIBILITY)
+            comp.set_collision_profile_name("BlockAll")
+            for channel in [ue.CollisionChannel.ECC_VISIBILITY, ue.CollisionChannel.ECC_CAMERA]:
+                comp.set_collision_response_to_channel(channel,ignore)
+    tune_light(actors)
+
+
+def tune_light(actors):
+    for actor in actors:
+        comp = actor.root_component
+        if actor.get_name()=="DirectionalLight_0":
+            actor.set_actor_rotation(ue.Rotator(pitch=-27,yaw=32),False)
+            comp.set_editor_property("intensity",4.25)
+            comp.set_editor_property("temperature",5350.)
+            comp.set_editor_property("light_source_angle",2.1)
+        elif actor.get_name()=="SkyLight_0":
+            comp.set_editor_property("intensity",1.45)
+        elif actor.get_name()=="SkyAtmosphere_0":
+            comp.set_editor_property("mie_scattering_scale",.0054)
+            comp.set_editor_property("rayleigh_scattering_scale",.032)
+        elif actor.get_name()=="ExponentialHeightFog_0":
+            actor.set_actor_location(ue.Vector(0,0,15),False,True)
+            comp.set_editor_property("fog_density",.073)
+            comp.set_editor_property("fog_height_falloff",.36)
+            comp.set_editor_property("start_distance",1530.)
+            comp.set_editor_property("fog_inscattering_luminance",ue.LinearColor(.42,.535,.61,1))
+        elif actor.get_name()=="PostProcessVolume_2":
+            settings = actor.get_editor_property("settings")
+            settings.set_editor_property("vignette_intensity",.23)
+            actor.set_editor_property("settings",settings)
 
 
 def run():
@@ -328,9 +442,25 @@ def run():
         install_on_main(create_blueprint(spec, meshes))
         ue.log("ASHFARM_GREYLINE_LAYOUT_READY meshes=%d" % len(meshes))
         return
-    textures = texture_assets(spec["materials"])
-    materials = {k: make_material(k, v, textures) for k, v in spec["materials"].items()}
-    meshes = import_meshes(spec["groups"], materials)
+    basin = basin_spec() if (ART / "Basin" / "basin.json").is_file() else {}
+    palette = {**spec["materials"], **basin.get("materials",{})}
+    parts = set(os.environ.get("ASHFARM_STATION_PARTS","").split())
+    textures = texture_assets(palette, reuse=bool(parts))
+    materials = {}
+    for key,mat in palette.items():
+        path = PACKAGE + "/Materials/M_" + key
+        if parts and key not in ("painted","wood","cyan","alluvium") and LIB.does_asset_exist(path):
+            materials[key] = load(path)
+        else:
+            materials[key] = make_material(key,mat,textures)
+    def importing(g):
+        return not parts or g["name"] in parts or not LIB.does_asset_exist(PACKAGE + "/Meshes/SM_" + g["name"])
+    meshes = import_meshes([g for g in spec["groups"] if importing(g)], materials)
+    for group in spec["groups"]:
+        if group["name"] not in meshes:
+            meshes[group["name"]] = load(PACKAGE + "/Meshes/SM_" + group["name"])
+    if basin:
+        import_meshes([g for g in basin["groups"] if importing(g)], materials, scenery=True)
     if os.environ.get("ASHFARM_STATION_ASSETS_ONLY") != "1":
         install_on_main(create_blueprint(spec, meshes))
     ue.log("ASHFARM_GREYLINE_READY meshes=%d materials=%d textures=%d" %

@@ -2,6 +2,8 @@
 
 import math
 
+import station_retrofit
+
 
 def _slab(s, group, material, x0, x1, y0, y1, z0, z1, thickness):
     """Plate pitched along Y; z0 and z1 describe its finished upper surface."""
@@ -124,13 +126,16 @@ def _roof(s):
     # Rainwater runs to service corners, leaving the doorways unobstructed.
     for yy in (-631, 627):
         s.box('Roof', 'steel', (0, yy, 445), (1830, 15, 12))
-        for xx in (-855, 855):
+        for xx in ((-910, 855) if yy < 0 else (-855, 855)):
+            # The old -855 downpipe ran through the solid precast portal.
             wall_y = -610 if yy < 0 else 610
             s.cyl('Shell', 'zinc', (xx, yy, 441), (xx, wall_y, 418), 5, 10)
             s.cyl('Shell', 'zinc', (xx, wall_y, 418), (xx, wall_y, 23), 5, 10)
             s.cyl('Shell', 'zinc', (xx, wall_y, 23), (xx, wall_y + (-11 if yy < 0 else 11), 12), 5, 10)
             for zz in (45, 185, 335):
                 s.cyl('Shell', 'steel', (xx, wall_y, zz), (xx, wall_y, zz + 3), 6.4, 10)
+                if xx == -910:
+                    s.beam('Shell', 'steel', (xx, wall_y, zz+1), (-894, -595, zz+1), 3)
 
 
 def _pedestrian_door(s):
@@ -145,16 +150,16 @@ def _pedestrian_door(s):
     for zz in (23, 120, 215):
         s.cyl('PeopleDoor', 'zinc', (-719, -478, zz), (-719, -478, zz + 13), 3.8, 12)
     for yy in (-469, -315):
-        s.box('PeopleDoor', 'steel', (-713, yy, 121), (3, 5, 224))
+        s.box('PeopleDoor', 'steel', (-713, yy, 121), (4, 5, 224))
     for zz in (16, 100, 219):
-        s.box('PeopleDoor', 'steel', (-713, -391, zz), (3, 156, 5))
-    s.box('PeopleDoor', 'dark', (-712, -383, 172), (3, 54, 55), bevel=2)
+        s.box('PeopleDoor', 'steel', (-713, -391, zz), (4.5, 156, 5))
+    s.box('PeopleDoor', 'dark', (-713, -383, 172), (4, 54, 55), bevel=2)
     s.box('PeopleDoor', 'glass', (-710, -383, 172), (2, 46, 47))
     for yy in (-403, -390, -377, -364):
-        s.box('PeopleDoor', 'zinc', (-707, yy, 172), (3, 2, 48))
+        s.box('PeopleDoor', 'zinc', (-707, yy, 172), (4, 2, 48))
     s.box('PeopleDoor', 'rubber', (-710, -381, 100), (5, 98, 6), bevel=2)
     for yy in (-358, -337):
-        s.cyl('PeopleDoor', 'steel', (-714, yy, 111), (-700, yy, 111), 2.8, 10)
+        s.cyl('PeopleDoor', 'steel', (-715, yy, 111), (-700, yy, 111), 2.8, 10)
     s.cyl('PeopleDoor', 'zinc', (-700, -358, 111), (-700, -337, 111), 2.2, 14)
     # Recessed weather strip and the two brighter worn treads left by a working door.
     s.box('Shell', 'steel', (-625, -482, .28), (178, 12, .56), bevel=.17)
@@ -198,7 +203,7 @@ def _concrete_portal(s):
     # The thin cold guide sits within a dark backing, continuous around the opening.
     guide = [(-775, 5), (-755, 196), (-730, 279), (-528, 256), (-509, 221), (-490, 5)]
     for p, q in zip(guide, guide[1:]):
-        for material, width, recess in (('dark', 7.4, 2.1), ('cyan', 2.2, 6.8)):
+        for material, width, recess in (('dark', 9, 2.1), ('cyan', 4.8, 6.8)):
             s.beam('Shell', material, (p[0], face_y(p[0]) - recess, p[1]),
                    (q[0], face_y(q[0]) - recess, q[1]), width, width * .62)
     for xx, zz in ((-829, 30), (-817, 131), (-798, 263), (-769, 313),
@@ -206,8 +211,25 @@ def _concrete_portal(s):
         yy = face_y(xx)
         s.cyl('Shell', 'concrete_dark', (xx, yy - .6, zz), (xx, yy - 2.2, zz), 3.1, 12)
         s.cyl('Shell', 'steel', (xx, yy - 2.3, zz), (xx, yy - 3, zz), 1.3, 8)
-    s.box('Shell', 'dark', (-632, face_y(-632) - 6, 322), (156, 7, 27), bevel=2, rot=(0, 0, 3.1))
-    s.text('Shell', 'white', '01  /  INTAKE', (-632, face_y(-632) - 14, 322), 13)
+    # Use stand-offs rather than letting the upright letters cut into a skewed sign.
+    for xx in (-695, -569):
+        s.cyl('Shell','steel',(xx,face_y(xx),322),(xx,-744,322),3,8)
+    s.box('Shell', 'dark', (-632, -746, 322), (156, 7, 27), bevel=2)
+    s.text('Shell', 'white', '01  /  INTAKE', (-632, -749.9, 322), 13)
+    # Salvaged hand-painted station marker. The nameplate is level on
+    # unequal stand-offs against the canted precast jamb.
+    for x in (-842,-794):
+        for z in (192,270):
+            s.cyl('Shell','steel',(x,face_y(x)+.6,z),(x,-754,z),2.2,8)
+    s.box('Shell','painted',(-818,-755,231),(61,3,93),bevel=.8)
+    s.box('Shell','orange',(-818,-757,262),(57,1,19))
+    s.text('Shell','ink','SECTOR',(-818,-757.9,262),8)
+    s.text('Shell','white','04',(-818,-757.1,222),33)
+    for x in (-842,-794):
+        for z in (192,270):
+            s.cyl('Shell','zinc',(x,-756,z),(x,-758.5,z),1.5,6)
+    for x,z in guide[1:-1]:
+        s.box('Shell','steel',(x,face_y(x)-6.5,z),(10,8,5),bevel=1)
     # A salvaged channel picks up the eave of the steel addition at the old jamb.
     # Raked flanges, a butt joint and a welded fishplate remain exposed on the road side.
     def jamb(x, h, front=0):
@@ -226,8 +248,8 @@ def _concrete_portal(s):
     s.beam('Shell','rust',jamb(-449,128,7),jamb(-449,167,7),15,3)
     for h in (132, 162):
         for dx in (-4.6, 4.6):
-            x, y, z = jamb(-449+dx,h,8.6)
-            s.cyl('Shell','steel',(x,y,z),(x,y-1.8,z),1.65,6)
+            x, y, z = jamb(-449+dx,h,8.2)
+            s.cyl('Shell','steel',(x,y,z),(x,y-2.2,z),1.65,6)
     for h in (69, 76):
         s.beam('Shell','orange',jamb(-456,h,6),jamb(-442,h+3,6),2.1,1.2)
 
@@ -255,7 +277,7 @@ def _loading_door(s):
             s.box('Shell', 'steel', (bx, -648, 404), (2, 2, 12))
     s.text('Shell', 'white', '02   /   RECEIVING', (600, -637, 407), 13)
     for xx in (385, 815):
-        s.box('Shell', 'steel', (xx, -660, 3), (21, 21, 6), bevel=1)
+        s.box('Shell', 'steel', (xx, -660, 2), (21, 21, 8), bevel=1)
         s.cyl('Shell', 'orange', (xx, -660, 6), (xx, -660, 87), 6.5, 12)
         s.cyl('Shell', 'rubber', (xx, -660, 60), (xx, -660, 72), 6.8, 12)
         s.collider('Shell', (xx, -660, 44), (13, 13, 88))
@@ -320,8 +342,13 @@ def _loading_canopy(s):
     s.cyl('Canopy', 'zinc', (895,-880,342),(895,-880,19),4.5,10)
     for z in (43,193,328):
         s.box('Canopy','steel',(889,-880,z),(18,12,3))
-    s.box('Canopy', 'dark', (397,-900,367),(111,5,25),bevel=1)
-    s.text('Canopy','white','D02 / LOAD',(397,-904,367),11)
+    # The previous sign hung behind the eave. Tie the new fascia to its truss.
+    for xx in (346,544):
+        s.beam('Canopy','steel',(xx,-884,352),(xx,-923,352),5)
+    s.box('Canopy', 'dark', (445,-924,363),(211,6,33),bevel=1)
+    s.box('Canopy', 'orange', (361,-928,363),(30,3,30))
+    s.text('Canopy','ink','02',(361,-930,363),18)
+    s.text('Canopy','white','RECEIVING',(464,-927.5,363),17)
     for xx in (450, 747):
         s.box('Canopy','steel',(xx,-786,396),(69,16,7),bevel=1)
         s.box('Canopy','warm',(xx,-786,392),(60,9,2))
@@ -356,20 +383,22 @@ def _freight_scale(s):
                         (xx+3.4,yy+direction*2.8),(xx-direction*.65,yy+.85)]
                     verts=[(u,v,z(v)+1.76) for u,v in xy]+[(xx,yy,z(yy)+2.46)]
                     s.prism('Apron','zinc',verts,[(3,2,1,0),(0,1,4),(1,2,4),(2,3,4),(3,0,4)])
-    # Store empty reusable pallets off the vehicle line on their own poured pad.
-    _slab(s,'Apron','concrete_dark',900,1058,-865,-631,z(-865),z(-631),14)
+    # The side pad protruded into the original farm. Stack pallets on a level
+    # plinth between the service box and the cart bump rail, off both ramps.
+    _slab(s,'Apron','concrete_dark',-289,-166,-762,-632,0,0,5)
     for layer in range(4):
-        xx=974+(layer%2)*3
-        yy=-742+(layer%2)*2
-        zz=z(yy)-.2+layer*14
+        xx=-229+(layer%2)*3
+        yy=-699+(layer%2)*2
+        zz=layer*14
         for x in (xx-42,xx,xx+42):
             s.box('Pallets','wood',(x,yy,zz+1.5),(10,102,3),bevel=.7)
             for dy in (-40,0,40):
-                s.box('Pallets','wood',(x,yy+dy,zz+6),(11,13,7),bevel=.5)
+                s.box('Pallets','wood',(x,yy+dy,zz+5.25),(11,13,4.5),bevel=.5)
+            s.box('Pallets','wood',(x,yy,zz+8.5),(11,102,2))
         for i in range(7):
             y=yy-44+i*14.6
-            s.box('Pallets','wood',(xx,y,zz+11.7),(112,12,4.5),bevel=.6)
-    s.collider('Pallets',(975,-742,z(-742)+27),(115,105,54))
+            s.box('Pallets','wood',(xx,y,zz+11.75),(112,12,4.5),bevel=.6)
+    s.collider('Pallets',(-227.5,-697,25.5),(123,130,61))
 
 
 def _identity(s):
@@ -378,14 +407,14 @@ def _identity(s):
     s.box('Shell', 'dark', (-61, -616, 303), (548, 5, 114), bevel=2)
     for xx in (-324, 202):
         for zz in (255, 351):
-            s.cyl('Shell', 'zinc', (xx, -619, zz), (xx, -622, zz), 2.2, 8)
-    s.box('Shell', 'orange', (-210, -620, 303), (2, 2, 89))
+            s.cyl('Shell', 'zinc', (xx, -618, zz), (xx, -622, zz), 2.2, 8)
+    s.box('Shell', 'orange', (-210, -620, 303), (2, 3, 89))
     for a, b in (((-300, 327), (-267, 343)), ((-267, 343), (-234, 327)),
                  ((-299, 326), (-299, 290)), ((-235, 326), (-235, 290)),
                  ((-299, 290), (-267, 273)), ((-267, 273), (-235, 290)),
                  ((-267, 286), (-267, 331)), ((-267, 299), (-281, 313)),
                  ((-267, 309), (-252, 322))):
-        s.beam('Shell', 'orange', (a[0], -623, a[1]), (b[0], -623, b[1]), 4, 3)
+        s.beam('Shell', 'orange', (a[0], -620, a[1]), (b[0], -620, b[1]), 4, 3)
     s.text('Shell', 'white', 'GREYLINE', (-7, -620, 326), 38)
     s.text('Shell', 'cyan', 'PRESERVATION DEPOT', (-7, -620, 277), 16)
     # Horizontal belt and survey ticks give the damp plinth a service datum.
@@ -455,12 +484,12 @@ def _front_repairs(s):
     # A brace spans only the repaired corner: rough weld beads and a drip under its fixing.
     skin('rust',-610,[(229,146),(252,146),(252,171)],1.6)
     for xx,zz in ((230,147),(235,152),(240,157),(245,162),(250,167)):
-        s.box('Shell','steel',(xx,-611.1,zz),(3.6,1.3,1.5),rot=(0,-26,0))
+        s.box('Shell','steel',(xx,-610.7,zz),(3.6,1.7,1.5),rot=(0,-26,0))
     for xx,zz,length,width,yy in ((97,218,52,3.3,-610.6),(100,186,42,1.7,-610.7),
                                   (244,146,13,3.6,-610.7),(251,129,44,3.8,-605),
                                   (247,129,70,1.9,-605.2)):
         skin('rust',yy,[(xx-.25,zz-length),(xx+width*.65,zz-length*.40),
-                       (xx+width,zz),(xx-width*.35,zz)],.6)
+                       (xx+width,zz),(xx-width*.35,zz)],.8)
     # Replaceable wear rail hits a handcart axle about 54 cm up. At the right jamb
     # the paint has worn through and two bolts have pulled the plate slightly forward.
     for a,b,offset in ((-163,34,0),(38,231,0),(235,386,2.6)):
@@ -560,7 +589,7 @@ def _glazed_panel(s, group, axis, cross_pos, start, end, lights, sill, glazing_t
                 panel('zinc',pos-edge,normal*2.5,(sill+glazing_top)/2,2.2,1.3,pane_height)
         # Small repeated frost marks identify the pane without covering the sight line.
         for offset in (-8,0,8):
-            panel('white',along+offset,-.8,144,3,.5,1.4)
+            panel('white',along+offset,-.7,144,3,.5,1.4)
     if axis=='x':
         center,size=(mid,cross_pos,height/2),(length+5,15,height)
     else:
@@ -589,7 +618,7 @@ def _glazed_rooms(s):
     s.box(group,'painted',(-617,111,266),(164,14,72))
     s.box(group,'rubber',(-617,111,230),(160,16,3))
     s.collider(group,(-617,111,266),(164,14,72))
-    s.box(group,'ink',(-617,101,258),(123,4,22),bevel=1.2)
+    s.box(group,'ink',(-617,101.5,258),(123,5,22),bevel=1.2)
     s.text(group,'white','S01 / SEED VAULT',(-617,98,258),10)
     s.box('Roof','concrete',(-591,346,305),(582,474,7))
     for yy in (113,344,578):
@@ -621,11 +650,14 @@ def _glazed_rooms(s):
     for yy in (413,565):
         s.box(group,'painted',(-288,yy,109),(6,6,214))
         s.cyl(group,'rubber',(-290,yy,225),(-285,yy,225),4.5,10)
+        s.box(group,'steel',(-288,yy,219),(4,4,9))
     for zz in (5,85,215):
         s.box(group,'steel',(-288,489,zz),(6,156,6))
     s.box(group,'painted',(-288,489,45),(5,147,74))
     s.box(group,'glass',(-288,489,150),(1.2,147,122))
     s.box(group,'zinc',(-283,423,111),(4,4,26),bevel=.6)
+    for z in (100,122):
+        s.beam(group,'steel',(-288,414,z),(-283,423,z),3)
     s.collider(group,(-288,489,110),(7,156,214))
 
 
@@ -691,6 +723,7 @@ def build(s):
     _partitions(s)
     _glazed_rooms(s)
     _exhaust(s)
+    station_retrofit.build(s)
     s.marker('PersonnelThreshold', (-625, -480, 0))
     s.marker('ReceivingThreshold', (600, -600, 0))
     s.marker('ReceivingApron', (600, -900, -8))

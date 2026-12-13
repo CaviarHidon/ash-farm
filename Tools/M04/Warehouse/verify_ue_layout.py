@@ -157,6 +157,29 @@ def verify(report):
         raise RuntimeError(f"Unexpected Main actor counts: {counts}")
     report["farm"] = dict(counts, warehouse=station.get_class().get_name(),
                           buildable_ground=original_floor.get_name(), navigation="FarmNavBounds_M05")
+    # Regression for the M07 camera: the old post and scale crossed bed 0.
+    # Check real visual bounds, including modules which have no collision of their own.
+    report["clearance_cm"] = {}
+    for name in ("Canopy","Apron","Pallets","Shell"):
+        part, = station.get_components_by_tag(ue.StaticMeshComponent, name)
+        c,e,_ = ue.SystemLibrary.get_component_bounds(part)
+        gaps = []
+        for other in actors:
+            if isinstance(other,(ue.HandPump,ue.PlantBed)):
+                p,h = other.get_actor_bounds(False)
+                gaps.append(max(abs(c.x-p.x)-e.x-h.x,abs(c.y-p.y)-e.y-h.y))
+        report["clearance_cm"][name] = round(min(gaps),1)
+        if min(gaps)<2*RADIUS:
+            raise RuntimeError(f"Insufficient separation between {name} and the existing farm: {min(gaps):.1f} cm")
+    scenery = {a.get_actor_label():a for a in actors if a.get_actor_label().startswith("Greyline_")}
+    if "Greyline_Basin" not in scenery:
+        raise RuntimeError("Missing wasteland terrain")
+    for x,y in [(-1570,0),(2860,0),(0,-3030),(35,2990)]:
+        hit = pawn_line(world,ue.Vector(x,y,365),ue.Vector(x,y,-500),
+                        [a for name,a in scenery.items() if name!="Greyline_Basin"])
+        if not hit or hit["hit_actor"]!=scenery["Greyline_Basin"]:
+            raise RuntimeError(f"Missing ground outside former platform at ({x},{y})")
+    report["terrain"] = sorted(scenery)
     transform = station.get_actor_transform()
 
     def to_world(xyz):

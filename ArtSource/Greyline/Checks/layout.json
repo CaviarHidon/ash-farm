@@ -1,0 +1,186 @@
+{
+  "map": "/Game/0_/Maps/Main",
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "profile": "Pawn",
+  "capsule_radius_cm": 42.0,
+  "capsule_half_height_cm": 96.0,
+  "floor_gap_cm": 2.4,
+  "routes": {
+    "PersonnelApron -> PersonnelThreshold": {
+      "sweeps": 19,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "PersonnelThreshold -> Access": {
+      "sweeps": 12,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Access -> CrossAisleCenter": {
+      "sweeps": 51,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "CrossAisleCenter -> Sample": {
+      "sweeps": 49,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Sample -> SeedCabinet": {
+      "sweeps": 27,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "CrossAisleCenter -> SeedCabinet": {
+      "sweeps": 62,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "CrossAisleCenter -> StockRack": {
+      "sweeps": 22,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "CrossAisleCenter -> Repair": {
+      "sweeps": 53,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Repair -> Workbench": {
+      "sweeps": 48,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "ReceivingApron -> ReceivingThreshold": {
+      "sweeps": 18,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "ReceivingThreshold -> Weighing": {
+      "sweeps": 20,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Weighing -> Sorting": {
+      "sweeps": 54,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Sorting -> StockRack": {
+      "sweeps": 39,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    }
+  },
+  "errors": [],
+  "farm": {
+    "PlantBed": 6,
+    "HandPump": 1,
+    "M03HarvestReceiver": 1,
+    "PlayerStart": 1,
+    "warehouse": "BP_Warehouse_C",
+    "buildable_ground": "Floor_0",
+    "navigation": "FarmNavBounds_M05"
+  },
+  "clearance_cm": {
+    "Canopy": 282.4,
+    "Apron": 300.0,
+    "Pallets": 1375.5,
+    "Shell": 268.1
+  },
+  "terrain": [
+    "Greyline_Basin",
+    "Greyline_Basin_00",
+    "Greyline_Basin_01",
+    "Greyline_Basin_02",
+    "Greyline_Basin_10",
+    "Greyline_Basin_12",
+    "Greyline_Basin_20",
+    "Greyline_Basin_21",
+    "Greyline_Basin_22",
+    "Greyline_Outcrops",
+    "Greyline_Power",
+    "Greyline_Relics",
+    "Greyline_Road",
+    "Greyline_Scrub",
+    "Greyline_Snags",
+    "Greyline_Viaduct",
+    "Greyline_Windbreak"
+  ],
+  "controls": {
+    "wall": "M04_Greyline_Warehouse/BoxComponent_14",
+    "station_floor": "M04_Greyline_Warehouse/BoxComponent_0"
+  },
+  "scale_center": {
+    "author_xy": [
+      600,
+      -925.5
+    ],
+    "surfaces": {
+      "combined": {
+        "component": "M04_Greyline_Warehouse/BoxComponent_45",
+        "world_z_cm": 7.0
+      },
+      "station_only": {
+        "component": "M04_Greyline_Warehouse/BoxComponent_45",
+        "world_z_cm": 7.0
+      },
+      "original_floor_only": {
+        "component": "Floor/StaticMeshComponent0",
+        "world_z_cm": -0.49999999999992895
+      }
+    },
+    "above_original_cm": 7.499999999999929
+  },
+  "original_floor_approaches": {
+    "PersonnelApron": {
+      "sweeps": 38,
+      "floor_actors": [
+        "Floor",
+        "M04_Greyline_ServiceGround",
+        "M04_Greyline_Warehouse"
+      ],
+      "world_start": [
+        549.9999572753907,
+        -1910.05345838166,
+        -0.5
+      ],
+      "world_toe": [
+        566.9999999999997,
+        -2384.5,
+        0.0
+      ]
+    },
+    "ReceivingApron": {
+      "sweeps": 21,
+      "floor_actors": [
+        "Floor",
+        "M04_Greyline_Warehouse"
+      ],
+      "world_start": [
+        249.99984741210938,
+        -1235.916846844525,
+        -0.5
+      ],
+      "world_toe": [
+        320.0,
+        -1159.9999999999998,
+        0.0
+      ]
+    }
+  },
+  "passed": true
+}
