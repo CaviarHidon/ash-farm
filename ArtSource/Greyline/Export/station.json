@@ -11,7 +11,7 @@
       ],
       "materials": [
         "concrete_dark",
-        "floor",
+        "shop_floor",
         "concrete",
         "painted",
         "steel",
@@ -26,7 +26,11 @@
         "blue",
         "white",
         "yellow",
-        "ink"
+        "ink",
+        "old_paint",
+        "canvas",
+        "grease",
+        "hatch"
       ],
       "collision": [
         {
@@ -496,7 +500,14 @@
         "yellow",
         "rust",
         "warm",
-        "white"
+        "white",
+        "brass",
+        "oxblood",
+        "canvas",
+        "patina",
+        "old_paint",
+        "enamel",
+        "frost"
       ],
       "collision": []
     },
@@ -967,7 +978,16 @@
         "painted",
         "steel",
         "orange",
-        "zinc"
+        "zinc",
+        "rubber",
+        "patina",
+        "dark",
+        "ink",
+        "oxblood",
+        "brass",
+        "signal",
+        "rust",
+        "enamel"
       ],
       "collision": [
         {
@@ -1016,6 +1036,42 @@
             14,
             164,
             266
+          ]
+        },
+        {
+          "center": [
+            -866,
+            -22,
+            121
+          ],
+          "size": [
+            28,
+            158,
+            242
+          ]
+        },
+        {
+          "center": [
+            -872,
+            -119,
+            119
+          ],
+          "size": [
+            16,
+            17,
+            238
+          ]
+        },
+        {
+          "center": [
+            -872,
+            74,
+            119
+          ],
+          "size": [
+            16,
+            17,
+            238
           ]
         }
       ]
@@ -1092,7 +1148,17 @@
         "rubber",
         "zinc",
         "white",
-        "ink"
+        "ink",
+        "patina",
+        "enamel",
+        "dark",
+        "frost",
+        "leaf",
+        "paper",
+        "blue",
+        "orange",
+        "signal",
+        "brass"
       ],
       "collision": [
         {
@@ -1165,6 +1231,18 @@
             14,
             163,
             72
+          ]
+        },
+        {
+          "center": [
+            -834,
+            351,
+            113
+          ],
+          "size": [
+            82,
+            190,
+            226
           ]
         }
       ]
@@ -1262,6 +1340,12 @@
         "rubber",
         "yellow",
         "cyan",
+        "oxblood",
+        "paper",
+        "canvas",
+        "patina",
+        "enamel",
+        "brass",
         "white"
       ],
       "collision": [
@@ -1305,7 +1389,22 @@
         "steel",
         "wood",
         "white",
-        "orange"
+        "orange",
+        "patina",
+        "olive",
+        "canvas",
+        "paper",
+        "concrete_dark",
+        "blue",
+        "ink",
+        "oxblood",
+        "brass",
+        "yellow",
+        "zinc",
+        "warm",
+        "rubber",
+        "signal",
+        "enamel"
       ],
       "collision": [
         {
@@ -1318,6 +1417,18 @@
             81,
             128,
             82
+          ]
+        },
+        {
+          "center": [
+            -834,
+            -242,
+            150
+          ],
+          "size": [
+            84,
+            128,
+            136
           ]
         }
       ]
@@ -1338,6 +1449,19 @@
         "orange",
         "rubber",
         "leaf",
+        "patina",
+        "yellow",
+        "cyan",
+        "brass",
+        "enamel",
+        "blue",
+        "oxblood",
+        "olive",
+        "canvas",
+        "paper",
+        "wood",
+        "ink",
+        "grease",
         "white"
       ],
       "collision": [
@@ -1351,6 +1475,66 @@
             226,
             96,
             92
+          ]
+        },
+        {
+          "center": [
+            187.5,
+            -535,
+            48
+          ],
+          "size": [
+            138,
+            78,
+            96
+          ]
+        },
+        {
+          "center": [
+            187.5,
+            -551,
+            121
+          ],
+          "size": [
+            133,
+            43,
+            62
+          ]
+        },
+        {
+          "center": [
+            -205,
+            -552,
+            101
+          ],
+          "size": [
+            160,
+            44,
+            202
+          ]
+        },
+        {
+          "center": [
+            -85.5,
+            -446,
+            141
+          ],
+          "size": [
+            122,
+            58,
+            88
+          ]
+        },
+        {
+          "center": [
+            26,
+            -571,
+            146
+          ],
+          "size": [
+            155,
+            20,
+            108
           ]
         }
       ]
@@ -1372,7 +1556,17 @@
         "orange",
         "cyan",
         "yellow",
-        "rubber"
+        "rubber",
+        "steel",
+        "patina",
+        "oxblood",
+        "brass",
+        "enamel",
+        "canvas",
+        "olive",
+        "paper",
+        "old_paint",
+        "rust"
       ],
       "collision": [
         {
@@ -1385,6 +1579,90 @@
             67,
             55,
             186
+          ]
+        },
+        {
+          "center": [
+            330,
+            -223,
+            166
+          ],
+          "size": [
+            18,
+            21,
+            332
+          ]
+        },
+        {
+          "center": [
+            330,
+            -223,
+            3
+          ],
+          "size": [
+            32,
+            42,
+            6
+          ]
+        },
+        {
+          "center": [
+            858,
+            -223,
+            166
+          ],
+          "size": [
+            18,
+            21,
+            332
+          ]
+        },
+        {
+          "center": [
+            858,
+            -223,
+            3
+          ],
+          "size": [
+            32,
+            42,
+            6
+          ]
+        },
+        {
+          "center": [
+            778,
+            -223,
+            77
+          ],
+          "size": [
+            132,
+            134,
+            154
+          ]
+        },
+        {
+          "center": [
+            862,
+            -457,
+            143
+          ],
+          "size": [
+            36,
+            64,
+            72
+          ]
+        },
+        {
+          "center": [
+            866,
+            -314,
+            119
+          ],
+          "size": [
+            28,
+            64,
+            118
           ]
         }
       ]
@@ -1693,7 +1971,11 @@
         "canvas",
         "orange",
         "leaf",
-        "carrot"
+        "carrot",
+        "patina",
+        "enamel",
+        "brass",
+        "frost"
       ],
       "collision": [
         {
@@ -1706,6 +1988,18 @@
             193,
             83,
             89
+          ]
+        },
+        {
+          "center": [
+            -836,
+            204,
+            46
+          ],
+          "size": [
+            78,
+            97,
+            92
           ]
         }
       ]
@@ -1725,7 +2019,23 @@
         "wood",
         "orange",
         "zinc",
-        "white"
+        "rubber",
+        "patina",
+        "ink",
+        "enamel",
+        "signal",
+        "grease",
+        "frost",
+        "oxblood",
+        "brass",
+        "paper",
+        "yellow",
+        "olive",
+        "canvas",
+        "white",
+        "blue",
+        "hatch",
+        "old_paint"
       ],
       "collision": [
         {
@@ -1738,6 +2048,90 @@
             515,
             104,
             220
+          ]
+        },
+        {
+          "center": [
+            -209,
+            167,
+            109
+          ],
+          "size": [
+            134,
+            108,
+            218
+          ]
+        },
+        {
+          "center": [
+            209,
+            167,
+            109
+          ],
+          "size": [
+            134,
+            108,
+            218
+          ]
+        },
+        {
+          "center": [
+            -274,
+            120,
+            137
+          ],
+          "size": [
+            13,
+            16,
+            274
+          ]
+        },
+        {
+          "center": [
+            -274,
+            560,
+            137
+          ],
+          "size": [
+            13,
+            16,
+            274
+          ]
+        },
+        {
+          "center": [
+            274,
+            120,
+            137
+          ],
+          "size": [
+            13,
+            16,
+            274
+          ]
+        },
+        {
+          "center": [
+            274,
+            560,
+            137
+          ],
+          "size": [
+            13,
+            16,
+            274
+          ]
+        },
+        {
+          "center": [
+            0,
+            346,
+            278
+          ],
+          "size": [
+            560,
+            460,
+            19
           ]
         }
       ]
@@ -1939,7 +2333,16 @@
         "warm",
         "rubber",
         "orange",
-        "glass"
+        "glass",
+        "patina",
+        "brass",
+        "oxblood",
+        "enamel",
+        "ink",
+        "yellow",
+        "canvas",
+        "paper",
+        "white"
       ],
       "collision": [
         {
@@ -1964,6 +2367,42 @@
             218,
             22,
             123
+          ]
+        },
+        {
+          "center": [
+            380,
+            509,
+            123
+          ],
+          "size": [
+            112,
+            119,
+            246
+          ]
+        },
+        {
+          "center": [
+            475,
+            561,
+            145
+          ],
+          "size": [
+            18,
+            17,
+            290
+          ]
+        },
+        {
+          "center": [
+            655,
+            561,
+            145
+          ],
+          "size": [
+            18,
+            17,
+            290
           ]
         }
       ]
@@ -2032,7 +2471,13 @@
         "white",
         "steel",
         "orange",
-        "ink"
+        "ink",
+        "patina",
+        "enamel",
+        "brass",
+        "oxblood",
+        "signal",
+        "rubber"
       ],
       "collision": [
         {
@@ -2045,6 +2490,18 @@
             181,
             97,
             134
+          ]
+        },
+        {
+          "center": [
+            534,
+            288,
+            177
+          ],
+          "size": [
+            151,
+            31,
+            95
           ]
         }
       ]
@@ -2260,6 +2717,36 @@
       -599,
       466,
       233
+    ],
+    "RadioDesk": [
+      -696,
+      -226,
+      106
+    ],
+    "WashStation": [
+      191,
+      -412,
+      110
+    ],
+    "Observation": [
+      -704,
+      294,
+      125
+    ],
+    "Quarantine": [
+      664,
+      -225,
+      108
+    ],
+    "Manifold": [
+      387,
+      388,
+      126
+    ],
+    "Drying": [
+      -115,
+      54,
+      122
     ]
   },
   "materials": {
@@ -2504,6 +2991,446 @@
       "metallic": 0.0,
       "emission": 0.0,
       "texture": null
+    },
+    "shop_floor": {
+      "color": [
+        0.592156862745098,
+        0.6,
+        0.5882352941176471
+      ],
+      "roughness": 0.76,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "concrete_floor"
+    },
+    "hatch": {
+      "color": [
+        0.5019607843137255,
+        0.5254901960784314,
+        0.4980392156862745
+      ],
+      "roughness": 0.54,
+      "metallic": 0.6,
+      "emission": 0.0,
+      "texture": "metal_plate_02"
+    },
+    "olive": {
+      "color": [
+        0.5333333333333333,
+        0.5450980392156862,
+        0.3803921568627451
+      ],
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": "rough_linen"
+    },
+    "enamel": {
+      "color": [
+        0.8588235294117647,
+        0.8705882352941177,
+        0.8156862745098039
+      ],
+      "roughness": 0.32,
+      "metallic": 0.16,
+      "emission": 0.0,
+      "texture": null
+    },
+    "paper": {
+      "color": [
+        0.9019607843137255,
+        0.8509803921568627,
+        0.7254901960784313
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    },
+    "brass": {
+      "color": [
+        0.7411764705882353,
+        0.5411764705882353,
+        0.2784313725490196
+      ],
+      "roughness": 0.33,
+      "metallic": 0.69,
+      "emission": 0.0,
+      "texture": null
+    },
+    "oxblood": {
+      "color": [
+        0.7411764705882353,
+        0.3333333333333333,
+        0.26666666666666666
+      ],
+      "roughness": 0.51,
+      "metallic": 0.23,
+      "emission": 0.0,
+      "texture": "rusty_metal_sheet"
+    },
+    "patina": {
+      "color": [
+        0.3254901960784314,
+        0.7098039215686275,
+        0.6980392156862745
+      ],
+      "roughness": 0.46,
+      "metallic": 0.34,
+      "emission": 0.0,
+      "texture": "rusty_metal_sheet"
+    },
+    "signal": {
+      "color": [
+        1.0,
+        0.42745098039215684,
+        0.09019607843137255
+      ],
+      "roughness": 0.27,
+      "metallic": 0.05,
+      "emission": 3.5,
+      "texture": null
+    },
+    "frost": {
+      "color": [
+        0.7725490196078432,
+        0.9529411764705882,
+        0.984313725490196
+      ],
+      "roughness": 0.33,
+      "metallic": 0.03,
+      "emission": 2.7,
+      "texture": null
+    },
+    "old_paint": {
+      "color": [
+        0.8901960784313725,
+        0.6823529411764706,
+        0.33725490196078434
+      ],
+      "roughness": 0.63,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    },
+    "grease": {
+      "color": [
+        0.2823529411764706,
+        0.2627450980392157,
+        0.23137254901960785
+      ],
+      "roughness": 0.52,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
     }
-  }
+  },
+  "lights": [
+    {
+      "name": "DayBook",
+      "loc": [
+        -644,
+        -220,
+        292
+      ],
+      "aim": [
+        -644,
+        -178,
+        53
+      ],
+      "lumens": 32,
+      "kelvin": 3890,
+      "radius": 379,
+      "width": 104,
+      "height": 16
+    },
+    {
+      "name": "Radio",
+      "loc": [
+        -796,
+        -239,
+        212
+      ],
+      "aim": [
+        -841,
+        -239,
+        127
+      ],
+      "lumens": 12,
+      "kelvin": 3010,
+      "radius": 165,
+      "width": 76,
+      "height": 8
+    },
+    {
+      "name": "Packing",
+      "loc": [
+        0,
+        -341,
+        305
+      ],
+      "aim": [
+        0,
+        -463,
+        88
+      ],
+      "lumens": 75,
+      "kelvin": 3570,
+      "radius": 431,
+      "width": 144,
+      "height": 23
+    },
+    {
+      "name": "Wash",
+      "loc": [
+        185,
+        -512,
+        191
+      ],
+      "aim": [
+        185,
+        -552,
+        99
+      ],
+      "lumens": 14,
+      "kelvin": 9100,
+      "radius": 150,
+      "width": 58,
+      "height": 9
+    },
+    {
+      "name": "Hoist",
+      "loc": [
+        686,
+        -309,
+        355
+      ],
+      "aim": [
+        686,
+        -222,
+        121
+      ],
+      "lumens": 106,
+      "kelvin": 3890,
+      "radius": 433,
+      "width": 130,
+      "height": 24
+    },
+    {
+      "name": "West",
+      "loc": [
+        -451,
+        -16,
+        296
+      ],
+      "aim": [
+        -451,
+        62,
+        95
+      ],
+      "lumens": 59,
+      "kelvin": 10200,
+      "radius": 405,
+      "width": 125,
+      "height": 18
+    },
+    {
+      "name": "Dryer",
+      "loc": [
+        0,
+        -20,
+        313
+      ],
+      "aim": [
+        0,
+        139,
+        114
+      ],
+      "lumens": 87,
+      "kelvin": 3460,
+      "radius": 473,
+      "width": 154,
+      "height": 20
+    },
+    {
+      "name": "East",
+      "loc": [
+        465,
+        -21,
+        308
+      ],
+      "aim": [
+        465,
+        28,
+        79
+      ],
+      "lumens": 55,
+      "kelvin": 9550,
+      "radius": 417,
+      "width": 116,
+      "height": 18
+    },
+    {
+      "name": "Hatch",
+      "loc": [
+        -849,
+        -22,
+        238
+      ],
+      "aim": [
+        -879,
+        -22,
+        119
+      ],
+      "lumens": 12,
+      "kelvin": 2100,
+      "radius": 251,
+      "width": 66,
+      "height": 7
+    },
+    {
+      "name": "Stores",
+      "loc": [
+        0,
+        344,
+        247
+      ],
+      "aim": [
+        0,
+        502,
+        83
+      ],
+      "lumens": 69,
+      "kelvin": 6370,
+      "radius": 340,
+      "width": 278,
+      "height": 16
+    },
+    {
+      "name": "Vault",
+      "loc": [
+        -499,
+        273,
+        268
+      ],
+      "aim": [
+        -499,
+        252,
+        110
+      ],
+      "lumens": 34,
+      "kelvin": 7860,
+      "radius": 284,
+      "width": 94,
+      "height": 16
+    },
+    {
+      "name": "TrayHigh",
+      "loc": [
+        -827,
+        351,
+        193
+      ],
+      "aim": [
+        -847,
+        351,
+        149
+      ],
+      "lumens": 6,
+      "kelvin": 6280,
+      "radius": 93,
+      "width": 90,
+      "height": 10
+    },
+    {
+      "name": "TrayLow",
+      "loc": [
+        -827,
+        351,
+        123
+      ],
+      "aim": [
+        -847,
+        351,
+        88
+      ],
+      "lumens": 5,
+      "kelvin": 6280,
+      "radius": 89,
+      "width": 90,
+      "height": 10
+    },
+    {
+      "name": "Microscope",
+      "loc": [
+        -837,
+        219,
+        143
+      ],
+      "aim": [
+        -836,
+        204,
+        98
+      ],
+      "lumens": 4,
+      "kelvin": 5560,
+      "radius": 88,
+      "width": 15,
+      "height": 7
+    },
+    {
+      "name": "Plant",
+      "loc": [
+        615,
+        160,
+        319
+      ],
+      "aim": [
+        615,
+        268,
+        84
+      ],
+      "lumens": 63,
+      "kelvin": 8800,
+      "radius": 409,
+      "width": 112,
+      "height": 21
+    },
+    {
+      "name": "Tools",
+      "loc": [
+        555,
+        514,
+        199
+      ],
+      "aim": [
+        555,
+        544,
+        108
+      ],
+      "lumens": 23,
+      "kelvin": 3110,
+      "radius": 229,
+      "width": 135,
+      "height": 9
+    },
+    {
+      "name": "Service",
+      "loc": [
+        393,
+        364,
+        292
+      ],
+      "aim": [
+        393,
+        496,
+        132
+      ],
+      "lumens": 36,
+      "kelvin": 7370,
+      "radius": 312,
+      "width": 84,
+      "height": 13
+    }
+  ]
 }

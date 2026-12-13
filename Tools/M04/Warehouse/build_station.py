@@ -12,6 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
 import exterior
 import interior
+from concourse import LIGHTS
 from station_geometry import Station
 
 ART = HERE.parents[2] / "ArtSource" / "Greyline"
@@ -38,6 +39,14 @@ PALETTE = {
     "white":finish("d0d2c5",.54,.09), "blue":finish("477f95",.43,.3),
     "wood":finish("cfa777",.79,texture="weathered_brown_planks"), "canvas":finish("b5ac85",.88),
     "carrot":finish("cf672b",.71), "leaf":finish("788965",.72),
+    "shop_floor":finish("979996",.76,texture="concrete_floor"),
+    "hatch":finish("80867f",.54,.6,texture="metal_plate_02"),
+    "olive":finish("888b61",.92,texture="rough_linen"),
+    "enamel":finish("dbded0",.32,.16), "paper":finish("e6d9b9",.91),
+    "brass":finish("bd8a47",.33,.69), "oxblood":finish("bd5544",.51,.23,texture="rusty_metal_sheet"),
+    "patina":finish("53b5b2",.46,.34,texture="rusty_metal_sheet"), "signal":finish("ff6d17",.27,.05,3.5),
+    "frost":finish("c5f3fb",.33,.03,2.7),
+    "old_paint":finish("e3ae56",.63), "grease":finish("48433b",.52),
 }
 
 
@@ -73,7 +82,8 @@ def build_material(name, spec):
             return node.outputs["Color"]
         mix = nodes.new("ShaderNodeMixRGB")
         mix.blend_type = "MULTIPLY"
-        mix.inputs[0].default_value = .48 if name == "concrete" else .71
+        mix.inputs[0].default_value = {"concrete":.48,"olive":.94,"shop_floor":.49,
+                                       "oxblood":.98,"patina":.97}.get(name,.71)
         links.new(sample("color"),mix.inputs[1])
         mix.inputs[2].default_value = col
         links.new(mix.outputs[0],bsdf.inputs["Base Color"])
@@ -126,7 +136,9 @@ def bake_labels(station):
             coords = {"front":(x,-z,y),"back":(-x,z,y),"left":(-z,-x,y),
                       "right":(z,x,y),"top":(x,y,z),"floor":(x,y,z)}[face]
             verts.append(tuple(a+b for a,b in zip(centre,coords)))
-        station.prism(group,mat,verts,[list(p.vertices) for p in geo.polygons])
+        # The font tessellator emits collinear triangles on some straight strokes.
+        # Discard those before FBX calculates tangent bases for the lettering.
+        station.prism(group,mat,verts,[list(p.vertices) for p in geo.polygons if p.area > 2e-7])
         evaluated.to_mesh_clear()
         bpy.data.objects.remove(obj,do_unlink=True)
         bpy.data.curves.remove(curve)
@@ -145,8 +157,14 @@ def make_part(name, geo, pivot, coll, materials, tiles=None):
         # The continuous height field needs shared XY UVs even on steep ridges.
         axis = 2 if name.startswith("Basin") else max(range(3),key=lambda i:abs(poly.normal[i]))
         first,second = ((1,2),(0,2),(0,1))[axis]
-        tile = (tiles or {}).get(geo.slots[poly.material_index],
-                                 50 if geo.slots[poly.material_index] == "tread" else 200)
+        key = geo.slots[poly.material_index]
+        tile = (tiles or {}).get(key, {"tread":50,"olive":56,"shop_floor":395,"hatch":108}.get(key,200))
+        # Painted lettering has no texture. Give narrow strokes enough UV space
+        # to survive half-float quantisation on long building walls.
+        if key == "ink" and len(poly.loop_indices) == 3:
+            for loop, coord in zip(poly.loop_indices, ((0,0),(1,0),(0,1))):
+                uv.data[loop].uv = coord
+            continue
         for loop in poly.loop_indices:
             v = geo.vertices[mesh.loops[loop].vertex_index]
             uv.data[loop].uv = (v[first]/tile,v[second]/tile)
@@ -224,7 +242,22 @@ def main():
         marker.empty_display_type="ARROWS"
         marker.empty_display_size=.20
         anchors.objects.link(marker)
-    doc=dict(units="cm",groups=groups,markers=station.markers,materials=PALETTE)
+    lighting = collection("05 | Interior practicals")
+    lights = []
+    for name,loc,aim,lumens,kelvin,radius,width,height,_ in LIGHTS:
+        light = bpy.data.lights.new(name, "AREA")
+        light.shape = 'RECTANGLE'
+        light.size, light.size_y = width/100, height/100
+        light.energy = lumens*1.6
+        light.color = (1,.63,.36) if kelvin < 4500 else (.66,.85,1)
+        light.use_custom_distance, light.cutoff_distance = True, radius/100
+        obj = bpy.data.objects.new(name,light)
+        lighting.objects.link(obj)
+        obj.location = Vector(loc)/100
+        obj.rotation_euler = (Vector(aim)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+        lights.append(dict(name=name, loc=loc, aim=aim, lumens=lumens, kelvin=kelvin,
+                           radius=radius, width=width, height=height))
+    doc=dict(units="cm",groups=groups,markers=station.markers,materials=PALETTE,lights=lights)
     (EXPORT/"station.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding="utf-8")
     for view in bpy.context.screen.areas:
         if view.type=="VIEW_3D":

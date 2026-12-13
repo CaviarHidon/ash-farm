@@ -25,7 +25,7 @@
       ]
     },
     "CrossAisleCenter -> Sample": {
-      "sweeps": 49,
+      "sweeps": 52,
       "floor_actors": [
         "M04_Greyline_Warehouse"
       ]
@@ -83,6 +83,78 @@
       "floor_actors": [
         "M04_Greyline_Warehouse"
       ]
+    },
+    "Access -> RadioDesk": {
+      "sweeps": 25,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "RadioDesk -> CrossAisleCenter": {
+      "sweeps": 47,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Sorting -> WashStation": {
+      "sweeps": 18,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "WashStation -> Weighing": {
+      "sweeps": 42,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Sample -> Observation": {
+      "sweeps": 19,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Observation -> SeedCabinet": {
+      "sweeps": 10,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Weighing -> Quarantine": {
+      "sweeps": 21,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Quarantine -> Repair": {
+      "sweeps": 29,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Repair -> Manifold": {
+      "sweeps": 39,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Manifold -> StockRack": {
+      "sweeps": 25,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "CrossAisleCenter -> Drying": {
+      "sweeps": 11,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
+    },
+    "Drying -> StockRack": {
+      "sweeps": 26,
+      "floor_actors": [
+        "M04_Greyline_Warehouse"
+      ]
     }
   },
   "errors": [],
@@ -120,6 +192,25 @@
     "Greyline_Viaduct",
     "Greyline_Windbreak"
   ],
+  "interior_lights": {
+    "DayBook": 32.0,
+    "Radio": 12.0,
+    "Packing": 75.0,
+    "Wash": 14.0,
+    "Hoist": 106.0,
+    "West": 59.0,
+    "Dryer": 87.0,
+    "East": 55.0,
+    "Hatch": 12.0,
+    "Stores": 69.0,
+    "Vault": 34.0,
+    "TrayHigh": 6.0,
+    "TrayLow": 5.0,
+    "Microscope": 4.0,
+    "Plant": 63.0,
+    "Tools": 23.0,
+    "Service": 36.0
+  },
   "controls": {
     "wall": "M04_Greyline_Warehouse/BoxComponent_14",
     "station_floor": "M04_Greyline_Warehouse/BoxComponent_0"

@@ -1,5 +1,6 @@
-"""Open the Greyline entrance in Main and leave the editor in Simulate."""
+"""Preview the entrance or the interior in Main and leave the editor in Simulate."""
 
+import os
 import time
 import traceback
 
@@ -14,8 +15,12 @@ SIMULATION_TIMEOUT = 60.0
 def frame_entrance(editor, station):
     # Coordinates are relative to the station pivot, in Unreal centimetres.
     transform = station.get_actor_transform()
-    eye = transform.transform_location(ue.Vector(-855, 2425, 178))
-    target = transform.transform_location(ue.Vector(-12, 370, 201))
+    if os.environ.get("ASHFARM_INTERIOR_VIEW") == "1":
+        eye = transform.transform_location(ue.Vector(275, 173, 149))
+        target = transform.transform_location(ue.Vector(-109, -248, 162))
+    else:
+        eye = transform.transform_location(ue.Vector(-855, 2425, 178))
+        target = transform.transform_location(ue.Vector(-12, 370, 201))
     editor.set_level_viewport_camera_info(eye, ue.MathLibrary.find_look_at_rotation(eye, target))
 
 

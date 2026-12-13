@@ -174,6 +174,18 @@ def check_layout(routes_path=None):
         ("ReceivingThreshold", "Weighing", True),
         ("Weighing", "Sorting", True),
         ("Sorting", "StockRack", True),
+        ("Access", "RadioDesk", True),
+        ("RadioDesk", "CrossAisleCenter", True),
+        ("Sorting", "WashStation", True),
+        ("WashStation", "Weighing", True),
+        ("Sample", "Observation", True),
+        ("Observation", "SeedCabinet", True),
+        ("Weighing", "Quarantine", True),
+        ("Quarantine", "Repair", True),
+        ("Repair", "Manifold", True),
+        ("Manifold", "StockRack", True),
+        ("CrossAisleCenter", "Drying", True),
+        ("Drying", "StockRack", True),
     ]
     # Terminal and access zone can diverge when the desk moves or its query point is retuned.
     if points["Terminal"] != points["Access"]:

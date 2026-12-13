@@ -70,11 +70,11 @@ def texture_assets(materials, reuse=False):
                 continue
             TOOLS.import_asset_tasks([import_task(source, folder, name)])
             tex = load(folder + "/" + name)
-            tex.set_editor_property("srgb", kind == "color")
             compression = {"color": ue.TextureCompressionSettings.TC_DEFAULT,
                            "normaldx": ue.TextureCompressionSettings.TC_NORMALMAP,
                            "orm": ue.TextureCompressionSettings.TC_MASKS}
             tex.set_editor_property("compression_settings", compression[kind])
+            tex.set_editor_property("srgb", kind == "color")
             save(tex)
             textures[slug, kind] = tex
     return textures
@@ -115,6 +115,9 @@ def make_material(key, spec, textures):
 
     def sampled(kind, sampler, y):
         e = node(ue.MaterialExpressionTextureSample, -860, y)
+        # UE can detect desaturated fabric as linear on import.
+        if kind == "color" and not textures[slug, kind].get_editor_property("srgb"):
+            sampler = ue.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR
         e.set_editor_property("texture", textures[slug, kind])
         e.set_editor_property("sampler_type", sampler)
         return e
@@ -164,7 +167,8 @@ def make_material(key, spec, textures):
         save(mat)
         return mat
     if slug:
-        strength = .48 if key == "concrete" else .71
+        strength = {"concrete":.48,"olive":.94,"shop_floor":.49,
+                    "oxblood":.98,"patina":.97}.get(key,.71)
         tint = [1 - strength + strength * v for v in tint]
     color.set_editor_property("constant", ue.LinearColor(*tint, 1))
     base = color
@@ -301,6 +305,44 @@ def farm_snapshot(actors):
     return result
 
 
+def install_indoor_lighting(editor, station, lights):
+    """Only maintain the practicals owned by this station, including during a re-import."""
+    prefix = "GL_Interior_"
+    pose = station.get_actor_transform()
+    keep = ue.AttachmentRule.KEEP_WORLD
+    owned = {a.get_actor_label(): a for a in main_actors()
+             if isinstance(a, ue.RectLight) and a.get_attach_parent_actor() == station
+             and a.get_actor_label().startswith(prefix)}
+    for light in lights:
+        label = prefix + light["name"]
+        loc = pose.transform_location(ue_position(light["loc"]))
+        target = pose.transform_location(ue_position(light["aim"]))
+        rot = ue.MathLibrary.find_look_at_rotation(loc, target)
+        actor = owned.pop(label, None)
+        if actor is None:
+            actor = editor.spawn_actor_from_class(ue.RectLight, loc, rot)
+            actor.set_actor_label(label)
+            actor.set_folder_path("Greyline/Interior")
+        comp = actor.get_component_by_class(ue.RectLightComponent)
+        comp.set_mobility(ue.ComponentMobility.MOVABLE)
+        actor.set_actor_location_and_rotation(loc, rot, False, True)
+        if actor.get_attach_parent_actor() != station:
+            actor.attach_to_actor(station, "", keep, keep, keep, False)
+        comp.set_editor_property("intensity_units", ue.LightUnits.LUMENS)
+        comp.set_editor_property("source_width", float(light["width"]))
+        comp.set_editor_property("source_height", float(light["height"]))
+        comp.set_editor_property("use_temperature", True)
+        comp.set_editor_property("temperature", float(light["kelvin"]))
+        comp.set_editor_property("attenuation_radius", float(light["radius"]))
+        comp.set_editor_property("cast_shadows", True)
+        comp.set_editor_property("volumetric_scattering_intensity", .58)
+        comp.set_editor_property("intensity", float(light["lumens"]))
+        comp.set_editor_property("max_draw_distance", 3600.0)
+        comp.set_editor_property("max_distance_fade_range", 650.0)
+    for obsolete in owned.values():
+        editor.destroy_actor(obsolete)
+
+
 def install_on_main(bp):
     world = ue.EditorLoadingAndSavingUtils.load_map(MAIN)
     if not world:
@@ -349,8 +391,10 @@ def install_on_main(bp):
         ground.static_mesh_component.set_material(i, floor.static_mesh_component.get_material(i))
     if others and not editor.destroy_actor(others[0]):
         raise RuntimeError("Could not replace the M05 stand-in")
-    if (ART / "Basin" / "basin.json").is_file():
+    if os.environ.get("ASHFARM_INTERIOR_ONLY") != "1" and (ART / "Basin" / "basin.json").is_file():
         install_basin(editor, floor, ground)
+    lights = json.loads((ART / "Export" / "station.json").read_text(encoding="utf-8-sig")).get("lights", [])
+    install_indoor_lighting(editor, station, lights)
     if farm_snapshot(main_actors()) != previous_farm:
         raise RuntimeError("Farm references changed while replacing the warehouse. Main was not saved.")
     if not ue.EditorLoadingAndSavingUtils.save_map(world, MAIN):
@@ -365,6 +409,11 @@ def install_on_main(bp):
             stations[0].get_class() != bp.generated_class() or
             not stations[0].get_components_by_tag(ue.StaticMeshComponent, "Shell")):
         raise RuntimeError("Saved Main did not restore the assembled station")
+    fixtures = [a for a in persisted if isinstance(a, ue.RectLight)
+                and a.get_actor_label().startswith("GL_Interior_") and a.get_attach_parent_actor() == stations[0]]
+    if len(fixtures) != len(lights):
+        raise RuntimeError("Main did not preserve the warehouse light attachments")
+    ue.log("ASHFARM_GREYLINE_INTERIOR lights=%d" % len(fixtures))
 
 
 def basin_spec():
@@ -442,14 +491,16 @@ def run():
         install_on_main(create_blueprint(spec, meshes))
         ue.log("ASHFARM_GREYLINE_LAYOUT_READY meshes=%d" % len(meshes))
         return
-    basin = basin_spec() if (ART / "Basin" / "basin.json").is_file() else {}
+    basin = basin_spec() if (os.environ.get("ASHFARM_INTERIOR_ONLY") != "1" and
+                             (ART / "Basin" / "basin.json").is_file()) else {}
     palette = {**spec["materials"], **basin.get("materials",{})}
     parts = set(os.environ.get("ASHFARM_STATION_PARTS","").split())
     textures = texture_assets(palette, reuse=bool(parts))
     materials = {}
+    refresh = set(os.environ.get("ASHFARM_REFRESH_MATERIALS", "").split())
     for key,mat in palette.items():
         path = PACKAGE + "/Materials/M_" + key
-        if parts and key not in ("painted","wood","cyan","alluvium") and LIB.does_asset_exist(path):
+        if parts and key not in refresh and LIB.does_asset_exist(path):
             materials[key] = load(path)
         else:
             materials[key] = make_material(key,mat,textures)

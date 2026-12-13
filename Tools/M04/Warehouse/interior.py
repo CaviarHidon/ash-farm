@@ -2,6 +2,11 @@
 
 import math
 
+import concourse
+import dispatch_art
+import dock_art
+import vault_art
+
 
 def _frame_table(s, group, x, y, width, depth, height, top="zinc"):
     """Tubular bench with inset legs, footplates and a clear knee space."""
@@ -716,3 +721,7 @@ def build(s):
     _filtration(s)
     _task_light(s, "RegistrationLight", "WarmLight", -484, -307, 237, -281, 92, "warm")
     _task_light(s, "SeedRoomLight", "CoolLight", -599, 466, 237, 515, 187, "cyan")
+    dispatch_art.build(s)
+    vault_art.build(s)
+    dock_art.build(s)
+    concourse.build(s)

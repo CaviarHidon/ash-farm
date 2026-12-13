@@ -705,7 +705,7 @@ def _exhaust(s):
 def build(s):
     s.pivot('Shell', (0, 0, 0))
     _block(s, 'Shell', 'concrete_dark', -900, 900, -600, 600, -24, -4, 1)
-    _block(s, 'Shell', 'floor', -900, 900, -600, 600, -4, 0, 0)
+    _block(s, 'Shell', 'shop_floor', -900, 900, -600, 600, -4, 0, 0)
     s.collider('Shell', (0, 0, -12), (1800, 1200, 24))
     for x0, x1 in ((-900, -715), (-535, 420), (780, 900)):
         _front_wall(s, x0, x1)

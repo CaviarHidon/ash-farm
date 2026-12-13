@@ -186,6 +186,25 @@ def verify(report):
         x, y, z = xyz
         return transform.transform_location(ue.Vector(x, -y, z))
 
+    # Validate the saved level, not just the transient actors in the import session.
+    manifest = Path(__file__).resolve().parents[3] / "ArtSource/Greyline/Export/station.json"
+    lights = json.loads(manifest.read_text(encoding="utf-8-sig"))["lights"]
+    fixtures = [a for a in actors if isinstance(a, ue.RectLight)
+                and a.get_actor_label().startswith("GL_Interior_")]
+    if len(fixtures) != len(lights):
+        raise RuntimeError("Unexpected number of warehouse lights")
+    report["interior_lights"] = {}
+    for spec in lights:
+        name = spec["name"]
+        lamp, = [a for a in fixtures if a.get_actor_label() == "GL_Interior_" + name]
+        comp = lamp.get_component_by_class(ue.RectLightComponent)
+        if (lamp.get_attach_parent_actor() != station or
+                (lamp.get_actor_location() - to_world(spec["loc"])).length() > .1 or
+                abs(comp.get_editor_property("intensity") - spec["lumens"]) > .1 or
+                not comp.get_editor_property("cast_shadows")):
+            raise RuntimeError("Invalid fixture or attachment for " + name)
+        report["interior_lights"][name] = comp.get_editor_property("intensity")
+
     # Positive controls: a clear path is meaningless when the commandlet hasn't initialized
     # physics or the warehouse blockers were not rebuilt after loading the saved map.
     wall = pawn_line(world, to_world((825, -45, 109)), to_world((945, -45, 109)))
