@@ -346,6 +346,8 @@ void UFarmTerminal::Refresh()
         Row(Bar,Button(TEXT("操作指南"),"Help"));
         Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,22),Plate(Bar,Ink,6));
     }
+    if (!Modal() && Dispatch && Dispatch->Queue.Num() && !PC->Exploring())
+        Put(HAlign_Left,VAlign_Top,FMargin(24,142,0,0),Plate(Label(FString::Printf(TEXT("农业组    /    %d 张工单"),Dispatch->Queue.Num()),14,Amber),Ink,10));
     if (!Modal() && !Message.IsEmpty()) Put(HAlign_Left,VAlign_Bottom,FMargin(24,0,0,94),Plate(Label(Message,15,Amber)));
     if (Page.IsNone()) return;
     if (Modal())
@@ -402,7 +404,9 @@ void UFarmTerminal::Refresh()
                 if (Phase=="Work" || Phase=="Fill") Meter(TEXT("进度"),100*Work->Elapsed/Work->Duration,100,Leaf);
             }
         }
-        if (Bed)
+        if (Bed && Dispatch->Queue.ContainsByPredicate([Bed](const auto& O){return O.Bed.Get()==Bed;}))
+            Add(Label(FString::Printf(TEXT("%02d 号床已有工单    /    完成或取消后可派工"),Bed->BedID),14,Mist));
+        else if (Bed)
         {
             Add(Label(FString::Printf(TEXT("向 %02d 号床派工"),Bed->BedID),15,Amber));
             auto Options=SNew(SHorizontalBox);
@@ -479,7 +483,7 @@ void UFarmTerminal::Refresh()
             Add(Button(TEXT("安排工人"),"Crew",true));
         }
     }
-    if (Modal() && !Message.IsEmpty()) Add(Label(Message,14,Amber));
+    if (Modal() && Page!="Summary" && !Message.IsEmpty()) Add(Label(Message,14,Amber));
     auto Panel=SNew(SVerticalBox);
     if (Page=="Summary") Panel->AddSlot().AutoHeight()[Label(Caption,20,Amber)];
     else Panel->AddSlot().AutoHeight()[Pair(Label(Caption,20,Amber),Button(TEXT("关闭"),"Close"))];

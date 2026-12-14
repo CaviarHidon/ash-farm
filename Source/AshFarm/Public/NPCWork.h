@@ -112,5 +112,7 @@ public:
     bool bClosing=false;
 private:
     FTimerHandle DispatchTimer;
+    bool bStartedNav=false;
+    bool bRetriedNav=false;
     int32 NextId=1;
 };

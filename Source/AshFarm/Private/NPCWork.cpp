@@ -53,8 +53,8 @@ void AFieldWorker::Prepare(int32 Index)
 {
     Number=Index;
     Work->Home=GetActorLocation()-FVector(0,0,84);
-    const TCHAR* Asset=Index==1?TEXT("/Game/PolygonFarm/Meshes/Characters/SK_Chr_Farmer_Male_01.SK_Chr_Farmer_Male_01"):
-        TEXT("/Game/PolygonFarm/Meshes/Characters/SK_Chr_Farmer_Female_01.SK_Chr_Farmer_Female_01");
+    const TCHAR* Asset=Index==1?TEXT("/Game/0_/Workers/SK_Field_Male.SK_Field_Male"):
+        TEXT("/Game/0_/Workers/SK_Field_Female.SK_Field_Female");
     auto* MeshAsset=LoadObject<USkeletalMesh>(nullptr,Asset);
     if (!MeshAsset) return;
     Body->SetSkinnedAssetAndUpdate(MeshAsset);
@@ -222,10 +222,18 @@ void UFieldWork::Step(float Delta)
             D->Finish(Job,TEXT("水源不可用"));
             return;
         }
+        // Pump transfer publishes synchronously. Lock this order against reentrant cancellation.
+        const int32 TransferId=Job;
+        const float Wanted=FMath::Min(25.f,Bed->GetRemainingMoistureCapacity());
+        const FVector Destination=Order->Site;
+        Order->bSettling=true;
         if (Pump->GetCurrentWater()<=0) Pump->PressPump();
-        Carried+=Pump->TakeWater(FMath::Min(25.f,Bed->GetRemainingMoistureCapacity()));
+        if (Pump.IsValid()) Carried+=Pump->TakeWater(Wanted);
+        Order=D->Find(TransferId);
+        if (!Order) return;
+        Order->bSettling=false;
         if (Carried<=0) { D->Finish(Job,TEXT("取水失败")); return; }
-        if (!Move(Order->Site,FVector(220,394,0),"ToSite")) D->Finish(Job,TEXT("无法到达农田"));
+        if (!Move(Destination,FVector(220,394,0),"ToSite")) D->Finish(Job,TEXT("无法到达农田"));
         D->Signal();
         return;
     }
@@ -280,9 +288,9 @@ void UFarmDispatch::StartCrew()
 {
     auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
     if (!Nav || !GetWorld()->GetAuthGameMode<AFarmGameMode>()) return;
-    if (Last.IsEmpty())
+    if (!bStartedNav)
     {
-        Last=TEXT("正在检查可达工位");
+        bStartedNav=true;
         UE_LOG(LogTemp,Display,TEXT("Greyline checking navigation"));
         if (!Nav->IsNavigationBuildInProgress()) Nav->Build();
     }
@@ -291,9 +299,9 @@ void UFarmDispatch::StartCrew()
         FNavLocation Point;
         if (!Nav->ProjectPointToNavigation(FVector(i==0?100:350,-725,0),Point,FVector(110,110,350)))
         {
-            if (GetWorld()->TimeSeconds>2 && Last!=TEXT("道路未就绪"))
+            if (GetWorld()->TimeSeconds>2 && !bRetriedNav)
             {
-                Last=TEXT("道路未就绪");
+                bRetriedNav=true;
                 UE_LOG(LogTemp,Display,TEXT("Greyline rebuilding farm navigation"));
                 Nav->Build();
             }
@@ -302,7 +310,7 @@ void UFarmDispatch::StartCrew()
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
         auto* Worker=GetWorld()->SpawnActor<AFieldWorker>(Point.Location+FVector(0,0,89),FRotator(0,90,0),Params);
-        if (!Worker) { UE_LOG(LogTemp,Display,TEXT("Greyline spawn failed %s"),*Point.Location.ToString()); return; }
+        if (!Worker) return;
         Worker->Prepare(i+1);
         Crew.Add(Worker);
         Signal();
@@ -372,6 +380,11 @@ void UFarmDispatch::Signal() { Changed.Broadcast(); }
 void UFarmDispatch::Schedule()
 {
     if (Crew.Num()<2) StartCrew();
+    if (Crew.IsEmpty() && GetWorld()->TimeSeconds>20 && Queue.Num())
+    {
+        Finish(Queue[0].Id,TEXT("导航未就绪"));
+        return;
+    }
     TArray<int32> Invalid;
     for (const auto& O:Queue)
         if ((O.Kind!="Shelter" && !O.Bed.IsValid()) || O.Assigned.IsStale()) Invalid.Add(O.Id);
@@ -394,6 +407,10 @@ void UFarmDispatch::Schedule()
         }
         else Started=Task->Move(O->Site,O->Kind=="Shelter"?FVector(170,170,0):FVector(220,394,0),"ToSite");
         if (!Started) Finish(Task->Job,TEXT("无可达路径或水源"));
-        else Signal();
+        else
+        {
+            Last=FString::Printf(TEXT("W-%02d    /    已领取 #%02d    %s"),Worker->Number,O->Id,*Title(O->Kind));
+            Signal();
+        }
     }
 }
