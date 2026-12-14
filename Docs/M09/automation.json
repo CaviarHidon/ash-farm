@@ -1,0 +1,98 @@
+[
+  {
+    "fullTestPath": "AshFarm.M03.BedHarvestAndReplant",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M03.Configuration",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M03.EnvironmentAndLifecycle",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M03.M02WaterRegression",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M04.GreylineStockDisplay",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M04.InventoryCapacityAndQueries",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M04.PlantConsumeAndWarehouseHarvest",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M05.SelectSwitchAndDestroy",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M06.BuildAndUpgrade",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M06.GreylineInteractionAndBuilding",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M07.BedSelectionTrace",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M07.CropMaturityLifecycle",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M07.ExactTagRouting",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M07.InventoryConstructionEvents",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M07.PumpStateTransitions",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  },
+  {
+    "fullTestPath": "AshFarm.M07.SubscriberLifecycle",
+    "state": "Success",
+    "errors": 0,
+    "warnings": 0
+  }
+]

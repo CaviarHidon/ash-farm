@@ -1,0 +1,106 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "opening balance",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "overdraft",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "spend",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "refund",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "balance",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "pause",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "clock paused",
+      "actual": 360,
+      "expected": 360
+    },
+    {
+      "check": "rate",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "warehouse accepted",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no duplicate",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "warehouse accepted",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no duplicate",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "harvest",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "greenhouse",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "victory",
+      "actual": "Recovered",
+      "expected": "Recovered"
+    },
+    {
+      "check": "settled",
+      "actual": "Summary",
+      "expected": "Summary"
+    },
+    {
+      "check": "wood reset",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "fresh tally",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "fresh account",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "expiry",
+      "actual": 8,
+      "expected": 8
+    }
+  ],
+  "result": "PASS"
+}
