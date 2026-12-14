@@ -48,6 +48,7 @@ private:
     TWeakObjectPtr<AActor> Target;
     FTimerHandle Dismiss,Watch,DeferredRefresh;
     TWeakObjectPtr<class ABasinAnimal> Observed;
+    FName WildlifeTab="FieldLand";
     FString FieldNote;
     TSharedPtr<class SOverlay> Surface;
 };

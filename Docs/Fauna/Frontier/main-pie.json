@@ -1,0 +1,677 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "twelve residents",
+      "actual": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil"
+      ],
+      "expected": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil"
+      ]
+    },
+    {
+      "check": "resident IDs",
+      "actual": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "check": "visible rig 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 1",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 2",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 3",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 4",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 5",
+      "actual": 14,
+      "expected": 14
+    },
+    {
+      "check": "no blocking 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 6",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 6",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 6",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 7",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 7",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 7",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 8",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 8",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 8",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 9",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 9",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 9",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 10",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 10",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 10",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 11",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 11",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "no blocking 11",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 12",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 12",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 12",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "journal",
+      "actual": "Wildlife",
+      "expected": "Wildlife"
+    },
+    {
+      "check": "observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "lens on ram",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no duplicate record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "opposite bank",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "next lens",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "guide restores camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "closed",
+      "actual": "None",
+      "expected": "None"
+    },
+    {
+      "check": "observation light off",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "pawn not moved",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "seeds deposited",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wild patch used",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "fox follows rodents",
+      "actual": "Trail",
+      "expected": "Trail"
+    },
+    {
+      "check": "ram walks",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "armadillo camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "crane observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "crane camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moth observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "moth camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "maw camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "veil camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "frontier views released",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "frontier observation light off",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "paused motion",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo shelter AcidRain",
+      "actual": "Cover",
+      "expected": "Cover"
+    },
+    {
+      "check": "cranes AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw patrol restored AcidRain",
+      "actual": "Patrol",
+      "expected": "Patrol"
+    },
+    {
+      "check": "trigger Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo shelter Sandstorm",
+      "actual": "Hunker",
+      "expected": "Hunker"
+    },
+    {
+      "check": "cranes Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw patrol restored Sandstorm",
+      "actual": "Patrol",
+      "expected": "Patrol"
+    },
+    {
+      "check": "trigger Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo shelter Radiation",
+      "actual": "Shelter",
+      "expected": "Shelter"
+    },
+    {
+      "check": "cranes Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw patrol restored Radiation",
+      "actual": "Patrol",
+      "expected": "Patrol"
+    },
+    {
+      "check": "wild food isolated",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "cash isolated",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "no duplicate residents",
+      "actual": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil"
+      ],
+      "expected": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil"
+      ]
+    },
+    {
+      "check": "clean records",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "clean seed caches",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "herd responds",
+      "actual": [
+        "Flee",
+        "Flee"
+      ],
+      "expected": [
+        "Flee",
+        "Flee"
+      ]
+    },
+    {
+      "check": "maw signals before rush",
+      "actual": "Challenge",
+      "expected": "Challenge"
+    },
+    {
+      "check": "maw responds after warning",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw roar",
+      "actual": "Bellow",
+      "expected": "Bellow"
+    },
+    {
+      "check": "maw recovery",
+      "actual": "Recover",
+      "expected": "Recover"
+    },
+    {
+      "check": "veil overhead alert",
+      "actual": "Resonate",
+      "expected": "Resonate"
+    },
+    {
+      "check": "veil swoop",
+      "actual": "Swoop",
+      "expected": "Swoop"
+    }
+  ],
+  "screenshots": [
+    "journal.png",
+    "ram.png",
+    "ram-reverse.png",
+    "jerboa.png",
+    "jerboa-reverse.png",
+    "fox.png",
+    "fox-reverse.png",
+    "armadillo.png",
+    "crane.png",
+    "moth.png",
+    "beasts.png",
+    "maw.png",
+    "veil.png",
+    "sandstorm.png",
+    "warning.png"
+  ],
+  "weather": {
+    "AcidRain": [
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Windward",
+      "Windward",
+      "Fold",
+      "Fold",
+      "Withdraw",
+      "Ascend"
+    ],
+    "Sandstorm": [
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Windward",
+      "Windward",
+      "Fold",
+      "Fold",
+      "Withdraw",
+      "Ascend"
+    ],
+    "Radiation": [
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "BreakAway",
+      "BreakAway",
+      "Bloom",
+      "Bloom",
+      "Enraged",
+      "Resonate"
+    ]
+  },
+  "veil_after_maw": "Swoop",
+  "result": "PASS"
+}

@@ -34,13 +34,18 @@ public:
     UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
     int32 GetRecordCount() const { return Journal.Num(); }
     UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
-    bool AtRefuge() const { return Distance < .1f; }
+    bool AtRefuge() const { return !Life.Flying() && Distance < .1f; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    bool IsMonster() const { return Life.Monster(); }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    bool IsAirborne() const { return Life.Flying(); }
     UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
     int32 GetTagNumber() const { return Number; }
 
     FString NamePlate() const;
     FString StatusText() const;
     FString Account() const;
+    FString WarningText(const FVector& Visitor) const;
     bool Record();
     FString Notes() const;
 
@@ -49,6 +54,9 @@ private:
     bool CreateRig();
     UStaticMeshComponent* Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset);
     void MoveAlong(float DeltaSeconds, float Speed);
+    void Fly(float Dt, const Basin::FSenses& Seen);
+    void PoseFlight();
+    void PoseFrontier(float Dt);
     void Pose(float DeltaSeconds);
     void HabitatProp(const FString& Asset, FVector Position, float Scale);
     FVector Point(float Along) const;
@@ -66,9 +74,19 @@ private:
     float PitchOnSlope = 0.f;
     float Heading = 0.f;
     float LensYaw = 0.f;
+    FVector Centre = FVector::ZeroVector;
+    FVector Radii = FVector::ZeroVector;
+    float OrbitPhase = 0.f;
+    float FlightLift = 0.f;
+    float WingPhase = 0.f;
+    float Display = 0.f;
     bool bOtherBank = false;
     UPROPERTY(Transient)
     TObjectPtr<class UPointLightComponent> Fill;
+    UPROPERTY(Transient)
+    TObjectPtr<class USoundWave> Call;
+    UPROPERTY(Transient)
+    TObjectPtr<class USoundWave> Roar;
     TArray<FVector> Path;
     TArray<float> Marks;
     TArray<FName> Journal;

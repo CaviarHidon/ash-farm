@@ -1,10 +1,13 @@
 """Run with Unreal's PythonScript commandlet. Only writes /Game/0_/Fauna."""
 from pathlib import Path
 import json
+import os
 import unreal as ue
 
 
 ART = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())) / "ArtSource/Fauna"
+if os.environ.get("ASHFARM_FAUNA_SET") == "Frontier":
+    ART = ART / "Frontier"
 DEST = "/Game/0_/Fauna"
 LIB = ue.EditorAssetLibrary
 

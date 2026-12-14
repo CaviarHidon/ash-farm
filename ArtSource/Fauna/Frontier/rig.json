@@ -1,0 +1,813 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "meshes": [
+    {
+      "name": "Armadillo_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "ochre",
+        "bark",
+        "bone",
+        "paper",
+        "canvas",
+        "white",
+        "jade",
+        "aether"
+      ],
+      "triangles": 6220
+    },
+    {
+      "name": "Armadillo_Head",
+      "pivot": [
+        26,
+        0,
+        27.8
+      ],
+      "slots": [
+        "ochre",
+        "straw",
+        "canvas",
+        "paper",
+        "bark",
+        "carrot",
+        "old_paint",
+        "ink",
+        "white",
+        "bone"
+      ],
+      "triangles": 2758
+    },
+    {
+      "name": "Armadillo_Tail",
+      "pivot": [
+        -41,
+        0,
+        23
+      ],
+      "slots": [
+        "bark",
+        "canvas",
+        "paper",
+        "bone"
+      ],
+      "triangles": 1444
+    },
+    {
+      "name": "Armadillo_FL",
+      "pivot": [
+        18.6,
+        -13.8,
+        23.8
+      ],
+      "slots": [
+        "ochre",
+        "bark",
+        "paper",
+        "carrot"
+      ],
+      "triangles": 712
+    },
+    {
+      "name": "Armadillo_BL",
+      "pivot": [
+        -28.5,
+        -13.8,
+        23.8
+      ],
+      "slots": [
+        "ochre",
+        "bark",
+        "bone",
+        "carrot"
+      ],
+      "triangles": 812
+    },
+    {
+      "name": "Armadillo_FR",
+      "pivot": [
+        18.6,
+        13.8,
+        23.8
+      ],
+      "slots": [
+        "ochre",
+        "bark",
+        "paper",
+        "carrot"
+      ],
+      "triangles": 712
+    },
+    {
+      "name": "Armadillo_BR",
+      "pivot": [
+        -28.5,
+        13.8,
+        23.8
+      ],
+      "slots": [
+        "ochre",
+        "bark",
+        "bone",
+        "carrot"
+      ],
+      "triangles": 812
+    },
+    {
+      "name": "Crane_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "enamel",
+        "white",
+        "paper",
+        "ink",
+        "jade"
+      ],
+      "triangles": 2296
+    },
+    {
+      "name": "Crane_Tail",
+      "pivot": [
+        -23,
+        0,
+        2
+      ],
+      "slots": [
+        "white",
+        "enamel",
+        "jade",
+        "paper"
+      ],
+      "triangles": 1224
+    },
+    {
+      "name": "Crane_Head",
+      "pivot": [
+        18,
+        0,
+        3.2
+      ],
+      "slots": [
+        "enamel",
+        "jade",
+        "carrot",
+        "ink",
+        "ochre",
+        "old_paint",
+        "white",
+        "aether"
+      ],
+      "triangles": 1996
+    },
+    {
+      "name": "Crane_WingL",
+      "pivot": [
+        12,
+        -10,
+        3
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "paper",
+        "enamel",
+        "blue",
+        "white",
+        "old_paint",
+        "jade"
+      ],
+      "triangles": 3112
+    },
+    {
+      "name": "Crane_TipL",
+      "pivot": [
+        19,
+        -96,
+        10
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "paper",
+        "enamel",
+        "blue",
+        "white",
+        "jade",
+        "old_paint",
+        "aether"
+      ],
+      "triangles": 3540
+    },
+    {
+      "name": "Crane_WingR",
+      "pivot": [
+        12,
+        10,
+        3
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "paper",
+        "enamel",
+        "blue",
+        "white",
+        "old_paint",
+        "jade"
+      ],
+      "triangles": 3112
+    },
+    {
+      "name": "Crane_TipR",
+      "pivot": [
+        19,
+        96,
+        10
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "paper",
+        "enamel",
+        "blue",
+        "white",
+        "jade",
+        "old_paint",
+        "aether"
+      ],
+      "triangles": 3540
+    },
+    {
+      "name": "Moth_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "ink",
+        "straw",
+        "bark"
+      ],
+      "triangles": 392
+    },
+    {
+      "name": "Moth_Head",
+      "pivot": [
+        9,
+        0,
+        1
+      ],
+      "slots": [
+        "bark",
+        "ink",
+        "amber_arc",
+        "bone",
+        "straw"
+      ],
+      "triangles": 904
+    },
+    {
+      "name": "Moth_Tail",
+      "pivot": [
+        -6,
+        0,
+        0
+      ],
+      "slots": [
+        "eclipse",
+        "old_paint",
+        "jade",
+        "aether"
+      ],
+      "triangles": 400
+    },
+    {
+      "name": "Moth_WingL",
+      "pivot": [
+        5,
+        -3,
+        2
+      ],
+      "slots": [
+        "eclipse",
+        "jade",
+        "bone",
+        "blue",
+        "ink",
+        "frost",
+        "patina",
+        "aether",
+        "geode",
+        "lilac",
+        "amber_arc"
+      ],
+      "triangles": 1712
+    },
+    {
+      "name": "Moth_TipL",
+      "pivot": [
+        -3,
+        -3,
+        0.6
+      ],
+      "slots": [
+        "eclipse",
+        "geode",
+        "bone",
+        "jade",
+        "ink",
+        "frost",
+        "patina",
+        "aether",
+        "lilac",
+        "amber_arc"
+      ],
+      "triangles": 1604
+    },
+    {
+      "name": "Moth_WingR",
+      "pivot": [
+        5,
+        3,
+        2
+      ],
+      "slots": [
+        "eclipse",
+        "jade",
+        "bone",
+        "blue",
+        "ink",
+        "frost",
+        "patina",
+        "aether",
+        "geode",
+        "lilac",
+        "amber_arc"
+      ],
+      "triangles": 1712
+    },
+    {
+      "name": "Moth_TipR",
+      "pivot": [
+        -3,
+        3,
+        0.6
+      ],
+      "slots": [
+        "eclipse",
+        "geode",
+        "bone",
+        "jade",
+        "ink",
+        "frost",
+        "patina",
+        "aether",
+        "lilac",
+        "amber_arc"
+      ],
+      "triangles": 1604
+    },
+    {
+      "name": "Maw_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "rubber",
+        "ink",
+        "eclipse",
+        "geode",
+        "signal",
+        "sunset",
+        "bark"
+      ],
+      "triangles": 6996
+    },
+    {
+      "name": "Maw_Head",
+      "pivot": [
+        148,
+        0,
+        212
+      ],
+      "slots": [
+        "ink",
+        "rubber",
+        "bark",
+        "signal",
+        "sunset",
+        "eclipse",
+        "geode",
+        "amber_arc",
+        "bone",
+        "white"
+      ],
+      "triangles": 7164
+    },
+    {
+      "name": "Maw_Jaw",
+      "pivot": [
+        216,
+        0,
+        180
+      ],
+      "slots": [
+        "rubber",
+        "bark",
+        "carrot",
+        "signal",
+        "eclipse",
+        "geode",
+        "sunset",
+        "bone"
+      ],
+      "triangles": 1664
+    },
+    {
+      "name": "Maw_Tail",
+      "pivot": [
+        -183,
+        0,
+        212
+      ],
+      "slots": [
+        "ink",
+        "eclipse",
+        "geode",
+        "sunset"
+      ],
+      "triangles": 748
+    },
+    {
+      "name": "Maw_FL",
+      "pivot": [
+        123,
+        -76,
+        203
+      ],
+      "slots": [
+        "ink",
+        "rubber",
+        "eclipse",
+        "geode",
+        "signal",
+        "bark"
+      ],
+      "triangles": 1014
+    },
+    {
+      "name": "Maw_FLL",
+      "pivot": [
+        153,
+        -147,
+        111
+      ],
+      "slots": [
+        "rubber",
+        "ink",
+        "eclipse",
+        "geode",
+        "sunset",
+        "bone",
+        "white"
+      ],
+      "triangles": 1202
+    },
+    {
+      "name": "Maw_ML",
+      "pivot": [
+        -8,
+        -94,
+        198
+      ],
+      "slots": [
+        "ink",
+        "rubber",
+        "eclipse",
+        "geode",
+        "signal",
+        "bark"
+      ],
+      "triangles": 938
+    },
+    {
+      "name": "Maw_MLL",
+      "pivot": [
+        -11,
+        -171,
+        112
+      ],
+      "slots": [
+        "rubber",
+        "ink",
+        "eclipse",
+        "geode",
+        "sunset",
+        "bone",
+        "white"
+      ],
+      "triangles": 1202
+    },
+    {
+      "name": "Maw_BL",
+      "pivot": [
+        -129,
+        -75,
+        204
+      ],
+      "slots": [
+        "ink",
+        "rubber",
+        "eclipse",
+        "geode",
+        "signal",
+        "bark"
+      ],
+      "triangles": 938
+    },
+    {
+      "name": "Maw_BLL",
+      "pivot": [
+        -177,
+        -142,
+        122
+      ],
+      "slots": [
+        "rubber",
+        "ink",
+        "eclipse",
+        "geode",
+        "sunset",
+        "bone",
+        "white"
+      ],
+      "triangles": 1202
+    },
+    {
+      "name": "Maw_FR",
+      "pivot": [
+        123,
+        76,
+        203
+      ],
+      "slots": [
+        "ink",
+        "rubber",
+        "eclipse",
+        "geode",
+        "signal",
+        "bark"
+      ],
+      "triangles": 1014
+    },
+    {
+      "name": "Maw_FRL",
+      "pivot": [
+        153,
+        147,
+        111
+      ],
+      "slots": [
+        "rubber",
+        "ink",
+        "eclipse",
+        "geode",
+        "sunset",
+        "bone",
+        "white"
+      ],
+      "triangles": 1202
+    },
+    {
+      "name": "Maw_MR",
+      "pivot": [
+        -8,
+        94,
+        198
+      ],
+      "slots": [
+        "ink",
+        "rubber",
+        "eclipse",
+        "geode",
+        "signal",
+        "bark"
+      ],
+      "triangles": 938
+    },
+    {
+      "name": "Maw_MRL",
+      "pivot": [
+        -11,
+        171,
+        112
+      ],
+      "slots": [
+        "rubber",
+        "ink",
+        "eclipse",
+        "geode",
+        "sunset",
+        "bone",
+        "white"
+      ],
+      "triangles": 1202
+    },
+    {
+      "name": "Maw_BR",
+      "pivot": [
+        -129,
+        75,
+        204
+      ],
+      "slots": [
+        "ink",
+        "rubber",
+        "eclipse",
+        "geode",
+        "signal",
+        "bark"
+      ],
+      "triangles": 938
+    },
+    {
+      "name": "Maw_BRL",
+      "pivot": [
+        -177,
+        142,
+        122
+      ],
+      "slots": [
+        "rubber",
+        "ink",
+        "eclipse",
+        "geode",
+        "sunset",
+        "bone",
+        "white"
+      ],
+      "triangles": 1202
+    },
+    {
+      "name": "Veil_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "ink",
+        "eclipse",
+        "jade",
+        "aether",
+        "geode",
+        "lilac"
+      ],
+      "triangles": 4300
+    },
+    {
+      "name": "Veil_WingL",
+      "pivot": [
+        63,
+        -155,
+        11
+      ],
+      "slots": [
+        "jade",
+        "ink",
+        "eclipse",
+        "geode",
+        "aether",
+        "lilac"
+      ],
+      "triangles": 1810
+    },
+    {
+      "name": "Veil_TipL",
+      "pivot": [
+        -58,
+        -645,
+        109
+      ],
+      "slots": [
+        "jade",
+        "ink",
+        "eclipse",
+        "geode",
+        "lilac",
+        "aether"
+      ],
+      "triangles": 1810
+    },
+    {
+      "name": "Veil_TendrilL",
+      "pivot": [
+        218,
+        -169,
+        -46
+      ],
+      "slots": [
+        "ink",
+        "aether",
+        "jade",
+        "geode",
+        "lilac"
+      ],
+      "triangles": 826
+    },
+    {
+      "name": "Veil_WingR",
+      "pivot": [
+        63,
+        155,
+        11
+      ],
+      "slots": [
+        "jade",
+        "ink",
+        "eclipse",
+        "geode",
+        "aether",
+        "lilac"
+      ],
+      "triangles": 1810
+    },
+    {
+      "name": "Veil_TipR",
+      "pivot": [
+        -58,
+        645,
+        109
+      ],
+      "slots": [
+        "jade",
+        "ink",
+        "eclipse",
+        "geode",
+        "lilac",
+        "aether"
+      ],
+      "triangles": 1810
+    },
+    {
+      "name": "Veil_TendrilR",
+      "pivot": [
+        218,
+        169,
+        -46
+      ],
+      "slots": [
+        "ink",
+        "aether",
+        "jade",
+        "geode",
+        "lilac"
+      ],
+      "triangles": 826
+    },
+    {
+      "name": "Veil_Head",
+      "pivot": [
+        225,
+        0,
+        4
+      ],
+      "slots": [
+        "eclipse",
+        "ink",
+        "lilac",
+        "jade",
+        "aether",
+        "geode",
+        "bone"
+      ],
+      "triangles": 3838
+    },
+    {
+      "name": "Veil_Tail",
+      "pivot": [
+        -326,
+        0,
+        0
+      ],
+      "slots": [
+        "eclipse",
+        "aether",
+        "ink",
+        "lilac"
+      ],
+      "triangles": 504
+    }
+  ]
+}

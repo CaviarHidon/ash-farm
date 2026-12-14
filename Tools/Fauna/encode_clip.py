@@ -1,26 +1,39 @@
-"""Turn UE's numbered viewport frames into a silent H.264 preview using Blender 4.3."""
+"""Encode the Frontier take, or set ASHFARM_FAUNA_SET=Original for the first film."""
 from pathlib import Path
 import json
+import os
 import struct
 import bpy
 
 root = Path(__file__).resolve().parents[2]
-directory = root / "Saved/FaunaClip"
+original = os.environ.get("ASHFARM_FAUNA_SET", "Frontier").casefold() == "original"
+directory = root / ("Saved/FaunaClip" if original else "Saved/FrontierClip")
+destination = root / ("Docs/Fauna" if original else "Docs/Fauna/Frontier")
+destination.mkdir(parents=True, exist_ok=True)
 rows = json.loads((directory/"frames.json").read_text(encoding="utf8"))
+if not rows or [row[0] for row in rows] != list(range(len(rows))):
+    raise RuntimeError(f"Incomplete capture in {directory}")
 names = [f"{row[0]:04}.png" for row in rows]
-with (directory/names[0]).open("rb") as source:
-    source.seek(16)
-    width, height = struct.unpack(">II", source.read(8))
+sizes = set()
+for name in names:
+    with (directory/name).open("rb") as source:
+        if source.read(8) != b"\x89PNG\r\n\x1a\n":
+            raise RuntimeError(f"Invalid captured frame {name}")
+        source.seek(16)
+        sizes.add(struct.unpack(">II", source.read(8)))
+if len(sizes) != 1:
+    raise RuntimeError(f"Viewport size changed during capture: {sizes}")
+width, height = sizes.pop()
 scene = bpy.context.scene
 edit = scene.sequence_editor_create()
 strip = edit.sequences.new_image("Main",str(directory/names[0]),1,1)
 for name in names[1:]:
-    assert (directory/name).is_file()
     strip.elements.append(name)
 strip.frame_final_duration = len(rows)
 scene.frame_start = 1
 scene.frame_end = len(rows)
 scene.render.fps = 24
+scene.render.fps_base = 1.0
 scene.render.resolution_x = width - width % 2
 scene.render.resolution_y = height - height % 2
 scene.render.resolution_percentage = 100
@@ -28,7 +41,20 @@ scene.view_settings.view_transform = "Standard"
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
+if not original:
+    # PIE is captured offscreen. Re-cue the same WAV files using recorded state transitions.
+    calls = {"Challenge":"S_MawWarn", "Bellow":"S_MawRoar", "Resonate":"S_VeilHum"}
+    for i, row in enumerate(rows):
+        if row[4] not in calls or (i and row[4] == rows[i-1][4]):
+            continue
+        path = root/"ArtSource/Fauna/Frontier/Calls"/(calls[row[4]] + ".wav")
+        # Radiation starts 24 frames before the cut and there are 5 settling frames.
+        start = i+1 - (29 if row[4]=="Resonate" else 0)
+        sound = edit.sequences.new_sound(row[4],str(path),2+list(calls).index(row[4]),start)
+        sound.volume = .62
+    scene.render.ffmpeg.audio_codec = "AAC"
+    scene.render.ffmpeg.audio_mixrate = 48000
 scene.render.ffmpeg.constant_rate_factor = "HIGH"
-scene.render.filepath = str(root/"Docs/Fauna/Observation.mp4")
+scene.render.filepath = str(destination/"Observation.mp4")
 bpy.ops.render.render(animation=True)
 print("FAUNA_VIDEO", len(rows), width, height)

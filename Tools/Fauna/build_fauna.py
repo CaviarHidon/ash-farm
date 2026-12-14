@@ -10,6 +10,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ART = ROOT / "ArtSource/Fauna"
 INL = ROOT / "Source/AshFarm/Private/FaunaRig.inl"
+FRONTIER = "--frontier" in sys.argv
+if FRONTIER:
+    ART = ART / "Frontier"
+    INL = INL.with_name("FrontierRig.inl")
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(HERE), str(HERE.parent/"M04/Warehouse")]
 from build_station import Station, build_material, make_part, export_part, collection
@@ -35,11 +39,16 @@ def scene(render):
     calls = []
     models = {}
     spec = dict(units="cm", axes="Unreal", meshes=[])
-    for kind, module in (("Ram",ram),("Fox",fox),("Jerboa",jerboa),("Habitat",patches)):
+    species = (("Ram",ram),("Fox",fox),("Jerboa",jerboa),("Habitat",patches))
+    if FRONTIER:
+        import armadillo, crane, moth, maw, veil
+        species = (("Armadillo",armadillo),("Crane",crane),("Moth",moth),("Maw",maw),("Veil",veil))
+    for kind,module in species:
         s = Station()
         module.build(s)
         if kind != "Habitat":
-            assert {"Body","Head","Tail","FL","FR","BL","BR"} <= s.groups.keys()
+            limbs = {"WingL","WingR"} if kind in ("Crane","Veil","Moth") else {"FL","FR","BL","BR"}
+            assert ({"Body","Head"} | limbs) <= s.groups.keys()
             assert set(s.groups) == set(s.pivots)
         models[kind] = coll = collection(kind)
         for key,g in s.groups.items():
@@ -66,13 +75,16 @@ def scene(render):
         print(kind, "parts",len(s.groups),"triangles",
               sum(len(obj.data.loop_triangles) for obj in coll.objects))
     if render:
-        from preview import render_group
+        if FRONTIER:
+            from preview_frontier import render_group
+        else:
+            from preview import render_group
         render_group(models,materials,ART)
         return
     # Partition the editable Blender scene into individual species at their own origins.
     bpy.ops.object.select_all(action="DESELECT")
     for name, coll in models.items():
-        coll.hide_viewport = coll.hide_render = name != "Ram"
+        coll.hide_viewport = coll.hide_render = name != ("Maw" if FRONTIER else "Ram")
     bpy.ops.wm.save_as_mainfile(filepath=str(ART/"Fauna.blend"),compress=True)
     (ART/"rig.json").write_text(json.dumps(spec,indent=2)+"\n",encoding="utf8")
     code = "\n".join(calls)+"\n"

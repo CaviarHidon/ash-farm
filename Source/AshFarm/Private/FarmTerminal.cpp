@@ -1,5 +1,6 @@
 #include "FarmTerminal.h"
 #include "BasinAnimal.h"
+#include "GameFramework/Pawn.h"
 #include "FarmSeason.h"
 #include "FarmGameMode.h"
 #include "FarmBuilding.h"
@@ -32,6 +33,11 @@
 
 namespace Greyline
 {
+    FName FieldTab(const ABasinAnimal& Resident)
+    {
+        return Resident.IsMonster() ? "FieldBeasts" : Resident.IsAirborne() ? "FieldAir" : "FieldLand";
+    }
+
     const TCHAR* HazardTitle(FName Type)
     {
         if (Type=="AcidRain") return TEXT("酸雨");
@@ -269,6 +275,12 @@ void UFarmTerminal::Command(FName A)
     if (A=="Wildlife") { Show("Wildlife"); return; }
     if (Page=="Wildlife" || Page=="Observe")
     {
+        if (A=="FieldLand" || A=="FieldAir" || A=="FieldBeasts")
+        {
+            WildlifeTab=A;
+            Show("Wildlife");
+            return;
+        }
         const FString Action=A.ToString();
         if (Action.StartsWith(TEXT("Observe_")) || A=="NextAnimal")
         {
@@ -279,6 +291,7 @@ void UFarmTerminal::Command(FName A)
             if (!Herd.IsValidIndex(Index)) return;
             GetWorld()->GetTimerManager().ClearTimer(Watch);
             Observed=Herd[Index];
+            WildlifeTab=Greyline::FieldTab(*Herd[Index]);
             FieldNote.Reset();
             PC->SetViewTarget(Observed.Get());
             Show("Observe");
@@ -570,6 +583,17 @@ void UFarmTerminal::Refresh()
     if (!Modal() && Dispatch && Dispatch->Queue.Num() && !PC->Exploring())
         Put(HAlign_Left,VAlign_Top,FMargin(24,142,0,0),Plate(Label(FString::Printf(TEXT("农业组    /    %d 张工单"),Dispatch->Queue.Num()),14,Amber),Ink,10));
     if (!Modal() && !Message.IsEmpty()) Put(HAlign_Left,VAlign_Bottom,FMargin(24,0,0,94),Plate(Label(Message,15,Amber)));
+    if (!Modal() && PC->Exploring() && PC->GetPawn())
+    {
+        for (TActorIterator<ABasinAnimal> It(GetWorld()); It; ++It)
+        {
+            if (!It->IsMonster()) continue;
+            const auto Alert=It->WarningText(PC->GetPawn()->GetActorLocation());
+            if (Alert.IsEmpty()) continue;
+            Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,135),Plate(Label(Alert,16,Amber),Ink,12));
+            break;
+        }
+    }
     if (Page.IsNone()) return;
     if (Modal())
         Put(HAlign_Fill,VAlign_Fill,FMargin(0),Plate(SNullWidget::NullWidget,FLinearColor(0.01f,0.02f,0.025f,0.55f),0));
@@ -585,10 +609,16 @@ void UFarmTerminal::Refresh()
     {
         Caption=TEXT("野外观察    /    灰线动物志");
         const auto Herd=ABasinAnimal::Census(GetWorld());
+        auto Tabs=SNew(SHorizontalBox);
+        Row(Tabs,Button(TEXT("地栖动物"),"FieldLand",WildlifeTab=="FieldLand"));
+        Row(Tabs,Button(TEXT("飞行动物"),"FieldAir",WildlifeTab=="FieldAir"));
+        Row(Tabs,Button(TEXT("末日异兽"),"FieldBeasts",WildlifeTab=="FieldBeasts"));
+        Add(Tabs);
         Add(Label(Herd.IsEmpty()?TEXT("这片区域暂无可观察的动物"):TEXT("跟随野外个体，记录不同的行为。观察期间时间继续。"),14,Mist));
         for (int32 I=0;I<Herd.Num();++I)
         {
             auto* Animal=Herd[I];
+            if (FieldTab(*Animal)!=WildlifeTab) continue;
             auto Info=SNew(SVerticalBox);
             Info->AddSlot().AutoHeight()[Label(Animal->NamePlate(),17)];
             Info->AddSlot().AutoHeight().Padding(0,6,0,0)[Live(Animal)];
@@ -596,7 +626,8 @@ void UFarmTerminal::Refresh()
             auto Link=Button(FString::Printf(TEXT("观察    ·    %d 条"),Animal->GetRecordCount()),Key,true);
             Add(Plate(Pair(Info,Link),Teal,11));
         }
-        Add(Label(TEXT("徒步靠近会惊动它们。记录仅保留在本局。"),14,Mist));
+        Add(Label(WildlifeTab=="FieldBeasts"?TEXT("探险时靠近会触发示警。异兽不会扣血或损坏设施。"):
+            TEXT("徒步靠近会惊动它们。记录仅保留在本局。"),14,Mist));
     }
     if (Page=="Stock")
     {
