@@ -1,0 +1,135 @@
+#include "FarmSeason.h"
+#include "FarmGameMode.h"
+#include "AshFarmInventorySubsystem.h"
+#include "EngineUtils.h"
+#include "Engine/DirectionalLight.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+
+bool AFarmLedger::TrySpend(int32 Cost)
+{
+    if (Cost<=0 || !CanAfford(Cost)) return false;
+    Balance-=Cost;
+    Changed.Broadcast();
+    return true;
+}
+
+bool AFarmLedger::AddFunds(int32 Amount)
+{
+    if (Amount<=0 || Amount>MAX_int32-Balance) return false;
+    Balance+=Amount;
+    Changed.Broadcast();
+    return true;
+}
+
+void AFarmGameMode::StartPlay()
+{
+    auto* Session=Cast<UGreylineInstance>(GetGameInstance());
+    auto* Stock=GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>();
+    if (Stock && Session && Session->bPlayed) Stock->ResetSeason();
+    if (Session) Session->bPlayed=true;
+    Deadline=FMath::Clamp(Deadline,1,365);
+    Difficulty=FMath::Clamp(Difficulty,1,3);
+    TargetProduce=FMath::Clamp(TargetProduce,1,10000)+2*(Difficulty-1);
+    TargetFacilities=FMath::Clamp(TargetFacilities,0,50);
+    DaySeconds=FMath::Clamp(DaySeconds,1.f,86400.f);
+    Super::StartPlay();
+    if (auto* PC=GetWorld()->GetFirstPlayerController())
+        if (auto* Account=PC->GetPlayerState<AFarmLedger>()) Account->AddFunds(StartingCredits);
+    for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
+    {
+        auto* Light=It->FindComponentByClass<UDirectionalLightComponent>();
+        if (!Light || Light->Mobility==EComponentMobility::Static) continue;
+        Sun=Light;
+        DayIntensity=Light->Intensity;
+        DayColor=Light->GetLightColor();
+        break;
+    }
+    Lighting();
+    Speed(Session ? Session->PreferredSpeed : 1);
+}
+
+void AFarmGameMode::Lighting()
+{
+    const auto* S=GetGameState<AFarmSeason>();
+    if (!Sun.IsValid() || !S) return;
+    float Daylight=FMath::Clamp(0.5f+1.5f*FMath::Sin((S->Minute-360)*PI/720.f),0.f,1.f);
+    const FLinearColor Night(0.31f,0.5f,0.9f);
+    const FLinearColor Twilight(1.f,0.59f,0.33f);
+    const auto Color=Daylight<0.5f ? FMath::Lerp(Night,Twilight,2*Daylight) :
+        FMath::Lerp(Twilight,DayColor,2*Daylight-1);
+    Sun->SetLightColor(Color);
+    Sun->SetIntensity(DayIntensity*(0.24f+0.76f*Daylight)*(S->Weather==TEXT("晴朗")?1.f:0.8f));
+}
+
+void AFarmGameMode::Speed(int32 N)
+{
+    auto* S=GetGameState<AFarmSeason>();
+    if (!S || !S->Result.IsNone() || (N!=0 && N!=1 && N!=2 && N!=4)) return;
+    UGameplayStatics::SetGamePaused(this,N==0);
+    if (N)
+    {
+        UGameplayStatics::SetGlobalTimeDilation(this,N);
+        if (auto* Session=Cast<UGreylineInstance>(GetGameInstance())) Session->PreferredSpeed=N;
+    }
+    Rate=N;
+    S->Changed.Broadcast();
+}
+
+void AFarmGameMode::Tick(float Delta)
+{
+    Super::Tick(Delta);
+    auto* S=GetGameState<AFarmSeason>();
+    if (!S || Rate==0 || !S->Result.IsNone() || Delta<=0) return;
+    Remainder+=Delta*1440.0/DaySeconds;
+    if (Remainder<1) return;
+    const int32 Step=FMath::FloorToInt(Remainder);
+    Remainder-=Step;
+    S->Minute+=Step;
+    while (S->Minute>=1440 && S->Day<=Deadline)
+    {
+        S->Minute-=1440;
+        ++S->Day;
+        S->Weather=S->Day%3==1?TEXT("晴朗"):S->Day%3==2?TEXT("多云"):TEXT("阴天");
+        S->DayChanged.Broadcast(S->Day);
+    }
+    Lighting();
+    Evaluate();
+}
+
+void AFarmGameMode::Record(int32 Yield,int32 Builds,int32 Jobs)
+{
+    auto* S=GetGameState<AFarmSeason>();
+    if (!S || Rate==0 || !S->Result.IsNone()) return;
+    S->Harvested+=Yield;
+    S->Facilities+=Builds;
+    S->Jobs+=Jobs;
+    if (Yield>0)
+        if (auto* PC=GetWorld()->GetFirstPlayerController())
+            if (auto* Account=PC->GetPlayerState<AFarmLedger>()) ++Account->Deliveries;
+    Evaluate();
+}
+
+void AFarmGameMode::Evaluate()
+{
+    auto* S=GetGameState<AFarmSeason>();
+    if (!S || !S->Result.IsNone()) return;
+    S->Score=10*S->Harvested+50*S->Facilities+5*S->Jobs;
+    if (S->Day>Deadline) S->Result="Expired";
+    else if (S->Harvested>=TargetProduce && S->Facilities>=TargetFacilities) S->Result="Recovered";
+    if (!S->Result.IsNone())
+    {
+        Rate=0;
+        if (auto* Session=Cast<UGreylineInstance>(GetGameInstance())) Session->PreviousScore=S->Score;
+        UGameplayStatics::SetGamePaused(this,true);
+    }
+    S->Changed.Broadcast();
+}
+
+void AFarmGameMode::RestartSeason()
+{
+    UGameplayStatics::SetGamePaused(this,false);
+    UGameplayStatics::SetGlobalTimeDilation(this,1.f);
+    UGameplayStatics::OpenLevel(this,FName(*UGameplayStatics::GetCurrentLevelName(this,true)));
+}

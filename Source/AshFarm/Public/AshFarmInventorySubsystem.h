@@ -41,6 +41,7 @@ class ASHFARM_API UAshFarmInventorySubsystem : public UGameInstanceSubsystem, pu
     GENERATED_BODY()
 
 public:
+    void ResetSeason();
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     virtual bool TryReceiveHarvest_Implementation(const FPlantYield& Yield) override;
 

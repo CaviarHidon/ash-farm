@@ -1,4 +1,5 @@
 #include "FarmGameMode.h"
+#include "FarmSeason.h"
 
 #include "FarmEventHUD.h"
 #include "FarmPlayerController.h"
@@ -8,6 +9,10 @@
 AFarmGameMode::AFarmGameMode()
 {
     PlayerControllerClass = AFarmPlayerController::StaticClass();
+    PrimaryActorTick.bCanEverTick=true;
+    PrimaryActorTick.bStartWithTickEnabled=true;
+    GameStateClass=AFarmSeason::StaticClass();
+    PlayerStateClass=AFarmLedger::StaticClass();
     HUDClass = AFarmEventHUD::StaticClass();
     StockRules = CreateDefaultSubobject<UFarmStockRuleComponent>(TEXT("StockRules"));
     static ConstructorHelpers::FClassFinder<APawn> PawnClass(TEXT("/Game/TopDown/Blueprints/BP_TopDownCharacter"));

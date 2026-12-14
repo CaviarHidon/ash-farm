@@ -36,6 +36,7 @@ private:
     void Lost(AActor* Actor);
     void Bind(bool bEnable);
     void Show(FName NewPage);
+    void SyncSeason();
     void ClearMessage();
     FName Page, Filter;
     FString Message;

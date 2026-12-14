@@ -11,6 +11,14 @@ namespace
 void UAshFarmInventorySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+    ResetSeason();
+}
+
+void UAshFarmInventorySubsystem::ResetSeason()
+{
+    Definitions.Reset();
+    Quantities.Reset();
+    UsedCapacity=0;
     Capacity = FMath::Max(0, StartingCapacity);
     for (const FAshFarmResourceDefinition& Definition : StartingResources)
     {

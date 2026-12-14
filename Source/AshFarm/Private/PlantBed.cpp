@@ -1,4 +1,5 @@
 #include "PlantBed.h"
+#include "FarmGameMode.h"
 
 #include "AshFarmInventorySubsystem.h"
 #include "FarmEventSubsystem.h"
@@ -450,6 +451,8 @@ bool APlantBed::Harvest(UObject* Receiver)
     }
     CurrentPlant = nullptr;
     UpdateCropVisual();
+    if (Receiver->IsA<UAshFarmInventorySubsystem>())
+        if (auto* Mode=GetWorld()->GetAuthGameMode<AFarmGameMode>()) Mode->Record(Yield.Amount,0,0);
     OnDisplayChanged.Broadcast();
     UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest delivered %s x%d; bed cleared"), BedID, *Yield.ItemId.ToString(), Yield.Amount);
     return true;

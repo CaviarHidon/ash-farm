@@ -1,4 +1,5 @@
 #include "FarmBuildingSubsystem.h"
+#include "FarmGameMode.h"
 
 #include "AshFarmInventorySubsystem.h"
 #include "Components/StaticMeshComponent.h"
@@ -158,6 +159,7 @@ AFarmBuilding* UFarmBuildingSubsystem::Build(FName RecipeId, FVector Location)
         return nullptr;
     }
     Buildings.Add(NewBuilding);
+    if (auto* Mode=World->GetAuthGameMode<AFarmGameMode>()) Mode->Record(0,1,0);
     return NewBuilding;
 }
 
@@ -184,6 +186,7 @@ bool UFarmBuildingSubsystem::InstallGreenhouse(APlantBed* Bed)
         Cover->DestroyComponent();
         return false;
     }
+    if (auto* Mode=GetWorld()->GetAuthGameMode<AFarmGameMode>()) Mode->Record(0,1,0);
     return true;
 }
 

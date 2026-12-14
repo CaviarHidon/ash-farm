@@ -1,4 +1,6 @@
 #include "FarmTerminal.h"
+#include "FarmSeason.h"
+#include "FarmGameMode.h"
 #include "AshFarmInventorySubsystem.h"
 #include "FarmPlayerController.h"
 #include "PlantBed.h"
@@ -30,12 +32,18 @@ void UFarmTerminal::NativeConstruct()
     SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     ConsoleSurface->SetContent(SAssignNew(Surface,SOverlay).Visibility(EVisibility::SelfHitTestInvisible));
     Bind(true);
+    if (auto* S=GetWorld()->GetGameState<AFarmSeason>()) S->Changed.AddUObject(this,&UFarmTerminal::SyncSeason);
+    if (auto* L=GetOwningPlayer()->GetPlayerState<AFarmLedger>()) L->Changed.AddUObject(this,&UFarmTerminal::Refresh);
     Refresh();
 }
 
 void UFarmTerminal::NativeDestruct()
 {
     Bind(false);
+    if (GetWorld())
+        if (auto* S=GetWorld()->GetGameState<AFarmSeason>()) S->Changed.RemoveAll(this);
+    if (GetOwningPlayer())
+        if (auto* L=GetOwningPlayer()->GetPlayerState<AFarmLedger>()) L->Changed.RemoveAll(this);
     if (auto* Bed=Cast<APlantBed>(Target.Get())) Bed->OnDisplayChanged.RemoveAll(this);
     if (Target.IsValid()) Target->OnDestroyed.RemoveDynamic(this,&UFarmTerminal::Lost);
     if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(Dismiss);
@@ -74,6 +82,16 @@ void UFarmTerminal::Notify(const FString& Text)
     GetWorld()->GetTimerManager().SetTimer(Dismiss,this,&UFarmTerminal::ClearMessage,5.f);
     Refresh();
 }
+void UFarmTerminal::SyncSeason()
+{
+    auto* S=GetWorld()->GetGameState<AFarmSeason>();
+    auto* M=GetWorld()->GetAuthGameMode<AFarmGameMode>();
+    if (S && !S->Result.IsNone()) Show("Summary");
+    else if (M && !M->GetRate()) Show("Pause");
+    else if (Page=="Pause") Show(NAME_None);
+    else if (!Modal() && !FSlateApplication::Get().GetPressedMouseButtons().Num()) Refresh();
+}
+
 void UFarmTerminal::ClearMessage() { Message.Reset(); Refresh(); }
 void UFarmTerminal::SetTradeOffers(const TArray<FText>& Offers) { Listings=Offers; Refresh(); }
 
@@ -152,6 +170,17 @@ void UFarmTerminal::Command(FName A)
         return;
     }
 #endif
+    if (auto* Rules=GetWorld()->GetAuthGameMode<AFarmGameMode>())
+    {
+        if (A=="Restart") { Rules->RestartSeason(); return; }
+        if (Page=="Summary") return;
+        if (A.ToString().StartsWith(TEXT("Rate")))
+        {
+            Rules->Speed(FCString::Atoi(*A.ToString().Mid(4)));
+            return;
+        }
+        if (Page=="Pause") { Rules->Speed(1); return; }
+    }
     if (A=="Close") { Show(NAME_None); ClearMessage(); }
     else if (A=="Stock" || A=="Build" || A=="Trade" || A=="Help") Show(A);
     else if (A=="All" || A=="Seed" || A=="Harvest" || A=="Material" || A=="Water")
@@ -250,6 +279,23 @@ void UFarmTerminal::Refresh()
     {
         R->AddSlot().AutoWidth().Padding(2,0).VAlign(VAlign_Center)[Item];
     };
+    auto* Rules=GetWorld()->GetAuthGameMode<AFarmGameMode>();
+    auto* Season=GetWorld()->GetGameState<AFarmSeason>();
+    auto* Account=PC->GetPlayerState<AFarmLedger>();
+    if (Rules && Season && Account)
+    {
+        const auto Clock=FString::Printf(TEXT("DAY   %02d       %02d:%02d       %s        资金   %d"),
+            Season->Day,Season->Minute/60,Season->Minute%60,*Season->Weather,Account->GetBalance());
+        auto Strip=SNew(SHorizontalBox);
+        Row(Strip,Label(Clock+TEXT("     "),16));
+        for (int32 Rate : {0,1,2,4})
+            Row(Strip,Button(Rate?FString::Printf(TEXT("%d×"),Rate):FString(TEXT("暂停")),
+                FName(*FString::Printf(TEXT("Rate%d"),Rate)),Rules->GetRate()==Rate));
+        if (!PC->Exploring()) Put(HAlign_Center,VAlign_Top,FMargin(0,24),Plate(Strip,Ink,6));
+        const auto Goal=FString::Printf(TEXT("复苏计划    /    %d 日内      收获  %d / %d      设施  %d / %d"),
+            Rules->Deadline,Season->Harvested,Rules->TargetProduce,Season->Facilities,Rules->TargetFacilities);
+        if (!PC->Exploring()) Put(HAlign_Left,VAlign_Top,FMargin(24,90,0,0),Plate(Label(Goal,14,Mist),Ink,10));
+    }
     auto Logo=SNew(SHorizontalBox);
     Row(Logo,Plate(Label(TEXT(" 04 "),18,Ink),Amber,7));
     Row(Logo,Label(TEXT("   G R E Y L I N E     /    灰线保全站  "),15));
@@ -295,6 +341,14 @@ void UFarmTerminal::Refresh()
             Add(Plate(Pair(Tile,Label(FString::Printf(TEXT("×  %02d"),E.Quantity),16,E.Quantity?Cream:Mist)),Teal,10));
         }
         Add(Label(TEXT("仓库用水与井内储水独立计量"),13,Mist));
+    }
+    if ((Page=="Summary" || Page=="Pause") && Rules && Season)
+    {
+        Caption=Page=="Pause"?TEXT("09    /    暂停值班"):Season->Result=="Recovered"?TEXT("保全站复苏成功"):TEXT("期限已到    /    复苏未完成");
+        Add(Label(FString::Printf(TEXT("DAY %02d     经营评分     %d"),Season->Day,Season->Score),20,Amber));
+        Add(Label(FString::Printf(TEXT("收获 %d    设施 %d    工单 %d"),Season->Harvested,Season->Facilities,Season->Jobs)));
+        if (Page=="Pause") Add(Button(TEXT("继续经营"),"Rate1",true));
+        Add(Button(TEXT("重新开始    /    清空本局"),"Restart"));
     }
     if (Page=="Help")
     {
@@ -354,7 +408,8 @@ void UFarmTerminal::Refresh()
     }
     if (Modal() && !Message.IsEmpty()) Add(Label(Message,14,Amber));
     auto Panel=SNew(SVerticalBox);
-    Panel->AddSlot().AutoHeight()[Pair(Label(Caption,20,Amber),Button(TEXT("关闭"),"Close"))];
+    if (Page=="Summary") Panel->AddSlot().AutoHeight()[Label(Caption,20,Amber)];
+    else Panel->AddSlot().AutoHeight()[Pair(Label(Caption,20,Amber),Button(TEXT("关闭"),"Close"))];
     Panel->AddSlot().AutoHeight().Padding(0,12)[SNew(SBox).HeightOverride(2)[Plate(SNullWidget::NullWidget,Teal,0)]];
     Panel->AddSlot().AutoHeight()[SNew(SBox).MaxDesiredHeight(620)[SNew(SScrollBox)+SScrollBox::Slot()[List]]];
     Put(Modal()?HAlign_Center:HAlign_Right,VAlign_Center,FMargin(24,80),
