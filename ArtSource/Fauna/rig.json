@@ -1,0 +1,581 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "meshes": [
+    {
+      "name": "Ram_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "ochre",
+        "bone",
+        "blue",
+        "aether",
+        "eclipse",
+        "bark",
+        "jade"
+      ],
+      "triangles": 2524
+    },
+    {
+      "name": "Ram_Neck",
+      "pivot": [
+        52,
+        0,
+        105
+      ],
+      "slots": [
+        "grease",
+        "bark",
+        "blue",
+        "aether",
+        "jade",
+        "eclipse"
+      ],
+      "triangles": 704
+    },
+    {
+      "name": "Ram_Tail",
+      "pivot": [
+        -78,
+        0,
+        110
+      ],
+      "slots": [
+        "bark",
+        "bone"
+      ],
+      "triangles": 90
+    },
+    {
+      "name": "Ram_Head",
+      "pivot": [
+        80,
+        0,
+        138
+      ],
+      "slots": [
+        "bark",
+        "bone",
+        "rubber",
+        "ink",
+        "grease",
+        "blue",
+        "eclipse",
+        "ochre",
+        "amber_arc",
+        "jade",
+        "aether"
+      ],
+      "triangles": 6788
+    },
+    {
+      "name": "Ram_FR",
+      "pivot": [
+        52,
+        20,
+        100
+      ],
+      "slots": [
+        "bark",
+        "grease",
+        "ochre"
+      ],
+      "triangles": 354
+    },
+    {
+      "name": "Ram_FRL",
+      "pivot": [
+        51,
+        21,
+        53
+      ],
+      "slots": [
+        "eclipse",
+        "ink",
+        "rubber",
+        "bone"
+      ],
+      "triangles": 398
+    },
+    {
+      "name": "Ram_BR",
+      "pivot": [
+        -54,
+        20,
+        103
+      ],
+      "slots": [
+        "bark",
+        "ochre",
+        "bone"
+      ],
+      "triangles": 458
+    },
+    {
+      "name": "Ram_BRL",
+      "pivot": [
+        -72,
+        21,
+        48
+      ],
+      "slots": [
+        "eclipse",
+        "ink",
+        "rubber",
+        "bone"
+      ],
+      "triangles": 398
+    },
+    {
+      "name": "Ram_FL",
+      "pivot": [
+        52,
+        -20,
+        100
+      ],
+      "slots": [
+        "bark",
+        "grease",
+        "ochre"
+      ],
+      "triangles": 354
+    },
+    {
+      "name": "Ram_FLL",
+      "pivot": [
+        51,
+        -21,
+        53
+      ],
+      "slots": [
+        "eclipse",
+        "ink",
+        "rubber",
+        "bone"
+      ],
+      "triangles": 398
+    },
+    {
+      "name": "Ram_BL",
+      "pivot": [
+        -54,
+        -20,
+        103
+      ],
+      "slots": [
+        "bark",
+        "ochre",
+        "bone"
+      ],
+      "triangles": 458
+    },
+    {
+      "name": "Ram_BLL",
+      "pivot": [
+        -72,
+        -21,
+        48
+      ],
+      "slots": [
+        "eclipse",
+        "ink",
+        "rubber",
+        "bone"
+      ],
+      "triangles": 398
+    },
+    {
+      "name": "Fox_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "bark",
+        "ochre",
+        "carrot",
+        "straw",
+        "enamel",
+        "canvas",
+        "ink",
+        "jade",
+        "aether"
+      ],
+      "triangles": 744
+    },
+    {
+      "name": "Fox_FL",
+      "pivot": [
+        25,
+        -8.55,
+        53
+      ],
+      "slots": [
+        "ochre",
+        "carrot"
+      ],
+      "triangles": 140
+    },
+    {
+      "name": "Fox_BL",
+      "pivot": [
+        -24,
+        -9.1,
+        51
+      ],
+      "slots": [
+        "ochre",
+        "carrot"
+      ],
+      "triangles": 140
+    },
+    {
+      "name": "Fox_FLL",
+      "pivot": [
+        20,
+        -8.55,
+        32
+      ],
+      "slots": [
+        "ink",
+        "bark",
+        "ochre"
+      ],
+      "triangles": 400
+    },
+    {
+      "name": "Fox_BLL",
+      "pivot": [
+        -17,
+        -9.1,
+        33
+      ],
+      "slots": [
+        "ink",
+        "bark",
+        "ochre"
+      ],
+      "triangles": 400
+    },
+    {
+      "name": "Fox_FR",
+      "pivot": [
+        25,
+        8.55,
+        53
+      ],
+      "slots": [
+        "ochre",
+        "carrot"
+      ],
+      "triangles": 140
+    },
+    {
+      "name": "Fox_BR",
+      "pivot": [
+        -24,
+        9.1,
+        51
+      ],
+      "slots": [
+        "ochre",
+        "carrot"
+      ],
+      "triangles": 140
+    },
+    {
+      "name": "Fox_FRL",
+      "pivot": [
+        20,
+        8.55,
+        32
+      ],
+      "slots": [
+        "ink",
+        "bark",
+        "ochre"
+      ],
+      "triangles": 400
+    },
+    {
+      "name": "Fox_BRL",
+      "pivot": [
+        -17,
+        9.1,
+        33
+      ],
+      "slots": [
+        "ink",
+        "bark",
+        "ochre"
+      ],
+      "triangles": 400
+    },
+    {
+      "name": "Fox_Tail",
+      "pivot": [
+        -33,
+        0,
+        53
+      ],
+      "slots": [
+        "enamel",
+        "canvas",
+        "ink",
+        "bark",
+        "carrot",
+        "ochre",
+        "straw",
+        "bone"
+      ],
+      "triangles": 320
+    },
+    {
+      "name": "Fox_Head",
+      "pivot": [
+        39,
+        0,
+        68
+      ],
+      "slots": [
+        "carrot",
+        "ochre",
+        "enamel",
+        "ink",
+        "bark",
+        "rubber",
+        "old_paint",
+        "aether",
+        "bone"
+      ],
+      "triangles": 1376
+    },
+    {
+      "name": "Fox_EarL",
+      "pivot": [
+        42,
+        -6.4,
+        80
+      ],
+      "slots": [
+        "bark",
+        "ink",
+        "enamel",
+        "oxblood",
+        "carrot",
+        "amber_arc",
+        "aether"
+      ],
+      "triangles": 252
+    },
+    {
+      "name": "Fox_EarR",
+      "pivot": [
+        42,
+        6.4,
+        80
+      ],
+      "slots": [
+        "bark",
+        "ink",
+        "enamel",
+        "oxblood",
+        "carrot",
+        "amber_arc",
+        "aether"
+      ],
+      "triangles": 252
+    },
+    {
+      "name": "Jerboa_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "paper",
+        "straw",
+        "ochre",
+        "carrot",
+        "bark"
+      ],
+      "triangles": 452
+    },
+    {
+      "name": "Jerboa_Head",
+      "pivot": [
+        5,
+        0,
+        27.5
+      ],
+      "slots": [
+        "ochre",
+        "bark",
+        "straw",
+        "carrot",
+        "paper",
+        "ink",
+        "old_paint",
+        "white",
+        "aether",
+        "canvas",
+        "bone"
+      ],
+      "triangles": 2656
+    },
+    {
+      "name": "Jerboa_Tail",
+      "pivot": [
+        -13,
+        0,
+        15.1
+      ],
+      "slots": [
+        "bark",
+        "paper",
+        "carrot",
+        "ink",
+        "aether",
+        "jade"
+      ],
+      "triangles": 588
+    },
+    {
+      "name": "Jerboa_EarL",
+      "pivot": [
+        5,
+        -6.2,
+        36.6
+      ],
+      "slots": [
+        "bark",
+        "carrot",
+        "paper",
+        "ochre",
+        "straw",
+        "aether"
+      ],
+      "triangles": 276
+    },
+    {
+      "name": "Jerboa_FL",
+      "pivot": [
+        5.85,
+        -6.55,
+        23.6
+      ],
+      "slots": [
+        "ochre",
+        "straw",
+        "paper",
+        "bone"
+      ],
+      "triangles": 272
+    },
+    {
+      "name": "Jerboa_BL",
+      "pivot": [
+        -6,
+        -8.2,
+        17.5
+      ],
+      "slots": [
+        "ochre",
+        "carrot",
+        "straw",
+        "paper",
+        "bone",
+        "bark"
+      ],
+      "triangles": 736
+    },
+    {
+      "name": "Jerboa_EarR",
+      "pivot": [
+        5,
+        6.2,
+        36.6
+      ],
+      "slots": [
+        "bark",
+        "carrot",
+        "paper",
+        "ochre",
+        "straw",
+        "aether"
+      ],
+      "triangles": 276
+    },
+    {
+      "name": "Jerboa_FR",
+      "pivot": [
+        5.85,
+        6.55,
+        23.6
+      ],
+      "slots": [
+        "ochre",
+        "straw",
+        "paper",
+        "bone"
+      ],
+      "triangles": 272
+    },
+    {
+      "name": "Jerboa_BR",
+      "pivot": [
+        -6,
+        8.2,
+        17.5
+      ],
+      "slots": [
+        "ochre",
+        "carrot",
+        "straw",
+        "paper",
+        "bone",
+        "bark"
+      ],
+      "triangles": 736
+    },
+    {
+      "name": "Den",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "grease",
+        "rubber",
+        "ink",
+        "bone",
+        "bark",
+        "ochre"
+      ],
+      "triangles": 1944
+    },
+    {
+      "name": "Grass",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "brush",
+        "leaf",
+        "straw",
+        "ochre",
+        "old_paint"
+      ],
+      "triangles": 2328
+    }
+  ]
+}

@@ -47,5 +47,7 @@ private:
     TArray<FText> Listings;
     TWeakObjectPtr<AActor> Target;
     FTimerHandle Dismiss,Watch,DeferredRefresh;
+    TWeakObjectPtr<class ABasinAnimal> Observed;
+    FString FieldNote;
     TSharedPtr<class SOverlay> Surface;
 };

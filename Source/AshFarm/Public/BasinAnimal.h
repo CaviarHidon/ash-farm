@@ -1,0 +1,83 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "BasinEcology.h"
+#include "BasinAnimal.generated.h"
+
+class UStaticMeshComponent;
+
+/** Wild inhabitants of Main. Habitat, food and sightings last for this world only. */
+UCLASS()
+class ASHFARM_API ABasinAnimal : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    ABasinAnimal();
+    static void Populate(UWorld* World);
+    static TArray<ABasinAnimal*> Census(UWorld* World);
+    virtual void Tick(float DeltaSeconds) override;
+    virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
+    virtual void BecomeViewTarget(APlayerController* PC) override;
+    virtual void EndViewTarget(APlayerController* PC) override;
+    void ReverseView() { bOtherBank = !bOtherBank; }
+
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    FName GetSpecies() const { return Life.Species; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    FName GetBehaviour() const { return Life.Action; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    int32 GetCacheCount() const { return Life.Cached; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    int32 GetWildFood() const { return Life.Forage; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    int32 GetRecordCount() const { return Journal.Num(); }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    bool AtRefuge() const { return Distance < .1f; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    int32 GetTagNumber() const { return Number; }
+
+    FString NamePlate() const;
+    FString StatusText() const;
+    FString Account() const;
+    bool Record();
+    FString Notes() const;
+
+private:
+    bool Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, float Start, float Size);
+    bool CreateRig();
+    UStaticMeshComponent* Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset);
+    void MoveAlong(float DeltaSeconds, float Speed);
+    void Pose(float DeltaSeconds);
+    void HabitatProp(const FString& Asset, FVector Position, float Scale);
+    FVector Point(float Along) const;
+    Basin::FBehaviour Life;
+    int32 Number = 0;
+    float Distance = 0.f;
+    float Length = 0.f;
+    float SizeFactor = 1.f;
+    float Time = 0.f;
+    float Cycle = 0.f;
+    float Gait = 0.f;
+    float Feeding = 0.f;
+    float Crouch = 0.f;
+    float Facing = 0.f;
+    float PitchOnSlope = 0.f;
+    float Heading = 0.f;
+    float LensYaw = 0.f;
+    bool bOtherBank = false;
+    UPROPERTY(Transient)
+    TObjectPtr<class UPointLightComponent> Fill;
+    TArray<FVector> Path;
+    TArray<float> Marks;
+    TArray<FName> Journal;
+    TArray<TWeakObjectPtr<ABasinAnimal>> Neighbours;
+    TMap<FName,FVector> Joints;
+    UPROPERTY(Transient)
+    TMap<FName,TObjectPtr<UStaticMeshComponent>> Parts;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> WildGrass;
+    UPROPERTY(Transient)
+    TObjectPtr<UStaticMeshComponent> Sprout;
+};

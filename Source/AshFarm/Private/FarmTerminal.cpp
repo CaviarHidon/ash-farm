@@ -1,4 +1,5 @@
 #include "FarmTerminal.h"
+#include "BasinAnimal.h"
 #include "FarmSeason.h"
 #include "FarmGameMode.h"
 #include "FarmBuilding.h"
@@ -189,6 +190,13 @@ void UFarmTerminal::Lost(AActor*)
 void UFarmTerminal::Show(FName Next)
 {
     const bool WasModal=Modal();
+    if (Page=="Observe" && Next!="Observe")
+    {
+        auto* Viewer=GetOwningPlayer();
+        if (Viewer && Viewer->GetPawn()) Viewer->SetViewTarget(Viewer->GetPawn());
+        Observed.Reset();
+        FieldNote.Reset();
+    }
     if (Next=="Trade" && Page!=Next) LotSize=1;
     Page=Next;
     auto* PC=GetOwningPlayer<AFarmPlayerController>();
@@ -257,6 +265,36 @@ void UFarmTerminal::Command(FName A)
             return;
         }
         if (Page=="Pause") { Rules->Speed(1); return; }
+    }
+    if (A=="Wildlife") { Show("Wildlife"); return; }
+    if (Page=="Wildlife" || Page=="Observe")
+    {
+        const FString Action=A.ToString();
+        if (Action.StartsWith(TEXT("Observe_")) || A=="NextAnimal")
+        {
+            auto Herd=ABasinAnimal::Census(GetWorld());
+            if (Herd.IsEmpty()) { Show("Wildlife"); return; }
+            const int32 Index=A=="NextAnimal" ? (Herd.IndexOfByKey(Observed.Get())+1)%Herd.Num()
+                : FCString::Atoi(*Action.Mid(8));
+            if (!Herd.IsValidIndex(Index)) return;
+            GetWorld()->GetTimerManager().ClearTimer(Watch);
+            Observed=Herd[Index];
+            FieldNote.Reset();
+            PC->SetViewTarget(Observed.Get());
+            Show("Observe");
+            return;
+        }
+        if (A=="ReverseView" && Observed.IsValid())
+        {
+            Observed->ReverseView();
+            return;
+        }
+        if (A=="LogSighting" && Observed.IsValid())
+        {
+            FieldNote=Observed->Record()?TEXT("已记录"):TEXT("已收录该行为");
+            Refresh();
+            return;
+        }
     }
     if (Page=="Trade")
     {
@@ -438,6 +476,49 @@ void UFarmTerminal::Refresh()
     {
         R->AddSlot().AutoWidth().Padding(2,0).VAlign(VAlign_Center)[Item];
     };
+    // The journal and the viewfinder read the same live animal. Time continues
+    // to pass, without rebuilding the camera controls on every gameplay tick.
+    auto Live=[](ABasinAnimal* Animal)
+    {
+        auto Text=Label(TEXT(""),15,Leaf);
+        Text->SetText(TAttribute<FText>::CreateLambda([Weak=TWeakObjectPtr<ABasinAnimal>(Animal)]()
+        {
+            return FText::FromString(Weak.IsValid()?Weak->StatusText():FString(TEXT("目标已离开")));
+        }));
+        return Text;
+    };
+    if (Page=="Observe")
+    {
+        auto* Animal=Observed.Get();
+        if (!Animal)
+        {
+            Put(HAlign_Center,VAlign_Bottom,FMargin(32),Button(TEXT("返回图鉴"),"Wildlife",true));
+            return;
+        }
+        auto Card=SNew(SVerticalBox);
+        Card->AddSlot().AutoHeight()[Label(TEXT("FIELD   /   ")+Animal->NamePlate(),19,Amber)];
+        Card->AddSlot().AutoHeight().Padding(0,6,0,0)[Live(Animal)];
+        Put(HAlign_Left,VAlign_Top,FMargin(32),Plate(Card,Ink,15));
+        Put(HAlign_Right,VAlign_Top,FMargin(32),Button(TEXT("退出观察    Esc"),"Close"));
+        auto Actions=SNew(SHorizontalBox);
+        Row(Actions,Button(TEXT("记录行为"),"LogSighting",true));
+        Row(Actions,Button(TEXT("换侧"),"ReverseView"));
+        Row(Actions,Button(TEXT("下一只"),"NextAnimal"));
+        Row(Actions,Button(TEXT("图鉴"),"Wildlife"));
+        auto Note=Label(TEXT(""),14,Mist);
+        Note->SetText(TAttribute<FText>::CreateLambda([Weak=Observed]()
+        {
+            return FText::FromString(Weak.IsValid()?Weak->Notes():FString());
+        }));
+        auto Bar=SNew(SVerticalBox);
+        Bar->AddSlot().AutoHeight().Padding(2,0,0,6)[Label(Animal->Account(),15)];
+        Bar->AddSlot().AutoHeight()[Pair(Note,Actions)];
+        Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,24),
+            SNew(SBox).WidthOverride(940)[Plate(Bar,Ink,14)]);
+        if (!FieldNote.IsEmpty())
+            Put(HAlign_Right,VAlign_Top,FMargin(0,96,32,0),Plate(Label(FieldNote,14,Ink),Amber,8));
+        return;
+    }
     auto* Rules=GetWorld()->GetAuthGameMode<AFarmGameMode>();
     auto* Season=GetWorld()->GetGameState<AFarmSeason>();
     auto* Account=PC->GetPlayerState<AFarmLedger>();
@@ -479,6 +560,7 @@ void UFarmTerminal::Refresh()
         Row(Bar,Button(TEXT("工人调度"),"Crew"));
         Row(Bar,Button(TEXT("交易站"),"Trade"));
         Row(Bar,Button(TEXT("灾害防护"),"Defense",Active));
+        Row(Bar,Button(TEXT("动物志"),"Wildlife"));
         Row(Bar,Button(TEXT("操作指南"),"Help"));
         Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,22),Plate(Bar,Ink,6));
     }
@@ -499,6 +581,23 @@ void UFarmTerminal::Refresh()
         Add(SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Style(&Gauge()).Percent(Max>0?FMath::Clamp(N/Max,0.f,1.f):0.f).FillColorAndOpacity(C)]);
     };
     FString Caption;
+    if (Page=="Wildlife")
+    {
+        Caption=TEXT("野外观察    /    灰线动物志");
+        const auto Herd=ABasinAnimal::Census(GetWorld());
+        Add(Label(Herd.IsEmpty()?TEXT("这片区域暂无可观察的动物"):TEXT("跟随野外个体，记录不同的行为。观察期间时间继续。"),14,Mist));
+        for (int32 I=0;I<Herd.Num();++I)
+        {
+            auto* Animal=Herd[I];
+            auto Info=SNew(SVerticalBox);
+            Info->AddSlot().AutoHeight()[Label(Animal->NamePlate(),17)];
+            Info->AddSlot().AutoHeight().Padding(0,6,0,0)[Live(Animal)];
+            const FName Key(*FString::Printf(TEXT("Observe_%d"),I));
+            auto Link=Button(FString::Printf(TEXT("观察    ·    %d 条"),Animal->GetRecordCount()),Key,true);
+            Add(Plate(Pair(Info,Link),Teal,11));
+        }
+        Add(Label(TEXT("徒步靠近会惊动它们。记录仅保留在本局。"),14,Mist));
+    }
     if (Page=="Stock")
     {
         Caption=TEXT("04    /    仓库登记台");
@@ -741,5 +840,5 @@ void UFarmTerminal::Refresh()
     Panel->AddSlot().AutoHeight().Padding(0,12)[SNew(SBox).HeightOverride(2)[Plate(SNullWidget::NullWidget,Teal,0)]];
     Panel->AddSlot().AutoHeight()[SNew(SBox).MaxDesiredHeight(620)[SNew(SScrollBox)+SScrollBox::Slot()[List]]];
     Put(Modal()?HAlign_Center:HAlign_Right,VAlign_Center,FMargin(24,80),
-        SNew(SBox).WidthOverride(Page=="Defense" || Page=="Trade" ? 640 : Modal()?540:350)[Plate(Panel,Ink,22)]);
+        SNew(SBox).WidthOverride(Page=="Defense" || Page=="Trade" || Page=="Wildlife" ? 640 : Modal()?540:350)[Plate(Panel,Ink,22)]);
 }

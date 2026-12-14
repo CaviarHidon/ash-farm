@@ -1,0 +1,269 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "five residents",
+      "actual": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox"
+      ],
+      "expected": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox"
+      ]
+    },
+    {
+      "check": "visible rig 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 1",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 2",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 3",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 4",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 5",
+      "actual": 14,
+      "expected": 14
+    },
+    {
+      "check": "no blocking 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "journal",
+      "actual": "Wildlife",
+      "expected": "Wildlife"
+    },
+    {
+      "check": "observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "lens on ram",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no duplicate record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "opposite bank",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "next lens",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "guide restores camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "closed",
+      "actual": "None",
+      "expected": "None"
+    },
+    {
+      "check": "observation light off",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "pawn not moved",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "seeds deposited",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wild patch used",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "fox follows rodents",
+      "actual": "Trail",
+      "expected": "Trail"
+    },
+    {
+      "check": "ram walks",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "paused motion",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wild food isolated",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "cash isolated",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "no duplicate residents",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "clean records",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "clean seed caches",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "herd responds",
+      "actual": [
+        "Flee",
+        "Flee"
+      ],
+      "expected": [
+        "Flee",
+        "Flee"
+      ]
+    }
+  ],
+  "screenshots": [
+    "journal.png",
+    "ram.png",
+    "ram-reverse.png",
+    "jerboa.png",
+    "jerboa-reverse.png",
+    "fox.png",
+    "fox-reverse.png",
+    "sandstorm.png"
+  ],
+  "result": "PASS"
+}
