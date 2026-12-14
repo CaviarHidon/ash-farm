@@ -34,6 +34,9 @@ public:
     UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "种植床|身份", meta = (ClampMin = "0", DisplayName = "床位编号"))
     int32 BedID = 0;
 
+    FSimpleMulticastDelegate OnDisplayChanged;
+    int32 LastReading = INDEX_NONE;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "种植床|土壤", meta = (ClampMin = "0.0", DisplayName = "土壤肥力"))
     float SoilFertility = 50.0f;
 

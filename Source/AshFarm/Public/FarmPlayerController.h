@@ -18,6 +18,12 @@ class ASHFARM_API AFarmPlayerController : public APlayerController
 
 public:
     AFarmPlayerController();
+    virtual void BeginPlay() override;
+    UPROPERTY(BlueprintReadOnly, Transient, Category="Farm|UI")
+    TObjectPtr<class UFarmTerminal> Terminal;
+    bool Exploring() const { return ExploreArm.IsValid(); }
+    void BeginPlacement() { if (!bBuildMode) HandleBuild(); }
+    void OpenInventory();
 
     /** Toggle the event readout from the in-game console. */
     UFUNCTION(Exec)

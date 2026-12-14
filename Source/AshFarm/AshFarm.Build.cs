@@ -20,11 +20,13 @@ public class AshFarm : ModuleRules
 			"StateTreeModule",
 			"GameplayStateTreeModule",
 			"Niagara",
+			"CommonUI",
 			"UMG",
 			"Slate"
 		});
 
 		PrivateDependencyModuleNames.Add("SlateCore");
+		if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new[] { "ImageCore", "UMGEditor", "UnrealEd", "KismetCompiler" });
 
 		PublicIncludePaths.AddRange(new string[] {
 			"AshFarm",

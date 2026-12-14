@@ -1,4 +1,5 @@
 #include "FarmEventHUD.h"
+#include "FarmPlayerController.h"
 
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -145,6 +146,7 @@ void AFarmEventHUD::DrawHUD()
 {
     Super::DrawHUD();
     if (!bHintsOpen || !Canvas) return;
+    if (auto* PC = Cast<AFarmPlayerController>(GetOwningPlayerController()); PC && PC->Terminal) return;
     // Render only the cached strings. Gameplay reads happen on open or from event payloads.
     const float Y = FMath::Max(12.0f, Canvas->ClipY - 84.0f);
     DrawText(WaterText, FLinearColor::White, 20.0f, Y);

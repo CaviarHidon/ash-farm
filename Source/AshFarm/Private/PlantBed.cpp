@@ -138,6 +138,16 @@ void APlantBed::BeginPlay()
 void APlantBed::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+    if (OnDisplayChanged.IsBound())
+    {
+        const int32 Reading = FMath::RoundToInt(GetMoisture()) + 101*FMath::RoundToInt(GetSoilFertility())
+            + 10201*(CurrentPlant ? FMath::RoundToInt(CurrentPlant->GetProgress()*100) + 1 : 0);
+        if (Reading != LastReading)
+        {
+            LastReading=Reading;
+            OnDisplayChanged.Broadcast();
+        }
+    }
 
     if (FertilityLossPerSecond > 0.0f && SoilFertility > 0.0f)
     {
@@ -440,6 +450,7 @@ bool APlantBed::Harvest(UObject* Receiver)
     }
     CurrentPlant = nullptr;
     UpdateCropVisual();
+    OnDisplayChanged.Broadcast();
     UE_LOG(LogAshFarmCropBed, Log, TEXT("Bed %d Harvest delivered %s x%d; bed cleared"), BedID, *Yield.ItemId.ToString(), Yield.Amount);
     return true;
 }

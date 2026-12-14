@@ -1,4 +1,25 @@
 #include "FarmPlayerController.h"
+#include "FarmTerminal.h"
+
+void AFarmPlayerController::BeginPlay()
+{
+    Super::BeginPlay();
+    if (!IsLocalPlayerController() || !GetLocalPlayer()) return;
+    auto* Type = LoadClass<UFarmTerminal>(nullptr, TEXT("/Game/0_/UI/WBP_Greyline.WBP_Greyline_C"));
+    if (!Type) return;
+    Terminal = CreateWidget<UFarmTerminal>(this, Type);
+    if (Terminal)
+    {
+        Terminal->AddToViewport();
+        Terminal->ActivateWidget();
+        SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+    }
+}
+
+void AFarmPlayerController::OpenInventory()
+{
+    if (Terminal && !bBuildMode) Terminal->Command("Stock");
+}
 
 #include "DrawDebugHelpers.h"
 #include "EnhancedInputComponent.h"
@@ -76,6 +97,7 @@ void AFarmPlayerController::SetupInputComponent()
     Input->BindAction(UpgradeAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleUpgrade);
     Input->BindAction(CancelBuildAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleCancelBuild);
     Input->BindAction(ExploreAction, ETriggerEvent::Started, this, &AFarmPlayerController::FarmExplore);
+    Input->BindAction(AddAction(TEXT("FarmInventory"), EKeys::I), ETriggerEvent::Started, this, &AFarmPlayerController::OpenInventory);
     Subsystem->AddMappingContext(FarmMapping, 0);
 }
 
@@ -105,6 +127,7 @@ void AFarmPlayerController::ClearSelection()
         IFarmInteractable::Execute_OnFarmDeselected(Previous, this);
     }
     SelectedActor.Reset();
+    if (Terminal && !Terminal->Modal() && Terminal->GetPage() == "Inspect") Terminal->SelectionChanged();
 }
 
 bool AFarmPlayerController::SelectFarmActor(AActor* Actor)
@@ -118,11 +141,13 @@ bool AFarmPlayerController::SelectFarmActor(AActor* Actor)
     }
     if (GetSelectedFarmActor() == Actor)
     {
+        if (Terminal) Terminal->SelectionChanged();
         return true;
     }
     ClearSelection();
     SelectedActor = Actor;
     IFarmInteractable::Execute_OnFarmSelected(Actor, this);
+    if (Terminal) Terminal->SelectionChanged();
     return true;
 }
 
@@ -134,6 +159,7 @@ bool AFarmPlayerController::InteractWithSelected()
         return true;
     }
     SelectedActor.Reset();
+    if (Terminal && !Terminal->Modal() && Terminal->GetPage() == "Inspect") Terminal->SelectionChanged();
     return false;
 }
 
@@ -217,6 +243,7 @@ void AFarmPlayerController::HandleBuild()
 
 void AFarmPlayerController::HandleCancelBuild()
 {
+    if (!bBuildMode && Terminal) Terminal->Command("Close");
     CancelBuildMode();
 }
 
@@ -300,6 +327,7 @@ void AFarmPlayerController::RestoreFarmView()
         Boom->bUsePawnControlRotation = bSavedUsePawnRotation;
     }
     ExploreArm.Reset();
+    if (Terminal) Terminal->Refresh();
 }
 
 void AFarmPlayerController::FarmExplore()
@@ -312,6 +340,7 @@ void AFarmPlayerController::FarmExplore()
     USpringArmComponent* Boom = GetPawn() ? GetPawn()->FindComponentByClass<USpringArmComponent>() : nullptr;
     if (!Boom) return;
     ExploreArm = Boom;
+    if (Terminal) Terminal->Refresh();
     SavedArmRotation = Boom->GetRelativeRotation();
     SavedArmLength = Boom->TargetArmLength;
     SavedTargetOffset = Boom->TargetOffset;
@@ -358,6 +387,7 @@ void AFarmPlayerController::UpdateExploreView(float DeltaSeconds)
 void AFarmPlayerController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (Terminal && Terminal->Modal()) return;
     UpdateExploreView(DeltaSeconds);
     if (bBuildMode)
     {
@@ -401,6 +431,7 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
 
 void AFarmPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    if (Terminal) { Terminal->DeactivateWidget(); Terminal->RemoveFromParent(); Terminal = nullptr; }
     RestoreFarmView();
     ClearSelection();
     Super::EndPlay(EndPlayReason);

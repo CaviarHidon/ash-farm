@@ -26,6 +26,7 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "手压井|供水", meta = (DisplayName = "获取当前井水量"))
     float GetCurrentWater() const;
+    float GetMaxWater() const { return MaxWater; }
 
     UFUNCTION(BlueprintPure, Category = "手压井|耐久")
     float GetDurability() const { return Durability; }
