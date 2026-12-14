@@ -1,0 +1,2316 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "38 residents",
+      "actual": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil",
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Fox",
+        "Fox",
+        "Armadillo",
+        "Armadillo",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Maw",
+        "Maw",
+        "Veil",
+        "Veil",
+        "Veil"
+      ],
+      "expected": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil",
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Fox",
+        "Fox",
+        "Armadillo",
+        "Armadillo",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Maw",
+        "Maw",
+        "Veil",
+        "Veil",
+        "Veil"
+      ]
+    },
+    {
+      "check": "resident IDs",
+      "actual": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    {
+      "check": "Ram leader",
+      "actual": [
+        1
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "check": "Ram independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Ram clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Ram young",
+      "actual": [
+        13,
+        14
+      ],
+      "expected": [
+        13,
+        14
+      ]
+    },
+    {
+      "check": "Ram adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Ram valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Jerboa leader",
+      "actual": [
+        3
+      ],
+      "expected": [
+        3
+      ]
+    },
+    {
+      "check": "Jerboa independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Jerboa clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Jerboa young",
+      "actual": [
+        15,
+        16,
+        17
+      ],
+      "expected": [
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "check": "Jerboa adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Jerboa valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fox leader",
+      "actual": [
+        5
+      ],
+      "expected": [
+        5
+      ]
+    },
+    {
+      "check": "Fox independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Fox clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fox young",
+      "actual": [
+        19,
+        20
+      ],
+      "expected": [
+        19,
+        20
+      ]
+    },
+    {
+      "check": "Fox adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fox valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Armadillo leader",
+      "actual": [
+        6
+      ],
+      "expected": [
+        6
+      ]
+    },
+    {
+      "check": "Armadillo independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Armadillo clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Armadillo young",
+      "actual": [
+        22,
+        23
+      ],
+      "expected": [
+        22,
+        23
+      ]
+    },
+    {
+      "check": "Armadillo adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Armadillo valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Crane leader",
+      "actual": [
+        7
+      ],
+      "expected": [
+        7
+      ]
+    },
+    {
+      "check": "Crane independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Crane clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Crane young",
+      "actual": [
+        25,
+        26,
+        27
+      ],
+      "expected": [
+        25,
+        26,
+        27
+      ]
+    },
+    {
+      "check": "Crane adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Crane valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Moth leader",
+      "actual": [
+        9
+      ],
+      "expected": [
+        9
+      ]
+    },
+    {
+      "check": "Moth independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Moth clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Moth young",
+      "actual": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "expected": [
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "check": "Moth adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Moth valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Maw leader",
+      "actual": [
+        11
+      ],
+      "expected": [
+        11
+      ]
+    },
+    {
+      "check": "Maw independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Maw clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Maw young",
+      "actual": [
+        34,
+        35
+      ],
+      "expected": [
+        34,
+        35
+      ]
+    },
+    {
+      "check": "Maw adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Maw valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Veil leader",
+      "actual": [
+        12
+      ],
+      "expected": [
+        12
+      ]
+    },
+    {
+      "check": "Veil independent leader",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Veil clan ID",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Veil young",
+      "actual": [
+        37,
+        38
+      ],
+      "expected": [
+        37,
+        38
+      ]
+    },
+    {
+      "check": "Veil adult guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Veil valid guides",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 1",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 2",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 3",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 4",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 5",
+      "actual": 14,
+      "expected": 14
+    },
+    {
+      "check": "no blocking 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 6",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 6",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 6",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 7",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 7",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 7",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 8",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 8",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 8",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 9",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 9",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 9",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 10",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 10",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 10",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 11",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 11",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "no blocking 11",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 12",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 12",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 12",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 13",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 13",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 13",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 14",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 14",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "no blocking 14",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 15",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 15",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 15",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 16",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 16",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 16",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 17",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 17",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 17",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 18",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 18",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 18",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 19",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 19",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 19",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 20",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 20",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "no blocking 20",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 21",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 21",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 21",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 22",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 22",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 22",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 23",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 23",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 23",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 24",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 24",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 24",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 25",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 25",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 25",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 26",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 26",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 26",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 27",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 27",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 27",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 28",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 28",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 28",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 29",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 29",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 29",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 30",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 30",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 30",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 31",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 31",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 31",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 32",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 32",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "no blocking 32",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 33",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 33",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "no blocking 33",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 34",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 34",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "no blocking 34",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 35",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 35",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "no blocking 35",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 36",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 36",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 36",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 37",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 37",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 37",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "visible rig 38",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "joint count 38",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "no blocking 38",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "journal",
+      "actual": "Wildlife",
+      "expected": "Wildlife"
+    },
+    {
+      "check": "observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "lens on ram",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no duplicate record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "opposite bank",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "next lens",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "guide restores camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "closed",
+      "actual": "None",
+      "expected": "None"
+    },
+    {
+      "check": "observation light off",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "pawn not moved",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "seeds deposited",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "shared seed cache",
+      "actual": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "check": "young do not duplicate seed deposits",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "wild patch used",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "fox follows rodents",
+      "actual": "Trail",
+      "expected": "Trail"
+    },
+    {
+      "check": "ram walks",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "armadillo camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "crane observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "crane camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moth observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "moth camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "maw camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil observation",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "veil camera target",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Ram group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Ram group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Ram follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Ram old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Ram young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Ram separate leader record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Ram return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Ram return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Jerboa group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Jerboa group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Jerboa follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Jerboa old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Jerboa young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Jerboa separate leader record",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Jerboa return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Jerboa return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fox group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Fox group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fox follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fox old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Fox young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Fox separate leader record",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Fox return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fox return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Armadillo group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Armadillo group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Armadillo follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Armadillo old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Armadillo young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Armadillo separate leader record",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Armadillo return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Armadillo return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Crane group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Crane group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Crane follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Crane old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Crane young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Crane separate leader record",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Crane return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Crane return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Moth group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Moth group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Moth follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Moth old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Moth young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Moth separate leader record",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Moth return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Moth return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Maw group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Maw group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Maw follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Maw old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Maw young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Maw separate leader record",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Maw return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Maw return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Veil group view",
+      "actual": "Observe",
+      "expected": "Observe"
+    },
+    {
+      "check": "Veil group camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Veil follow young",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Veil old view reset",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Veil young record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Veil separate leader record",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "Veil return to clan",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Veil return to leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "frontier views released",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "all clan views released",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "frontier observation light off",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "paused motion",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo shelter AcidRain",
+      "actual": "Cover",
+      "expected": "Cover"
+    },
+    {
+      "check": "cranes AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw patrol restored AcidRain",
+      "actual": "Patrol",
+      "expected": "Patrol"
+    },
+    {
+      "check": "trigger Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo shelter Sandstorm",
+      "actual": "Hunker",
+      "expected": "Hunker"
+    },
+    {
+      "check": "cranes Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw patrol restored Sandstorm",
+      "actual": "Patrol",
+      "expected": "Patrol"
+    },
+    {
+      "check": "trigger Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armadillo shelter Radiation",
+      "actual": "Shelter",
+      "expected": "Shelter"
+    },
+    {
+      "check": "cranes Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw patrol restored Radiation",
+      "actual": "Patrol",
+      "expected": "Patrol"
+    },
+    {
+      "check": "wild food isolated",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "cash isolated",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "no duplicate residents",
+      "actual": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil",
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Fox",
+        "Fox",
+        "Armadillo",
+        "Armadillo",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Maw",
+        "Maw",
+        "Veil",
+        "Veil",
+        "Veil"
+      ],
+      "expected": [
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Veil",
+        "Ram",
+        "Ram",
+        "Jerboa",
+        "Jerboa",
+        "Jerboa",
+        "Fox",
+        "Fox",
+        "Fox",
+        "Armadillo",
+        "Armadillo",
+        "Armadillo",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Crane",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Moth",
+        "Maw",
+        "Maw",
+        "Maw",
+        "Veil",
+        "Veil",
+        "Veil"
+      ]
+    },
+    {
+      "check": "clean records",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "clean seed caches",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "clean shared cache",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "herd responds",
+      "actual": [
+        "Flee",
+        "Flee"
+      ],
+      "expected": [
+        "Flee",
+        "Flee"
+      ]
+    },
+    {
+      "check": "maw signals before rush",
+      "actual": "Challenge",
+      "expected": "Challenge"
+    },
+    {
+      "check": "maw shields young",
+      "actual": "Shield",
+      "expected": "Shield"
+    },
+    {
+      "check": "young maws evade",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw responds after warning",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw roar",
+      "actual": "Bellow",
+      "expected": "Bellow"
+    },
+    {
+      "check": "maw recovery",
+      "actual": "Recover",
+      "expected": "Recover"
+    },
+    {
+      "check": "veil overhead alert",
+      "actual": "Resonate",
+      "expected": "Resonate"
+    },
+    {
+      "check": "veil swoop",
+      "actual": "Swoop",
+      "expected": "Swoop"
+    },
+    {
+      "check": "veil shields young",
+      "actual": "Shield",
+      "expected": "Shield"
+    },
+    {
+      "check": "young veils stay high",
+      "actual": [
+        "StayHigh",
+        "StayHigh"
+      ],
+      "expected": [
+        "StayHigh",
+        "StayHigh"
+      ]
+    },
+    {
+      "check": "young veils above leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "day two same residents",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "juvenile growth only",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "screenshots": [
+    "journal.png",
+    "members.png",
+    "ram.png",
+    "ram-reverse.png",
+    "jerboa.png",
+    "jerboa-reverse.png",
+    "fox.png",
+    "fox-reverse.png",
+    "armadillo.png",
+    "crane.png",
+    "moth.png",
+    "beasts.png",
+    "maw.png",
+    "veil.png",
+    "clan-ram.png",
+    "clan-jerboa.png",
+    "clan-fox.png",
+    "young-fox.png",
+    "clan-armadillo.png",
+    "clan-crane.png",
+    "clan-moth.png",
+    "clan-maw.png",
+    "clan-veil.png",
+    "sandstorm.png",
+    "warning.png"
+  ],
+  "families": {
+    "Ram": [
+      {
+        "tag": 1,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Herd"
+      },
+      {
+        "tag": 2,
+        "young": false,
+        "guide": 0,
+        "leader": false,
+        "action": "Herd"
+      },
+      {
+        "tag": 13,
+        "young": true,
+        "guide": 1,
+        "leader": false,
+        "action": "Follow"
+      },
+      {
+        "tag": 14,
+        "young": true,
+        "guide": 2,
+        "leader": false,
+        "action": "Follow"
+      }
+    ],
+    "Jerboa": [
+      {
+        "tag": 3,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Feed"
+      },
+      {
+        "tag": 4,
+        "young": false,
+        "guide": 0,
+        "leader": false,
+        "action": "Gather"
+      },
+      {
+        "tag": 15,
+        "young": true,
+        "guide": 3,
+        "leader": false,
+        "action": "Practice"
+      },
+      {
+        "tag": 16,
+        "young": true,
+        "guide": 3,
+        "leader": false,
+        "action": "Practice"
+      },
+      {
+        "tag": 17,
+        "young": true,
+        "guide": 4,
+        "leader": false,
+        "action": "Follow"
+      }
+    ],
+    "Fox": [
+      {
+        "tag": 5,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Watch"
+      },
+      {
+        "tag": 18,
+        "young": false,
+        "guide": 5,
+        "leader": false,
+        "action": "Nursery"
+      },
+      {
+        "tag": 19,
+        "young": true,
+        "guide": 18,
+        "leader": false,
+        "action": "Play"
+      },
+      {
+        "tag": 20,
+        "young": true,
+        "guide": 18,
+        "leader": false,
+        "action": "Play"
+      }
+    ],
+    "Armadillo": [
+      {
+        "tag": 6,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Sniff"
+      },
+      {
+        "tag": 21,
+        "young": false,
+        "guide": 6,
+        "leader": false,
+        "action": "Guard"
+      },
+      {
+        "tag": 22,
+        "young": true,
+        "guide": 6,
+        "leader": false,
+        "action": "Follow"
+      },
+      {
+        "tag": 23,
+        "young": true,
+        "guide": 6,
+        "leader": false,
+        "action": "Follow"
+      }
+    ],
+    "Crane": [
+      {
+        "tag": 7,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Formation"
+      },
+      {
+        "tag": 8,
+        "young": false,
+        "guide": 7,
+        "leader": false,
+        "action": "Escort"
+      },
+      {
+        "tag": 24,
+        "young": false,
+        "guide": 7,
+        "leader": false,
+        "action": "Escort"
+      },
+      {
+        "tag": 25,
+        "young": true,
+        "guide": 7,
+        "leader": false,
+        "action": "LearnFlight"
+      },
+      {
+        "tag": 26,
+        "young": true,
+        "guide": 7,
+        "leader": false,
+        "action": "LearnFlight"
+      },
+      {
+        "tag": 27,
+        "young": true,
+        "guide": 7,
+        "leader": false,
+        "action": "LearnFlight"
+      }
+    ],
+    "Moth": [
+      {
+        "tag": 9,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Lure"
+      },
+      {
+        "tag": 10,
+        "young": false,
+        "guide": 9,
+        "leader": false,
+        "action": "Escort"
+      },
+      {
+        "tag": 28,
+        "young": false,
+        "guide": 9,
+        "leader": false,
+        "action": "Escort"
+      },
+      {
+        "tag": 29,
+        "young": true,
+        "guide": 9,
+        "leader": false,
+        "action": "LearnFlight"
+      },
+      {
+        "tag": 30,
+        "young": true,
+        "guide": 9,
+        "leader": false,
+        "action": "LearnFlight"
+      },
+      {
+        "tag": 31,
+        "young": true,
+        "guide": 9,
+        "leader": false,
+        "action": "LearnFlight"
+      },
+      {
+        "tag": 32,
+        "young": true,
+        "guide": 9,
+        "leader": false,
+        "action": "LearnFlight"
+      }
+    ],
+    "Maw": [
+      {
+        "tag": 11,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Patrol"
+      },
+      {
+        "tag": 33,
+        "young": false,
+        "guide": 11,
+        "leader": false,
+        "action": "Nursery"
+      },
+      {
+        "tag": 34,
+        "young": true,
+        "guide": 11,
+        "leader": false,
+        "action": "Play"
+      },
+      {
+        "tag": 35,
+        "young": true,
+        "guide": 11,
+        "leader": false,
+        "action": "Play"
+      }
+    ],
+    "Veil": [
+      {
+        "tag": 12,
+        "young": false,
+        "guide": 0,
+        "leader": true,
+        "action": "Orbit"
+      },
+      {
+        "tag": 36,
+        "young": false,
+        "guide": 12,
+        "leader": false,
+        "action": "Escort"
+      },
+      {
+        "tag": 37,
+        "young": true,
+        "guide": 12,
+        "leader": false,
+        "action": "LearnFlight"
+      },
+      {
+        "tag": 38,
+        "young": true,
+        "guide": 12,
+        "leader": false,
+        "action": "LearnFlight"
+      }
+    ]
+  },
+  "weather": {
+    "AcidRain": [
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Windward",
+      "Windward",
+      "Fold",
+      "Fold",
+      "Withdraw",
+      "Ascend",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Cover",
+      "Windward",
+      "Windward",
+      "Windward",
+      "Windward",
+      "Fold",
+      "Fold",
+      "Fold",
+      "Fold",
+      "Fold",
+      "Burrow",
+      "Burrow",
+      "Burrow",
+      "Ascend",
+      "Ascend",
+      "Ascend"
+    ],
+    "Sandstorm": [
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Windward",
+      "Windward",
+      "Fold",
+      "Fold",
+      "Burrow",
+      "Ascend",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Hunker",
+      "Windward",
+      "Windward",
+      "Windward",
+      "Windward",
+      "Fold",
+      "Fold",
+      "Fold",
+      "Fold",
+      "Fold",
+      "Burrow",
+      "Burrow",
+      "Burrow",
+      "Ascend",
+      "Ascend",
+      "Ascend"
+    ],
+    "Radiation": [
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "BreakAway",
+      "BreakAway",
+      "Bloom",
+      "Bloom",
+      "Enraged",
+      "Resonate",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "Shelter",
+      "BreakAway",
+      "BreakAway",
+      "BreakAway",
+      "BreakAway",
+      "Bloom",
+      "Bloom",
+      "Bloom",
+      "Bloom",
+      "Bloom",
+      "Shield",
+      "Hide",
+      "Hide",
+      "Shield",
+      "StayHigh",
+      "StayHigh"
+    ]
+  },
+  "veil_after_maw": "Swoop",
+  "result": "PASS"
+}

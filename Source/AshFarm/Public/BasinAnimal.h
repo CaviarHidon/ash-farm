@@ -41,7 +41,21 @@ public:
     bool IsAirborne() const { return Life.Flying(); }
     UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
     int32 GetTagNumber() const { return Number; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    int32 GetClanId() const { return ClanId; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    int32 GetGuideId() const { return Guide.IsValid() ? Guide->Number : 0; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    bool IsLeader() const { return Number>0 && Number==ClanId; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    bool IsYoung() const { return bYoung; }
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    int32 GetFamilyCache() const;
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    bool IsClanView() const { return bClanView; }
 
+    void SetClanView(bool bShow);
+    FString ClanTitle() const;
     FString NamePlate() const;
     FString StatusText() const;
     FString Account() const;
@@ -52,6 +66,10 @@ public:
 private:
     bool Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, float Start, float Size);
     bool CreateRig();
+    void ShapeYoung();
+    void FrameClan(float DeltaTime, FVector& Focus, FVector& Offset, float& Scale);
+    void SenseClan(Basin::FSenses& Seen, const class APawn* Visitor);
+    FString SpeciesTitle() const;
     UStaticMeshComponent* Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset);
     void MoveAlong(float DeltaSeconds, float Speed);
     void Fly(float Dt, const Basin::FSenses& Seen);
@@ -62,6 +80,17 @@ private:
     FVector Point(float Along) const;
     Basin::FBehaviour Life;
     int32 Number = 0;
+    int32 ClanId = 0;
+    bool bYoung = false;
+    bool bClanView = false;
+    bool bGroupThreat = false;
+    bool bGroupShadow = false;
+    float PhaseOffset = 0.f;
+    float ViewDistance = 0.f;
+    float InitialSize = 1.f;
+    TWeakObjectPtr<ABasinAnimal> Guide;
+    TWeakObjectPtr<ABasinAnimal> Leader;
+    TArray<TWeakObjectPtr<ABasinAnimal>> Family;
     float Distance = 0.f;
     float Length = 0.f;
     float SizeFactor = 1.f;

@@ -5,15 +5,39 @@ void ABasinAnimal::Fly(float Dt, const Basin::FSenses& Seen)
 {
     const bool Veil=Life.Species=="Veil";
     const bool Moth=Life.Species=="Moth";
-    const FVector2D Motion=Life.Air(Seen,Dt);
+    FVector2D Motion=FVector2D::ZeroVector;
+    if (const auto* Head=Guide.Get())
+    {
+        // Read the leader's phase after its tick. Integrating every member separately
+        // would let even a one-frame alarm delay gradually break the formation.
+        OrbitPhase=Head->OrbitPhase+PhaseOffset;
+        const FName Signal=Head->Life.Action;
+        if (Veil)
+        {
+            const bool Diving=Signal=="Resonate" || Signal=="Swoop";
+            Life.Action=Signal=="Ascend" ? "Ascend" :
+                Diving ? (bYoung?"StayHigh":"Shield") : (bYoung?"LearnFlight":"Escort");
+            Motion.Y=Signal=="Ascend"?840.:Diving?(bYoung?430.:145.):0.;
+        }
+        else
+        {
+            Motion=Life.Air(Seen,Dt);
+            if (Signal=="Formation" || Signal=="Lure" || Signal=="Hover")
+                Life.Action=bYoung?"LearnFlight":"Escort";
+        }
+    }
+    else
+    {
+        Motion=Life.Air(Seen,Dt);
+        OrbitPhase=FMath::Fmod(OrbitPhase+float(Motion.X)*Dt,UE_TWO_PI);
+    }
     Time+=Dt;
-    OrbitPhase=FMath::Fmod(OrbitPhase+float(Motion.X)*Dt,UE_TWO_PI);
     const float OldLift=FlightLift;
     FlightLift=FMath::FInterpTo(FlightLift,float(Motion.Y),Dt,Veil?1.3f:2.8f);
     const float S=FMath::Sin(OrbitPhase), C=FMath::Cos(OrbitPhase);
     const float Rate=Veil ? (Life.Action=="Swoop"?3.6f:1.72f) :
         Moth ? (Life.Action=="Scatter"?36.f:22.f) : (Life.Action=="BreakAway"?15.3f:10.4f);
-    WingPhase=FMath::Fmod(WingPhase+Dt*Rate,UE_TWO_PI);
+    WingPhase=FMath::Fmod(WingPhase+Dt*Rate*(bYoung?1.18f:1.f),UE_TWO_PI);
     const float Bob=(Veil?17.f:Moth?2.f:5.f)*FMath::Sin(WingPhase-.6f);
     const FVector P=Centre+Radii*FVector(C,S,2.f*C*S)+FVector(0,0,FlightLift+Bob);
     const FVector Tangent(-Radii.X*S,Radii.Y*C,2.*Radii.Z*(C*C-S*S));

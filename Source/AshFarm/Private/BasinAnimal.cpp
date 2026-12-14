@@ -69,7 +69,11 @@ namespace Basin
             {"Swoop",TEXT("俯冲")},{"Soar",TEXT("回升")},{"Ascend",TEXT("升入云层")},
             {"Formation",TEXT("结伴飞行")},{"Glide",TEXT("滑翔")},{"Windward",TEXT("迎风爬升")},
             {"BreakAway",TEXT("急转避让")},{"Lure",TEXT("展翅引光")},{"Bloom",TEXT("辐射展翅")},
-            {"Fold",TEXT("收翅低飞")},{"Scatter",TEXT("惊飞")},{"Hover",TEXT("低空盘旋")}
+            {"Fold",TEXT("收翅低飞")},{"Scatter",TEXT("惊飞")},{"Hover",TEXT("低空盘旋")},
+            {"Follow",TEXT("跟随亲体")},{"Practice",TEXT("模仿觅食")},{"Guard",TEXT("守望幼群")},
+            {"Hide",TEXT("藏入岩窝")},{"Shield",TEXT("掩护幼群")},{"Play",TEXT("巢边嬉戏")},
+            {"StayHigh",TEXT("高空避让")},{"Share",TEXT("巢边分食")},{"Escort",TEXT("伴飞护幼")},
+            {"LearnFlight",TEXT("随群练飞")},{"Regroup",TEXT("归队")},{"Nursery",TEXT("守巢")}
         };
         return Names.FindRef(Key);
     }
@@ -92,44 +96,6 @@ TArray<ABasinAnimal*> ABasinAnimal::Census(UWorld* World)
     return Herd;
 }
 
-void ABasinAnimal::Populate(UWorld* World)
-{
-    if (!World || !Census(World).IsEmpty()) return;
-    TArray<ABasinAnimal*> Group;
-    auto Spawn = [&](FName Kind,int32 Id,const TArray<FVector>& Route,float Start,float Scale)
-    {
-        auto* Animal = World->SpawnActor<ABasinAnimal>();
-        if (!Animal) return;
-        if (!Animal->Settle(Kind,Id,Route,Start,Scale))
-        {
-            UE_LOG(LogTemp,Warning,TEXT("Fauna: missing geometry or obstructed habitat for %s %d"),*Kind.ToString(),Id);
-            Animal->Destroy();
-            return;
-        }
-        Group.Add(Animal);
-    };
-
-    // Trails run from cover to a wild food patch. The fox approaches the same
-    // patch through the opening in the north windbreak, from the opposite side.
-    Spawn("Ram",1,{{-501,-3320,-6},{-502,-3030,0},{-505,-2770,0},{-501,-2480,0}},.71f,1.f);
-    Spawn("Ram",2,{{-739,-3410,-8},{-726,-3140,0},{-742,-2830,0},{-745,-2600,0}},.48f,.81f);
-    Spawn("Jerboa",3,{{1070,362,0},{1215,290,-8},{1330,193,-20},{1500,45,-18}},.76f,1.f);
-    Spawn("Jerboa",4,{{1080,142,0},{1210,87,-11},{1320,15,-20},{1405,-90,-20}},.16f,.88f);
-    Spawn("Fox",5,{{2220,-104,42},{1980,-104,25},{1740,-104,14},{1590,-28,-9}},0.f,1.f);
-    Spawn("Armadillo",6,{{-2200,-680,-79},{-2620,-536,-60},{-3100,-375,-111},{-3600,-200,-84},{-3790,-137,-60}},.68f,1.f);
-    // Flying routes are centre and radii in cm. Offset the two birds both laterally and vertically.
-    Spawn("Crane",7,{{-1100,985,1320},{2350,2050,100}},.17f,1.f);
-    Spawn("Crane",8,{{-1100,985,1385},{2350,2050,100}},.21f,.86f);
-    Spawn("Moth",9,{{-1440,-480,140},{155,120,23}},.11f,1.f);
-    Spawn("Moth",10,{{-1440,-480,152},{155,120,23}},.58f,.78f);
-    Spawn("Maw",11,{{-7350,1890,9},{-7000,1680,-11},{-6650,1470,-3},{-6300,1260,19},
-        {-5950,1050,71},{-5600,840,108},{-5250,630,127},{-4900,420,154}},.37f,1.f);
-    Spawn("Veil",12,{{-3000,4900,4290},{4500,3350,190}},.61f,1.f);
-    for (auto* A : Group)
-        for (auto* B : Group)
-            if (A != B) A->Neighbours.Add(B);
-    UE_LOG(LogTemp,Display,TEXT("Fauna: %d animals settled in Main"),Group.Num());
-}
 
 UStaticMeshComponent* ABasinAnimal::Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset)
 {
@@ -172,6 +138,7 @@ bool ABasinAnimal::CreateRig()
         if (Before == Parts.Num()) return false;
     }
     Parts["Body"]->SetRelativeScale3D(FVector(SizeFactor));
+    if (bYoung) ShapeYoung();
     return true;
 }
 
@@ -179,22 +146,23 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
 {
     Life.Species = Kind;
     Number = Id;
-    SizeFactor = Size;
+    InitialSize = SizeFactor = Size;
     Time = .81f * Id;
-    Life.Forage = Kind == "Fox" || Life.Monster() || Life.Flying() ? 0 : 4;
+    Life.Forage = Guide.IsValid() || Kind == "Fox" || Life.Monster() || Life.Flying() ? 0 : 4;
     Life.Rest = Kind == "Fox" ? 5.f : 0.f;
-    if (Kind=="Maw")
+    if (IsLeader() && Kind=="Maw")
     {
         Call=LoadObject<USoundWave>(nullptr,TEXT("/Game/0_/Fauna/S_MawWarn"));
         Roar=LoadObject<USoundWave>(nullptr,TEXT("/Game/0_/Fauna/S_MawRoar"));
     }
-    if (Kind=="Veil") Call=LoadObject<USoundWave>(nullptr,TEXT("/Game/0_/Fauna/S_VeilHum"));
+    if (IsLeader() && Kind=="Veil") Call=LoadObject<USoundWave>(nullptr,TEXT("/Game/0_/Fauna/S_VeilHum"));
     if (Life.Flying())
     {
         if (Trail.Num()!=2 || !CreateRig()) return false;
         Centre=Trail[0];
         Radii=Trail[1];
         OrbitPhase=Start*UE_TWO_PI;
+        if (Guide.IsValid()) PhaseOffset=OrbitPhase-Guide->OrbitPhase;
         WingPhase=Time;
         Fly(0.f,Basin::FSenses{});
         PoseFlight();
@@ -222,8 +190,13 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
     Distance = Start*Length;
     const FVector Travel = (Path.Last()-Path[0]).GetSafeNormal2D();
     Heading = Facing = Travel.Rotation().Yaw;
-    LensYaw = Heading + (Kind == "Ram" ? -78.f : Kind=="Fox" ? 66.f : -64.f);
+    LensYaw = Heading + (Kind == "Ram" ? -78.f : Kind=="Fox" && !bYoung ? 66.f : -64.f);
+    // Look inwards from the cub's own bank, clear of the larger foxes' tails.
+    if (Kind=="Fox" && bYoung && Guide.IsValid() && Path[0].Y<Guide->Path[0].Y)
+        LensYaw=Heading+66.f;
     SetActorLocationAndRotation(Point(Distance),FRotator(0,Facing,0));
+    // Followers share existing foraging sites, burrows and seed stores.
+    if (Guide.IsValid()) { Pose(0.f); return true; }
     if (Kind=="Armadillo") HabitatProp("Den",Path[0]-Travel*105,1.22f);
     if (Kind=="Fox" || Kind=="Jerboa") HabitatProp("Den",Path[0]-Travel*(Kind=="Fox"?97:51),Kind=="Fox"?1.35f:.74f);
     if (Life.Forage>0) HabitatProp("Grass",Path.Last()+Travel*(Kind=="Ram"?111:Kind=="Armadillo"?65:40)*SizeFactor,Kind=="Ram"?1.55f:.80f);
@@ -265,18 +238,22 @@ void ABasinAnimal::Tick(float DeltaSeconds)
     Basin::FSenses Seen;
     Seen.Minute = Season->Minute;
     Seen.Day = Season->Day;
+    if (bYoung)
+    {
+        const float Growth=InitialSize*Basin::YoungScale(Seen.Day);
+        if (!FMath::IsNearlyEqual(Growth,SizeFactor))
+        {
+            SizeFactor=Growth;
+            Parts["Body"]->SetRelativeScale3D(FVector(SizeFactor));
+        }
+    }
     if (auto* Hazard = GetWorld()->GetSubsystem<UFarmDisasterSubsystem>())
         Seen.Hazard = Hazard->GetActiveType();
     auto* PC = Cast<AFarmPlayerController>(GetWorld()->GetFirstPlayerController());
     const APawn* Visitor = PC && PC->Exploring() ? PC->GetPawn() : nullptr;
     const bool bRam = Life.Species == "Ram";
-    auto NearVisitor = [&](const AActor* Animal)
-    {
-        return Visitor && FVector::Dist2D(Visitor->GetActorLocation(),Animal->GetActorLocation()) <
-            (bRam ? 540.f : Life.Species == "Fox" ? 400.f : 265.f);
-    };
-    Seen.bDisturbed = NearVisitor(this);
-    if (Visitor && Life.Monster())
+    SenseClan(Seen,Visitor);
+    if (Visitor && Life.Monster() && IsLeader())
     {
         const FVector Place=Visitor->GetActorLocation();
         Seen.VisitorRange=FVector::Dist2D(Place,GetActorLocation());
@@ -291,31 +268,6 @@ void ABasinAnimal::Tick(float DeltaSeconds)
             }
         }
     }
-    // Pair members sense danger together so they keep their separation on the shared circuit.
-    const ABasinAnimal* Partner=nullptr;
-    if (Life.Flying() && !Life.Monster())
-    {
-        for (auto Weak : Neighbours)
-            if (Weak.IsValid() && Weak->Life.Species==Life.Species) { Partner=Weak.Get(); break; }
-        if (Partner && NearVisitor(Partner)) Seen.bDisturbed=true;
-    }
-    for (auto Weak : Neighbours)
-    {
-        const auto* Other = Weak.Get();
-        if (!Other) continue;
-        if (Other->Life.Monster() && !Life.Monster())
-        {
-            const bool Aerial=Other->Life.Flying();
-            const float Reach=Aerial ? 2300.f : Other->Life.Action=="Bellow" ? 2600.f : 1540.f;
-            if (Life.Flying()==Aerial || Life.Species=="Armadillo")
-                Seen.bShadow |= FVector::Dist2D(GetActorLocation(),Other->GetActorLocation())<Reach ||
-                    (Partner && FVector::Dist2D(Partner->GetActorLocation(),Other->GetActorLocation())<Reach);
-        }
-        if (bRam && Other->Life.Species=="Ram" && NearVisitor(Other)) Seen.bDisturbed = true;
-        if (Other->Life.Species=="Jerboa" && Other->Distance > 85.f) Seen.bPreyOutside = true;
-        if (Life.Species=="Jerboa" && Other->Life.Species=="Fox" &&
-            FVector::Dist2D(GetActorLocation(),Other->GetActorLocation()) < 320.f) Seen.bDisturbed = true;
-    }
     // Substep after frame hitches and at 4x speed. A trip cannot complete twice on one arrival.
     const FName Previous=Life.Action;
     float Remaining = DeltaSeconds;
@@ -325,13 +277,18 @@ void ABasinAnimal::Tick(float DeltaSeconds)
         if (Life.Flying()) Fly(Dt,Seen);
         else
         {
-            const float Speed = Life.Monster() ? Life.Patrol(Seen,Dt,Distance,Length)
-                : Life.Decide(Seen,Dt,AtRefuge(),Length-Distance < .1f);
+            float Speed=0.f;
+            if (const auto* Parent=Guide.Get())
+                Speed=Life.Follow(Seen,Dt,Distance,Length,Parent->Distance/Parent->Length,
+                    Parent->Life.Action,bYoung,Time);
+            else if (IsLeader() || (!Life.Monster() && !bYoung))
+                Speed=Life.Monster() ? Life.Patrol(Seen,Dt,Distance,Length)
+                    : Life.Decide(Seen,Dt,AtRefuge(),Length-Distance < .1f);
             MoveAlong(Dt,Speed);
         }
         Remaining -= Dt;
     }
-    if (Life.Monster() && Life.Action!=Previous && PC)
+    if (Life.Monster() && IsLeader() && Life.Action!=Previous && PC)
     {
         // Use horizontal proximity to match the warning strip for the high-altitude animal.
         // Observe via the journal at a steady level, regardless of the pawn's actual location.
@@ -393,10 +350,11 @@ void ABasinAnimal::MoveAlong(float Dt, float Speed)
         Life.Species=="Maw" ? 195.f : Life.Species=="Armadillo" ? 57.f : 64.f)*SizeFactor;
     Cycle = FMath::Fmod(Cycle + FMath::Abs(Old-Distance)/Stride,1.f);
     Gait = FMath::FInterpTo(Gait,Old==Distance ? 0.f : 1.f,Dt,14.f);
-    const bool bLower = Life.Action == "Graze" || Life.Action == "Feed" || Life.Action == "Sniff" || Life.Action=="Dig";
+    const bool bLower = Life.Action == "Graze" || Life.Action == "Feed" || Life.Action == "Sniff" ||
+        Life.Action=="Dig" || Life.Action=="Practice" || Life.Action=="Share";
     Feeding = FMath::FInterpTo(Feeding,bLower ? 1.f : 0.f,Dt,4.5f);
     const bool bDown = Life.Action=="Rest" || Life.Action=="Hunker" || Life.Action=="Shelter"
-        || Life.Action=="Cover" || Life.Action=="Tuck" || Life.Action=="Burrow";
+        || Life.Action=="Cover" || Life.Action=="Tuck" || Life.Action=="Burrow" || Life.Action=="Hide";
     Crouch = FMath::FInterpTo(Crouch,bDown ? 1.f : 0.f,Dt,3.f);
 }
 
@@ -459,13 +417,13 @@ void ABasinAnimal::Pose(float DeltaSeconds)
     Parts["Body"]->SetRelativeLocation(FVector(0,0,SizeFactor*Height));
 }
 
-FString ABasinAnimal::NamePlate() const
+FString ABasinAnimal::SpeciesTitle() const
 {
     static const TMap<FName,FString> Names={
         {"Fox",TEXT("烬耳狐")},{"Ram",TEXT("星脊岩羊")},{"Jerboa",TEXT("灯尾跳鼠")},
         {"Armadillo",TEXT("盐甲犰狳")},{"Crane",TEXT("风帆鹤")},{"Moth",TEXT("镜斑月蛾")},
         {"Maw",TEXT("裂颚地魁")},{"Veil",TEXT("蚀月浮魇")}};
-    return FString::Printf(TEXT("%s   /   %02d"),*Names.FindRef(Life.Species),Number);
+    return Names.FindRef(Life.Species);
 }
 
 FString ABasinAnimal::StatusText() const
@@ -481,7 +439,7 @@ FString ABasinAnimal::StatusText() const
 FString ABasinAnimal::WarningText(const FVector& Visitor) const
 {
     const float Range=FVector::Dist2D(Visitor,GetActorLocation());
-    if (!Life.Monster() || Range>2450.f) return {};
+    if (!IsLeader() || !Life.Monster() || Range>2450.f) return {};
     const TCHAR* Advice=Life.Flying() ? TEXT("留意头顶") :
         Life.Action=="Challenge" ? TEXT("后退脱离警戒圈") : TEXT("避开岩道中线");
     return FString::Printf(TEXT("%s    %s   %.0f m    /    %s    ·    %s"),*NamePlate(),
@@ -490,12 +448,14 @@ FString ABasinAnimal::WarningText(const FVector& Visitor) const
 
 FString ABasinAnimal::Account() const
 {
-    if (Life.Species=="Ram") return TEXT("晨昏结群采食。一只察觉脚步，两只都会撤离。");
-    if (Life.Species=="Fox") return TEXT("入夜循迹。跳鼠退回洞口后，狐会放弃追踪。");
+    if (Life.Species=="Ram") return TEXT("幼羊跟随成羊练习采食。任一只发现脚步，全群撤离。");
+    if (Life.Species=="Fox") return TEXT("一只追踪跳鼠，另一只守巢，幼狐留在巢边。");
+    if (Life.Monster() && bYoung) return Life.Flying()? TEXT("首领俯冲时，幼兽留在高空，由成体伴飞。"):
+        TEXT("首领示警时，幼兽先回岩窝，护卫留下掩护。");
     if (Life.Species=="Maw") return TEXT("张颚时后退可中止突进。辐射会扩大它的警戒圈。");
     if (Life.Species=="Veil") return TEXT("头顶传来低鸣时即将俯冲。辐射也会诱发俯冲。");
     if (Life.Species=="Armadillo") return TEXT("晨昏在盐滩掘食。脚步或地魁靠近时会缩进背甲。");
-    if (Life.Species=="Crane") return TEXT("成对绕场，夜间滑翔。浮魇飞近时会急转爬升。");
+    if (Life.Species=="Crane") return TEXT("成鹤带幼鹤绕场。浮魇飞近时全群爬升。");
     if (Life.Species=="Moth") return TEXT("晨昏在南门展翼，受惊时上飞。酸雨来时贴地收翅。");
     return TEXT("夜间采集荒草籽，近狐时逃回洞口。藏籽处会萌芽。");
 }
@@ -510,7 +470,7 @@ bool ABasinAnimal::Record()
 FString ABasinAnimal::Notes() const
 {
     const FString Last = Journal.IsEmpty()? TEXT("尚无记录") : TEXT("上次记录  ")+Basin::ActionName(Journal.Last());
-    const FString Seeds = Life.Species=="Jerboa" ? FString::Printf(TEXT("   /   藏籽 %d"),Life.Cached) : FString();
+    const FString Seeds = Life.Species=="Jerboa" ? FString::Printf(TEXT("   /   全巢藏籽 %d"),GetFamilyCache()) : FString();
     return FString::Printf(TEXT("本局已见 %d 种行为    ·    %s%s"),Journal.Num(),*Last,*Seeds);
 }
 
@@ -537,6 +497,7 @@ void ABasinAnimal::BecomeViewTarget(APlayerController* PC)
 void ABasinAnimal::EndViewTarget(APlayerController* PC)
 {
     if (Fill) Fill->SetVisibility(false);
+    SetClanView(false);
     bOtherBank=false;
     Super::EndViewTarget(PC);
 }
@@ -547,11 +508,12 @@ void ABasinAnimal::CalcCamera(float DeltaTime,FMinimalViewInfo& OutResult)
     const bool Fox = Life.Species=="Fox";
     const bool Veil=Life.Species=="Veil", Maw=Life.Species=="Maw", Moth=Life.Species=="Moth";
     const bool Armadillo=Life.Species=="Armadillo", Crane=Life.Species=="Crane";
-    const float Scale=(Ram?1.f:Fox?.59f:Armadillo?.46f:Maw?2.f:Crane?.89f:Moth?.36f:Veil?4.7f:.32f)*SizeFactor;
-    const FVector Focus=GetActorLocation()+FVector(0,0,Scale*(Life.Flying()?0:Maw?96:Armadillo?60:Ram?88:83));
+    float Scale=(Ram?1.f:Fox?.59f:Armadillo?.46f:Maw?2.f:Crane?.89f:Moth?.36f:Veil?4.7f:.32f)*SizeFactor;
+    FVector Focus=GetActorLocation()+FVector(0,0,Scale*(Life.Flying()?0:Maw?96:Armadillo?60:Ram?88:83));
     const float Azimuth=Life.Flying()?Facing+49.f:LensYaw;
-    const float Height=Veil?(bOtherBank?180.f:-176.f):Moth?390.f:Crane?168.f:Maw?93.f:Armadillo?106.f:64.f;
-    const FVector Offset=FRotator(0,Azimuth+(bOtherBank?180.f:0.f),0).Vector()*455.f*Scale+FVector(0,0,Scale*Height);
+    const float Height=Veil?(bOtherBank?180.f:-176.f):Moth?390.f:Crane?168.f:Maw?93.f:Armadillo?106.f:bYoung?130.f:64.f;
+    FVector Offset=FRotator(0,Azimuth+(bOtherBank?180.f:0.f),0).Vector()*455.f*Scale+FVector(0,0,Scale*Height);
+    if (bClanView) FrameClan(DeltaTime,Focus,Offset,Scale);
     FVector Eye=Focus+Offset;
     // A fixed bank of the gully keeps a crossing animal in profile during a U-turn.
     // Raise the lens if a rock or windbreak occludes that line of sight.

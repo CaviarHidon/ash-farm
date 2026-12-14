@@ -1,4 +1,4 @@
-"""Rendered Main PIE. Exercises the real animals, camera buttons and M12 weather."""
+"""Rendered Main PIE. Exercise all eight families, observation controls and M12 weather."""
 from pathlib import Path
 import json
 import os
@@ -12,10 +12,23 @@ exec(harness.split("def exercise():")[0])
 output = Path(os.environ.get("ASHFARM_FAUNA_OUTPUT", root / "Saved/Fauna"))
 output.mkdir(parents=True, exist_ok=True)
 report["screenshots"] = []
-residents = ["Ram", "Ram", "Jerboa", "Jerboa", "Fox", "Armadillo",
-             "Crane", "Crane", "Moth", "Moth", "Maw", "Veil"]
-joint_counts = {"Ram": 13, "Jerboa": 12, "Fox": 14, "Armadillo": 9,
+# Species -> habitat tab, adults (leader first), young. Tags are one-based.
+clans = {
+    "Ram": ("FieldLand", (1, 2), (13, 14)),
+    "Jerboa": ("FieldLand", (3, 4), (15, 16, 17)),
+    "Fox": ("FieldLand", (5, 18), (19, 20)),
+    "Armadillo": ("FieldLand", (6, 21), (22, 23)),
+    "Crane": ("FieldAir", (7, 8, 24), (25, 26, 27)),
+    "Moth": ("FieldAir", (9, 10, 28), (29, 30, 31, 32)),
+    "Maw": ("FieldBeasts", (11, 33), (34, 35)),
+    "Veil": ("FieldBeasts", (12, 36), (37, 38)),
+}
+by_tag = {tag: kind for kind, (_, adults, young) in clans.items() for tag in adults + young}
+residents = [by_tag[tag] for tag in range(1, 39)]
+joint_counts = {"Ram": 12, "Jerboa": 9, "Fox": 13, "Armadillo": 7,
                 "Crane": 7, "Moth": 7, "Maw": 16, "Veil": 9}
+# Only the original residents own separate habitat meshes.
+props = {1: 1, 2: 1, 3: 3, 4: 3, 5: 1, 6: 2}
 
 
 def shot(ui, name):
@@ -32,6 +45,57 @@ def census(world):
     return sorted(actors(world, unreal.BasinAnimal), key=lambda a: a.get_tag_number())
 
 
+def family(group, kind):
+    _, adults, young = clans[kind]
+    return [group[tag-1] for tag in adults + young]
+
+
+def check_families(group):
+    report["families"] = {}
+    for kind, (_, adults, young) in clans.items():
+        members = family(group, kind)
+        leader = adults[0]
+        check(kind + " leader", [a.get_tag_number() for a in members if a.is_leader()], [leader])
+        check(kind + " independent leader", group[leader-1].get_guide_id(), 0)
+        check(kind + " clan ID", all(a.get_clan_id() == leader for a in members), True)
+        check(kind + " young", [a.get_tag_number() for a in members if a.is_young()], list(young))
+        check(kind + " adult guides", all(group[tag-1].get_guide_id() in adults for tag in young), True)
+        check(kind + " valid guides", all(a.get_guide_id() in (0,) + adults and
+              a.get_guide_id() != a.get_tag_number() for a in members), True)
+        report["families"][kind] = [
+            {"tag": a.get_tag_number(), "young": a.is_young(), "guide": a.get_guide_id(),
+             "leader": a.is_leader(), "action": str(a.get_behaviour())} for a in members]
+
+
+def clan_views(ui, pc, group):
+    for kind, (tab, adults, young) in clans.items():
+        leader = group[adults[0]-1]
+        child = group[young[0]-1]
+        ui.command("TestClick_Wildlife")
+        ui.command("TestClick_" + tab)
+        ui.command("TestClick_Clan_%d" % (adults[0]-1))
+        check(kind + " group view", str(ui.get_page()), "Observe")
+        yield from shot(ui, "clan-" + kind.lower())
+        check(kind + " group camera", pc.get_view_target() == leader and leader.is_clan_view(), True)
+        ui.command("TestClick_FollowYoung")
+        yield from frames()
+        check(kind + " follow young", pc.get_view_target() == child and not child.is_clan_view(), True)
+        check(kind + " old view reset", leader.is_clan_view(), False)
+        leader_records = leader.get_record_count()
+        ui.command("TestClick_LogSighting")
+        ui.command("TestClick_LogSighting")
+        check(kind + " young record", child.get_record_count(), 1)
+        check(kind + " separate leader record", leader.get_record_count(), leader_records)
+        if kind == "Fox":
+            yield from shot(ui, "young-fox")
+        ui.command("TestClick_ToClan")
+        yield from frames()
+        check(kind + " return to clan", pc.get_view_target() == leader and leader.is_clan_view(), True)
+        ui.command("TestClick_ToLeader")
+        yield from frames()
+        check(kind + " return to leader", pc.get_view_target() == leader and not leader.is_clan_view(), True)
+
+
 def frontier_views(ui, pc, group):
     # Use the visible tab and its actual Slate button. Observation IDs remain
     # global, even when the field guide only lists a single habitat.
@@ -42,6 +106,7 @@ def frontier_views(ui, pc, group):
         ui.command("TestClick_" + tab)
         if index == 10:
             yield from shot(ui, "beasts")
+        ui.command("TestClick_Members_%d" % index)
         ui.command("TestClick_Observe_%d" % index)
         check(name + " observation", str(ui.get_page()), "Observe")
         yield from shot(ui, name)
@@ -56,19 +121,21 @@ def exercise():
     money = pc.player_state.get_balance()
     before = stock.get_used_capacity()
     group = census(world)
-    check("twelve residents", [str(a.get_species()) for a in group], residents)
-    check("resident IDs", [a.get_tag_number() for a in group], list(range(1, 13)))
+    check("38 residents", [str(a.get_species()) for a in group], residents)
+    check("resident IDs", [a.get_tag_number() for a in group], list(range(1, 39)))
+    check_families(group)
     for a in group:
         parts = a.get_components_by_class(unreal.StaticMeshComponent)
         check("visible rig %d" % a.get_tag_number(), all(
             p.get_editor_property("static_mesh") is not None for p in parts), True)
-        check("joint count %d" % a.get_tag_number(), len(parts), joint_counts[str(a.get_species())])
+        check("joint count %d" % a.get_tag_number(), len(parts),
+              joint_counts[str(a.get_species())] + props.get(a.get_tag_number(), 0))
         check("no blocking %d" % a.get_tag_number(), all(
             p.get_collision_enabled() == unreal.CollisionEnabled.NO_COLLISION for p in parts), True)
-    ground = group[:6]
-    ram, young, mouse, second, fox, digger = ground
-    cranes, moths = group[6:8], group[8:10]
-    maw, veil = group[10:]
+    ground = [a for a in group if clans[str(a.get_species())][0] == "FieldLand"]
+    ram, other_ram, mouse, second, fox, digger = group[:6]
+    cranes, moths = family(group, "Crane"), family(group, "Moth")
+    maw, veil = group[10:12]
     hazard = next(s for s in unreal.ObjectIterator(unreal.FarmDisasterSubsystem) if s.get_outer() == world)
     camera = unreal.GameplayStatics.get_player_camera_manager(world, 0)
     pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
@@ -80,6 +147,9 @@ def exercise():
     check("journal", str(ui.get_page()), "Wildlife")
     ui.command("TestClick_FieldLand")
     yield from shot(ui, "journal")
+    ui.command("TestClick_Members_2")
+    yield from shot(ui, "members")
+    ui.command("TestClick_Members_0")
     ui.command("TestClick_Observe_0")
     check("observation", str(ui.get_page()), "Observe")
     yield from shot(ui, "ram")
@@ -93,15 +163,20 @@ def exercise():
     check("opposite bank", (first_angle-camera.get_camera_location()).length()>500, True)
     ui.command("TestClick_NextAnimal")
     yield from frames()
-    check("next lens", (camera.get_camera_location()-young.get_actor_location()).length() < 510, True)
+    check("next lens", pc.get_view_target() == other_ram and
+          (camera.get_camera_location()-other_ram.get_actor_location()).length() < 640, True)
     ui.command("TestClick_Wildlife")
     yield from frames()
     check("guide restores camera", (camera.get_camera_location()-initial).length() < 100, True)
+    ui.command("TestClick_FieldLand")
+    ui.command("TestClick_Members_2")
     ui.command("TestClick_Observe_2")
     yield from shot(ui, "jerboa")
     ui.command("TestClick_ReverseView")
     yield from shot(ui, "jerboa-reverse")
     ui.command("TestClick_Wildlife")
+    ui.command("TestClick_FieldLand")
+    ui.command("TestClick_Members_4")
     ui.command("TestClick_Observe_4")
     yield from shot(ui, "fox")
     ui.command("TestClick_ReverseView")
@@ -115,6 +190,10 @@ def exercise():
     mode.speed(4)
     yield from until(lambda: mouse.get_cache_count() + second.get_cache_count() > 0, "cache seeds", 16)
     check("seeds deposited", any(a.get_cache_count()>0 for a in (mouse,second)), True)
+    jerboas = family(group, "Jerboa")
+    total = sum(a.get_cache_count() for a in jerboas)
+    check("shared seed cache", [a.get_family_cache() for a in jerboas], [total]*len(jerboas))
+    check("young do not duplicate seed deposits", sum(a.get_cache_count() for a in jerboas if a.is_young()), 0)
     check("wild patch used", any(a.get_wild_food()<4 for a in (mouse,second)), True)
     yield from until(lambda: str(fox.get_behaviour())=="Trail", "fox tracks movement", 16)
     check("fox follows rodents", str(fox.get_behaviour()), "Trail")
@@ -122,9 +201,11 @@ def exercise():
     check("ram walks", (ram.get_actor_location()-start_pos).length() > 25, True)
     mode.speed(1)
     yield from frontier_views(ui, pc, group)
+    yield from clan_views(ui, pc, group)
     ui.command("Close")
     yield from frames()
     check("frontier views released", pc.get_view_target() == pawn, True)
+    check("all clan views released", any(a.is_clan_view() for a in group), False)
     check("frontier observation light off", any(c.is_visible() for a in group for c in
           a.get_components_by_class(unreal.PointLightComponent)), False)
     mode.speed(0)
@@ -152,6 +233,7 @@ def exercise():
             yield from frames(14)
             ui.command("TestClick_Wildlife")
             ui.command("TestClick_FieldLand")
+            ui.command("TestClick_Members_2")
             ui.command("TestClick_Observe_2")
             yield from shot(ui, "sandstorm")
             ui.command("Close")
@@ -168,6 +250,7 @@ def exercise():
     check("no duplicate residents", [str(a.get_species()) for a in group], residents)
     check("clean records", sum(a.get_record_count() for a in group), 0)
     check("clean seed caches", sum(a.get_cache_count() for a in group), 0)
+    check("clean shared cache", sum(a.get_family_cache() for a in family(group, "Jerboa")), 0)
     mode.speed(1)
     ram, other = group[:2]
     pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
@@ -187,6 +270,8 @@ def exercise():
     after_refresh = unreal.GameplayStatics.get_time_seconds(world) + .55
     yield from until(lambda: unreal.GameplayStatics.get_time_seconds(world) >= after_refresh,
                      "warning on HUD", 4)
+    check("maw shields young", str(group[32].get_behaviour()), "Shield")
+    check("young maws evade", all(str(a.get_behaviour()) in ("Hide", "Flee") for a in group[33:35]), True)
     yield from shot(ui, "warning")
     yield from until(lambda: str(maw.get_behaviour()) in ("Rush", "Bellow"), "maw commits", 6)
     check("maw responds after warning", str(maw.get_behaviour()) in ("Rush", "Bellow"), True)
@@ -210,6 +295,26 @@ def exercise():
     yield from until(lambda: str(veil.get_behaviour())=="Swoop" and veil.get_actor_location().z<height-250,
                      "veil loses altitude", 7)
     check("veil swoop", str(veil.get_behaviour()), "Swoop")
+    check("veil shields young", str(group[35].get_behaviour()), "Shield")
+    check("young veils stay high", [str(a.get_behaviour()) for a in group[36:38]], ["StayHigh", "StayHigh"])
+    check("young veils above leader", all(a.get_actor_location().z > veil.get_actor_location().z
+                                          for a in group[36:38]), True)
+    # Cross a real midnight. Read body X so a defensive crouch on Z cannot
+    # masquerade as growth, and compare all 38 residents with their own day one.
+    def size(a):
+        body = next(c for c in a.get_components_by_class(unreal.StaticMeshComponent)
+                    if c.get_editor_property("static_mesh").get_name().endswith("_Body"))
+        return body.get_editor_property("relative_scale3d").x
+
+    state = unreal.GameplayStatics.get_game_state(world)
+    sizes = [size(a) for a in group]
+    mode.set_editor_property("day_seconds", 6.0)
+    yield from until(lambda: state.get_editor_property("day") >= 2, "growth at midnight", 20)
+    mode.set_editor_property("day_seconds", 720.0)
+    yield from frames(3)
+    check("day two same residents", census(world) == group, True)
+    check("juvenile growth only", all(abs(size(a)/old - (1.015 if a.is_young() else 1.0)) < .0001
+                                     for a,old in zip(group,sizes)), True)
     yield from stop()
 
 

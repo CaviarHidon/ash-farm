@@ -36,6 +36,7 @@ private:
     void Lost(AActor* Actor);
     void Bind(bool bEnable);
     void Show(FName NewPage);
+    void ObserveAnimal(class ABasinAnimal* Animal,bool bClan);
     void RefreshFromEvent();
     void SyncSeason();
     void SyncTrade();
@@ -49,6 +50,7 @@ private:
     FTimerHandle Dismiss,Watch,DeferredRefresh;
     TWeakObjectPtr<class ABasinAnimal> Observed;
     FName WildlifeTab="FieldLand";
+    int32 SelectedClan=INDEX_NONE;
     FString FieldNote;
     TSharedPtr<class SOverlay> Surface;
 };

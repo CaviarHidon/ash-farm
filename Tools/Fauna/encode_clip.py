@@ -1,4 +1,4 @@
-"""Encode the Frontier take, or set ASHFARM_FAUNA_SET=Original for the first film."""
+"""Encode the Frontier take, or set ASHFARM_FAUNA_SET to Original or Clans."""
 from pathlib import Path
 import json
 import os
@@ -6,9 +6,11 @@ import struct
 import bpy
 
 root = Path(__file__).resolve().parents[2]
-original = os.environ.get("ASHFARM_FAUNA_SET", "Frontier").casefold() == "original"
-directory = root / ("Saved/FaunaClip" if original else "Saved/FrontierClip")
-destination = root / ("Docs/Fauna" if original else "Docs/Fauna/Frontier")
+edition = os.environ.get("ASHFARM_FAUNA_SET", "Frontier").casefold()
+original = edition == "original"
+families = edition == "clans"
+directory = root / ("Saved/ClanClip" if families else "Saved/FaunaClip" if original else "Saved/FrontierClip")
+destination = root / ("Docs/Fauna/Clans" if families else "Docs/Fauna" if original else "Docs/Fauna/Frontier")
 destination.mkdir(parents=True, exist_ok=True)
 rows = json.loads((directory/"frames.json").read_text(encoding="utf8"))
 if not rows or [row[0] for row in rows] != list(range(len(rows))):

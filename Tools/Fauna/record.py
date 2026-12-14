@@ -1,6 +1,7 @@
 """Record Main's animal journal in a dedicated editor with -UseFixedTimeStep -FPS=24.
 
 Set ASHFARM_FAUNA_SET=Original for the first three shots and their old output path.
+Set ASHFARM_FAUNA_SET=Clans for all eight families and a fox cub portrait.
 The default five Frontier shots last just over 16 seconds. Only the PIE world is affected.
 """
 import json
@@ -11,8 +12,10 @@ import unreal
 
 root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
 exec((root / "Tools/M07/verify_main.py").read_text(encoding="utf-8-sig").split("def exercise():")[0])
-original = os.environ.get("ASHFARM_FAUNA_SET", "Frontier").casefold() == "original"
-output = root / ("Saved/FaunaClip" if original else "Saved/FrontierClip")
+edition = os.environ.get("ASHFARM_FAUNA_SET", "Frontier").casefold()
+original = edition == "original"
+families = edition == "clans"
+output = root / ("Saved/ClanClip" if families else "Saved/FaunaClip" if original else "Saved/FrontierClip")
 output.mkdir(parents=True, exist_ok=True)
 shots = (
     [(0, "FieldLand", "Ram", 72), (2, "FieldLand", "Jerboa", 70), (4, "FieldLand", "Fox", 84)]
@@ -21,6 +24,12 @@ shots = (
      (8, "FieldAir", "Moth", 60), (10, "FieldBeasts", "Maw", 120),
      (11, "FieldBeasts", "Veil", 84)]
 )
+if families:
+    shots = [(0,"FieldLand","Ram",62), (2,"FieldLand","Jerboa",56),
+             (4,"FieldLand","Fox",62), (18,"FieldLand","Fox",38),
+             (5,"FieldLand","Armadillo",56), (6,"FieldAir","Crane",70),
+             (8,"FieldAir","Moth",56), (10,"FieldBeasts","Maw",118),
+             (11,"FieldBeasts","Veil",95)]
 
 
 def exercise():
@@ -46,14 +55,25 @@ def exercise():
     # A fixed game step keeps the speed independent of readback/PNG compression.
     for animal, tab, species, count in shots:
         if species == "Maw":
+            if families:
+                # Wait off camera for the patrol to return to its nursery.
+                mode.speed(4)
+                beast = group[animal]
+                yield from until(lambda: beast.get_actor_location().x < -7240,
+                                 "patrol reaches den", 32)
+                mode.speed(1)
+                yield from until(lambda: beast.get_actor_forward_vector().x > .8,
+                                 "patrol faces road", 10)
             unreal.SystemLibrary.execute_console_command(world, "FarmExplore", pc)
             pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
             beast = group[animal]
         ui.command("Wildlife")
         if not original:
             ui.command(tab)
-        ui.command("Observe_" + str(animal))
+        overview = families and group[animal].is_leader()
+        ui.command(("Clan_" if overview else "Observe_") + str(animal))
         check("observation lens " + species, str(ui.get_page()), "Observe")
+        check("correct framing " + species, group[animal].is_clan_view(), overview)
         # Drop the cut and allow the view target, fill light and viewport to settle.
         yield from frames(5)
         for frame in range(count):

@@ -1,5 +1,7 @@
 # 灰线动物志 · 南线与高空
 
+本页保留第二期 12 个个体的模型细节、短片和验收记录。最新的 38 只生物见[族群与幼体说明](../Clans/README.md)。
+
 [主地图实机短片](Observation.mp4) · [地栖动物](journal.png) · [末日异兽](beasts.png) · [首期动物](../动物系统.md)
 
 ![五种新增生物使用原模型在 Blender 中的同框布景](../../../ArtSource/Fauna/Frontier/Fauna.png)

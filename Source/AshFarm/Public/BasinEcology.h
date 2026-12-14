@@ -5,6 +5,9 @@
 // Seconds here are dilated world seconds. The season clock alone determines daylight and regrowth.
 namespace Basin
 {
+    // The seven-day scenario shows gradual growth within the juvenile stage.
+    inline float YoungScale(int32 Day) { return 1.f+.015f*FMath::Clamp(Day-1,0,6); }
+
     struct FSenses
     {
         int32 Minute = 360;
@@ -13,6 +16,7 @@ namespace Basin
         bool bDisturbed = false;
         bool bPreyOutside = false;
         bool bShadow = false;
+        int32 FamilyCache = 0;
         float VisitorRange = MAX_flt;
         float TargetMark = 0.f;
     };
@@ -137,6 +141,69 @@ namespace Basin
                 return (Minute >= 300 && Minute < 630) || (Minute >= 960 && Minute < 1170);
             if (Kind == "Armadillo") return Minute < 585 || Minute >= 1000;
             return Minute < 480 || Minute >= 1080;
+        }
+
+        // A companion has its own grounded lane, but reads its guide's progress
+        // and signals. Only the independent foragers ever debit food or bank seeds.
+        float Follow(const FSenses& Seen,float Dt,float Mark,float End,float Progress,
+            FName Signal,bool Young,float Time)
+        {
+            const bool Beast=Species=="Maw", Fox=Species=="Fox", Digger=Species=="Armadillo";
+            const bool Home=Mark<.1f;
+            const float Pace=Beast?94.f:Fox?106.f:Digger?88.f:110.f;
+            auto Approach=[&](float Fraction,float Speed)
+            {
+                const float Gap=End*FMath::Clamp(Fraction,0.f,1.f)-Mark;
+                if (FMath::Abs(Gap)<.1f) return 0.f;
+                return FMath::Sign(Gap)*FMath::Min(Speed,FMath::Abs(Gap)/FMath::Max(.001f,Dt));
+            };
+            if (!Seen.Hazard.IsNone() && !(Beast && Seen.Hazard=="Radiation"))
+            {
+                Alarm=0.f;
+                if (Beast) Action=Home?"Burrow":"Withdraw";
+                else if (!Home) Action="Retreat";
+                else Action=Seen.Hazard=="Sandstorm"?"Hunker":Seen.Hazard=="Radiation"?"Shelter":"Cover";
+                return Approach(0.f,Pace*1.95f);
+            }
+            if (Beast)
+            {
+                if (Signal=="Challenge" || Signal=="Rush" || Signal=="Bellow" || Seen.Hazard=="Radiation")
+                {
+                    Action=Young ? (Home?"Hide":"Flee") : "Shield";
+                    return Approach(Young?0.f:1.f,Pace*1.7f);
+                }
+                Action=Young?"Play":"Nursery";
+                return Approach(.48f+.36f*FMath::Sin(.69f*Time),Pace*.48f);
+            }
+            Alarm=Seen.bDisturbed || Seen.bShadow ? 4.f : FMath::Max(0.f,Alarm-Dt);
+            if (Alarm>0.f)
+            {
+                if (Digger) { Action="Tuck"; return 0.f; }
+                Action=Home?(Young?"Rest":"Guard"):"Flee";
+                return Approach(0.f,Pace*2.2f);
+            }
+            if (!Awake(Species,Seen.Minute) || Signal=="Rest")
+            {
+                Action=Home?"Rest":"Return";
+                return Approach(0.f,Pace);
+            }
+            if (Fox)
+            {
+                // Only the scout leaves to hunt. The other adult watches the den mouth.
+                Action=Young?"Play":"Nursery";
+                const float Excursion=Young ? .13f+.115f*FMath::Sin(Time*1.4f) :
+                    Signal=="Trail" || Signal=="Sniff" ? .40f : .21f;
+                return Approach(Excursion,Pace*.92f);
+            }
+            const bool Feeding=Signal=="Graze" || Signal=="Feed" || Signal=="Dig";
+            const float Target=Progress*(Young?.87f:.98f);
+            if (Home && Target<.01f)
+                Action=Young && Seen.FamilyCache>0 ? "Share" : Young?"Rest":"Guard";
+            else if (FMath::Abs(Target*End-Mark)>End*.23f) Action="Regroup";
+            else if (!Young) Action="Guard";
+            else if (Feeding) Action="Practice";
+            else Action=Signal=="Return" || Signal=="Cache"?"Return":"Follow";
+            return Approach(Target,Pace*1.42f);
         }
 
         // Signed speed in cm/s. Negative travels towards the refuge. Food is wild and
