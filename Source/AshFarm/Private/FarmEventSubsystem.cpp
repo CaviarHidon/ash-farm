@@ -58,6 +58,36 @@ namespace FarmEvents
         static const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TEXT("Farm.Event.Inventory.CapacityChanged"));
         return Tag;
     }
+
+    FGameplayTag TradeCompleted()
+    {
+        static const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TEXT("Farm.Event.Trade.Completed"));
+        return Tag;
+    }
+
+    FGameplayTag TradeRestocked()
+    {
+        static const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TEXT("Farm.Event.Trade.Restocked"));
+        return Tag;
+    }
+
+    FGameplayTag DisasterStarted()
+    {
+        static const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TEXT("Farm.Event.Disaster.Started"));
+        return Tag;
+    }
+
+    FGameplayTag DisasterEnded()
+    {
+        static const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TEXT("Farm.Event.Disaster.Ended"));
+        return Tag;
+    }
+
+    FGameplayTag FacilityDurabilityChanged()
+    {
+        static const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(TEXT("Farm.Event.Facility.DurabilityChanged"));
+        return Tag;
+    }
 }
 
 bool UFarmEventSubsystem::DoesSupportWorldType(EWorldType::Type WorldType) const

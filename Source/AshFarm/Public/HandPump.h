@@ -77,6 +77,10 @@ protected:
     TObjectPtr<UFarmCoolingComponent> CoolingComponent;
 
 private:
+    friend class UDurabilityComponent;
+    void AssignDurability(float Current);
+    void AnnounceDurability(float Previous, float Current);
+
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "手压井|供水",
         meta = (AllowPrivateAccess = "true", ClampMin = "0.0", DisplayName = "最大井水量"))
     float MaxWater = 100.0f;

@@ -22,6 +22,9 @@ public:
     int32 Deliveries=0;
     FSimpleMulticastDelegate Changed;
 private:
+    // Trade commits both inventories before sending the balance notification.
+    friend class UTradeSubsystem;
+    bool PostBalanceDelta(int32 Delta);
     int32 Balance=0;
 };
 

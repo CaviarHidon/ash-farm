@@ -36,12 +36,16 @@ private:
     void Lost(AActor* Actor);
     void Bind(bool bEnable);
     void Show(FName NewPage);
+    void RefreshFromEvent();
     void SyncSeason();
+    void SyncTrade();
+    void RepairFacility(AActor* Facility);
     void ClearMessage();
+    int32 LotSize=1;
     FName Page, Filter;
     FString Message;
     TArray<FText> Listings;
     TWeakObjectPtr<AActor> Target;
-    FTimerHandle Dismiss,Watch;
+    FTimerHandle Dismiss,Watch,DeferredRefresh;
     TSharedPtr<class SOverlay> Surface;
 };

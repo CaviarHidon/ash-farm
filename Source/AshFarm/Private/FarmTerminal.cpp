@@ -1,6 +1,10 @@
 #include "FarmTerminal.h"
 #include "FarmSeason.h"
 #include "FarmGameMode.h"
+#include "FarmBuilding.h"
+#include "FarmDisaster.h"
+#include "TradeStation.h"
+#include "TradeSubsystem.h"
 #include "AshFarmInventorySubsystem.h"
 #include "FarmPlayerController.h"
 #include "PlantBed.h"
@@ -25,6 +29,17 @@
 #include "Styling/CoreStyle.h"
 #include "Brushes/SlateColorBrush.h"
 
+namespace Greyline
+{
+    const TCHAR* HazardTitle(FName Type)
+    {
+        if (Type=="AcidRain") return TEXT("酸雨");
+        if (Type=="Sandstorm") return TEXT("沙暴");
+        if (Type=="Radiation") return TEXT("辐射");
+        return TEXT("无");
+    }
+}
+
 void UFarmTerminal::NativeConstruct()
 {
     Super::NativeConstruct();
@@ -32,15 +47,25 @@ void UFarmTerminal::NativeConstruct()
     SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     ConsoleSurface->SetContent(SAssignNew(Surface,SOverlay).Visibility(EVisibility::SelfHitTestInvisible));
     Bind(true);
-    if (auto* D=GetWorld()->GetSubsystem<UFarmDispatch>()) D->Changed.AddUObject(this,&UFarmTerminal::Refresh);
+    if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>())
+        Market->Changed.AddUObject(this,&UFarmTerminal::SyncTrade);
+    if (auto* D=GetWorld()->GetSubsystem<UFarmDispatch>())
+        D->Changed.AddWeakLambda(this,[this]()
+        {
+            // Worker progress updates can arrive many times a second at 4x.
+            // Leave unrelated modal buttons and their scroll position alone.
+            if (!Modal() || Page=="Crew") RefreshFromEvent();
+        });
     if (auto* S=GetWorld()->GetGameState<AFarmSeason>()) S->Changed.AddUObject(this,&UFarmTerminal::SyncSeason);
-    if (auto* L=GetOwningPlayer()->GetPlayerState<AFarmLedger>()) L->Changed.AddUObject(this,&UFarmTerminal::Refresh);
+    if (auto* L=GetOwningPlayer()->GetPlayerState<AFarmLedger>()) L->Changed.AddUObject(this,&UFarmTerminal::RefreshFromEvent);
     Refresh();
 }
 
 void UFarmTerminal::NativeDestruct()
 {
     Bind(false);
+    if (GetWorld())
+        if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>()) Market->Changed.RemoveAll(this);
     if (GetWorld())
         if (auto* D=GetWorld()->GetSubsystem<UFarmDispatch>()) D->Changed.RemoveAll(this);
     if (GetWorld())
@@ -49,7 +74,11 @@ void UFarmTerminal::NativeDestruct()
         if (auto* L=GetOwningPlayer()->GetPlayerState<AFarmLedger>()) L->Changed.RemoveAll(this);
     if (auto* Bed=Cast<APlantBed>(Target.Get())) Bed->OnDisplayChanged.RemoveAll(this);
     if (Target.IsValid()) Target->OnDestroyed.RemoveDynamic(this,&UFarmTerminal::Lost);
-    if (GetWorld()) GetWorld()->GetTimerManager().ClearTimer(Dismiss);
+    if (GetWorld())
+    {
+        GetWorld()->GetTimerManager().ClearTimer(Dismiss);
+        GetWorld()->GetTimerManager().ClearTimer(DeferredRefresh);
+    }
     Surface.Reset();
     Super::NativeDestruct();
 }
@@ -60,7 +89,8 @@ void UFarmTerminal::Bind(bool bEnable)
     if (!Bus) return;
     using namespace FarmEvents;
     for (auto Tag : {CropMatured(),PumpWaterChanged(),PumpWaterLow(),PumpDurabilityChanged(),PumpDurabilityLow(),
-                     PumpBroken(),StockChanged(),StockLow(),CapacityChanged()})
+                     PumpBroken(),StockChanged(),StockLow(),CapacityChanged(),
+                     DisasterStarted(),DisasterEnded(),FacilityDurabilityChanged()})
         if (auto* C = Bus->GetChannel(Tag))
         {
             if (bEnable) C->OnEvent.AddUniqueDynamic(this,&UFarmTerminal::OnChange);
@@ -68,22 +98,42 @@ void UFarmTerminal::Bind(bool bEnable)
         }
 }
 
+void UFarmTerminal::RefreshFromEvent()
+{
+    if (!Surface || !GetWorld()) return;
+    // Keep the pressed Slate button alive through mouse-up, even at 4x speed.
+    // Reuse one timer for all progress, inventory and durability notifications.
+    if (FSlateApplication::Get().GetPressedMouseButtons().Num())
+    {
+        GetWorld()->GetTimerManager().SetTimer(DeferredRefresh,this,&UFarmTerminal::RefreshFromEvent,.033f,false);
+        return;
+    }
+    Refresh();
+}
+
 void UFarmTerminal::OnChange(const FFarmEvent& E)
 {
     using namespace FarmEvents;
-    if (E.Tag==CropMatured()) Notify(FString::Printf(TEXT("收获就绪    /    %02d 号种植床"),E.BedId));
+    if (E.Tag==DisasterStarted() || E.Tag==DisasterEnded())
+        Notify(FString::Printf(TEXT("%s%s"), Greyline::HazardTitle(E.ItemId),
+            E.Tag==DisasterStarted()?TEXT("来袭，请检查设施耐久"):TEXT("结束，受损设施可用木材维修")));
+    else if (E.Tag==FacilityDurabilityChanged())
+    {
+        if (Page=="Defense" || E.Source==Target.Get() || Page=="Crew") RefreshFromEvent();
+    }
+    else if (E.Tag==CropMatured()) Notify(FString::Printf(TEXT("收获就绪    /    %02d 号种植床"),E.BedId));
     else if (E.Tag==PumpBroken()) Notify(TEXT("手压井损坏    /    请停止取水"));
     else if (E.Tag==PumpWaterLow()) Notify(TEXT("低水位    /    手压井需要补水"));
     else if (E.Tag==PumpDurabilityLow()) Notify(TEXT("手压井耐久偏低"));
     else if (E.Tag==StockLow()) Notify(FString::Printf(TEXT("库存预警    /    %s   %.0f"),*E.ItemId.ToString(),E.Value));
-    else Refresh();
+    else RefreshFromEvent();
 }
 
 void UFarmTerminal::Notify(const FString& Text)
 {
     Message=Text;
     GetWorld()->GetTimerManager().SetTimer(Dismiss,this,&UFarmTerminal::ClearMessage,5.f);
-    Refresh();
+    RefreshFromEvent();
 }
 void UFarmTerminal::SyncSeason()
 {
@@ -95,7 +145,22 @@ void UFarmTerminal::SyncSeason()
     else if (!Modal() && !FSlateApplication::Get().GetPressedMouseButtons().Num()) Refresh();
 }
 
-void UFarmTerminal::ClearMessage() { Message.Reset(); Refresh(); }
+void UFarmTerminal::ClearMessage() { Message.Reset(); RefreshFromEvent(); }
+void UFarmTerminal::SyncTrade()
+{
+    auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>();
+    if (Market && !Market->GetLastMessage().IsEmpty()) Notify(Market->GetLastMessage());
+    else RefreshFromEvent();
+}
+
+void UFarmTerminal::RepairFacility(AActor* Facility)
+{
+    auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
+    if (!Hazards || !IsValid(Facility)) { Notify(TEXT("维修目标已离开")); return; }
+    Hazards->Repair(Facility);
+    Notify(Hazards->GetLastMessage());
+}
+
 void UFarmTerminal::SetTradeOffers(const TArray<FText>& Offers) { Listings=Offers; Refresh(); }
 
 void UFarmTerminal::SelectionChanged()
@@ -103,9 +168,16 @@ void UFarmTerminal::SelectionChanged()
     if (auto* Bed=Cast<APlantBed>(Target.Get())) Bed->OnDisplayChanged.RemoveAll(this);
     if (Target.IsValid()) Target->OnDestroyed.RemoveDynamic(this,&UFarmTerminal::Lost);
     Target=GetOwningPlayer<AFarmPlayerController>()->GetSelectedFarmActor();
-    if (auto* Bed=Cast<APlantBed>(Target.Get())) Bed->OnDisplayChanged.AddUObject(this,&UFarmTerminal::Refresh);
+    if (auto* Bed=Cast<APlantBed>(Target.Get()))
+        Bed->OnDisplayChanged.AddWeakLambda(this,[this]()
+        {
+            if (Page=="Inspect" || Page=="Crew") RefreshFromEvent();
+        });
     if (Target.IsValid()) Target->OnDestroyed.AddUniqueDynamic(this,&UFarmTerminal::Lost);
-    Show(!Target.IsValid()? NAME_None : FName(Target->IsA<APlantBed>() || Target->IsA<AHandPump>() ? TEXT("Inspect") : TEXT("Stock")));
+    if (!Target.IsValid()) Show(NAME_None);
+    else if (Target->IsA<ATradeStation>()) Show("Trade");
+    else if (Target->IsA<APlantBed>() || Target->IsA<AHandPump>() || Target->IsA<AFarmBuilding>()) Show("Inspect");
+    else Show("Stock");
 }
 
 void UFarmTerminal::Lost(AActor*)
@@ -117,6 +189,7 @@ void UFarmTerminal::Lost(AActor*)
 void UFarmTerminal::Show(FName Next)
 {
     const bool WasModal=Modal();
+    if (Next=="Trade" && Page!=Next) LotSize=1;
     Page=Next;
     auto* PC=GetOwningPlayer<AFarmPlayerController>();
     if (Modal())
@@ -144,12 +217,13 @@ void UFarmTerminal::Command(FName A)
     auto* Bed=Cast<APlantBed>(Target.Get());
     auto* Pump=Cast<AHandPump>(Target.Get());
 #if WITH_EDITOR
-    if (A=="TestInventoryClick")
+    if (A=="TestInventoryClick" || A.ToString().StartsWith(TEXT("TestClick_")))
     {
+        const FName ButtonTag=A=="TestInventoryClick"?FName("GreylineInventory"):FName(*A.ToString().Mid(10));
         TFunction<TSharedPtr<SWidget>(TSharedPtr<SWidget>)> FindKey;
         FindKey=[&](TSharedPtr<SWidget> Node)->TSharedPtr<SWidget>
         {
-            if (Node->GetTag()=="GreylineInventory") return Node;
+            if (Node->GetTag()==ButtonTag) return Node;
             FChildren* Children=Node->GetChildren();
             for (int32 i=0;Children && i<Children->Num();++i)
                 if (auto Found=FindKey(Children->GetChildAt(i))) return Found;
@@ -184,6 +258,25 @@ void UFarmTerminal::Command(FName A)
         }
         if (Page=="Pause") { Rules->Speed(1); return; }
     }
+    if (Page=="Trade")
+    {
+        if (A=="Lot1" || A=="Lot3" || A=="Lot5")
+        {
+            LotSize=A=="Lot1"?1:A=="Lot3"?3:5;
+            ClearMessage();
+            return;
+        }
+        const FString Action=A.ToString();
+        const bool Buying=Action.StartsWith(TEXT("Buy_"));
+        if (Buying || Action.StartsWith(TEXT("Sell_")))
+        {
+            if (auto* Station=ATradeStation::Find(GetWorld()))
+                Station->RequestTrade(FName(*Action.Mid(Buying?4:5)),LotSize,Buying);
+            else Notify(TEXT("交易站离线"));
+            return;
+        }
+    }
+    if (A=="Repair" && Page=="Inspect") { RepairFacility(Target.Get()); return; }
     if (auto* D=GetWorld()->GetSubsystem<UFarmDispatch>())
     {
         if (A=="Crew") { ClearMessage(); Show("Crew"); return; }
@@ -214,7 +307,7 @@ void UFarmTerminal::Command(FName A)
         if (A=="Contract") { Show(NAME_None); PC->BeginPlacement(true); Notify(TEXT("选择工地    /    确认后派工")); return; }
     }
     if (A=="Close") { Show(NAME_None); ClearMessage(); }
-    else if (A=="Stock" || A=="Build" || A=="Trade" || A=="Help") Show(A);
+    else if (A=="Stock" || A=="Build" || A=="Trade" || A=="Defense" || A=="Help") Show(A);
     else if (A=="All" || A=="Seed" || A=="Harvest" || A=="Material" || A=="Water")
     {
         Filter=A=="All"?NAME_None:A;
@@ -234,6 +327,17 @@ void UFarmTerminal::Command(FName A)
     }
     else if (A=="Collect" && Bed) Notify(Bed->HarvestToWarehouse()?TEXT("收获已入库"):TEXT("未成熟或仓库空间不足"));
     else if ((A=="Carrot" || A=="Cabbage") && Bed) Notify(Bed->PlantSeed(A)?TEXT("已播种"):TEXT("请检查种子与床位"));
+    else if (A=="StoredWater" && Bed)
+    {
+        auto* Stock=GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>();
+        if (!Stock || Stock->GetQuantity("Water")<1) { Notify(TEXT("请先到交易站购买水")); return; }
+        // One sealed can is opened only when the bed accepts water. M02's
+        // pump tank remains a separate source with its own durability cost.
+        const float Used=Bed->IsOperational()?Bed->ApplyWater(25.f):0.f;
+        if (Used<=0.f) { Notify(TEXT("请检查床位耐久和剩余湿度容量")); return; }
+        Stock->RemoveResource("Water",1);
+        Notify(FString::Printf(TEXT("消耗 1 份仓储水，湿度 +%.1f"),Used));
+    }
     else if (A=="Irrigate" && Bed)
     {
         AHandPump* Well=nullptr;
@@ -284,6 +388,26 @@ namespace Greyline
             +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Left]
             +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Right];
     }
+
+    FName Forecast(const UFarmDisasterSubsystem& Hazards, const AFarmSeason& Season, int32 Deadline, int32& Day)
+    {
+        if (!Hazards.GetActiveType().IsNone()) return Hazards.GetActiveType();
+        for (Day=Season.Day+(Season.Minute>=Hazards.GetStartMinute());Day<=Deadline;++Day)
+        {
+            const FName Type=Hazards.GetScheduledType(Day);
+            if (!Type.IsNone()) return Type;
+        }
+        return NAME_None;
+    }
+
+    FString Protection(UFarmDisasterSubsystem& Hazards,AActor* Facility,FName Type)
+    {
+        if (Type.IsNone()) return TEXT("暂无预警");
+        const float Factor=Hazards.GetDamageMultiplier(Facility,Type);
+        if (Factor<=0) return FString(HazardTitle(Type))+TEXT("免伤");
+        if (Factor>=1) return TEXT("无防护");
+        return FString::Printf(TEXT("减伤 %.0f%%"),(1.f-Factor)*100);
+    }
 }
 
 void UFarmTerminal::Refresh()
@@ -294,10 +418,11 @@ void UFarmTerminal::Refresh()
     auto* Bed=Cast<APlantBed>(Target.Get());
     auto* Stock=GetGameInstance()?GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>():nullptr;
     if (!PC || !Stock || !Surface) return;
+    GetWorld()->GetTimerManager().ClearTimer(DeferredRefresh);
     Surface->ClearChildren();
     auto Button=[this](const FString& Title,FName Action,bool Highlight=false)
     {
-        return SNew(SButton).Tag(Action=="Stock"?FName("GreylineInventory"):NAME_None).ButtonStyle(&KeyStyle()).IsFocusable(false).ContentPadding(FMargin(14,9))
+        return SNew(SButton).Tag(Action=="Stock"?FName("GreylineInventory"):Action).ButtonStyle(&KeyStyle()).IsFocusable(false).ContentPadding(FMargin(14,9))
             .ButtonColorAndOpacity(Highlight?Amber:Teal).HAlign(HAlign_Center)
             .OnClicked_Lambda([Weak=TWeakObjectPtr<UFarmTerminal>(this),Action]()
             {
@@ -316,6 +441,16 @@ void UFarmTerminal::Refresh()
     auto* Rules=GetWorld()->GetAuthGameMode<AFarmGameMode>();
     auto* Season=GetWorld()->GetGameState<AFarmSeason>();
     auto* Account=PC->GetPlayerState<AFarmLedger>();
+    auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
+    int32 ForecastDay=0;
+    const FName Risk=Hazards && Season && Rules ? Forecast(*Hazards,*Season,Rules->Deadline,ForecastDay) : NAME_None;
+    const bool Active=Hazards && !Hazards->GetActiveType().IsNone();
+    FString Advisory=TEXT("本季暂无灾害预报");
+    if (Active)
+        Advisory=FString::Printf(TEXT("%s持续中    /    剩余 %d 分钟"),HazardTitle(Risk),Hazards->GetMinutesLeft());
+    else if (!Risk.IsNone())
+        Advisory=FString::Printf(TEXT("预计第 %d 天   %02d:%02d    /    %s"),ForecastDay,
+            Hazards->GetStartMinute()/60,Hazards->GetStartMinute()%60,HazardTitle(Risk));
     if (Rules && Season && Account)
     {
         const auto Clock=FString::Printf(TEXT("DAY   %02d       %02d:%02d       %s        资金   %d"),
@@ -343,9 +478,13 @@ void UFarmTerminal::Refresh()
         Row(Bar,Button(TEXT("设施建造"),"Build"));
         Row(Bar,Button(TEXT("工人调度"),"Crew"));
         Row(Bar,Button(TEXT("交易站"),"Trade"));
+        Row(Bar,Button(TEXT("灾害防护"),"Defense",Active));
         Row(Bar,Button(TEXT("操作指南"),"Help"));
         Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,22),Plate(Bar,Ink,6));
     }
+    if (!Modal() && (Active || !PC->Exploring()))
+        Put(HAlign_Right,VAlign_Top,FMargin(0,86,24,0),
+            Plate(Label(Advisory,14,Active?Ink:Mist),Active?Amber:Ink,10));
     if (!Modal() && Dispatch && Dispatch->Queue.Num() && !PC->Exploring())
         Put(HAlign_Left,VAlign_Top,FMargin(24,142,0,0),Plate(Label(FString::Printf(TEXT("农业组    /    %d 张工单"),Dispatch->Queue.Num()),14,Amber),Ink,10));
     if (!Modal() && !Message.IsEmpty()) Put(HAlign_Left,VAlign_Bottom,FMargin(24,0,0,94),Plate(Label(Message,15,Amber)));
@@ -410,7 +549,7 @@ void UFarmTerminal::Refresh()
         {
             Add(Label(FString::Printf(TEXT("向 %02d 号床派工"),Bed->BedID),15,Amber));
             auto Options=SNew(SHorizontalBox);
-            for (FName K:{FName("Carrot"),FName("Cabbage"),FName("Irrigate"),FName("Collect"),FName("Upgrade")})
+            for (FName K:{FName("Carrot"),FName("Cabbage"),FName("Irrigate"),FName("Collect"),FName("Upgrade"),FName("Repair")})
                 if (Bed->AcceptsWork(K))
                     Row(Options,Button(UFarmDispatch::Title(K),FName(*(TEXT("Job")+K.ToString()))));
             Add(Options);
@@ -430,6 +569,8 @@ void UFarmTerminal::Refresh()
         Caption=TEXT("01    /    值班指南");
         Add(Label(TEXT("左键   选择设施        E  /  右键   操作")));
         Add(Label(TEXT("先给井压水，再选中种植床浇水。")));
+        Add(Label(TEXT("交易站收购作物，零点补货。缺水时可购买仓储水。"),14));
+        Add(Label(TEXT("灾前查看防护，灾后选中设施维修，或给床位派工。"),14));
         Add(Label(TEXT("B   放置庇护所        U   安装温室")));
         Add(Label(TEXT("V   切换探索        WASD   移动        滚轮   缩放")));
         Add(Label(TEXT("I   仓库        Esc   关闭面板或取消放置")));
@@ -445,17 +586,121 @@ void UFarmTerminal::Refresh()
     }
     if (Page=="Trade")
     {
-        Caption=TEXT("07    /    交易站");
-        if (Listings.IsEmpty()) Add(Label(TEXT("交易站离线    /    暂无报价"),16,Mist));
-        for (const auto& Item:Listings) Add(Plate(Label(Item.ToString()),Teal));
+        Caption=TEXT("11    /    灰线交易站");
+        auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>();
+        const bool Online=Market && Account && ATradeStation::Find(GetWorld());
+        const auto Offers=Online?Market->GetOffers():TArray<FTradeOffer>();
+        if (Offers.IsEmpty())
+        {
+            if (Listings.IsEmpty()) Add(Label(TEXT("交易站离线    /    暂无报价"),16,Mist));
+            for (const auto& Item:Listings) Add(Plate(Label(Item.ToString()),Teal));
+        }
+        else
+        {
+            Add(Pair(Label(FString::Printf(TEXT("资金   %d"),Account->GetBalance()),19,Amber),
+                     Label(FString::Printf(TEXT("仓库   %d / %d     ·     每日零点补货"),
+                         Stock->GetUsedCapacity(),Stock->GetCapacity()),14,Mist)));
+            auto Lots=SNew(SHorizontalBox);
+            for (int32 Size : {1,3,5})
+                Row(Lots,Button(FString::Printf(TEXT("× %d"),Size),FName(*FString::Printf(TEXT("Lot%d"),Size)),LotSize==Size));
+            Add(Pair(Label(TEXT("交易数量    /    按钮显示本批总价"),14,Mist),Lots));
+            Add(Label(Message.IsEmpty()?TEXT("收获入库后可卖出。买进的水可直接浇灌床位。"):Message,14,Message.IsEmpty()?Mist:Amber));
+            for (const FTradeOffer& Offer:Offers)
+            {
+                auto Actions=SNew(SHorizontalBox);
+                auto Action=[&](bool Buy,int32 Price)
+                {
+                    const FString TotalPrice=FString::Printf(TEXT("%s  %lld"),Buy?TEXT("买入"):TEXT("卖出"),
+                        static_cast<int64>(LotSize)*Price);
+                    const FName Id(*(FString(Buy?TEXT("Buy_"):TEXT("Sell_"))+Offer.ResourceId.ToString()));
+                    Row(Actions,SNew(SBox).WidthOverride(108)[Button(TotalPrice,Id,!Buy)]);
+                };
+                if (Offer.BuyPrice>0) Action(true,Offer.BuyPrice);
+                if (Offer.bAcceptSales) Action(false,Offer.SellPrice);
+                auto Info=SNew(SVerticalBox);
+                Info->AddSlot().AutoHeight()[Label(Offer.DisplayName.ToString(),16)];
+                Info->AddSlot().AutoHeight()[Label(FString::Printf(TEXT("持有 %d     站内 %d     %s"),
+                    Offer.OwnedQuantity,Offer.RemainingStock,Offer.BuyPrice==0?TEXT("仅收购"):
+                    Offer.bAcceptSales?TEXT("可买卖"):TEXT("不收购")),13,Mist)];
+                Add(Plate(Pair(Info,Actions),FLinearColor(0.012f,0.037f,0.041f),8));
+            }
+        }
+    }
+    if (Page=="Defense" && Hazards)
+    {
+        Caption=TEXT("12    /    设施防护");
+        auto Status=Label(Advisory,16,Active?Amber:Leaf);
+        if (Active)
+        {
+            // Don't rebuild the scrolling list while a player is clicking repair.
+            Status->SetText(TAttribute<FText>::CreateLambda([Weak=TWeakObjectPtr<UFarmDisasterSubsystem>(Hazards)]()
+            {
+                if (!Weak.IsValid()) return FText::GetEmpty();
+                return FText::FromString(FString::Printf(TEXT("%s持续中    /    剩余 %d 分钟"),
+                    Greyline::HazardTitle(Weak->GetActiveType()),Weak->GetMinutesLeft()));
+            }));
+        }
+        Add(Pair(Status,Label(FString::Printf(TEXT("库存木材   %d"),Stock->GetQuantity("Wood")),15)));
+        const TCHAR* Advice=Risk=="AcidRain"?TEXT("温室可免疫酸雨，庇护所可为周边设施减伤。"):
+            Risk=="Sandstorm"?TEXT("庇护所可挡沙暴，温室可为种植床减伤。"):
+            Risk=="Radiation"?TEXT("辐射期间作物生长减慢，温室和庇护所可降低影响。"):
+            TEXT("灾后耐久不会自行恢复。");
+        Add(Label(Advice,14,Mist));
+        Add(Label(Message.IsEmpty()?TEXT("每次维修消耗 1 木材，最多恢复 40 耐久。"):Message,14,Amber));
+        auto FacilityRow=[&](AActor* Facility,const FString& Name)
+        {
+            const float Hp=Hazards->GetDurability(Facility);
+            if (Hp<0) return;
+            const FLinearColor Color=Hp>=100?Leaf:Hp>30?Amber:FLinearColor(1.f,.24f,.16f);
+            TSharedRef<SHorizontalBox> Line=SNew(SHorizontalBox);
+            auto Cell=[&](float Width,TSharedRef<SWidget> Content)
+            {
+                Line->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(Width)[Content]];
+            };
+            Cell(108,Label(Name,15));
+            Cell(125,Label(Protection(*Hazards,Facility,Risk),14,Mist));
+            Cell(69,Label(Hp>0?FString::Printf(TEXT("%.0f"),Hp):FString(TEXT("停用")),15,Color));
+            Line->AddSlot().FillWidth(1).VAlign(VAlign_Center).Padding(0,0,18,0)
+                [SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Style(&Gauge()).Percent(Hp/100.f).FillColorAndOpacity(Color)]];
+            Cell(89,SNew(SButton).ButtonStyle(&KeyStyle()).IsFocusable(false).ContentPadding(FMargin(8,5))
+                .IsEnabled(Hp<100).HAlign(HAlign_Center).ButtonColorAndOpacity(Hp<100?Amber:Teal)
+                .OnClicked_Lambda([Weak=TWeakObjectPtr<UFarmTerminal>(this),Item=TWeakObjectPtr<AActor>(Facility)]()
+                {
+                    if (Weak.IsValid() && Weak->GetPage()=="Defense") Weak->RepairFacility(Item.Get());
+                    return FReply::Handled();
+                })[Label(Hp<100?TEXT("维修"):TEXT("完好"),14,Hp<100?Ink:Leaf)]);
+            Add(Plate(Line,FLinearColor(.012f,.037f,.041f),6));
+        };
+        TArray<APlantBed*> Beds;
+        for (TActorIterator<APlantBed> It(GetWorld()); It; ++It) Beds.Add(*It);
+        Beds.Sort([](const APlantBed& A,const APlantBed& B){ return A.BedID<B.BedID; });
+        for (auto* B:Beds) FacilityRow(B,FString::Printf(TEXT("%02d 号床"),B->BedID));
+        for (TActorIterator<AHandPump> It(GetWorld()); It; ++It) FacilityRow(*It,TEXT("手压井"));
+        int32 Number=0;
+        for (TActorIterator<AFarmBuilding> It(GetWorld()); It; ++It)
+            FacilityRow(*It,FString::Printf(TEXT("庇护所 %02d"),++Number));
+        Add(Button(TEXT("采购维修物资"),"Trade"));
     }
     if (Page=="Inspect")
     {
+        const float Hp=Hazards?Hazards->GetDurability(Target.Get()):-1.f;
+        if (Hp>=0)
+        {
+            Meter(TEXT("设施耐久"),Hp,100,Hp<100?Amber:Leaf);
+            if (!Risk.IsNone())
+                Add(Pair(Label(HazardTitle(Risk),14,Mist),Label(Protection(*Hazards,Target.Get(),Risk),14,Leaf)));
+            if (Hp<100) Add(Button(TEXT("维修    /    1 木材    +40 耐久"),"Repair",Hp<=0));
+        }
+        if (Target.IsValid() && Target->IsA<AFarmBuilding>())
+        {
+            Caption=TEXT("06    /    庇护所");
+            Add(Label(Hp>0?TEXT("为附近的床位和手压井提供防护"):TEXT("庇护所损坏，维修后恢复防护"),14,Mist));
+            Add(Button(TEXT("查看全场防护"),"Defense"));
+        }
         if (auto* P=Cast<AHandPump>(Target.Get()))
         {
             Caption=TEXT("02    /    手压井");
             Meter(TEXT("井内储水"),P->GetCurrentWater(),P->GetMaxWater(),Blue);
-            Meter(TEXT("设备耐久"),P->GetDurability(),100,Amber);
             if (P->GetDurability()<=0) Add(Label(TEXT("设备损坏"),16,Amber));
             else Add(Button(TEXT("执行压水    E"),"Press",true));
             Add(Label(TEXT("选中种植床即可浇水"),14,Mist));
@@ -463,7 +708,9 @@ void UFarmTerminal::Refresh()
         if (auto* B=Cast<APlantBed>(Target.Get()))
         {
             Caption=FString::Printf(TEXT("%02d    /    种植床"),B->BedID);
-            if (auto* Plant=B->CurrentPlant.Get())
+            if (!B->IsOperational())
+                Add(Label(TEXT("种植床已停用，请先维修"),15,Amber));
+            else if (auto* Plant=B->CurrentPlant.Get())
             {
                 Add(Label(Plant->GetConfig().DisplayName.ToString(),20,Leaf));
                 Meter(Plant->IsMature()?TEXT("已成熟"):TEXT("生长进度"),Plant->GetProgress()*100,100,Leaf);
@@ -477,18 +724,22 @@ void UFarmTerminal::Refresh()
             Meter(TEXT("土壤湿度"),B->GetMoisture(),B->MaxMoisture,Blue);
             Meter(TEXT("肥力   ·   ")+B->GetSoilQualityText().ToString(),B->GetSoilFertility(),100,Leaf);
             Add(Label(FString::Printf(TEXT("温度 %.0f °C     辐射 %.0f     毒性 %.0f"),B->Temperature,B->RadiationLevel,B->Toxicity),14,Mist));
-            Add(Button(TEXT("从水井浇水    /    最多 25"),"Irrigate"));
-            if (!B->FindComponentByClass<UGreenhouseCoverComponent>()) Add(Button(TEXT("安装温室    /    3 木材"),"Upgrade"));
-            else Add(Label(TEXT("温室已安装"),14,Leaf));
+            if (B->IsOperational())
+            {
+                Add(Button(TEXT("从水井浇水    /    最多 25"),"Irrigate"));
+                if (Stock->GetQuantity("Water")>0) Add(Button(TEXT("使用 1 份仓储水    /    最多 25"),"StoredWater"));
+                if (!B->FindComponentByClass<UGreenhouseCoverComponent>()) Add(Button(TEXT("安装温室    /    3 木材"),"Upgrade"));
+                else Add(Label(TEXT("温室已安装"),14,Leaf));
+            }
             Add(Button(TEXT("安排工人"),"Crew",true));
         }
     }
-    if (Modal() && Page!="Summary" && !Message.IsEmpty()) Add(Label(Message,14,Amber));
+    if (Modal() && Page!="Summary" && Page!="Trade" && Page!="Defense" && !Message.IsEmpty()) Add(Label(Message,14,Amber));
     auto Panel=SNew(SVerticalBox);
     if (Page=="Summary") Panel->AddSlot().AutoHeight()[Label(Caption,20,Amber)];
     else Panel->AddSlot().AutoHeight()[Pair(Label(Caption,20,Amber),Button(TEXT("关闭"),"Close"))];
     Panel->AddSlot().AutoHeight().Padding(0,12)[SNew(SBox).HeightOverride(2)[Plate(SNullWidget::NullWidget,Teal,0)]];
     Panel->AddSlot().AutoHeight()[SNew(SBox).MaxDesiredHeight(620)[SNew(SScrollBox)+SScrollBox::Slot()[List]]];
     Put(Modal()?HAlign_Center:HAlign_Right,VAlign_Center,FMargin(24,80),
-        SNew(SBox).WidthOverride(Modal()?540:350)[Plate(Panel,Ink,22)]);
+        SNew(SBox).WidthOverride(Page=="Defense" || Page=="Trade" ? 640 : Modal()?540:350)[Plate(Panel,Ink,22)]);
 }

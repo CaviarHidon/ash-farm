@@ -166,7 +166,7 @@ AFarmBuilding* UFarmBuildingSubsystem::Build(FName RecipeId, FVector Location)
 bool UFarmBuildingSubsystem::InstallGreenhouse(APlantBed* Bed)
 {
     UAshFarmInventorySubsystem* Inventory = GetInventory();
-    if (!IsValid(Bed) || Bed->IsActorBeingDestroyed() || Bed->GetWorld() != GetWorld()
+    if (!IsValid(Bed) || Bed->IsActorBeingDestroyed() || Bed->GetWorld() != GetWorld() || !Bed->IsOperational()
         || Bed->FindComponentByClass<UGreenhouseCoverComponent>() || !Inventory
         || Inventory->GetQuantity(WoodId) < GreenhouseWoodCost) return false;
 

@@ -1,5 +1,17 @@
 #include "FarmPlayerController.h"
 #include "FarmTerminal.h"
+#include "FarmDisaster.h"
+
+void AFarmPlayerController::FarmDisaster(FName Type, int32 Minutes)
+{
+#if !UE_BUILD_SHIPPING
+    auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
+    if (!Hazards) return;
+    if (Type=="End") Hazards->EndDisaster();
+    else if (!Hazards->Trigger(Type, Minutes) && Terminal)
+        Terminal->Notify(Hazards->GetLastMessage());
+#endif
+}
 
 void AFarmPlayerController::BeginPlay()
 {

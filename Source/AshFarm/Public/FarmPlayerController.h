@@ -33,6 +33,10 @@ public:
     UFUNCTION(Exec)
     void FarmExplore();
 
+    /** Exercise the same disaster lifecycle as the automatic schedule. */
+    UFUNCTION(Exec)
+    void FarmDisaster(FName Type, int32 Minutes=120);
+
     UFUNCTION(BlueprintCallable, Category = "Farm|Interaction")
     bool SelectFarmActor(AActor* Actor);
 

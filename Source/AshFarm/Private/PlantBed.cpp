@@ -1,5 +1,6 @@
 #include "PlantBed.h"
 #include "FarmGameMode.h"
+#include "FarmDisaster.h"
 
 #include "AshFarmInventorySubsystem.h"
 #include "FarmEventSubsystem.h"
@@ -78,6 +79,8 @@ APlantBed::APlantBed()
     PlantingPoint->SetupAttachment(Root);
 
     HighlightComponent = CreateDefaultSubobject<UFarmHighlightComponent>(TEXT("HighlightComponent"));
+    Condition = CreateDefaultSubobject<UDurabilityComponent>(TEXT("Condition"));
+    CreateDefaultSubobject<UFarmProtectionComponent>(TEXT("Protection"));
 
     CropMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CropMesh"));
     CropMesh->SetupAttachment(PlantingPoint);
@@ -183,6 +186,11 @@ void APlantBed::EndPlay(const EEndPlayReason::Type EndPlayReason)
     Super::EndPlay(EndPlayReason);
 }
 
+float APlantBed::GetDurability() const
+{
+    return Condition->GetDurability();
+}
+
 float APlantBed::GetSoilFertility() const
 {
     return SoilFertility;
@@ -201,7 +209,7 @@ float APlantBed::GetMoisture() const
 
 float APlantBed::GetRemainingMoistureCapacity() const
 {
-    if (!FMath::IsFinite(Moisture) || !FMath::IsFinite(MaxMoisture)
+    if (!IsOperational() || !FMath::IsFinite(Moisture) || !FMath::IsFinite(MaxMoisture)
         || Moisture < 0.0f || MaxMoisture < 1.0f)
     {
         return 0.0f;
@@ -295,7 +303,7 @@ int32 APlantBed::GetTotalCount()
 
 bool APlantBed::CanRunCropOperation() const
 {
-    return GetWorld() && GetWorld()->IsGameWorld() && !IsActorBeingDestroyed();
+    return GetWorld() && GetWorld()->IsGameWorld() && !IsActorBeingDestroyed() && IsOperational();
 }
 
 bool APlantBed::PlantSeed(FName RowName)
@@ -372,7 +380,7 @@ FPlantEnvironment APlantBed::GetPlantEnvironment() const
     }
     Environment.MoistureRatio = FMath::IsFinite(MaxMoisture) && MaxMoisture > 0.0f ? GetMoisture() / MaxMoisture : 0.0f;
     Environment.FertilityRatio = FMath::IsFinite(MaxFertility) && MaxFertility > 0.0f ? GetSoilFertility() / MaxFertility : 0.0f;
-    Environment.SoilGrowthMultiplier = GetGrowthSpeedMultiplier();
+    Environment.SoilGrowthMultiplier = GetGrowthSpeedMultiplier() * Condition->GetGrowthMultiplier();
     Environment.Temperature = Temperature;
     Environment.Radiation = RadiationLevel;
     Environment.Toxicity = Toxicity;

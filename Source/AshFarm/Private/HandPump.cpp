@@ -1,6 +1,7 @@
 #include "HandPump.h"
 
 #include "FarmCoolingComponent.h"
+#include "FarmDisaster.h"
 #include "FarmEventSubsystem.h"
 #include "FarmHighlightComponent.h"
 #include "Components/SceneComponent.h"
@@ -24,6 +25,8 @@ AHandPump::AHandPump()
     Mesh->SetupAttachment(Root);
     HighlightComponent = CreateDefaultSubobject<UFarmHighlightComponent>(TEXT("HighlightComponent"));
     CoolingComponent = CreateDefaultSubobject<UFarmCoolingComponent>(TEXT("CoolingComponent"));
+    CreateDefaultSubobject<UDurabilityComponent>(TEXT("Condition"));
+    CreateDefaultSubobject<UFarmProtectionComponent>(TEXT("Protection"));
 }
 
 void AHandPump::OnFarmSelected_Implementation(APlayerController* Controller)
@@ -161,8 +164,18 @@ void AHandPump::SetDurability(float NewDurability)
     if (!FMath::IsFinite(NewDurability)) return;
     const float Previous = Durability;
     const float Current = FMath::Clamp(NewDurability, 0.0f, 100.0f);
+    AssignDurability(Current);
+    AnnounceDurability(Previous, Current);
+}
+
+void AHandPump::AssignDurability(float Current)
+{
     Durability = Current;
     bIsBroken = Current == 0.0f;
+}
+
+void AHandPump::AnnounceDurability(float Previous, float Current)
+{
     if (Previous == Current) return;
 
     PublishValueEvent(FarmEvents::PumpDurabilityChanged(), Previous, Current);

@@ -113,5 +113,7 @@ private:
     int32 UsedCapacity = 0;
 
     void RegisterPlantResources();
+    // All-or-nothing trade uses the exact same stock mutation and warehouse events.
+    friend class UTradeSubsystem;
     void ApplyStockDelta(FName ResourceId, int32 Delta);
 };

@@ -1,0 +1,499 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main loaded",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "opening balance",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "six configured offers",
+      "actual": {
+        "Crop_Carrot": 0,
+        "Crop_Cabbage": 0,
+        "Seed_Carrot": 8,
+        "Seed_Cabbage": 6,
+        "Wood": 12,
+        "Water": 20
+      },
+      "expected": {
+        "Seed_Carrot": 8,
+        "Seed_Cabbage": 6,
+        "Wood": 12,
+        "Water": 20,
+        "Crop_Carrot": 0,
+        "Crop_Cabbage": 0
+      }
+    },
+    {
+      "check": "delivered carrots",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "harvest cleared bed",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "station selection",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "station opens trade",
+      "actual": "Trade",
+      "expected": "Trade"
+    },
+    {
+      "check": "sale / cash, warehouse, station",
+      "actual": [
+        530,
+        0,
+        3
+      ],
+      "expected": [
+        530,
+        0,
+        3
+      ]
+    },
+    {
+      "check": "purchase / cash, warehouse, station",
+      "actual": [
+        518,
+        3,
+        7
+      ],
+      "expected": [
+        518,
+        3,
+        7
+      ]
+    },
+    {
+      "check": "replanted same bed",
+      "actual": "Carrot",
+      "expected": "Carrot"
+    },
+    {
+      "check": "seed consumed",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "no artificial harvest score from trading",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "HUD opens trade",
+      "actual": "Trade",
+      "expected": "Trade"
+    },
+    {
+      "check": "not accepted rejected",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "not accepted unchanged",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "not accepted feedback",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "insufficient produce rejected",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "insufficient produce unchanged",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "insufficient produce feedback",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "fill warehouse",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "full warehouse rejected",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "full warehouse unchanged",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "full warehouse feedback",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "withdraw test balance",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "insufficient funds rejected",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "insufficient funds unchanged",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "insufficient funds feedback",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "restore test balance",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "buy remaining seeds",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "same-day reopening is not a refill",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "sold out rejected",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "sold out unchanged",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "sold out feedback",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "second day",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "daily restock",
+      "actual": {
+        "Crop_Carrot": 0,
+        "Crop_Cabbage": 0,
+        "Seed_Carrot": 8,
+        "Seed_Cabbage": 6,
+        "Wood": 12,
+        "Water": 20
+      },
+      "expected": {
+        "Crop_Carrot": 0,
+        "Crop_Cabbage": 0,
+        "Seed_Carrot": 8,
+        "Seed_Cabbage": 6,
+        "Wood": 12,
+        "Water": 20
+      }
+    },
+    {
+      "check": "midnight retains warehouse and money",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "material purchase",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wood purchase paid",
+      "actual": [
+        13,
+        416
+      ],
+      "expected": [
+        13,
+        416
+      ]
+    },
+    {
+      "check": "greenhouse installed",
+      "actual": 10,
+      "expected": 10
+    },
+    {
+      "check": "ordinary bed exposed",
+      "actual": 1.0,
+      "expected": 1.0
+    },
+    {
+      "check": "greenhouse resists acid",
+      "actual": 0.0,
+      "expected": 0.0
+    },
+    {
+      "check": "exposed bed damaged",
+      "actual": 76.0,
+      "expected": 76.0
+    },
+    {
+      "check": "protected bed intact",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "well damage",
+      "actual": 76.0,
+      "expected": 76.0
+    },
+    {
+      "check": "well reports same durability",
+      "actual": 76.0,
+      "expected": 76.0
+    },
+    {
+      "check": "defense page",
+      "actual": "Defense",
+      "expected": "Defense"
+    },
+    {
+      "check": "paused hazard timer",
+      "actual": 119,
+      "expected": 119
+    },
+    {
+      "check": "overlap refused",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "no second hit",
+      "actual": 76.0,
+      "expected": 76.0
+    },
+    {
+      "check": "manual repair and cost",
+      "actual": [
+        100.0,
+        9
+      ],
+      "expected": [
+        100.0,
+        9
+      ]
+    },
+    {
+      "check": "intact repair free of charge",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "worker repair queued",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "worker restored damaged bed",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "single worker repair payment",
+      "actual": 8,
+      "expected": 8
+    },
+    {
+      "check": "successful worker job",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "acid timer cleared",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "damage persists after weather clears",
+      "actual": 76.0,
+      "expected": 76.0
+    },
+    {
+      "check": "new shelter ready",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "in shelter radius",
+      "actual": 0.0,
+      "expected": 0.0
+    },
+    {
+      "check": "sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "shelter blocks sand",
+      "actual": 76.0,
+      "expected": 76.0
+    },
+    {
+      "check": "shelter itself damaged",
+      "actual": 82.0,
+      "expected": 82.0
+    },
+    {
+      "check": "greenhouse sand reduction",
+      "actual": 91.0,
+      "expected": 91.0
+    },
+    {
+      "check": "radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "temporary growth penalty",
+      "actual": 0.25,
+      "expected": 0.25
+    },
+    {
+      "check": "growth penalty removed",
+      "actual": 0.5,
+      "expected": 0.5
+    },
+    {
+      "check": "still below victory threshold",
+      "actual": "None",
+      "expected": "None"
+    },
+    {
+      "check": "leave active hazard for teardown",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "new session offers",
+      "actual": {
+        "Crop_Carrot": 0,
+        "Crop_Cabbage": 0,
+        "Seed_Carrot": 8,
+        "Seed_Cabbage": 6,
+        "Wood": 12,
+        "Water": 20
+      },
+      "expected": {
+        "Crop_Carrot": 0,
+        "Crop_Cabbage": 0,
+        "Seed_Carrot": 8,
+        "Seed_Cabbage": 6,
+        "Wood": 12,
+        "Water": 20
+      }
+    },
+    {
+      "check": "new session account",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "new session hazards",
+      "actual": "None",
+      "expected": "None"
+    },
+    {
+      "check": "new beds intact",
+      "actual": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "expected": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ]
+    },
+    {
+      "check": "one station after restart",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "stored can purchased",
+      "actual": [
+        1,
+        496
+      ],
+      "expected": [
+        1,
+        496
+      ]
+    },
+    {
+      "check": "full bed rejects water without charge",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "stored can consumed once",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "stored can delivered",
+      "actual": 75.0,
+      "expected": 75.0
+    },
+    {
+      "check": "pump water stays independent",
+      "actual": 0.0,
+      "expected": 0.0
+    }
+  ],
+  "screenshots": [
+    "trade.png",
+    "sold-out.png",
+    "acid-rain.png",
+    "radiation.png"
+  ],
+  "rejections": {
+    "not accepted": "交易站不收购该商品",
+    "insufficient produce": "仓库中该商品数量不足",
+    "full warehouse": "仓库剩余空间不足",
+    "insufficient funds": "资金不足",
+    "sold out": "商店库存不足，次日补货"
+  },
+  "result": "PASS"
+}

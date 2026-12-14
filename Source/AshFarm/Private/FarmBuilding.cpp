@@ -4,6 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "FarmCoolingComponent.h"
+#include "FarmDisaster.h"
 #include "FarmHighlightComponent.h"
 
 AFarmBuilding::AFarmBuilding()
@@ -21,6 +22,8 @@ AFarmBuilding::AFarmBuilding()
     BuildingMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Highlight = CreateDefaultSubobject<UFarmHighlightComponent>(TEXT("Highlight"));
     Cooling = CreateDefaultSubobject<UFarmCoolingComponent>(TEXT("Cooling"));
+    CreateDefaultSubobject<UDurabilityComponent>(TEXT("Condition"));
+    CreateDefaultSubobject<UFarmProtectionComponent>(TEXT("Protection"));
 }
 
 void AFarmBuilding::Configure(const FFarmBuildingRecipe& Recipe)
@@ -45,7 +48,7 @@ void AFarmBuilding::OnFarmDeselected_Implementation(APlayerController* Controlle
 
 void AFarmBuilding::OnFarmInteracted_Implementation(APlayerController* Controller)
 {
-    if (Cooling->TryActivate())
+    if (FindComponentByClass<UDurabilityComponent>()->GetDurability() > 0.f && Cooling->TryActivate())
     {
         UE_LOG(LogTemp, Display, TEXT("Building %s is ready (%s)"), *GetName(), *BuildingType.ToString());
     }

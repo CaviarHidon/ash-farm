@@ -1,24 +1,33 @@
 #include "FarmSeason.h"
 #include "FarmGameMode.h"
 #include "AshFarmInventorySubsystem.h"
+#include "FarmDisaster.h"
+#include "TradeStation.h"
+#include "TradeSubsystem.h"
 #include "EngineUtils.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 
+bool AFarmLedger::PostBalanceDelta(int32 Delta)
+{
+    const int64 Next = static_cast<int64>(Balance) + Delta;
+    if (!Delta || Next < 0 || Next > MAX_int32) return false;
+    Balance = static_cast<int32>(Next);
+    return true;
+}
+
 bool AFarmLedger::TrySpend(int32 Cost)
 {
-    if (Cost<=0 || !CanAfford(Cost)) return false;
-    Balance-=Cost;
+    if (Cost<=0 || !PostBalanceDelta(-Cost)) return false;
     Changed.Broadcast();
     return true;
 }
 
 bool AFarmLedger::AddFunds(int32 Amount)
 {
-    if (Amount<=0 || Amount>MAX_int32-Balance) return false;
-    Balance+=Amount;
+    if (Amount<=0 || !PostBalanceDelta(Amount)) return false;
     Changed.Broadcast();
     return true;
 }
@@ -35,8 +44,17 @@ void AFarmGameMode::StartPlay()
     TargetFacilities=FMath::Clamp(TargetFacilities,0,50);
     DaySeconds=FMath::Clamp(DaySeconds,1.f,86400.f);
     Super::StartPlay();
-    if (auto* PC=GetWorld()->GetFirstPlayerController())
-        if (auto* Account=PC->GetPlayerState<AFarmLedger>()) Account->AddFunds(StartingCredits);
+    auto* PC=GetWorld()->GetFirstPlayerController();
+    auto* Account=PC ? PC->GetPlayerState<AFarmLedger>() : nullptr;
+    if (Account) Account->AddFunds(StartingCredits);
+    ATradeStation::InstallAtWarehouse(GetWorld());
+    if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>())
+        Market->StartSeason(GetGameState<AFarmSeason>(),Account,Stock);
+    if (auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>())
+    {
+        Hazards->Changed.AddUObject(this,&AFarmGameMode::Lighting);
+        Hazards->StartSeason();
+    }
     for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
     {
         auto* Light=It->FindComponentByClass<UDirectionalLightComponent>();
@@ -59,8 +77,17 @@ void AFarmGameMode::Lighting()
     const FLinearColor Twilight(1.f,0.59f,0.33f);
     const auto Color=Daylight<0.5f ? FMath::Lerp(Night,Twilight,2*Daylight) :
         FMath::Lerp(Twilight,DayColor,2*Daylight-1);
-    Sun->SetLightColor(Color);
-    Sun->SetIntensity(DayIntensity*(0.24f+0.76f*Daylight)*(S->Weather==TEXT("晴朗")?1.f:0.8f));
+    // Layer a temporary cast over today's lighting. Ending an event uses the
+    // current hour and weather, including when it crossed midnight.
+    const auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
+    const FName Active=Hazards ? Hazards->GetActiveType() : NAME_None;
+    FLinearColor Tint=FLinearColor::White;
+    if (Active=="AcidRain") Tint=FLinearColor(0.62f,1.f,0.75f);
+    else if (Active=="Sandstorm") Tint=FLinearColor(1.f,0.62f,0.36f);
+    else if (Active=="Radiation") Tint=FLinearColor(0.81f,0.58f,1.f);
+    Sun->SetLightColor(Color*Tint);
+    Sun->SetIntensity(DayIntensity*(0.24f+0.76f*Daylight)*(S->Weather==TEXT("晴朗")?1.f:0.8f)
+                      *(Active.IsNone()?1.f:0.72f));
 }
 
 void AFarmGameMode::Speed(int32 N)
@@ -86,13 +113,19 @@ void AFarmGameMode::Tick(float Delta)
     if (Remainder<1) return;
     const int32 Step=FMath::FloorToInt(Remainder);
     Remainder-=Step;
-    S->Minute+=Step;
-    while (S->Minute>=1440 && S->Day<=Deadline)
+    auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
+    // Fast-forward can cross both a trigger and its expiry within one frame.
+    for (int32 I=0; I<Step && S->Result.IsNone() && Rate>0; ++I)
     {
-        S->Minute-=1440;
-        ++S->Day;
-        S->Weather=S->Day%3==1?TEXT("晴朗"):S->Day%3==2?TEXT("多云"):TEXT("阴天");
-        S->DayChanged.Broadcast(S->Day);
+        if (++S->Minute>=1440)
+        {
+            S->Minute=0;
+            ++S->Day;
+            if (S->Day>Deadline) break;
+            S->Weather=S->Day%3==1?TEXT("晴朗"):S->Day%3==2?TEXT("多云"):TEXT("阴天");
+            S->DayChanged.Broadcast(S->Day);
+        }
+        if (Hazards) Hazards->AdvanceMinute(S->Day,S->Minute);
     }
     Lighting();
     Evaluate();
@@ -131,6 +164,7 @@ void AFarmGameMode::Evaluate()
     if (!S->Result.IsNone())
     {
         Rate=0;
+        if (auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>()) Hazards->EndDisaster();
         if (auto* Session=Cast<UGreylineInstance>(GetGameInstance())) Session->PreviousScore=S->Score;
         UGameplayStatics::SetGamePaused(this,true);
     }

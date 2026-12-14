@@ -4,6 +4,7 @@
 #include "PlantBase.h"
 #include "HandPump.h"
 #include "FarmGameMode.h"
+#include "FarmDisaster.h"
 #include "FarmBuildingSubsystem.h"
 #include "GreenhouseCoverComponent.h"
 #include "EngineUtils.h"
@@ -18,6 +19,8 @@
 
 bool APlantBed::AcceptsWork(FName K) const
 {
+    if (K=="Repair") return GetDurability()<100.f;
+    if (!IsOperational()) return false;
     if (K=="Irrigate") return GetRemainingMoistureCapacity()>KINDA_SMALL_NUMBER;
     if (K=="Upgrade") return !FindComponentByClass<UGreenhouseCoverComponent>();
     if (K=="Collect") return CurrentPlant && CurrentPlant->IsMature();
@@ -248,6 +251,11 @@ void UFieldWork::Step(float Delta)
     Order->bSettling=true;
     bool Ok=false;
     if (Construction) Ok=Buildings && Buildings->Build("Shelter",Order->Site)!=nullptr;
+    else if (Kind=="Repair")
+    {
+        auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
+        Ok=Hazards && Hazards->Repair(Bed);
+    }
     else if (Kind=="Upgrade") Ok=Buildings && Buildings->InstallGreenhouse(Bed);
     else if (Kind=="Collect") Ok=Bed->HarvestToWarehouse();
     else if (Kind=="Irrigate")
@@ -262,6 +270,7 @@ void UFieldWork::Step(float Delta)
 
 FString UFarmDispatch::Title(FName K)
 {
+    if (K=="Repair") return TEXT("维修");
     if (K=="Irrigate") return TEXT("浇水");
     if (K=="Collect") return TEXT("收获");
     if (K=="Carrot") return TEXT("播种胡萝卜");

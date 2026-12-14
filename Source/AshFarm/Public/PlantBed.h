@@ -14,6 +14,7 @@ class USceneComponent;
 class UStaticMeshComponent;
 class UDataTable;
 class UPlantBase;
+class UDurabilityComponent;
 
 UENUM(BlueprintType)
 enum class ESoilQuality : uint8
@@ -30,6 +31,12 @@ class ASHFARM_API APlantBed : public AActor, public IFarmInteractable, public IN
 
 public:
     virtual bool AcceptsWork(FName Kind) const override;
+    UFUNCTION(BlueprintPure, Category="Farm|Disaster")
+    float GetDurability() const;
+
+    UFUNCTION(BlueprintPure, Category="Farm|Disaster")
+    bool IsOperational() const { return GetDurability() > 0.f; }
+
     APlantBed();
     ~APlantBed();
 
@@ -166,6 +173,9 @@ protected:
 
     UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category = "种植床|组件")
     TObjectPtr<UFarmHighlightComponent> HighlightComponent;
+
+    UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly, Category="Farm|Disaster")
+    TObjectPtr<UDurabilityComponent> Condition;
 
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void BeginPlay() override;
