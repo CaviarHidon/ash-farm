@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "PlantTypes.h"
 #include "FarmInteractable.h"
+#include "NPCWork.h"
 #include "PlantBed.generated.h"
 
 class UBoxComponent;
@@ -23,11 +24,12 @@ enum class ESoilQuality : uint8
 };
 
 UCLASS(Blueprintable, ClassGroup = "AshFarm|种植系统")
-class ASHFARM_API APlantBed : public AActor, public IFarmInteractable
+class ASHFARM_API APlantBed : public AActor, public IFarmInteractable, public INPCWorkable
 {
     GENERATED_BODY()
 
 public:
+    virtual bool AcceptsWork(FName Kind) const override;
     APlantBed();
     ~APlantBed();
 

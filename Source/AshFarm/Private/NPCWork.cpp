@@ -1,0 +1,399 @@
+#include "NPCWork.h"
+#include "Camera/CameraTypes.h"
+#include "PlantBed.h"
+#include "PlantBase.h"
+#include "HandPump.h"
+#include "FarmGameMode.h"
+#include "FarmBuildingSubsystem.h"
+#include "GreenhouseCoverComponent.h"
+#include "EngineUtils.h"
+#include "Components/PoseableMeshComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "NavigationSystem.h"
+#include "NavigationPath.h"
+#include "Navigation/PathFollowingComponent.h"
+#include "TimerManager.h"
+
+bool APlantBed::AcceptsWork(FName K) const
+{
+    if (K=="Irrigate") return GetRemainingMoistureCapacity()>KINDA_SMALL_NUMBER;
+    if (K=="Upgrade") return !FindComponentByClass<UGreenhouseCoverComponent>();
+    if (K=="Collect") return CurrentPlant && CurrentPlant->IsMature();
+    return !CurrentPlant && (K=="Carrot" || K=="Cabbage");
+}
+
+AFieldWorker::AFieldWorker()
+{
+    PrimaryActorTick.bCanEverTick=true;
+    AIControllerClass=AFieldAI::StaticClass();
+    AutoPossessAI=EAutoPossessAI::PlacedInWorldOrSpawned;
+    bUseControllerRotationYaw=false;
+    GetCapsuleComponent()->InitCapsuleSize(29,84);
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Ignore);
+    GetCharacterMovement()->MaxWalkSpeed=188;
+    GetCharacterMovement()->bOrientRotationToMovement=true;
+    GetCharacterMovement()->RotationRate=FRotator(0,500,0);
+    Body=CreateDefaultSubobject<UPoseableMeshComponent>(TEXT("Farmer"));
+    Body->SetupAttachment(GetRootComponent());
+    Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Work=CreateDefaultSubobject<UFieldWork>(TEXT("Work"));
+}
+
+void AFieldWorker::CalcCamera(float DeltaTime,FMinimalViewInfo& View)
+{
+    View.Location=GetActorLocation()+FVector(285,-240,225);
+    View.Rotation=(GetActorLocation()-View.Location).Rotation();
+    View.FOV=54;
+}
+
+void AFieldWorker::Prepare(int32 Index)
+{
+    Number=Index;
+    Work->Home=GetActorLocation()-FVector(0,0,84);
+    const TCHAR* Asset=Index==1?TEXT("/Game/PolygonFarm/Meshes/Characters/SK_Chr_Farmer_Male_01.SK_Chr_Farmer_Male_01"):
+        TEXT("/Game/PolygonFarm/Meshes/Characters/SK_Chr_Farmer_Female_01.SK_Chr_Farmer_Female_01");
+    auto* MeshAsset=LoadObject<USkeletalMesh>(nullptr,Asset);
+    if (!MeshAsset) return;
+    Body->SetSkinnedAssetAndUpdate(MeshAsset);
+    const auto& Ref=MeshAsset->GetRefSkeleton();
+    TArray<FTransform> Pose=Ref.GetRefBonePose();
+    for (int32 I=0; I<Pose.Num(); ++I)
+    {
+        int32 Parent=Ref.GetParentIndex(I);
+        if (Parent!=INDEX_NONE) Pose[I]*=Pose[Parent];
+        Rest.Add(Ref.GetBoneName(I),Pose[I]);
+    }
+    auto Pos=[this](FName Name){return Rest.FindRef(Name).GetLocation();};
+    const FVector Feet=(Pos("Foot_L")+Pos("Foot_R"))*.5;
+    const FVector Up=(Pos("head")-Feet).GetSafeNormal();
+    const FVector Toe=Pos("ball_l")-Pos("Foot_L");
+    const FQuat Align=FRotationMatrix::MakeFromZX(Up,Toe).ToQuat().Inverse();
+    const float Scale=138.f/FMath::Max(1.f,float(FVector::Dist(Pos("head"),Feet)));
+    Body->SetRelativeTransform(FTransform(Align,FVector(0,0,-74)-Align.RotateVector(Feet)*Scale,FVector(Scale)));
+    UE_LOG(LogTemp,Display,TEXT("Greyline worker %d ready at %s scale %.2f"),Index,*Work->Home.ToString(),Scale);
+}
+
+void AFieldWorker::Animate(float Delta)
+{
+    if (Rest.IsEmpty()) return;
+    const float Speed=GetVelocity().Size2D();
+    Cycle+=Delta*Speed/22.f;
+    Walking=FMath::FInterpTo(Walking,FMath::Min(1.f,Speed/160.f),Delta,10);
+    Lean=FMath::FInterpTo(Lean,Work->Phase=="Work" || Work->Phase=="Fill"?1.f:0.f,Delta,7);
+    const auto Align=Body->GetRelativeRotation().Quaternion();
+    auto Swing=[&](FName Joint,FName Child,FVector Direction)
+    {
+        const FTransform* T=Rest.Find(Joint);
+        const FTransform* C=Rest.Find(Child);
+        if (!T || !C) return;
+        const auto Start=(C->GetLocation()-T->GetLocation()).GetSafeNormal();
+        const auto To=Align.UnrotateVector(Direction.GetSafeNormal());
+        Body->SetBoneRotationByName(Joint,(FQuat::FindBetweenNormals(Start,To)*T->GetRotation()).Rotator(),EBoneSpaces::ComponentSpace);
+    };
+    float Reach=Lean*(.8f+.22f*FMath::Sin(Work->Elapsed*6));
+    Swing("spine_01","spine_02",FVector(Reach*.55,0,1));
+    for (int Side:{-1,1})
+    {
+        const bool L=Side<0;
+        float Stride=Side*Walking*FMath::Sin(Cycle)*.53f;
+        float Flex=FMath::Max(0.f,Side*Walking*FMath::Cos(Cycle))*.6f;
+        Swing(L?"Thigh_L":"Thigh_R",L?"calf_l":"calf_r",FVector(Stride+Flex*.5,Side*.04,-1));
+        Swing(L?"calf_l":"calf_r",L?"Foot_L":"Foot_R",FVector(Stride-Flex,0,-1));
+        Swing(L?"UpperArm_L":"UpperArm_R",L?"lowerarm_l":"lowerarm_r",FVector(-Stride*.7+Reach,Side*.18,-1));
+        Swing(L?"lowerarm_l":"lowerarm_r",L?"Hand_L":"Hand_R",FVector(.24-Stride*.65+Reach,0,-1+Lean*.55));
+    }
+}
+
+void AFieldWorker::Tick(float Delta)
+{
+    Super::Tick(Delta);
+    if (Number) { Work->Step(Delta); Animate(Delta); }
+}
+
+void AFieldWorker::EndPlay(const EEndPlayReason::Type Reason)
+{
+    auto* D=GetWorld()->GetSubsystem<UFarmDispatch>();
+    if (D && !D->bClosing && Work->Job) D->Cancel(Work->Job);
+    Super::EndPlay(Reason);
+}
+
+bool AFieldAI::Approach(FVector Point)
+{
+    return MoveToLocation(Point,24.f,false,true,true,false,nullptr,false)!=EPathFollowingRequestResult::Failed;
+}
+
+bool UFieldWork::Move(FVector Center,FVector Extent,FName Next)
+{
+    auto* Pawn=CastChecked<AFieldWorker>(GetOwner());
+    auto* AI=Cast<AFieldAI>(Pawn->GetController());
+    auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+    if (!AI || !Nav) return false;
+    double Best=DBL_MAX;
+    const FVector From=Pawn->GetActorLocation();
+    for (FVector Dir:{FVector(1,0,0),FVector(-1,0,0),FVector(0,1,0),FVector(0,-1,0)})
+    {
+        FNavLocation Foot;
+        FVector P=Center+Dir*(Extent+FVector(72));
+        P.Z=Home.Z;
+        if (!Nav->ProjectPointToNavigation(P,Foot,FVector(65,65,180))) continue;
+        auto* Path=UNavigationSystemV1::FindPathToLocationSynchronously(GetWorld(),From,Foot.Location,Pawn);
+        if (!Path || !Path->IsValid() || Path->IsPartial() || Path->GetPathLength()>=Best) continue;
+        Best=Path->GetPathLength();
+        Goal=Foot.Location;
+    }
+    if (Best==DBL_MAX || !AI->Approach(Goal)) return false;
+    Elapsed=0;
+    Phase=Next;
+    return true;
+}
+
+void UFieldWork::Release()
+{
+    auto* Pawn=CastChecked<AFieldWorker>(GetOwner());
+    Job=0;
+    Pump.Reset();
+    Elapsed=0;
+    Phase="Idle";
+    if (auto* AI=Cast<AFieldAI>(Pawn->GetController()))
+    {
+        AI->StopMovement();
+        if (!Pawn->IsActorBeingDestroyed() && AI->Approach(Home)) Phase="Return";
+    }
+}
+
+void UFieldWork::Step(float Delta)
+{
+    if (Phase=="Idle") return;
+    auto* Pawn=CastChecked<AFieldWorker>(GetOwner());
+    auto* AI=Cast<AFieldAI>(Pawn->GetController());
+    auto* D=GetWorld()->GetSubsystem<UFarmDispatch>();
+    if (!D || D->bClosing) return;
+    Elapsed+=Delta;
+    const bool Stopped=!AI || AI->GetMoveStatus()==EPathFollowingStatus::Idle;
+    if (Phase=="Return")
+    {
+        if (Stopped || Elapsed>25)
+        {
+            if (AI) AI->StopMovement();
+            Phase="Idle";
+            D->Signal();
+        }
+        return;
+    }
+    auto* Order=D->Find(Job);
+    if (!Order) { Release(); return; }
+    auto* Bed=Order->Bed.Get();
+    const FName Kind=Order->Kind;
+    const bool Construction=Kind=="Shelter";
+    if (!Construction && (!Bed || !Bed->AcceptsWork(Kind) || (Kind=="Collect" && Order->Crop.Get()!=Bed->CurrentPlant)))
+    {
+        D->Finish(Job,TEXT("目标失效或状态已变"));
+        return;
+    }
+    if (Phase=="ToPump" || Phase=="ToSite")
+    {
+        const bool Fetch=Phase=="ToPump";
+        if (Fetch && !Pump.IsValid()) { D->Finish(Job,TEXT("水源失效")); return; }
+        if (FVector::Dist2D(Pawn->GetActorLocation(),Goal)<48)
+        {
+            if (AI) AI->StopMovement();
+            const auto Center=Fetch?Pump->GetActorLocation():Order->Site;
+            Pawn->SetActorRotation(FRotator(0,(Center-Pawn->GetActorLocation()).Rotation().Yaw,0));
+            Phase=Fetch?"Fill":"Work";
+            Elapsed=0;
+            Duration=Fetch?1.1f:Construction?5.f:2.f;
+            D->Signal();
+        }
+        else if ((Stopped && Elapsed>.7f) || Elapsed>35) D->Finish(Job,TEXT("路径中断"));
+        return;
+    }
+    if (Elapsed<Duration)
+    {
+        if (int32(Elapsed*4)!=int32((Elapsed-Delta)*4)) D->Signal();
+        return;
+    }
+    if (Phase=="Fill")
+    {
+        if (!Pump.IsValid() || Pump->GetDurability()<=0 || Pawn->GetDistanceTo(Pump.Get())>245)
+        {
+            D->Finish(Job,TEXT("水源不可用"));
+            return;
+        }
+        if (Pump->GetCurrentWater()<=0) Pump->PressPump();
+        Carried+=Pump->TakeWater(FMath::Min(25.f,Bed->GetRemainingMoistureCapacity()));
+        if (Carried<=0) { D->Finish(Job,TEXT("取水失败")); return; }
+        if (!Move(Order->Site,FVector(220,394,0),"ToSite")) D->Finish(Job,TEXT("无法到达农田"));
+        D->Signal();
+        return;
+    }
+    if (FVector::Dist2D(Pawn->GetActorLocation(),Goal)>80 ||
+        (Bed && FVector::Dist2D(Bed->GetActorLocation(),Order->Site)>40))
+    {
+        D->Finish(Job,TEXT("工位已移动"));
+        return;
+    }
+    auto* Buildings=GetWorld()->GetSubsystem<UFarmBuildingSubsystem>();
+    // Keep the target reserved while the owning module publishes synchronous callbacks.
+    Order->bSettling=true;
+    bool Ok=false;
+    if (Construction) Ok=Buildings && Buildings->Build("Shelter",Order->Site)!=nullptr;
+    else if (Kind=="Upgrade") Ok=Buildings && Buildings->InstallGreenhouse(Bed);
+    else if (Kind=="Collect") Ok=Bed->HarvestToWarehouse();
+    else if (Kind=="Irrigate")
+    {
+        const float Used=Bed->ApplyWater(Carried);
+        Carried=FMath::Max(0.f,Carried-Used);
+        Ok=Used>0;
+    }
+    else Ok=Bed->PlantSeed(Kind);
+    D->Finish(Job,Ok?TEXT("已完成"):TEXT("未结算，请检查余量、种子或场地"),Ok);
+}
+
+FString UFarmDispatch::Title(FName K)
+{
+    if (K=="Irrigate") return TEXT("浇水");
+    if (K=="Collect") return TEXT("收获");
+    if (K=="Carrot") return TEXT("播种胡萝卜");
+    if (K=="Cabbage") return TEXT("播种卷心菜");
+    if (K=="Upgrade") return TEXT("安装温室");
+    return TEXT("搭建庇护所");
+}
+
+void UFarmDispatch::OnWorldBeginPlay(UWorld& W)
+{
+    Super::OnWorldBeginPlay(W);
+    if (W.IsGameWorld())
+        W.GetTimerManager().SetTimer(DispatchTimer,this,&UFarmDispatch::Schedule,.25f,true);
+}
+void UFarmDispatch::OnWorldEndPlay(UWorld& W)
+{
+    bClosing=true;
+    W.GetTimerManager().ClearTimer(DispatchTimer);
+    Queue.Reset();
+    Changed.Clear();
+    Super::OnWorldEndPlay(W);
+}
+void UFarmDispatch::StartCrew()
+{
+    auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+    if (!Nav || !GetWorld()->GetAuthGameMode<AFarmGameMode>()) return;
+    if (Last.IsEmpty())
+    {
+        Last=TEXT("正在检查可达工位");
+        UE_LOG(LogTemp,Display,TEXT("Greyline checking navigation"));
+        if (!Nav->IsNavigationBuildInProgress()) Nav->Build();
+    }
+    for (int32 i=Crew.Num();i<2;++i)
+    {
+        FNavLocation Point;
+        if (!Nav->ProjectPointToNavigation(FVector(i==0?100:350,-725,0),Point,FVector(110,110,350)))
+        {
+            if (GetWorld()->TimeSeconds>2 && Last!=TEXT("道路未就绪"))
+            {
+                Last=TEXT("道路未就绪");
+                UE_LOG(LogTemp,Display,TEXT("Greyline rebuilding farm navigation"));
+                Nav->Build();
+            }
+            return;
+        }
+        FActorSpawnParameters Params;
+        Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+        auto* Worker=GetWorld()->SpawnActor<AFieldWorker>(Point.Location+FVector(0,0,89),FRotator(0,90,0),Params);
+        if (!Worker) { UE_LOG(LogTemp,Display,TEXT("Greyline spawn failed %s"),*Point.Location.ToString()); return; }
+        Worker->Prepare(i+1);
+        Crew.Add(Worker);
+        Signal();
+    }
+}
+
+FWorkOrder* UFarmDispatch::Find(int32 Id)
+{
+    return Queue.FindByPredicate([Id](const auto& O){return O.Id==Id;});
+}
+
+int32 UFarmDispatch::Submit(FName Kind,APlantBed* Bed,FVector Site)
+{
+    auto* Mode=GetWorld()->GetAuthGameMode<AFarmGameMode>();
+    if (bClosing || !Mode || !Mode->GetRate() || Queue.Num()>=24) return 0;
+    if (Kind=="Shelter")
+    {
+        Bed=nullptr;
+        auto* Buildings=GetWorld()->GetSubsystem<UFarmBuildingSubsystem>();
+        if (!Buildings || !Buildings->CanBuild(Kind,Site)) return 0;
+    }
+    else
+    {
+        if (!IsValid(Bed) || Bed->GetWorld()!=GetWorld() || !Bed->AcceptsWork(Kind)) return 0;
+        Site=Bed->GetActorLocation();
+    }
+    for (const auto& O:Queue)
+    {
+        if (Bed && O.Bed.Get()==Bed) return 0;
+        if (!Bed && O.Kind=="Shelter" && FMath::Abs(Site.X-O.Site.X)<340 && FMath::Abs(Site.Y-O.Site.Y)<340) return 0;
+    }
+    auto& O=Queue.AddDefaulted_GetRef();
+    O.Id=NextId++;
+    O.Kind=Kind;
+    O.Bed=Bed;
+    if (Bed) O.Crop=Bed->CurrentPlant;
+    O.Site=Site;
+    int32 Id=O.Id;
+    Last=FString::Printf(TEXT("#%02d   %s   /   等待分配"),Id,*Title(Kind));
+    Signal();
+    return Id;
+}
+
+bool UFarmDispatch::Cancel(int32 Id)
+{
+    auto* O=Find(Id);
+    if (!O || O->bSettling) return false;
+    Finish(Id,TEXT("已取消"));
+    return true;
+}
+
+void UFarmDispatch::Finish(int32 Id,const FString& Result,bool bSuccess)
+{
+    auto* O=Find(Id);
+    if (!O) return;
+    if (auto* Worker=O->Assigned.Get()) Worker->Work->Release();
+    Last=FString::Printf(TEXT("#%02d   %s   /   %s"),Id,*Title(O->Kind),*Result);
+    UE_LOG(LogTemp,Display,TEXT("Greyline %s"),*Last);
+    Queue.RemoveAll([Id](const auto& Entry){return Entry.Id==Id;});
+    if (bSuccess)
+        if (auto* Mode=GetWorld()->GetAuthGameMode<AFarmGameMode>()) Mode->Record(0,0,1);
+    Signal();
+}
+
+void UFarmDispatch::Signal() { Changed.Broadcast(); }
+
+void UFarmDispatch::Schedule()
+{
+    if (Crew.Num()<2) StartCrew();
+    TArray<int32> Invalid;
+    for (const auto& O:Queue)
+        if ((O.Kind!="Shelter" && !O.Bed.IsValid()) || O.Assigned.IsStale()) Invalid.Add(O.Id);
+    for (auto Id:Invalid) Finish(Id,TEXT("工人或工位失效"));
+    for (auto Weak:Crew)
+    {
+        auto* Worker=Weak.Get();
+        if (!Worker || Worker->Work->Phase!="Idle") continue;
+        auto* O=Queue.FindByPredicate([](const auto& Entry){return !Entry.Assigned.IsValid();});
+        if (!O) break;
+        O->Assigned=Worker;
+        auto* Task=Worker->Work.Get();
+        Task->Job=O->Id;
+        bool Started=false;
+        if (O->Kind=="Irrigate" && Task->Carried<=KINDA_SMALL_NUMBER)
+        {
+            for (TActorIterator<AHandPump> It(GetWorld());It;++It)
+                if (It->GetDurability()>0) { Task->Pump=*It; break; }
+            Started=Task->Pump.IsValid() && Task->Move(Task->Pump->GetActorLocation(),FVector(70,70,0),"ToPump");
+        }
+        else Started=Task->Move(O->Site,O->Kind=="Shelter"?FVector(170,170,0):FVector(220,394,0),"ToSite");
+        if (!Started) Finish(Task->Job,TEXT("无可达路径或水源"));
+        else Signal();
+    }
+}

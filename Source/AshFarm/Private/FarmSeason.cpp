@@ -101,7 +101,17 @@ void AFarmGameMode::Tick(float Delta)
 void AFarmGameMode::Record(int32 Yield,int32 Builds,int32 Jobs)
 {
     auto* S=GetGameState<AFarmSeason>();
-    if (!S || Rate==0 || !S->Result.IsNone()) return;
+    if (!S) return;
+    // A harvest/build can settle the season inside the worker's final transaction.
+    if (!S->Result.IsNone() && Jobs==1 && Yield==0 && Builds==0)
+    {
+        ++S->Jobs;
+        S->Score+=5;
+        if (auto* Session=Cast<UGreylineInstance>(GetGameInstance())) Session->PreviousScore=S->Score;
+        S->Changed.Broadcast();
+        return;
+    }
+    if (Rate==0 || !S->Result.IsNone()) return;
     S->Harvested+=Yield;
     S->Facilities+=Builds;
     S->Jobs+=Jobs;
