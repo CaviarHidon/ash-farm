@@ -1,0 +1,166 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "beds",
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "check": "workers",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "one reservation",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "reject duplicate",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "second worker",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "two completions",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "seed cost",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "seed cost 2",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "water",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "water job completed",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "well remainder",
+      "actual": 5.0,
+      "expected": 5
+    },
+    {
+      "check": "watering applied",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "cancel",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no debit",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "before destruction",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no seed loss",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "upgrade",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "upgrade cost",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "shelter",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "construction cost",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "harvest order",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "harvest order",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "delivered",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "jobs",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "victory",
+      "actual": "Recovered",
+      "expected": "Recovered"
+    },
+    {
+      "check": "cancel after pickup",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no phantom watering",
+      "actual": 50.0,
+      "expected": 50
+    },
+    {
+      "check": "reuse water",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "single withdrawal",
+      "actual": 5.0,
+      "expected": 5
+    },
+    {
+      "check": "delivered carried water",
+      "actual": 75.0,
+      "expected": 75
+    },
+    {
+      "check": "unreachable order",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "failed path does not count",
+      "actual": 1,
+      "expected": 1
+    }
+  ],
+  "result": "PASS"
+}

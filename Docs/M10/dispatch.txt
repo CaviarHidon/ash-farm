@@ -1,0 +1,20 @@
+[2026.12.14-07.16.59:055][ 20]LogTemp: Display: Greyline worker 1 ready at X=100.000 Y=-725.000 Z=1.650 scale 0.91
+[2026.12.14-07.16.59:071][ 20]LogTemp: Display: Greyline worker 2 ready at X=350.000 Y=-725.000 Z=1.650 scale 0.91
+[2026.12.14-07.17.01:971][188]LogTemp: Display: Greyline #01   播种胡萝卜   /   已完成
+[2026.12.14-07.17.01:972][188]LogTemp: Display: Greyline #02   播种卷心菜   /   已完成
+[2026.12.14-07.17.04:853][361]LogAshFarmWater: BP_HandPump_C_0 PressPump Success reason=None requested=30.000 actual=30.000 water=0.000->30.000
+[2026.12.14-07.17.04:853][361]LogAshFarmWater: BP_HandPump_C_0 TakeWater Success reason=None requested=25.000 actual=25.000 water=30.000->5.000
+[2026.12.14-07.17.06:003][430]LogTemp: Display: Greyline #03   浇水   /   已完成
+[2026.12.14-07.17.06:010][430]LogTemp: Display: Greyline #04   安装温室   /   已取消
+[2026.12.14-07.17.06:054][433]LogTemp: Display: Greyline #05   播种胡萝卜   /   工人或工位失效
+[2026.12.14-07.17.07:971][548]LogTemp: Display: Greyline #06   安装温室   /   已完成
+[2026.12.14-07.17.10:080][674]LogTemp: Display: Greyline #07   搭建庇护所   /   已完成
+[2026.12.14-07.17.10:846][720]LogTemp: Display: Greyline #08   收获   /   已完成
+[2026.12.14-07.17.11:680][770]LogTemp: Display: Greyline #09   收获   /   已完成
+[2026.12.14-07.17.12:479][788]LogTemp: Display: Greyline worker 1 ready at X=100.000 Y=-725.000 Z=1.650 scale 0.91
+[2026.12.14-07.17.12:480][788]LogTemp: Display: Greyline worker 2 ready at X=350.000 Y=-725.000 Z=1.650 scale 0.91
+[2026.12.14-07.17.13:938][876]LogAshFarmWater: BP_HandPump_C_0 PressPump Success reason=None requested=30.000 actual=30.000 water=0.000->30.000
+[2026.12.14-07.17.13:939][876]LogAshFarmWater: BP_HandPump_C_0 TakeWater Success reason=None requested=25.000 actual=25.000 water=30.000->5.000
+[2026.12.14-07.17.13:944][876]LogTemp: Display: Greyline #01   浇水   /   已取消
+[2026.12.14-07.17.18:838][170]LogTemp: Display: Greyline #02   浇水   /   已完成
+[2026.12.14-07.17.18:856][171]LogTemp: Display: Greyline #03   播种胡萝卜   /   无可达路径或水源
