@@ -1,0 +1,147 @@
+"""PIE regression. Walk from the spawn to each landmark, then test both bridges."""
+from pathlib import Path
+import json
+import math
+import os
+import sys
+import time
+import traceback
+import unreal as ue
+
+ed = ue.get_editor_subsystem(ue.UnrealEditorSubsystem)
+level = ue.get_editor_subsystem(ue.LevelEditorSubsystem)
+game = ue.GameplayStatics
+output = Path(os.environ.get("ASHFARM_TRAVEL_REPORT", Path(ue.Paths.project_saved_dir())/"travel.json"))
+report = {"engine":ue.SystemLibrary.get_engine_version(), "routes":{}, "passed":False}
+
+
+def wait_for(test,seconds=40):
+    deadline=time.monotonic()+seconds
+    while not test():
+        if time.monotonic()>deadline:
+            raise TimeoutError("PIE did not change state")
+        yield
+
+
+def frames(n):
+    for _ in range(n):
+        yield
+
+
+def walks():
+    sys.path.insert(0, str(Path(ue.Paths.project_dir())/"Tools/M04/Warehouse"))
+    try:
+        from verify_expedition import routes
+        paths, nominal = routes()
+    finally:
+        sys.path.pop(0)
+    road = paths["Highway"]
+    fork = road.index(paths["WestRoad"][-1])
+    west = paths["FarmSouth"][:1] + paths["FarmWest"][:-1] + paths["WestRoad"]
+    for name, approach in (
+        ("RefractionGate", paths["FarmNorth"][:-1]),
+        ("Ark", west + road[fork-1:0:-1]),
+        ("Crater", paths["FarmSouth"][:-1]),
+        ("Starport", west + road[fork+1:-1]),
+    ):
+        prefix = [(x,y,nominal("ground",x,y)) for x,y in approach]
+        yield name, prefix + [(x,y,nominal(name,x,y)) for x,y in paths[name]]
+    for key in ("BridgeWest", "BridgeEast"):
+        yield key, paths[key]
+
+
+def test():
+    if ed.get_editor_world().get_path_name().split('.')[0]!="/Game/0_/Maps/Main" or level.is_in_play_in_editor():
+        raise RuntimeError("Open Main and stop Play before testing")
+    trials = list(walks())
+    level.editor_request_begin_play()
+    yield from wait_for(lambda: ed.get_game_world() and game.get_player_pawn(ed.get_game_world(),0))
+    world=ed.get_game_world()
+    pc=game.get_player_controller(world,0)
+    pawn=game.get_player_pawn(world,0)
+    boom=pawn.get_component_by_class(ue.SpringArmComponent)
+    camera=pawn.get_component_by_class(ue.CameraComponent)
+    yield from frames(25)
+    def pose():
+        return [round(boom.get_editor_property('target_arm_length'),1),
+                round(boom.get_world_rotation().pitch,1),
+                round(boom.get_world_rotation().yaw,1),
+                round(camera.get_editor_property("field_of_view"),1)]
+    inputs, = [s for s in ue.ObjectIterator(ue.EnhancedInputLocalPlayerSubsystem)
+               if isinstance(s.get_outer(),ue.LocalPlayer)]
+    action = ue.find_object(pc,"FarmExploreView")
+    assert action, "Missing V action"
+    report['farm_camera']=pose()
+    inputs.inject_input_vector_for_action(action,ue.Vector(1,0,0),[],[])
+    yield from frames(6)
+    report['travel_camera']=pose()
+    assert report['travel_camera']==[325,-7,0,90],report['travel_camera']
+    animated=game.get_all_actors_of_class(world,ue.GreylineMovingMesh)
+    def orientation(actor):
+        r=actor.get_actor_rotation()
+        return (round(r.roll,3),round(r.pitch,3),round(r.yaw,3))
+    samples=[orientation(a) for a in animated]
+    game.set_global_time_dilation(world,4)
+    yield from frames(25)
+    report['moving']=[a.static_mesh_component.static_mesh.get_name() for a,q in zip(animated,samples)
+                      if orientation(a)!=q]
+    assert len(report['moving'])==5,report['moving']
+    # Reset only between trials. Every waypoint uses the normal destination logic.
+    for index, (name, route) in enumerate(trials):
+        start=route[0]
+        if index:
+            pawn.get_component_by_class(ue.CharacterMovementComponent).stop_movement_immediately()
+            pawn.set_actor_location(ue.Vector(start[1],start[0],start[2]+125), False, True)
+            yield from frames(12)
+        data=report['routes'][name]={"start_xy":start[:2],"reached":0,"goals":len(route)-1}
+        for step,(x,y,z) in enumerate(route[1:],1):
+            assert pc.set_farm_destination(ue.Vector(y,x,z))
+            limit=game.get_time_seconds(world)+8+math.dist(route[step-1],route[step])/220
+            while True:
+                yield
+                p=pawn.get_actor_location()
+                data['feet']=[round(p.y),round(p.x),round(p.z-pawn.capsule_component.get_scaled_capsule_half_height())]
+                if (p.x-y)**2+(p.y-x)**2<80**2 and abs(data['feet'][2]-z)<45:
+                    data['reached']+=1
+                    break
+                if game.get_time_seconds(world)>limit:
+                    data["blocked_target"] = [x,y,z]
+                    break
+            if "blocked_target" in data: break
+        ue.log("ASHFARM_TRAVEL "+name+" "+str(data))
+    game.set_global_time_dilation(world,1)
+    inputs.inject_input_vector_for_action(action,ue.Vector(1,0,0),[],[])
+    yield from frames(8)
+    assert report['farm_camera']==pose(), "Original camera was not restored"
+    level.editor_request_end_play()
+    yield from wait_for(lambda: not level.is_in_play_in_editor())
+    report['passed']=all(r['reached']==r['goals'] for r in report['routes'].values())
+    if not report['passed']:
+        raise RuntimeError("A destination could not be reached")
+    ue.log("ASHFARM_TRAVEL_PASS")
+
+
+def tick(delta):
+    if sequence.gi_running:
+        return
+    try:
+        next(sequence)
+        return
+    except StopIteration:
+        pass
+    except Exception:
+        report["error"]=traceback.format_exc()
+        ue.log_error(report["error"])
+        if level.is_in_play_in_editor():
+            level.editor_request_end_play()
+    ue.unregister_slate_post_tick_callback(callback)
+    output.parent.mkdir(exist_ok=True,parents=True)
+    output.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    ue.EditorPythonScripting.set_keep_python_script_alive(False)
+    if os.environ.get("ASHFARM_TRAVEL_QUIT")=="1":
+        ue.SystemLibrary.quit_editor()
+
+
+ue.EditorPythonScripting.set_keep_python_script_alive(True)
+sequence=test()
+callback=ue.register_slate_post_tick_callback(tick)

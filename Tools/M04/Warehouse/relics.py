@@ -127,6 +127,9 @@ def _viaduct(s, ground):
     for _ in range(32):
         x = rng.uniform(-2000, 200)
         _, y, _ = point(x, rng.uniform(-660, 650))
+        # Leave the cart track underneath the broken span open.
+        if abs(x+1430)<545:
+            x = -1975 if x<-1430 else -885
         s.box(group, rng.choice(("concrete_dark", "concrete", "basalt")),
               (x, y, ground(x, y)), (rng.uniform(155, 455), rng.uniform(125, 319), rng.uniform(87, 164)),
               14, (rng.uniform(-29, 26), rng.uniform(-43, 42), rng.uniform(0, 180)))
@@ -321,7 +324,10 @@ def _windfarm(s, ground):
             faces = [(0, 1, 3, 2), (2, 3, 5, 4), (6, 8, 9, 7), (8, 10, 11, 9)]
             edge = (0, 2, 4, 5, 3, 1, 0)
             faces += [(p, q, q+6, p+6) for p, q in zip(edge, edge[1:])]
-            s.prism(g, "white", verts, faces)
+            if i == 1:
+                s.prism("TurbineRotor", "white", [(a-x+372,b-y,c-hub) for a,b,c in verts], faces)
+            else:
+                s.prism(g, "white", verts, faces)
 
 
 def build(s, ground):

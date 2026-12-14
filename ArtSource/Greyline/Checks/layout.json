@@ -174,6 +174,7 @@
     "Shell": 268.1
   },
   "terrain": [
+    "Greyline_Ark",
     "Greyline_Basin",
     "Greyline_Basin_00",
     "Greyline_Basin_01",
@@ -183,13 +184,25 @@
     "Greyline_Basin_20",
     "Greyline_Basin_21",
     "Greyline_Basin_22",
+    "Greyline_Caldera",
+    "Greyline_Causeway",
+    "Greyline_Crater",
+    "Greyline_Drift",
+    "Greyline_Gate",
+    "Greyline_GateRotor",
+    "Greyline_Meridian",
+    "Greyline_Meteors",
     "Greyline_Outcrops",
     "Greyline_Power",
     "Greyline_Relics",
     "Greyline_Road",
     "Greyline_Scrub",
     "Greyline_Snags",
+    "Greyline_Splinters",
+    "Greyline_Starport",
+    "Greyline_TurbineRotor",
     "Greyline_Viaduct",
+    "Greyline_Waymarks",
     "Greyline_Windbreak"
   ],
   "interior_lights": {

@@ -1,4 +1,4 @@
-"""Preview the entrance or the interior in Main and leave the editor in Simulate."""
+"""Preview the station in Simulate or start a playable expedition at the farm."""
 
 import os
 import time
@@ -10,9 +10,15 @@ import unreal as ue
 MAIN = "/Game/0_/Maps/Main"
 STATION = "M04_Greyline_Warehouse"
 SIMULATION_TIMEOUT = 60.0
+EXPEDITION = os.environ.get("ASHFARM_EXPEDITION") == "1"
 
 
 def frame_entrance(editor, station):
+    if EXPEDITION:
+        eye = ue.Vector(1160, 440, 179)
+        target = ue.Vector(9650, 0, 2360)
+        editor.set_level_viewport_camera_info(eye, ue.MathLibrary.find_look_at_rotation(eye, target))
+        return
     # Coordinates are relative to the station pivot, in Unreal centimetres.
     transform = station.get_actor_transform()
     if os.environ.get("ASHFARM_INTERIOR_VIEW") == "1":
@@ -49,11 +55,25 @@ def open_preview():
                 ue.log(f"ASHFARM_PREVIEW_EDITOR map={world.get_path_name()} station={STATION}")
                 deadline = time.monotonic() + SIMULATION_TIMEOUT
                 if not editor.get_game_world():
-                    levels.editor_play_simulate()
+                    if EXPEDITION:
+                        levels.editor_request_begin_play()
+                    else:
+                        levels.editor_play_simulate()
                 return
 
             game = editor.get_game_world()
-            if game:
+            if game and EXPEDITION:
+                pc = ue.GameplayStatics.get_player_controller(game, 0)
+                pawn = ue.GameplayStatics.get_player_pawn(game, 0)
+                arm = pawn.get_component_by_class(ue.SpringArmComponent) if pawn else None
+                if pc and arm:
+                    ue.SystemLibrary.execute_console_command(game, "FarmExplore", pc)
+                    # Look up from the normal spawn, without relocating the character.
+                    arm.set_world_rotation(ue.Rotator(pitch=14, yaw=-10), False, False)
+                    ue.log(f"ASHFARM_EXPEDITION_READY map={game.get_path_name()}")
+                    ue.unregister_slate_post_tick_callback(handle)
+                    return
+            elif game:
                 station = next((a for a in ue.GameplayStatics.get_all_actors_of_class(game, ue.AshFarmWarehouse)
                                 if a.get_actor_label() == STATION), None)
                 if station and station.get_inventory():
@@ -71,7 +91,7 @@ def open_preview():
                     levels.editor_request_end_play()
                 frame_entrance(editor, editor_station)
                 ue.log_warning(f"ASHFARM_PREVIEW_EDITOR_ONLY map={MAIN} station={STATION} "
-                               f"Simulate did not become ready within {SIMULATION_TIMEOUT:g}s")
+                               f"Play did not become ready within {SIMULATION_TIMEOUT:g}s")
                 ue.unregister_slate_post_tick_callback(handle)
         except Exception:
             ue.unregister_slate_post_tick_callback(handle)

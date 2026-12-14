@@ -1,0 +1,103 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "routes": {
+    "RefractionGate": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 15,
+      "goals": 15,
+      "feet": [
+        1200,
+        19826,
+        541
+      ]
+    },
+    "Ark": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 34,
+      "goals": 34,
+      "feet": [
+        -16030,
+        -5000,
+        217
+      ]
+    },
+    "Crater": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 9,
+      "goals": 9,
+      "feet": [
+        12700,
+        -8047,
+        -318
+      ]
+    },
+    "Starport": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 36,
+      "goals": 36,
+      "feet": [
+        -16200,
+        23933,
+        1182
+      ]
+    },
+    "BridgeWest": {
+      "start_xy": [
+        -17800,
+        10840
+      ],
+      "reached": 6,
+      "goals": 6,
+      "feet": [
+        -2701,
+        8571,
+        2252
+      ]
+    },
+    "BridgeEast": {
+      "start_xy": [
+        17800,
+        14900
+      ],
+      "reached": 5,
+      "goals": 5,
+      "feet": [
+        3400,
+        9416,
+        2449
+      ]
+    }
+  },
+  "passed": true,
+  "farm_camera": [
+    1400.0,
+    -50.0,
+    45.0,
+    55.0
+  ],
+  "travel_camera": [
+    325.0,
+    -7.0,
+    0.0,
+    90.0
+  ],
+  "moving": [
+    "SM_TurbineRotor",
+    "SM_GateRotor",
+    "SM_Drift",
+    "SM_Splinters",
+    "SM_Meteors"
+  ]
+}

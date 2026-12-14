@@ -7,6 +7,8 @@
 class UInputAction;
 class UInputMappingContext;
 class AFarmBuilding;
+class USpringArmComponent;
+class UCameraComponent;
 
 /** Mouse selection and keyboard camera controls for the farm map. */
 UCLASS()
@@ -20,6 +22,9 @@ public:
     /** Toggle the event readout from the in-game console. */
     UFUNCTION(Exec)
     void FarmHints();
+
+    UFUNCTION(Exec)
+    void FarmExplore();
 
     UFUNCTION(BlueprintCallable, Category = "Farm|Interaction")
     bool SelectFarmActor(AActor* Actor);
@@ -49,6 +54,19 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+    void RestoreFarmView();
+    void UpdateExploreView(float DeltaSeconds);
+    TWeakObjectPtr<USpringArmComponent> ExploreArm;
+    TWeakObjectPtr<UCameraComponent> ExploreCamera;
+    FRotator SavedArmRotation = FRotator::ZeroRotator;
+    FVector SavedTargetOffset = FVector::ZeroVector;
+    FVector SavedSocketOffset = FVector::ZeroVector;
+    float SavedFov = 0.f;
+    float SavedArmLength = 0.f;
+    bool bSavedCollisionTest = false;
+    bool bSavedAbsoluteRotation = false;
+    bool bSavedUsePawnRotation = false;
+
     TWeakObjectPtr<AActor> SelectedActor;
     FVector MoveDestination = FVector::ZeroVector;
     bool bMovingToDestination = false;
@@ -84,6 +102,8 @@ private:
     TObjectPtr<UInputAction> UpgradeAction;
     UPROPERTY(Transient)
     TObjectPtr<UInputAction> CancelBuildAction;
+    UPROPERTY(Transient)
+    TObjectPtr<UInputAction> ExploreAction;
 
     void HandleSelect();
     void HandleContext();

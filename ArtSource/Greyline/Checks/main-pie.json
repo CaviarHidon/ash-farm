@@ -64,17 +64,17 @@
     },
     {
       "check": "actual water transferred",
-      "actual": 24.999996185302734,
+      "actual": 25.0,
       "expected": 25
     },
     {
       "check": "remaining pump water",
-      "actual": 5.000003814697266,
+      "actual": 5.0,
       "expected": 5
     },
     {
       "check": "HUD receives updated water",
-      "actual": 5.000004,
+      "actual": 5.0,
       "expected": 5
     },
     {
@@ -84,7 +84,7 @@
     },
     {
       "check": "remaining water can be removed",
-      "actual": 5.000003814697266,
+      "actual": 5.0,
       "expected": 5
     },
     {

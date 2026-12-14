@@ -139,6 +139,28 @@
       ]
     },
     {
+      "name": "TurbineRotor",
+      "file": "TurbineRotor.fbx",
+      "materials": [
+        "white"
+      ],
+      "motion": {
+        "position": [
+          18468,
+          -980,
+          5538.328704012691
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "speed": 15,
+        "lift": 0,
+        "period": 8
+      }
+    },
+    {
       "name": "Snags",
       "file": "Snags.fbx",
       "materials": [
@@ -162,9 +184,370 @@
         "straw",
         "brush"
       ]
+    },
+    {
+      "name": "Gate",
+      "file": "Gate.fbx",
+      "materials": [
+        "shop_floor",
+        "brass",
+        "eclipse",
+        "aether",
+        "concrete_dark",
+        "ceramic",
+        "dark",
+        "amber_arc",
+        "zinc",
+        "hatch",
+        "basalt",
+        "lilac",
+        "rust"
+      ]
+    },
+    {
+      "name": "GateRotor",
+      "file": "GateRotor.fbx",
+      "materials": [
+        "brass",
+        "lilac",
+        "eclipse",
+        "ceramic",
+        "aether"
+      ],
+      "motion": {
+        "position": [
+          1200,
+          16700,
+          5150
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "speed": 4.6,
+        "lift": 0,
+        "period": 8
+      }
+    },
+    {
+      "name": "Ark",
+      "file": "Ark.fbx",
+      "materials": [
+        "tread",
+        "steel",
+        "eclipse",
+        "rust",
+        "ceramic",
+        "aether",
+        "dark",
+        "ink",
+        "zinc",
+        "brass",
+        "amber_arc",
+        "old_paint",
+        "oxblood",
+        "painted",
+        "orange",
+        "rubber",
+        "patina",
+        "lilac",
+        "basalt",
+        "shale"
+      ]
+    },
+    {
+      "name": "Crater",
+      "file": "Crater.fbx",
+      "materials": [
+        "basalt",
+        "eclipse",
+        "geode",
+        "jade",
+        "aether",
+        "lilac",
+        "brass",
+        "amber_arc",
+        "patina",
+        "shale",
+        "blue",
+        "rubber",
+        "zinc",
+        "orange",
+        "steel",
+        "ceramic",
+        "ink",
+        "dark",
+        "white"
+      ]
+    },
+    {
+      "name": "Starport",
+      "file": "Starport.fbx",
+      "materials": [
+        "concrete_dark",
+        "shale",
+        "dark",
+        "ceramic",
+        "blue",
+        "eclipse",
+        "zinc",
+        "amber_arc",
+        "jade",
+        "aether",
+        "steel",
+        "rust",
+        "painted",
+        "brass",
+        "ink",
+        "concrete",
+        "orange",
+        "ochre",
+        "tarmac",
+        "canvas",
+        "hatch",
+        "patina",
+        "paper",
+        "rubber"
+      ]
+    },
+    {
+      "name": "Causeway",
+      "file": "Causeway.fbx",
+      "materials": [
+        "tarmac",
+        "concrete_dark",
+        "concrete",
+        "old_paint",
+        "steel",
+        "rust",
+        "eclipse",
+        "amber_arc",
+        "zinc",
+        "rubber",
+        "hatch",
+        "dark",
+        "painted",
+        "brass",
+        "aether"
+      ]
+    },
+    {
+      "name": "Waymarks",
+      "file": "Waymarks.fbx",
+      "materials": [
+        "basalt",
+        "rust",
+        "amber_arc",
+        "eclipse",
+        "concrete_dark",
+        "dark",
+        "aether",
+        "paper"
+      ]
+    },
+    {
+      "name": "Meridian",
+      "file": "Meridian.fbx",
+      "materials": [
+        "sidereal"
+      ]
+    },
+    {
+      "name": "Caldera",
+      "file": "Caldera.fbx",
+      "materials": [
+        "shale"
+      ]
+    },
+    {
+      "name": "Drift",
+      "file": "Drift.fbx",
+      "materials": [
+        "lilac",
+        "eclipse",
+        "jade",
+        "geode",
+        "basalt"
+      ],
+      "motion": {
+        "position": [
+          13140,
+          -12840,
+          1340
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "speed": 7.5,
+        "lift": 69,
+        "period": 9.4
+      }
+    },
+    {
+      "name": "Splinters",
+      "file": "Splinters.fbx",
+      "materials": [
+        "lilac",
+        "eclipse",
+        "jade",
+        "geode",
+        "basalt"
+      ],
+      "motion": {
+        "position": [
+          13140,
+          -12840,
+          1340
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "speed": -4.6,
+        "lift": 97,
+        "period": 6.3
+      }
+    },
+    {
+      "name": "Meteors",
+      "file": "Meteors.fbx",
+      "materials": [
+        "bolide",
+        "amber_arc",
+        "sunset"
+      ],
+      "motion": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "speed": 5.8,
+        "lift": 0,
+        "period": 8
+      }
     }
   ],
   "materials": {
+    "sidereal": {
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 1,
+      "metallic": 0.0,
+      "emission": 0.0,
+      "texture": null
+    },
+    "eclipse": {
+      "color": [
+        0.15294117647058825,
+        0.13333333333333333,
+        0.2235294117647059
+      ],
+      "roughness": 0.52,
+      "metallic": 0.47,
+      "emission": 0.0,
+      "texture": null
+    },
+    "ceramic": {
+      "color": [
+        0.8549019607843137,
+        0.8196078431372549,
+        0.7176470588235294
+      ],
+      "roughness": 0.61,
+      "metallic": 0.13,
+      "emission": 0.0,
+      "texture": "concrete_wall_009"
+    },
+    "aether": {
+      "color": [
+        0.3411764705882353,
+        0.9333333333333333,
+        1.0
+      ],
+      "roughness": 0.24,
+      "metallic": 0.08,
+      "emission": 4.5,
+      "texture": null
+    },
+    "amber_arc": {
+      "color": [
+        1.0,
+        0.5215686274509804,
+        0.23921568627450981
+      ],
+      "roughness": 0.3,
+      "metallic": 0.08,
+      "emission": 4,
+      "texture": null
+    },
+    "lilac": {
+      "color": [
+        0.7490196078431373,
+        0.5254901960784314,
+        1.0
+      ],
+      "roughness": 0.24,
+      "metallic": 0.08,
+      "emission": 4.4,
+      "texture": null
+    },
+    "geode": {
+      "color": [
+        0.3333333333333333,
+        0.18823529411764706,
+        0.49019607843137253
+      ],
+      "roughness": 0.23,
+      "metallic": 0.42,
+      "emission": 0.0,
+      "texture": null
+    },
+    "jade": {
+      "color": [
+        0.08627450980392157,
+        0.4,
+        0.4588235294117647
+      ],
+      "roughness": 0.23,
+      "metallic": 0.33,
+      "emission": 0.0,
+      "texture": null
+    },
+    "bolide": {
+      "color": [
+        1.0,
+        0.9568627450980393,
+        0.9254901960784314
+      ],
+      "roughness": 0.26,
+      "metallic": 0.12,
+      "emission": 12,
+      "texture": null
+    },
+    "sunset": {
+      "color": [
+        0.9176470588235294,
+        0.3843137254901961,
+        0.2549019607843137
+      ],
+      "roughness": 0.3,
+      "metallic": 0.03,
+      "emission": 1.6,
+      "texture": null
+    },
     "alluvium": {
       "color": [
         0.8588235294117647,

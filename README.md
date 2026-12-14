@@ -18,10 +18,13 @@
 
 首次拉取整合分支后，使用 Unreal Engine 5.8 构建 `AshFarmEditor` C++ 模块。工程、地图、蓝图和全部仓库网格均已入库，无需安装 Blender 或重新导入 FBX。
 
+- **徒步探索**　Windows 下双击 [查看星环废土.cmd](查看星环废土.cmd) 从农场开始游玩。点一下游戏画面，WASD 行走，方向键或按住中键拖动转向，滚轮调远近，V 切换探索和农场视角。工程已打开时，启动器只切回原窗口，在 Main 的 Play 中按 V 即可。沿琥珀色路灯和编号路牌前进，参见[步行路线图](ArtSource/Greyline/Preview/ExpeditionMap.svg)。
 - **查看模型**　Windows 下双击项目根目录的 [查看仓库内部.cmd](查看仓库内部.cmd) 可以从干燥间前的主通道开始模拟。双击 [查看灰线仓库.cmd](查看灰线仓库.cmd) 会从室外入口开始。按住鼠标右键配合 WASD 移动，左侧门内的登记台会显示本局库存。工程已经打开时，再次双击会切回原窗口。
 - **试玩交互**　打开 `AshFarm.uproject`，在默认地图 `/Game/0_/Maps/Main` 中选择 Play。左键选中仓库后按 E 或直接右键查询，结果显示在 Output Log。按 B 在空地建造，选中床位后按 U 升级温室。两项操作都会同步扣除仓库木材。
 
-![干湖盆地、灰线种子保全站与农田](ArtSource/Greyline/Preview/UE_Main_Basin.png)
+![星环下的灰线种子保全站与断桥](ArtSource/Greyline/Preview/UE_Main_Basin.png)
+
+[UE 场景短片](ArtSource/Greyline/Preview/UE_Expedition.mp4) · [折光门](ArtSource/Greyline/Preview/UE_Main_Planet.png) · [方舟货舱](ArtSource/Greyline/Preview/UE_Main_Hold.png) · [晶簇陨坑](ArtSource/Greyline/Preview/UE_Main_Rift.png) · [星港主街](ArtSource/Greyline/Preview/UE_Main_City.png)
 
 [仓库入口](ArtSource/Greyline/Preview/UE_Main_Approach.png) · [装卸前场](ArtSource/Greyline/Preview/UE_Main_Loading.png) · [登记台与实时库存](ArtSource/Greyline/Preview/UE_Main_Registration.png)
 

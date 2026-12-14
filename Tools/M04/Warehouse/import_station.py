@@ -125,6 +125,16 @@ def make_material(key, spec, textures):
     color = node(ue.MaterialExpressionConstant3Vector, -850, -280)
     slug = spec.get("texture")
     tint = [srgb_to_linear(v) for v in spec["color"][:3]]
+    if key == "sidereal":
+        # Opaque, depth-tested sphere and ring, lit by their baked atmospheric colours.
+        mat.set_editor_property("shading_model", ue.MaterialShadingModel.MSM_UNLIT)
+        mat.set_editor_property("two_sided", False)
+        mat.set_editor_property("is_sky", False)
+        stars = node(ue.MaterialExpressionVertexColor, -450, 30)
+        prop(stars, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
+        MAT.recompile_material(mat)
+        save(mat)
+        return mat
     if key == "alluvium":
         # UV0 covers 22.5 m. A non-integer ratio keeps the pebbles out of phase with larger marks.
         attr = node(ue.MaterialExpressionVertexColor, -1360, -570)
@@ -235,7 +245,7 @@ def import_meshes(groups, materials, scenery=False):
             if key not in materials:
                 raise RuntimeError("Unmapped FBX material on " + group["name"] + ": " + key)
             mesh.set_material(i, materials[key])
-        if scenery and group["name"] != "Scrub":
+        if scenery and "motion" not in group and group["name"] not in ("Scrub", "Meridian"):
             body = mesh.get_editor_property("body_setup")
             body.set_editor_property("collision_trace_flag",ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         save(mesh)
@@ -434,42 +444,86 @@ def install_basin(editor, floor, ground):
         existing = [a for a in actors if a.get_actor_label() == label]
         if len(existing)>1 or (existing and not isinstance(existing[0],ue.StaticMeshActor)):
             raise RuntimeError("Conflicting scenery actor " + label)
-        loc = ue.Vector(0,0,0)
-        actor = existing[0] if existing else editor.spawn_actor_from_class(ue.StaticMeshActor, loc)
+        motion = group.get("motion")
+        kind = ue.GreylineMovingMesh if motion else ue.StaticMeshActor
+        x,y,z = motion["position"] if motion else (0,0,0)
+        loc = ue.Vector(y,x,z)
+        actor = existing[0] if existing else editor.spawn_actor_from_class(kind, loc)
+        if actor.get_class() != kind.static_class():
+            raise RuntimeError("Unexpected scenery class for " + label)
         actor.set_actor_label(label)
-        actor.set_folder_path("Greyline/Basin")
+        actor.set_folder_path("Greyline/Basin/Motion" if motion else "Greyline/Basin")
         actor.set_actor_location_and_rotation(loc,ue.Rotator(yaw=90),False,True)
         comp = actor.static_mesh_component
         comp.set_static_mesh(mesh)
         comp.set_collision_profile_name("NoCollision")
-        if name != "Scrub":
-            # Pawn support outside the farm, without intercepting selection or build rays.
-            ignore = comp.get_collision_response_to_channel(ue.CollisionChannel.ECC_VISIBILITY)
+        if motion:
+            comp.set_mobility(ue.ComponentMobility.MOVABLE)
+            actor.set_editor_property("local_axis",ue_position(motion["axis"]))
+            actor.set_editor_property("degrees_per_second",float(motion["speed"]))
+            actor.set_editor_property("lift_cm",float(motion["lift"]))
+            actor.set_editor_property("period_seconds",float(motion["period"]))
+        elif name not in ("Scrub","Meridian"):
+            # Hit the actual surface for right-click travel. Only Floor_0 has FarmGround.
             comp.set_collision_profile_name("BlockAll")
-            for channel in [ue.CollisionChannel.ECC_VISIBILITY, ue.CollisionChannel.ECC_CAMERA]:
-                comp.set_collision_response_to_channel(channel,ignore)
+        if name in ("Meridian","Meteors"):
+            comp.set_editor_property("cast_shadow",False)
+    install_site_lights(editor,actors)
     tune_light(actors)
+
+
+def install_site_lights(editor,actors):
+    # Recessed floodlights below the decks. Short falloffs keep the fields unchanged.
+    rigs = (
+        ("ArkCore",(-16150,-5000,615),(-15400,-5000,248),1720,690,145,175,255),
+        ("ArkPort",(-13900,-5550,484),(-13800,-4990,295),1240,350,255,128,55),
+        ("ArkStarboard",(-14770,-4450,493),(-14800,-5070,240),1090,378,96,218,255),
+        ("Meteor", (13030,-12730,260),(12700,-12400,-320),1720,1450,191,108,255),
+        ("Relief",(-17400,16090,1640),(-17300,15910,1200),860,232,121,245,255),
+        ("Lift",(-16200,23600,2590),(-16200,22700,1200),2120,1580,255,151,78),
+        ("Gate", (1200,16700,1280),(1200,16700,618),1800,960,82,201,255),
+    )
+    for name,(x,y,z),(u,v,w),radius,lumens,r,g,b in rigs:
+        label = "GL_Site_" + name
+        loc = ue.Vector(y,x,z)
+        angle = ue.MathLibrary.find_look_at_rotation(loc,ue.Vector(v,u,w))
+        actor = next((a for a in actors if a.get_actor_label()==label), None)
+        if not actor:
+            actor = editor.spawn_actor_from_class(ue.RectLight,loc,angle)
+            actor.set_actor_label(label)
+            actor.set_folder_path("Greyline/Basin/Light")
+        comp = actor.get_component_by_class(ue.RectLightComponent)
+        comp.set_mobility(ue.ComponentMobility.MOVABLE)
+        actor.set_actor_location_and_rotation(loc,angle,False,True)
+        comp.set_editor_property("intensity_units",ue.LightUnits.LUMENS)
+        comp.set_editor_property("light_color",ue.Color(r,g,b,255))
+        for key,value in dict(intensity=lumens,attenuation_radius=radius,
+                              source_width=250,source_height=86,max_draw_distance=7400,
+                              max_distance_fade_range=1900,volumetric_scattering_intensity=.6).items():
+            comp.set_editor_property(key,float(value))
 
 
 def tune_light(actors):
     for actor in actors:
         comp = actor.root_component
         if actor.get_name()=="DirectionalLight_0":
-            actor.set_actor_rotation(ue.Rotator(pitch=-27,yaw=32),False)
-            comp.set_editor_property("intensity",4.25)
-            comp.set_editor_property("temperature",5350.)
+            actor.set_actor_rotation(ue.Rotator(pitch=-14,yaw=35),False)
+            comp.set_editor_property("intensity",5.1)
+            comp.set_editor_property("temperature",4940.)
             comp.set_editor_property("light_source_angle",2.1)
         elif actor.get_name()=="SkyLight_0":
-            comp.set_editor_property("intensity",1.45)
+            comp.set_editor_property("intensity",1.85)
+            comp.set_editor_property("light_color",ue.Color(160,200,255,255))
         elif actor.get_name()=="SkyAtmosphere_0":
-            comp.set_editor_property("mie_scattering_scale",.0054)
-            comp.set_editor_property("rayleigh_scattering_scale",.032)
+            comp.set_editor_property("mie_scattering_scale",.0036)
+            comp.set_editor_property("rayleigh_scattering_scale",.049)
+            comp.set_editor_property("sky_luminance_factor",ue.LinearColor(.47,.66,1.36,1.))
         elif actor.get_name()=="ExponentialHeightFog_0":
             actor.set_actor_location(ue.Vector(0,0,15),False,True)
-            comp.set_editor_property("fog_density",.073)
-            comp.set_editor_property("fog_height_falloff",.36)
-            comp.set_editor_property("start_distance",1530.)
-            comp.set_editor_property("fog_inscattering_luminance",ue.LinearColor(.42,.535,.61,1))
+            comp.set_editor_property("fog_density",.045)
+            comp.set_editor_property("fog_height_falloff",.24)
+            comp.set_editor_property("start_distance",1880.)
+            comp.set_editor_property("fog_inscattering_luminance",ue.LinearColor(.18,.225,.39,1))
         elif actor.get_name()=="PostProcessVolume_2":
             settings = actor.get_editor_property("settings")
             settings.set_editor_property("vignette_intensity",.23)
@@ -513,7 +567,10 @@ def run():
     if basin:
         import_meshes([g for g in basin["groups"] if importing(g)], materials, scenery=True)
     if os.environ.get("ASHFARM_STATION_ASSETS_ONLY") != "1":
-        install_on_main(create_blueprint(spec, meshes))
+        if parts and not parts.intersection(meshes):
+            install_on_main(load(BP_PATH))
+        else:
+            install_on_main(create_blueprint(spec, meshes))
     ue.log("ASHFARM_GREYLINE_READY meshes=%d materials=%d textures=%d" %
            (len(meshes), len(materials), len(textures)))
 

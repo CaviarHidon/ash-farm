@@ -12,6 +12,7 @@
 #include "PlantBed.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Camera/CameraComponent.h"
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
@@ -60,6 +61,7 @@ void AFarmPlayerController::SetupInputComponent()
     BuildAction = AddAction(TEXT("FarmBuild"), EKeys::B);
     UpgradeAction = AddAction(TEXT("FarmUpgrade"), EKeys::U);
     CancelBuildAction = AddAction(TEXT("FarmCancelBuild"), EKeys::Escape);
+    ExploreAction = AddAction(TEXT("FarmExploreView"), EKeys::V);
 
     Input->BindAction(SelectAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleSelect);
     Input->BindAction(ContextAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleContext);
@@ -73,6 +75,7 @@ void AFarmPlayerController::SetupInputComponent()
     Input->BindAction(BuildAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleBuild);
     Input->BindAction(UpgradeAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleUpgrade);
     Input->BindAction(CancelBuildAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleCancelBuild);
+    Input->BindAction(ExploreAction, ETriggerEvent::Started, this, &AFarmPlayerController::FarmExplore);
     Subsystem->AddMappingContext(FarmMapping, 0);
 }
 
@@ -250,7 +253,11 @@ void AFarmPlayerController::Pan(const FVector& Direction)
     bMovingToDestination = false;
     if (APawn* ControlledPawn = GetPawn())
     {
-        ControlledPawn->AddMovementInput(Direction, 1.0f);
+        const USpringArmComponent* Boom = ExploreArm.Get();
+        const FVector Travel = Boom
+            ? FRotator(0., Boom->GetComponentRotation().Yaw, 0.).RotateVector(Direction)
+            : Direction;
+        ControlledPawn->AddMovementInput(Travel, 1.0f);
     }
 }
 
@@ -265,7 +272,9 @@ void AFarmPlayerController::Zoom(float Delta)
     {
         if (USpringArmComponent* Boom = ControlledPawn->FindComponentByClass<USpringArmComponent>())
         {
-            Boom->TargetArmLength = FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 2000.0f);
+            Boom->TargetArmLength = Boom == ExploreArm.Get()
+                ? FMath::Clamp(Boom->TargetArmLength + Delta, 130.0f, 600.0f)
+                : FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 2000.0f);
         }
     }
 }
@@ -273,9 +282,83 @@ void AFarmPlayerController::Zoom(float Delta)
 void AFarmPlayerController::ZoomIn() { Zoom(-100.0f); }
 void AFarmPlayerController::ZoomOut() { Zoom(100.0f); }
 
+void AFarmPlayerController::RestoreFarmView()
+{
+    if (UCameraComponent* Camera = ExploreCamera.Get())
+    {
+        Camera->SetFieldOfView(SavedFov);
+    }
+    ExploreCamera.Reset();
+    if (USpringArmComponent* Boom = ExploreArm.Get())
+    {
+        Boom->SetUsingAbsoluteRotation(bSavedAbsoluteRotation);
+        Boom->SetRelativeRotation(SavedArmRotation);
+        Boom->TargetArmLength = SavedArmLength;
+        Boom->TargetOffset = SavedTargetOffset;
+        Boom->SocketOffset = SavedSocketOffset;
+        Boom->bDoCollisionTest = bSavedCollisionTest;
+        Boom->bUsePawnControlRotation = bSavedUsePawnRotation;
+    }
+    ExploreArm.Reset();
+}
+
+void AFarmPlayerController::FarmExplore()
+{
+    if (ExploreArm.IsValid())
+    {
+        RestoreFarmView();
+        return;
+    }
+    USpringArmComponent* Boom = GetPawn() ? GetPawn()->FindComponentByClass<USpringArmComponent>() : nullptr;
+    if (!Boom) return;
+    ExploreArm = Boom;
+    SavedArmRotation = Boom->GetRelativeRotation();
+    SavedArmLength = Boom->TargetArmLength;
+    SavedTargetOffset = Boom->TargetOffset;
+    SavedSocketOffset = Boom->SocketOffset;
+    bSavedCollisionTest = Boom->bDoCollisionTest;
+    bSavedAbsoluteRotation = Boom->IsUsingAbsoluteRotation();
+    bSavedUsePawnRotation = Boom->bUsePawnControlRotation;
+    Boom->bDoCollisionTest = true;
+    Boom->bUsePawnControlRotation = false;
+    Boom->SetUsingAbsoluteRotation(true);
+    Boom->TargetArmLength = 325.f;
+    Boom->TargetOffset = FVector(0., 0., 96.);
+    Boom->SocketOffset = FVector(0., 44., 0.);
+    // Face the break in the viaduct. The map's north is world +X.
+    Boom->SetWorldRotation(FRotator(-7., 0., 0.));
+    if (UCameraComponent* Camera = GetPawn()->FindComponentByClass<UCameraComponent>())
+    {
+        ExploreCamera = Camera;
+        SavedFov = Camera->FieldOfView;
+        Camera->SetFieldOfView(90.f);
+    }
+}
+
+void AFarmPlayerController::UpdateExploreView(float DeltaSeconds)
+{
+    if (!IsLocalPlayerController()) return;
+    USpringArmComponent* Boom = ExploreArm.Get();
+    if (!Boom) return;
+    if (Boom->GetOwner() != GetPawn())
+    {
+        RestoreFarmView();
+        return;
+    }
+    float DX = 0.f, DY = 0.f;
+    if (IsInputKeyDown(EKeys::MiddleMouseButton)) GetInputMouseDelta(DX, DY);
+    const int32 Yaw = IsInputKeyDown(EKeys::Right) - IsInputKeyDown(EKeys::Left);
+    const int32 Pitch = IsInputKeyDown(EKeys::Up) - IsInputKeyDown(EKeys::Down);
+    FRotator Look = Boom->GetComponentRotation();
+    Look.Yaw += 105. * Yaw * DeltaSeconds + DX * .23;
+    Look.Pitch = FMath::Clamp(Look.Pitch + 65. * Pitch * DeltaSeconds + DY * .23, -72., 57.);
+    Boom->SetWorldRotation(Look);
+}
+
 void AFarmPlayerController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    UpdateExploreView(DeltaSeconds);
     if (bBuildMode)
     {
         UpdateBuildPreview();
@@ -318,6 +401,7 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
 
 void AFarmPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    RestoreFarmView();
     ClearSelection();
     Super::EndPlay(EndPlayReason);
 }

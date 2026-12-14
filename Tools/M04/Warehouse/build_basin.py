@@ -1,4 +1,5 @@
 """Blender 4.3 background exporter for the environment. Run after build_station.py."""
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -8,11 +9,18 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import basin
+import firmament
 from build_station import (ART, PALETTE, Station, bake_labels, build_material, collection,
                            export_part, finish, make_part)
 
 
 LAND = {
+    'sidereal': finish('ffffff',1), 'eclipse':finish('272239',.52,.47),
+    'ceramic':finish('dad1b7',.61,.13,texture='concrete_wall_009'),
+    'aether':finish('57eeff',.24,.08,4.5), 'amber_arc':finish('ff853d',.3,.08,4),
+    'lilac':finish('bf86ff',.24,.08,4.4),'geode':finish('55307d',.23,.42),
+    'jade':finish('166675',.23,.33),'bolide':finish('fff4ec',.26,.12,12),
+    'sunset':finish('ea6241',.3,.03,1.6),
     'alluvium': finish('dbc59e', .91, texture='dirt_aerial_03'),
     'gravel': finish('e8ccac', .9, texture='dry_ground_rocks'),
     'tarmac': finish('aca395', .87, texture='worn_asphalt'),
@@ -25,28 +33,39 @@ LAND = {
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--parts', nargs='+')
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = 'METRIC'
     folder = ART / 'Basin'
     folder.mkdir(parents=True,exist_ok=True)
     s = Station()
-    basin.build(s)
+    motion = basin.build(s)
     bake_labels(s)
     palette = {**PALETTE, **LAND}
     mats = {key:build_material(key, palette[key]) for key in sorted({m for g in s.groups.values() for m in g.slots})}
     coll = collection('Basin')
     groups = []
     for name,g in s.groups.items():
-        obj = make_part(name,g,(0,0,0),coll,mats,{'alluvium':2250, 'sandstone':500,'shale':500,'basalt':500})
-        if name.startswith('Basin'):
+        spec = dict(name=name,file=name+'.fbx',materials=g.slots)
+        if name in motion:
+            xyz,axis,speed,lift,period = motion[name]
+            spec['motion'] = dict(position=xyz,axis=axis,speed=speed,lift=lift,period=period)
+        groups.append(spec)
+        if args.parts and name not in args.parts:
+            continue
+        obj = make_part(name,g,(0,0,0),coll,mats,{'alluvium':2250, 'sandstone':500,
+                        'shale':3460 if name=='Caldera' else 500,'basalt':500})
+        if name.startswith('Basin') or name == 'Meridian':
             # FBX takes linear vertex data. UE reads it with VertexColorImportOption.REPLACE.
             mesh = obj.data
             mesh.polygons.foreach_set("use_smooth", [True]*len(g.faces))
             color = mesh.color_attributes.new(name="Soil", type="FLOAT_COLOR", domain="POINT")
-            color.data.foreach_set("color",[channel for x,y,_ in g.vertices for channel in basin.paint(x,y)])
+            paint = firmament.band_color if name=='Meridian' else lambda p: basin.paint(*p[:2])
+            color.data.foreach_set("color",[channel for p in g.vertices for channel in paint(p)])
             mesh.color_attributes.active_color_index = 0
         export_part(obj,[],folder)
-        groups.append(dict(name=name,file=name+'.fbx',materials=g.slots))
     (folder/'basin.json').write_text(json.dumps(dict(units="cm",groups=groups,materials=LAND),indent=2),
                                      encoding='utf-8')
     print(f'BASIN_READY {len(groups)} meshes')

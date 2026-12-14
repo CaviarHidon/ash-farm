@@ -5,6 +5,13 @@ from random import Random
 
 import relics
 import scrub
+import expedition
+import firmament
+import refraction_gate
+import ark_wreck
+import crystal_garden
+import lost_city
+import causeway
 
 
 def ramp(a, b, x):
@@ -33,6 +40,8 @@ def margin(x, y):
 
 
 def clear(x, y, r):
+    if expedition.distance(x,y) < 260+r or any(hypot(x-u,y-v)<a+r for u,v,a,_ in expedition.SITES):
+        return False
     if margin(x,y) < r+34 or abs(x-road(y)) < 405+r:
         return False
     if -4580-r < x < -840+r and -862-r < y < -115+r:
@@ -69,7 +78,7 @@ def height(x, y):
     z = z*(1-blend)+blend*(46*sin(y/1560)+23*sin(y/590)-28)
     if x < -2160 and -1450 < y < 420:
         z *= 1-(1-ramp(300,880,abs(y+480)))*ramp(-3850,-2720,x)
-    return z-1.4
+    return expedition.grade(x,y,z-1.4)
 
 
 def paint(x,y):
@@ -96,18 +105,24 @@ def paint(x,y):
     lane *= .79+.26*streak+.21*grain
     light -= lane
     gravel += lane*.77
+    if max(abs(x),abs(y))>1280 and margin(x,y)>15:
+        d = expedition.distance(x,y)
+        trail = (1-ramp(125,268,d+streak*32))
+        light -= trail*(.21+.12*grain)
+        gravel += trail*.6
     return (max(.02,min(.97,gravel)),max(.24,min(1,light)),0,1)
 
 
 # Sampling density follows the player. Use exactly the same split triangles for all foundations.
-_half = [*range(0,2880,36),*range(2880,5040,90),*range(5040,10992,192),
-         *range(10992,21112,440),*range(21112,46312,840)]
+_half = [*range(0,2880,36),*range(2880,5040,90),*range(5040,21552,160),
+         *range(21552,28552,350),*range(28552,45600,730)]
 GRID = [-v for v in _half[:0:-1]]+_half
 
 
 def landscape(s):
     n = len(GRID)
     points = [(x,y,height(x,y)) for y in GRID for x in GRID]
+    expedition.limit_slopes(points,n)
     # Keep the massive outer skirts out of the farm's nav bounds. Adjacent patches
     # share a complete row/column and the same global UV & vertex paint functions.
     cuts = (0,GRID.index(-3600),GRID.index(3600),n-1)
@@ -141,6 +156,14 @@ def build(s):
     perimeter(s,ground)
     relics.build(s,ground)
     scrub.build(s,ground,clear)
+    expedition.talus(s,ground,clear)
+    refraction_gate.build(s,ground)
+    ark_wreck.build(s,ground)
+    crystal_garden.build(s,ground)
+    lost_city.build(s,ground)
+    causeway.build(s,ground)
+    expedition.wayfinding(s,ground)
+    return firmament.build(s,ground)
 
 def highway(s,ground):
     """Broken asphalt lifts, battered edge posts, pale paint worn down to narrow islands."""
