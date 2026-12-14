@@ -42,6 +42,6 @@ private:
     FString Message;
     TArray<FText> Listings;
     TWeakObjectPtr<AActor> Target;
-    FTimerHandle Dismiss;
+    FTimerHandle Dismiss,Watch;
     TSharedPtr<class SOverlay> Surface;
 };

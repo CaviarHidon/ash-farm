@@ -32,6 +32,7 @@ void UFarmTerminal::NativeConstruct()
     SetVisibility(ESlateVisibility::SelfHitTestInvisible);
     ConsoleSurface->SetContent(SAssignNew(Surface,SOverlay).Visibility(EVisibility::SelfHitTestInvisible));
     Bind(true);
+    if (auto* D=GetWorld()->GetSubsystem<UFarmDispatch>()) D->Changed.AddUObject(this,&UFarmTerminal::Refresh);
     if (auto* S=GetWorld()->GetGameState<AFarmSeason>()) S->Changed.AddUObject(this,&UFarmTerminal::SyncSeason);
     if (auto* L=GetOwningPlayer()->GetPlayerState<AFarmLedger>()) L->Changed.AddUObject(this,&UFarmTerminal::Refresh);
     Refresh();
@@ -40,6 +41,8 @@ void UFarmTerminal::NativeConstruct()
 void UFarmTerminal::NativeDestruct()
 {
     Bind(false);
+    if (GetWorld())
+        if (auto* D=GetWorld()->GetSubsystem<UFarmDispatch>()) D->Changed.RemoveAll(this);
     if (GetWorld())
         if (auto* S=GetWorld()->GetGameState<AFarmSeason>()) S->Changed.RemoveAll(this);
     if (GetOwningPlayer())
@@ -181,6 +184,35 @@ void UFarmTerminal::Command(FName A)
         }
         if (Page=="Pause") { Rules->Speed(1); return; }
     }
+    if (auto* D=GetWorld()->GetSubsystem<UFarmDispatch>())
+    {
+        if (A=="Crew") { ClearMessage(); Show("Crew"); return; }
+        const auto Op=A.ToString();
+        if (Op.StartsWith(TEXT("Job")))
+        {
+            if (!D->Submit(FName(*Op.Mid(3)),Bed,FVector::ZeroVector)) Notify(TEXT("工位忙或条件不足"));
+            else ClearMessage();
+            return;
+        }
+        if (Op.StartsWith(TEXT("Locate")))
+        {
+            const int32 Id=FCString::Atoi(*Op.Mid(6));
+            for (auto Weak:D->Crew)
+                if (Weak.IsValid() && Weak->Number==Id)
+                {
+                    Show(NAME_None);
+                    PC->SetViewTargetWithBlend(Weak.Get(),.25f);
+                    GetWorld()->GetTimerManager().SetTimer(Watch,FTimerDelegate::CreateWeakLambda(PC,[PC]()
+                    {
+                        if (PC->GetPawn()) PC->SetViewTargetWithBlend(PC->GetPawn(),.25f);
+                    }),3.f,false);
+                    break;
+                }
+            return;
+        }
+        if (Op.StartsWith(TEXT("Cancel"))) { D->Cancel(FCString::Atoi(*Op.Mid(6))); return; }
+        if (A=="Contract") { Show(NAME_None); PC->BeginPlacement(true); Notify(TEXT("选择工地    /    确认后派工")); return; }
+    }
     if (A=="Close") { Show(NAME_None); ClearMessage(); }
     else if (A=="Stock" || A=="Build" || A=="Trade" || A=="Help") Show(A);
     else if (A=="All" || A=="Seed" || A=="Harvest" || A=="Material" || A=="Water")
@@ -258,6 +290,8 @@ void UFarmTerminal::Refresh()
 {
     using namespace Greyline;
     auto* PC=GetOwningPlayer<AFarmPlayerController>();
+    auto* Dispatch=GetWorld()->GetSubsystem<UFarmDispatch>();
+    auto* Bed=Cast<APlantBed>(Target.Get());
     auto* Stock=GetGameInstance()?GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>():nullptr;
     if (!PC || !Stock || !Surface) return;
     Surface->ClearChildren();
@@ -307,6 +341,7 @@ void UFarmTerminal::Refresh()
         auto Bar=SNew(SHorizontalBox);
         Row(Bar,Button(TEXT("仓库    I"),"Stock"));
         Row(Bar,Button(TEXT("设施建造"),"Build"));
+        Row(Bar,Button(TEXT("工人调度"),"Crew"));
         Row(Bar,Button(TEXT("交易站"),"Trade"));
         Row(Bar,Button(TEXT("操作指南"),"Help"));
         Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,22),Plate(Bar,Ink,6));
@@ -350,6 +385,42 @@ void UFarmTerminal::Refresh()
         if (Page=="Pause") Add(Button(TEXT("继续经营"),"Rate1",true));
         Add(Button(TEXT("重新开始    /    清空本局"),"Restart"));
     }
+    if (Page=="Crew" && Dispatch)
+    {
+        Caption=TEXT("10    /    农业组调度");
+        if (Dispatch->Crew.IsEmpty()) Add(Label(TEXT("正在等待农田导航就绪"),15,Amber));
+        for (auto Weak:Dispatch->Crew)
+        {
+            if (auto* Worker=Weak.Get())
+            {
+                auto* Work=Worker->Work.Get();
+                const auto Phase=Work->Phase;
+                const TCHAR* Status=Phase=="Idle"?TEXT("待命"):Phase=="ToPump"?TEXT("前往水井"):
+                    Phase=="ToSite"?TEXT("前往工位"):Phase=="Fill"?TEXT("取水"):Phase=="Work"?TEXT("作业中"):TEXT("返回");
+                Add(Plate(Pair(Label(FString::Printf(TEXT("W-%02d      %s    /    携水 %.1f"),Worker->Number,Status,Work->Carried),15,Cream),
+                    Button(TEXT("定位"),FName(*FString::Printf(TEXT("Locate%d"),Worker->Number)))),Teal,8));
+                if (Phase=="Work" || Phase=="Fill") Meter(TEXT("进度"),100*Work->Elapsed/Work->Duration,100,Leaf);
+            }
+        }
+        if (Bed)
+        {
+            Add(Label(FString::Printf(TEXT("向 %02d 号床派工"),Bed->BedID),15,Amber));
+            auto Options=SNew(SHorizontalBox);
+            for (FName K:{FName("Carrot"),FName("Cabbage"),FName("Irrigate"),FName("Collect"),FName("Upgrade")})
+                if (Bed->AcceptsWork(K))
+                    Row(Options,Button(UFarmDispatch::Title(K),FName(*(TEXT("Job")+K.ToString()))));
+            Add(Options);
+        }
+        else Add(Label(TEXT("选中种植床后可派工。施工请在设施菜单中选址。"),14,Mist));
+        if (!Dispatch->Last.IsEmpty()) Add(Label(Dispatch->Last,14,Amber));
+        for (const auto& Order:Dispatch->Queue)
+        {
+            FString Who=Order.Assigned.IsValid()?FString::Printf(TEXT("W-%02d"),Order.Assigned->Number):FString(TEXT("等待"));
+            FString Where=Order.Bed.IsValid()?FString::Printf(TEXT("%02d 号床"),Order.Bed->BedID):FString(TEXT("工地"));
+            Add(Pair(Label(FString::Printf(TEXT("#%02d   %s   /   %s   /   %s"),Order.Id,*Who,*Where,*UFarmDispatch::Title(Order.Kind))),
+                Button(TEXT("取消"),FName(*FString::Printf(TEXT("Cancel%d"),Order.Id)))));
+        }
+    }
     if (Page=="Help")
     {
         Caption=TEXT("01    /    值班指南");
@@ -364,6 +435,7 @@ void UFarmTerminal::Refresh()
         Caption=TEXT("06    /    设施建造");
         Add(Label(Total,15,Mist));
         Add(Button(TEXT("庇护所    /    4 木材      选择位置"),"Place",true));
+        Add(Button(TEXT("庇护所    /    工人施工"),"Contract"));
         Add(Button(TEXT("温室罩    /    3 木材      安装到所选床位"),"Upgrade"));
         Add(Label(TEXT("橙色提示显示操作结果，右键取消选址。"),14,Mist));
     }
@@ -404,6 +476,7 @@ void UFarmTerminal::Refresh()
             Add(Button(TEXT("从水井浇水    /    最多 25"),"Irrigate"));
             if (!B->FindComponentByClass<UGreenhouseCoverComponent>()) Add(Button(TEXT("安装温室    /    3 木材"),"Upgrade"));
             else Add(Label(TEXT("温室已安装"),14,Leaf));
+            Add(Button(TEXT("安排工人"),"Crew",true));
         }
     }
     if (Modal() && !Message.IsEmpty()) Add(Label(Message,14,Amber));

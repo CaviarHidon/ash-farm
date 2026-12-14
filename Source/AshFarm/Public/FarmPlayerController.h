@@ -22,7 +22,8 @@ public:
     UPROPERTY(BlueprintReadOnly, Transient, Category="Farm|UI")
     TObjectPtr<class UFarmTerminal> Terminal;
     bool Exploring() const { return ExploreArm.IsValid(); }
-    void BeginPlacement() { if (!bBuildMode) HandleBuild(); }
+    void BeginPlacement(bool Delegate=false) { if (!bBuildMode) HandleBuild(); bDelegateBuild=Delegate; }
+    bool bDelegateBuild=false;
     void OpenInventory();
 
     /** Toggle the event readout from the in-game console. */

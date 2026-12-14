@@ -171,7 +171,12 @@ void AFarmPlayerController::HandleSelect()
         if (bBuildPreviewValid && TraceFarmActor(Hit) && Hit.GetActor()
             && Hit.GetActor()->ActorHasTag(TEXT("FarmGround")))
         {
-            BuildAt(Hit.Location, BuildRecipeId);
+            if (bDelegateBuild && Terminal)
+            {
+                auto* D=GetWorld()->GetSubsystem<UFarmDispatch>();
+                Terminal->Notify(D && D->Submit(BuildRecipeId,nullptr,Hit.Location)?TEXT("施工单已创建"):TEXT("工地不可用"));
+            }
+            else BuildAt(Hit.Location, BuildRecipeId);
         }
         CancelBuildMode();
         return;
@@ -250,6 +255,7 @@ void AFarmPlayerController::HandleCancelBuild()
 void AFarmPlayerController::CancelBuildMode()
 {
     bBuildMode = false;
+    bDelegateBuild=false;
     bBuildPreviewValid = false;
     if (GEngine) GEngine->AddOnScreenDebugMessage(9021, 1.5f, FColor::Silver, TEXT("已退出建造预览"));
 }
