@@ -51,7 +51,7 @@ private:
     FString Message;
     TArray<FText> Listings;
     TWeakObjectPtr<AActor> Target;
-    FTimerHandle Dismiss,Watch,DeferredRefresh;
+    FTimerHandle Dismiss,Watch,DeferredRefresh,WarningTimer;
     TWeakObjectPtr<class ABasinAnimal> Observed;
     FName WildlifeTab="FieldLand";
     TMap<FName,int32> SelectedClans;

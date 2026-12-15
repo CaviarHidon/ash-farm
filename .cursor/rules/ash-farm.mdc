@@ -1,0 +1,6 @@
+---
+description: Ash Farm 全仓库协作与视觉规范
+alwaysApply: true
+---
+
+修改任何文件前，先完整阅读根目录的 @agent.md 。如果文件内容未自动展开，请主动打开 `agent.md`。涉及画面时按文中的机位核对实机效果。

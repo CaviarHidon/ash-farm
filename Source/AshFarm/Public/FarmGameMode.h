@@ -26,7 +26,7 @@ public:
     UPROPERTY(Config,BlueprintReadOnly,Category="Rules")
     int32 StartingCredits=500;
     UPROPERTY(Config,BlueprintReadOnly,Category="Rules")
-    float DaySeconds=720;
+    float DaySeconds=3600;
     UPROPERTY(Config,BlueprintReadOnly,Category="Rules")
     int32 Deadline=7;
     UPROPERTY(Config,BlueprintReadOnly,Category="Rules")
@@ -37,12 +37,24 @@ public:
     int32 Difficulty=1;
 private:
     void Evaluate();
+    void InitializeLighting();
     void Lighting();
     int32 Rate=1;
     double Remainder=0;
+    float SecondsSinceLighting=0;
     TWeakObjectPtr<class UDirectionalLightComponent> Sun;
+    TWeakObjectPtr<class UDirectionalLightComponent> Moon;
+    TWeakObjectPtr<class USkyLightComponent> Sky;
+    TWeakObjectPtr<class USkyAtmosphereComponent> Atmosphere;
+    float DawnYaw=0.f;
     float DayIntensity=1;
+    float DaySkyIntensity=1;
+    FLinearColor DaySkyLuminance;
     FLinearColor DayColor;
+    TWeakObjectPtr<class UExponentialHeightFogComponent> BasinFog;
+    float DayFogDensity=0.f;
+    FLinearColor DayFogColor;
+    FLinearColor DaySunScatter;
 public:
 
     UFUNCTION(BlueprintPure, Category = "Farm|Rules")

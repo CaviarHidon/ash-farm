@@ -3,6 +3,7 @@
 Imports ArtSource/Greyline and installs the station on Main. Set
 ASHFARM_STATION_ASSETS_ONLY=1 to import meshes and materials in a content-only host.
 ASHFARM_STATION_MAP_ONLY=1 installs the existing Blueprint on the team's Main map.
+ASHFARM_LOOK_ONLY=1 updates the existing environment and its two custom materials.
 """
 import json
 import os
@@ -122,19 +123,30 @@ def make_material(key, spec, textures):
         e.set_editor_property("sampler_type", sampler)
         return e
 
-    color = node(ue.MaterialExpressionConstant3Vector, -850, -280)
-    slug = spec.get("texture")
-    tint = [srgb_to_linear(v) for v in spec["color"][:3]]
     if key == "sidereal":
-        # Opaque, depth-tested sphere and ring, lit by their baked atmospheric colours.
+        # Keep the modelled rings depth-tested. Scatter the current sky through
+        # the limb so the unlit mesh shares the sky's day/night colour.
         mat.set_editor_property("shading_model", ue.MaterialShadingModel.MSM_UNLIT)
         mat.set_editor_property("two_sided", False)
         mat.set_editor_property("is_sky", False)
-        stars = node(ue.MaterialExpressionVertexColor, -450, 30)
-        prop(stars, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
+        stars = node(ue.MaterialExpressionVertexColor, -720, -210)
+        bands = node(ue.MaterialExpressionMultiply, -460, -210)
+        connect(stars, "", bands, "A")
+        connect(scalar(.42, -720, -70), "", bands, "B")
+        sky = node(ue.MaterialExpressionSkyAtmosphereViewLuminance, -720, 80)
+        haze = node(ue.MaterialExpressionMultiply, -460, 80)
+        connect(sky, "", haze, "A")
+        connect(scalar(.78, -720, 220), "", haze, "B")
+        planet = node(ue.MaterialExpressionAdd, -220, -70)
+        connect(bands, "", planet, "A")
+        connect(haze, "", planet, "B")
+        prop(planet, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
         MAT.recompile_material(mat)
         save(mat)
         return mat
+    color = node(ue.MaterialExpressionConstant3Vector, -850, -280)
+    slug = spec.get("texture")
+    tint = [srgb_to_linear(v) for v in spec["color"][:3]]
     if key == "alluvium":
         # UV0 covers 22.5 m. A non-integer ratio keeps the pebbles out of phase with larger marks.
         attr = node(ue.MaterialExpressionVertexColor, -1360, -570)
@@ -154,7 +166,7 @@ def make_material(key, spec, textures):
             connect(attr, "R", blend, "Alpha")
             return blend
 
-        color.set_editor_property("constant", ue.LinearColor(.95,1.11,1.34,1))
+        color.set_editor_property("constant", ue.LinearColor(1.14,1.17,1.32,1))
         light = node(ue.MaterialExpressionMultiply, -530, -280)
         connect(attr, "G", light, "A")
         connect(color, "", light, "B")
@@ -172,7 +184,15 @@ def make_material(key, spec, textures):
             for c in "rgba":
                 mask.set_editor_property(c, c==channel)
             connect(packed, "", mask, "")
+            # Sand should stay powdery at grazing angles, even on the darker
+            # tracks. Retain the scanned roughness variation above the floor.
+            if channel == "g":
+                rough = node(ue.MaterialExpressionMax, 10, 1170)
+                rough.set_editor_property("const_b", .76)
+                connect(mask, "", rough, "A")
+                mask = rough
             prop(mask, "", dest)
+        prop(scalar(.22, -210, 820), "", ue.MaterialProperty.MP_SPECULAR)
         MAT.recompile_material(mat)
         save(mat)
         return mat
@@ -511,33 +531,82 @@ def install_site_lights(editor,actors):
 
 
 def tune_light(actors):
+    """Set the opening sun direction and the noon lighting baseline for FarmSeason.cpp."""
     for actor in actors:
         comp = actor.root_component
         if actor.get_name()=="DirectionalLight_0":
-            actor.set_actor_rotation(ue.Rotator(pitch=-14,yaw=35),False)
-            comp.set_editor_property("intensity",5.1)
-            comp.set_editor_property("temperature",4940.)
-            comp.set_editor_property("light_source_angle",2.1)
+            actor.set_actor_rotation(ue.Rotator(pitch=-16,yaw=33),False)
+            comp.set_editor_property("intensity",6.8)
+            comp.set_editor_property("use_temperature",True)
+            comp.set_editor_property("temperature",5200.)
+            comp.set_editor_property("light_source_angle",1.8)
         elif actor.get_name()=="SkyLight_0":
-            comp.set_editor_property("intensity",1.85)
-            comp.set_editor_property("light_color",ue.Color(160,200,255,255))
+            comp.set_editor_property("intensity",1.15)
+            comp.set_editor_property("light_color",ue.Color(r=226,g=235,b=255,a=255))
         elif actor.get_name()=="SkyAtmosphere_0":
-            comp.set_editor_property("mie_scattering_scale",.0036)
-            comp.set_editor_property("rayleigh_scattering_scale",.049)
-            comp.set_editor_property("sky_luminance_factor",ue.LinearColor(.47,.66,1.36,1.))
+            comp.set_editor_property("mie_scattering_scale",.0047)
+            comp.set_editor_property("rayleigh_scattering",ue.LinearColor(.1753,.4096,1.,1.))
+            comp.set_editor_property("rayleigh_scattering_scale",.0331)
+            comp.set_editor_property("sky_luminance_factor",ue.LinearColor(1.45,3.35,4.6,1.))
         elif actor.get_name()=="ExponentialHeightFog_0":
+            if not actor.actor_has_tag("GreylineDust"):
+                actor.set_editor_property("tags",[*actor.get_editor_property("tags"),"GreylineDust"])
             actor.set_actor_location(ue.Vector(0,0,15),False,True)
-            comp.set_editor_property("fog_density",.045)
-            comp.set_editor_property("fog_height_falloff",.24)
-            comp.set_editor_property("start_distance",1880.)
-            comp.set_editor_property("fog_inscattering_luminance",ue.LinearColor(.18,.225,.39,1))
+            comp.set_editor_property("fog_density",.065)
+            comp.set_editor_property("fog_height_falloff",.25)
+            comp.set_editor_property("start_distance",1450.)
+            comp.set_editor_property("fog_inscattering_luminance",ue.LinearColor(.53,.36,.27,1))
+            comp.set_editor_property("directional_inscattering_luminance",ue.LinearColor(.56,.32,.14,1))
+            comp.set_editor_property("directional_inscattering_start_distance",3500.)
+            comp.set_editor_property("directional_inscattering_exponent",6.)
+            comp.set_editor_property("enable_volumetric_fog",True)
+            comp.set_editor_property("volumetric_fog_albedo",ue.Color(r=236,g=211,b=181,a=255))
+            comp.set_editor_property("volumetric_fog_scattering_distribution",.42)
+            comp.set_editor_property("volumetric_fog_extinction_scale",.65)
         elif actor.get_name()=="PostProcessVolume_2":
+            actor.set_editor_property("unbound",True)
             settings = actor.get_editor_property("settings")
-            settings.set_editor_property("vignette_intensity",.23)
+            # Fix exposure across the yard, dark doorways and the emissive sky.
+            for name,value in dict(
+                auto_exposure_min_brightness=0., auto_exposure_max_brightness=0.,
+                auto_exposure_bias=.18, bloom_intensity=.14, vignette_intensity=.23,
+                color_saturation=ue.Vector4(1.,1.,1.,.82),
+                color_contrast=ue.Vector4(1.,1.,1.,1.035),
+                color_gain_shadows=ue.Vector4(.96,1.,1.08,1.),
+                color_gamma_shadows=ue.Vector4(1.,1.,1.,1.035),
+                color_gain_highlights=ue.Vector4(1.035,1.,.95,1.),
+            ).items():
+                settings.set_editor_property("override_"+name,True)
+                settings.set_editor_property(name,value)
             actor.set_editor_property("settings",settings)
 
 
+def update_look():
+    """Leave the warehouse, homestead, collision and gameplay actors in place."""
+    world = ue.EditorLoadingAndSavingUtils.load_map(MAIN)
+    actors = main_actors()
+    names = {"DirectionalLight_0","SkyLight_0","SkyAtmosphere_0",
+             "ExponentialHeightFog_0","PostProcessVolume_2"}
+    missing = names.difference(a.get_name() for a in actors)
+    if not world or missing:
+        raise RuntimeError("Missing Main environment actors: " + str(sorted(missing)))
+    original = farm_snapshot(actors)
+    tune_light(actors)
+    palette = basin_spec()["materials"]
+    textures = texture_assets({k:palette[k] for k in ("alluvium","gravel")}, reuse=True)
+    for key in ("alluvium","sidereal"):
+        make_material(key,palette[key],textures)
+    if not ue.EditorLoadingAndSavingUtils.save_map(world, MAIN):
+        raise RuntimeError("Saving Main failed")
+    if not ue.EditorLoadingAndSavingUtils.load_map(MAIN) or farm_snapshot(main_actors()) != original:
+        raise RuntimeError("Main farm references changed after updating the environment")
+    ue.log("ASHFARM_LOOK_READY")
+
+
 def run():
+    if os.environ.get("ASHFARM_LOOK_ONLY") == "1":
+        update_look()
+        return
     if os.environ.get("ASHFARM_STATION_MAP_ONLY") == "1":
         install_on_main(load(BP_PATH))
         ue.log("ASHFARM_GREYLINE_MAP_READY")

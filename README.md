@@ -1,5 +1,7 @@
 # Ash Farm
 
+**协作前请先读 [项目视觉规范与实机检查方法](agent.md)。** 使用 AI 工具时，请从仓库根目录打开项目。若工具不支持仓库指令，请将 `agent.md` 加入会话上下文。
+
 基于 Unreal Engine 5.8 的单机模拟经营项目。灰线种子保全站已接入 M05 的选中和交互功能。种植、收获、M06 建造和温室升级共用农场库存，登记台和货架随库存变化。团队验收版本为 UE 5.8.4。
 
 [M02 验收记录](M02_验收记录.md)
@@ -35,11 +37,20 @@
 - **徒步探索**　Windows 下双击 [查看星环废土.cmd](查看星环废土.cmd) 从农场开始游玩。点一下游戏画面，WASD 行走，方向键或按住中键拖动转向，滚轮调远近，V 切换探索和农场视角。工程已打开时，启动器只切回原窗口，在 Main 的 Play 中按 V 即可。沿琥珀色路灯和编号路牌前进，参见[步行路线图](ArtSource/Greyline/Preview/ExpeditionMap.svg)。
 - **查看模型**　Windows 下双击项目根目录的 [查看仓库内部.cmd](查看仓库内部.cmd) 可以从干燥间前的主通道开始模拟。双击 [查看灰线仓库.cmd](查看灰线仓库.cmd) 会从室外入口开始。按住鼠标右键配合 WASD 移动，左侧门内的登记台会显示本局库存。工程已经打开时，再次双击会切回原窗口。
 - **试玩交互**　打开 `AshFarm.uproject`，在默认地图 `/Game/0_/Maps/Main` 中选择 Play。左键选中仓库后按 E 或直接右键查询，结果显示在 Output Log。按 B 在空地建造，选中床位后按 U 升级温室。两项操作都会同步扣除仓库木材。
+- **昼夜交替**　每天从午夜计时，第一天从 06:00 开局。1 倍速下，一昼夜对应现实 60 分钟。开局后约 15 分钟到正午，30 分钟到黄昏，45 分钟到午夜。可在农场视角顶部切换 2 倍或 4 倍速，暂停时日月和阴影也会停下。
 - **交易与补货**　在农场视角点击底部「交易站」，选择 ×1、×3 或 ×5，按本批总价出售收成或购入种子、木材和水。站内每日零点补货，仓库和余额跨日保留。
 - **防灾与维修**　第 2 天中午开始轮换酸雨、沙暴和辐射。点击「灾害防护」查看耐久与减伤，或选中受损床位安排工人维修。开发版控制台可用 `FarmDisaster AcidRain 120` 立即触发酸雨，`FarmDisaster End` 结束灾害。
 - **观察动物**　在 Main 点击「动物志」，按「地栖动物」「飞行动物」「末日异兽」查看附近活跃家庭、最近栖息地方向和时段。10 种生物共享全图 58 个栖息地，最多同时出现 5 群、18 只。点击「看全群」观察带幼和护巢，点「看幼体」切到近景。个体记录在本局内保留。按 Esc 退出，按 V 徒步探索。白天可在折光门北台寻找星枝鹿，在方舟断脊寻找锈翼鸢。
 
-![星环下的灰线种子保全站与断桥](ArtSource/Greyline/Preview/UE_Main_Basin.png)
+![晴天的灰线种子保全站、断桥与星环](Docs/Look/Forecourt.png)
+
+[32 秒实机延时 · 从清晨到次日清晨](Docs/Look/DayCycle.mp4)
+
+同一机位的 [清晨](Docs/Look/Dawn.png) · [正午](Docs/Look/Basin.png) · [黄昏](Docs/Look/Dusk.png) · [暮光](Docs/Look/Twilight.png) · [夜间](Docs/Look/Night.png)
+
+[山谷月色](Docs/Look/Moon.png) · [逆光山谷](Docs/Look/Valley.png) · [沙暴](Docs/Look/Storm.png) · [种植床与终端](Docs/Look/Farm.png) · [晴天折光门](Docs/Look/Gate.png)
+
+以下为早期版本的场景和路线演示。当前光照和配色以 [视觉规范](agent.md) 中的实机图为准。
 
 [UE 场景短片](ArtSource/Greyline/Preview/UE_Expedition.mp4) · [折光门](ArtSource/Greyline/Preview/UE_Main_Planet.png) · [方舟货舱](ArtSource/Greyline/Preview/UE_Main_Hold.png) · [晶簇陨坑](ArtSource/Greyline/Preview/UE_Main_Rift.png) · [星港主街](ArtSource/Greyline/Preview/UE_Main_City.png)
 

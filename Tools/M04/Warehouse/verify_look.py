@@ -1,0 +1,196 @@
+"""Capture Main in a rendered editor with PIE stopped. Never saves level changes.
+
+Run from the UE Python console. Set ASHFARM_LOOK_QUIT=1 only in a dedicated
+editor. Screenshots and the check report go to Saved/Look.
+"""
+from pathlib import Path
+import unreal
+
+root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+harness = (root / "Tools/M07/verify_main.py").read_text(encoding="utf-8-sig")
+exec(harness.split("def exercise():")[0])
+output = root / "Saved/Look"
+report["screenshots"] = []
+report["lighting"] = {}
+
+
+def exercise():
+    check("Main loaded", editor.get_editor_world().get_path_name(), "/Game/0_/Maps/Main.Main")
+    output.mkdir(parents=True, exist_ok=True)
+    world, pc, _, mode = yield from start()
+    state = unreal.GameplayStatics.get_game_state(world)
+    ui = pc.get_editor_property("terminal")
+    mode.speed(1)
+    fog_actor, = [a for a in actors(world, unreal.ExponentialHeightFog) if a.actor_has_tag("GreylineDust")]
+    fog = fog_actor.root_component
+    check("six beds", len(actors(world, unreal.PlantBed)), 6)
+    check("real seconds per day at 1x", mode.get_editor_property("day_seconds"), 3600.0)
+    lights = {a.root_component.get_editor_property("atmosphere_sun_light_index"): a.root_component
+              for a in actors(world, unreal.DirectionalLight)}
+    sun, moon = lights[0], lights[1]
+    for light in [sun, moon]:
+        check("moving shadows", light.get_editor_property("cast_dynamic_shadows"), True)
+
+    def sample(light):
+        rot = light.get_world_rotation()
+        return dict(elevation=-rot.pitch, yaw=rot.yaw, intensity=light.get_editor_property("intensity"))
+
+    def shot(name, hud=False):
+        yield from frames(32)  # Let temporal history and the skylight capture settle.
+        target = output / (name + ".png")
+        if hud:
+            ui.command("Capture")
+            (root / "Saved/Greyline.png").replace(target)
+        else:
+            prefix = "look-" + str(time.time_ns())
+            path = output / (prefix + ".png")
+            unreal.SystemLibrary.execute_console_command(world, f'shot filename="{path.as_posix()}"', pc)
+            yield from until(lambda: any(p.stat().st_size > 0 for p in output.glob(prefix + "*.png")),
+                             "capture " + name, 10)
+            next(output.glob(prefix + "*.png")).replace(target)
+        report["screenshots"].append(name + ".png")
+        report["lighting"][name] = dict(minute=state.get_editor_property("minute"),
+                                         sun=sample(sun), moon=sample(moon))
+        unreal.log("ASHFARM_LOOK_SHOT " + name)
+
+    def advance(minute):
+        state.set_editor_property("minute", minute)
+        yield from until(lambda: state.get_editor_property("minute") > minute, "season lighting")
+
+    def minute():
+        return state.get_editor_property("minute")
+
+    yield from until(lambda: minute() >= 361, "opening camera settles")
+    start_minute, start_seconds = minute(), unreal.GameplayStatics.get_time_seconds(world)
+    first_yaw = sample(sun)["yaw"]
+    yield from until(lambda: sample(sun)["yaw"] != first_yaw, "sub-minute sun motion", 4)
+    check("shadows move between minutes", minute(), start_minute)
+    yield from until(lambda: minute() >= start_minute + 2, "clock advances two minutes")
+    elapsed = unreal.GameplayStatics.get_time_seconds(world) - start_seconds
+    check("two minutes take five seconds", abs(elapsed - 5) < .35, True)
+    mode.speed(0)
+    paused = sample(sun)
+    yield from frames(6)
+    check("pause freezes light", sample(sun), paused)
+    mode.speed(1)
+    yield from shot("Farm", hud=True)
+    pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
+    origin = pawn.get_actor_location()
+    boom = pawn.get_component_by_class(unreal.SpringArmComponent)
+    yield from input_action(pc, "FarmExploreView")
+    check("shoulder view", boom.get_editor_property("target_arm_length"), 325.0)
+    yield from shot("Walk", hud=True)
+    yield from input_action(pc, "FarmFirstPersonView")
+    check("first person", pc.is_first_person(), True)
+    movement = pawn.get_component_by_class(unreal.CharacterMovementComponent)
+    movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING)
+
+    def view(eye, aim):
+        # World coordinates in UE cm. First-person target offset is 68 cm.
+        p = unreal.Vector(*eye)
+        pawn.set_actor_location(p - unreal.Vector(0, 0, 68), False, True)
+        boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(p, unreal.Vector(*aim)), False, True)
+
+    basin = ((-4050, -720, 868), (4800, -1800, 1660))
+    view(*basin)
+    yield from shot("Dawn")
+    dawn = sample(sun)
+    view((2350, -3280, 1160), (-5900, -6140, 1400))
+    yield from shot("Dunes")
+    view(*basin)
+    yield from advance(720)
+    yield from shot("Basin")
+    midday = sample(sun)
+    check("shorter shadows at noon", midday["elevation"] > dawn["elevation"] + 30, True)
+    check("brighter at noon", midday["intensity"] > dawn["intensity"], True)
+    for name, eye, aim in [
+        ("Gate", (1160, 440, 179), (9650, 0, 2360)),
+        ("Court", (-300, -1100, 184), (1460, -1090, 240)),
+        ("Living", (1360, 1555, 178), (1875, 1364, 144)),
+        ("City", (13400, -16200, 1460), (21000, -16200, 3000)),
+        ("Forecourt", (-3520, 146, 530), (3400, -1340, 1710)),
+    ]:
+        view(eye, aim)
+        yield from shot(name)
+
+    view(*basin)
+    disaster = next(s for s in unreal.ObjectIterator(unreal.FarmDisasterSubsystem) if s.get_outer() == world)
+    noon = fog.get_editor_property("fog_density")
+    # UE's Python struct wrappers reference live component data. Snapshot the
+    # channels by value before changing the weather or advancing the clock.
+    def dust_rgb():
+        color = fog.get_editor_property("fog_inscattering_luminance")
+        return [color.r, color.g, color.b]
+
+    sunlit = dust_rgb()
+    check("storm triggered", disaster.trigger("Sandstorm", 120), True)
+    check("storm density", fog.get_editor_property("fog_density"), 5 * noon)
+    check("storm tint", dust_rgb() != sunlit, True)
+    yield from shot("Storm", hud=True)
+    disaster.end_disaster()
+    check("density restored", fog.get_editor_property("fog_density"), noon)
+    check("colour restored", dust_rgb(), sunlit)
+    yield from advance(1080)
+    yield from shot("Dusk")
+    dusk = sample(sun)
+    check("long evening shadows", dusk["elevation"] < midday["elevation"] - 30, True)
+    check("opposite morning and evening shadows", math.cos(math.radians(dusk["yaw"] - dawn["yaw"])) < -.8, True)
+    yield from advance(1140)
+    check("twilight overlap", min(sample(sun)["intensity"], sample(moon)["intensity"]) > 0, True)
+    yield from shot("Twilight")
+    yield from advance(1280)
+    check("night fog dims", max(dust_rgb()) < min(sunlit), True)
+    check("sun below horizon", sample(sun)["intensity"], 0.0)
+    check("moon lights the basin", sample(moon)["intensity"] > 0, True)
+    yield from shot("Night")
+    night = sample(moon)
+    eye = unreal.Vector(2350, -3280, 1160)
+    aim = eye - moon.get_forward_vector() * 10000 + unreal.Vector(1650, 0, -3000)
+    view(eye.to_tuple(), aim.to_tuple())
+    yield from shot("Moon")
+    view((-300, -1100, 184), (1460, -1090, 240))
+    yield from shot("NightCourt")
+    pawn.set_actor_location(origin, False, True)
+    movement.set_movement_mode(unreal.MovementMode.MOVE_WALKING)
+    yield from input_action(pc, "FarmFirstPersonView")
+    yield from input_action(pc, "FarmExploreView")
+    ui.command("TestClick_Rate2")
+    check("terminal selects 2x", mode.get_rate(), 2)
+    yield from shot("NightFarm", hud=True)
+    yield from advance(1438)
+    check("moving moon", abs(sample(moon)["yaw"] - night["yaw"]) > 15, True)
+    check("storm before midnight", disaster.trigger("Sandstorm", 2), True)
+    mode.speed(4)
+    yield from until(lambda: state.get_editor_property("day") == 2 and minute() >= 2, "second day")
+    check("overnight storm expires", str(disaster.get_active_type()), "None")
+    check("night density restored", fog.get_editor_property("fog_density"), noon)
+    check("night colour restored", max(dust_rgb()) < min(sunlit), True)
+    check("moon still up after midnight", sample(moon)["elevation"] > 30, True)
+    yield from stop()
+
+
+def tick(_dt):
+    if flow.gi_running:
+        return
+    try:
+        next(flow)
+        return
+    except StopIteration:
+        report["result"] = "PASS"
+    except Exception:
+        report.update(result="FAIL", error=traceback.format_exc())
+        unreal.log_error(report["error"])
+        if level.is_in_play_in_editor():
+            level.editor_request_end_play()
+    unreal.unregister_slate_post_tick_callback(handle)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "main-pie.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    unreal.log("ASHFARM_LOOK " + report["result"])
+    if os.environ.get("ASHFARM_LOOK_QUIT") == "1":
+        unreal.SystemLibrary.quit_editor()
+
+
+if level.is_in_play_in_editor():
+    raise RuntimeError("Stop PIE before checking the environment")
+flow = exercise()
+handle = unreal.register_slate_post_tick_callback(tick)

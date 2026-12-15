@@ -139,9 +139,10 @@ def exercise():
     yield from screenshot(ui, "sold-out")
     # Advance the actual M09 clock, not the calendar fields or a manual reset.
     carried = snapshot()[:3]
+    day_seconds = mode.get_editor_property("day_seconds")
     mode.set_editor_property("day_seconds", 6.0)
     yield from until(lambda: state.get_editor_property("day") >= 2, "midnight", 20)
-    mode.set_editor_property("day_seconds", 720.0)
+    mode.set_editor_property("day_seconds", day_seconds)
     check("second day", state.get_editor_property("day"), 2)
     check("daily restock", quotes(market), initial)
     check("midnight retains warehouse and money", snapshot()[:3] == carried, True)
@@ -159,7 +160,7 @@ def exercise():
     pump_before = pump.get_durability()
     mode.set_editor_property("day_seconds", 16.0)
     yield from until(lambda: str(disaster.get_active_type()) == "AcidRain", "scheduled acid rain", 24)
-    mode.set_editor_property("day_seconds", 720.0)
+    mode.set_editor_property("day_seconds", day_seconds)
     check("exposed bed damaged", hp(beds[0]), 76.0)
     check("protected bed intact", hp(beds[1]), 100.0)
     check("well damage", pump.get_durability(), pump_before - 24.0)
@@ -194,7 +195,7 @@ def exercise():
     ui.command("Close")
     mode.set_editor_property("day_seconds", 16.0)
     yield from until(lambda: str(disaster.get_active_type()) == "None", "acid rain ends", 15)
-    mode.set_editor_property("day_seconds", 720.0)
+    mode.set_editor_property("day_seconds", day_seconds)
     check("acid timer cleared", disaster.get_minutes_left(), 0)
     check("damage persists after weather clears", hp(beds[3]), 76.0)
 

@@ -300,7 +300,7 @@ def exercise():
     yield from until(lambda: str(maw.get_behaviour()) == "Challenge", "maw warns visitor", 5)
     check("maw signals before rush", str(maw.get_behaviour()), "Challenge")
     ui = pc.get_editor_property("terminal")
-    # The exploration strip refreshes on the next in-game minute.
+    # Allow the exploration warning's 0.3-second game timer to fire.
     after_refresh = unreal.GameplayStatics.get_time_seconds(world) + .55
     yield from until(lambda: unreal.GameplayStatics.get_time_seconds(world) >= after_refresh,
                      "warning on HUD", 4)
@@ -342,9 +342,10 @@ def exercise():
 
     state = unreal.GameplayStatics.get_game_state(world)
     sizes = [size(a) for a in group]
+    day_seconds = mode.get_editor_property("day_seconds")
     mode.set_editor_property("day_seconds", 6.0)
     yield from until(lambda: state.get_editor_property("day") >= 2, "growth at midnight", 20)
-    mode.set_editor_property("day_seconds", 720.0)
+    mode.set_editor_property("day_seconds", day_seconds)
     yield from frames(3)
     check("day two same residents", census(world) == group, True)
     check("juvenile growth only", all(abs(size(a)/old - (1.015 if a.is_young() else 1.0)) < .0001

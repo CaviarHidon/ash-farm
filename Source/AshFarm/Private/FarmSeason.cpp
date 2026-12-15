@@ -7,7 +7,15 @@
 #include "TradeSubsystem.h"
 #include "EngineUtils.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/SkyLight.h"
+#include "Engine/StaticMeshActor.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 
@@ -58,39 +66,136 @@ void AFarmGameMode::StartPlay()
         Hazards->Changed.AddUObject(this,&AFarmGameMode::Lighting);
         Hazards->StartSeason();
     }
+    InitializeLighting();
+    Lighting();
+    Speed(Session ? Session->PreferredSpeed : 1);
+}
+
+void AFarmGameMode::InitializeLighting()
+{
     for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
     {
         auto* Light=It->FindComponentByClass<UDirectionalLightComponent>();
-        if (!Light || Light->Mobility==EComponentMobility::Static) continue;
+        if (!Light || Light->Mobility!=EComponentMobility::Movable ||
+            !Light->bAtmosphereSunLight || Light->AtmosphereSunLightIndex!=0) continue;
         Sun=Light;
+        DawnYaw=Light->GetComponentRotation().Yaw;
         DayIntensity=Light->Intensity;
         DayColor=Light->GetLightColor();
         break;
     }
-    Lighting();
-    Speed(Session ? Session->PreferredSpeed : 1);
+    if (!Sun.IsValid()) return;
+    for (TActorIterator<ASkyAtmosphere> It(GetWorld()); It; ++It)
+    {
+        Atmosphere=It->GetComponent();
+        DaySkyLuminance=Atmosphere->SkyLuminanceFactor;
+        break;
+    }
+    for (TActorIterator<ASkyLight> It(GetWorld()); It; ++It)
+    {
+        auto* Light=It->GetLightComponent();
+        if (!Light || Light->Mobility!=EComponentMobility::Movable) continue;
+        Sky=Light;
+        DaySkyIntensity=Light->Intensity;
+        break;
+    }
+    // Sample the authored values only once. Weather always starts from this baseline.
+    for (TActorIterator<AExponentialHeightFog> It(GetWorld()); It; ++It)
+    {
+        if (!It->ActorHasTag(TEXT("GreylineDust"))) continue;
+        auto* Fog=It->GetComponent();
+        BasinFog=Fog;
+        DayFogDensity=Fog->FogDensity;
+        DayFogColor=Fog->FogInscatteringLuminance;
+        DaySunScatter=Fog->DirectionalInscatteringLuminance;
+        break;
+    }
+    FActorSpawnParameters Params;
+    Params.ObjectFlags |= RF_Transient;
+    auto* MoonActor=GetWorld()->SpawnActor<ADirectionalLight>(Params);
+    if (!MoonActor) return;
+    auto* Light=CastChecked<UDirectionalLightComponent>(MoonActor->GetLightComponent());
+    Light->SetMobility(EComponentMobility::Movable);
+    Light->SetAtmosphereSunLight(true);
+    Light->SetAtmosphereSunLightIndex(1);
+    Light->SetLightSourceAngle(3.2f);
+    Light->SetAtmosphereSunDiskColorScale({.006f,.007f,.009f});
+    Moon=Light;
+
+    // The template dome draws disk 0 only. Let SkyAtmosphere draw both disks
+    // behind the depth-tested ring mesh, without changing the saved level.
+    if (BasinFog.IsValid() && Atmosphere.IsValid())
+    {
+        for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+        {
+            const auto* Material=It->GetStaticMeshComponent()->GetMaterial(0);
+            if (Material && Material->GetPathName()==TEXT("/Engine/EngineSky/M_SimpleSkyDome.M_SimpleSkyDome"))
+                It->SetActorHiddenInGame(true);
+        }
+    }
 }
 
 void AFarmGameMode::Lighting()
 {
     const auto* S=GetGameState<AFarmSeason>();
     if (!Sun.IsValid() || !S) return;
-    float Daylight=FMath::Clamp(0.5f+1.5f*FMath::Sin((S->Minute-360)*PI/720.f),0.f,1.f);
-    const FLinearColor Night(0.31f,0.5f,0.9f);
-    const FLinearColor Twilight(1.f,0.59f,0.33f);
-    const auto Color=Daylight<0.5f ? FMath::Lerp(Night,Twilight,2*Daylight) :
-        FMath::Lerp(Twilight,DayColor,2*Daylight-1);
+    SecondsSinceLighting=0;
+    // One turn per day, with the opening sun already above the basin rim.
+    // UE light rotations point along the incoming rays, away from the disk.
+    const double Angle=(S->Minute+Remainder-720.0)*.25;
+    const double Phase=FMath::DegreesToRadians(Angle);
+    const float Arc=FMath::Cos(Phase);
+    const float SunHeight=16.f+42.f*Arc;
+    const float MoonHeight=8.f-34.f*Arc;
+    const double Yaw=DawnYaw+81.0+Angle-9.0*FMath::Sin(Phase);
+    const float Daylight=FMath::SmoothStep(0.f,16.f,SunHeight);
+    const float Noon=FMath::SmoothStep(11.f,48.f,SunHeight);
+    const float Twilight=Daylight*(1.f-Noon);
+    const bool Morning=Angle<0;
+    const FLinearColor Warm=Morning ? FLinearColor(1.f,.80f,.61f) : FLinearColor(1.f,.54f,.33f);
+    const FLinearColor SunColor=FMath::Lerp(Warm,DayColor,Noon);
+    const FLinearColor MoonColor(.43f,.58f,.82f);
+
     // Layer a temporary cast over today's lighting. Ending an event uses the
     // current hour and weather, including when it crossed midnight.
     const auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
     const FName Active=Hazards ? Hazards->GetActiveType() : NAME_None;
     FLinearColor Tint=FLinearColor::White;
-    if (Active=="AcidRain") Tint=FLinearColor(0.62f,1.f,0.75f);
-    else if (Active=="Sandstorm") Tint=FLinearColor(1.f,0.62f,0.36f);
-    else if (Active=="Radiation") Tint=FLinearColor(0.81f,0.58f,1.f);
-    Sun->SetLightColor(Color*Tint);
-    Sun->SetIntensity(DayIntensity*(0.24f+0.76f*Daylight)*(S->Weather==TEXT("晴朗")?1.f:0.8f)
-                      *(Active.IsNone()?1.f:0.72f));
+    const bool Sandstorm=Active=="Sandstorm";
+    if (Active=="AcidRain") Tint=FLinearColor(.68f,1.f,.82f);
+    else if (Sandstorm) Tint=FLinearColor(1.f,.57f,.23f);
+    else if (Active=="Radiation") Tint=FLinearColor(.84f,.68f,1.f);
+    const float Weather=S->Weather==TEXT("晴朗") ? 1.f : .8f;
+    const float Strength=DayIntensity*(Active.IsNone()?1.f:.72f);
+    Sun->SetWorldRotation(FRotator(-SunHeight,Yaw,0));
+    Sun->SetLightColor(SunColor*Tint);
+    Sun->SetIntensity(Strength*Weather*Daylight*(.73f+.27f*Noon));
+    if (auto* Light=Moon.Get())
+    {
+        Light->SetWorldRotation(FRotator(-MoonHeight,Yaw+180.0,0));
+        Light->SetLightColor(MoonColor*Tint);
+        Light->SetIntensity(Strength*.22f*(1.f-Daylight));
+    }
+    // Keep the rings visible under the high sun. The real-time skylight
+    // needs more fill when it captures the dimmer sky over the basin.
+    if (auto* Air=Atmosphere.Get())
+    {
+        const auto DayScale=FMath::Lerp(FLinearColor::White,FLinearColor(.53f,.53f,.55f),Noon);
+        const auto Scale=FMath::Lerp(FLinearColor(.92f,.63f,.43f),DayScale,Daylight);
+        Air->SetSkyLuminanceFactor(DaySkyLuminance*Scale);
+    }
+    if (auto* Fill=Sky.Get())
+        Fill->SetIntensity(DaySkyIntensity*(2.4f-1.4f*Daylight+.25f*Twilight));
+    if (auto* Fog=BasinFog.Get())
+    {
+        const FLinearColor Horizon=Morning ? FLinearColor(.67f,.40f,.24f) : FLinearColor(.72f,.26f,.15f);
+        const auto Dust=FMath::Lerp(FLinearColor(.035f,.055f,.096f),FMath::Lerp(Horizon,DayFogColor,Noon),Daylight);
+        const auto Amber=FMath::Lerp(FLinearColor(.095f,.047f,.022f),FLinearColor(.87f,.41f,.12f),Daylight);
+        const auto Scatter=FMath::Lerp(MoonColor*.08f,SunColor,Daylight);
+        Fog->SetFogDensity(DayFogDensity*(Sandstorm ? 5.f : 1.f+.24f*Twilight));
+        Fog->SetFogInscatteringColor(Sandstorm ? Amber : Dust*Tint);
+        Fog->SetDirectionalInscatteringColor(DaySunScatter*Scatter*Tint);
+    }
 }
 
 void AFarmGameMode::Speed(int32 N)
@@ -113,7 +218,10 @@ void AFarmGameMode::Tick(float Delta)
     auto* S=GetGameState<AFarmSeason>();
     if (!S || Rate==0 || !S->Result.IsNone() || Delta<=0) return;
     Remainder+=Delta*1440.0/DaySeconds;
-    if (Remainder<1) return;
+    // At 1x, 100 ms moves the disk about 0.01 degrees. Avoid invalidating
+    // cached shadows every frame. Minute boundaries and hazards update immediately.
+    SecondsSinceLighting+=Delta;
+    if (Remainder<1 && SecondsSinceLighting<.1f) return;
     const int32 Step=FMath::FloorToInt(Remainder);
     Remainder-=Step;
     auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>();
@@ -131,7 +239,7 @@ void AFarmGameMode::Tick(float Delta)
         if (Hazards) Hazards->AdvanceMinute(S->Day,S->Minute);
     }
     Lighting();
-    Evaluate();
+    if (Step>0) Evaluate();
 }
 
 void AFarmGameMode::Record(int32 Yield,int32 Builds,int32 Jobs)

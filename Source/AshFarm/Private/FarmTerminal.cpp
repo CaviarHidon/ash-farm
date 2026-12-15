@@ -91,6 +91,7 @@ void UFarmTerminal::NativeDestruct()
     {
         GetWorld()->GetTimerManager().ClearTimer(Dismiss);
         GetWorld()->GetTimerManager().ClearTimer(DeferredRefresh);
+        GetWorld()->GetTimerManager().ClearTimer(WarningTimer);
     }
     Surface.Reset();
     Super::NativeDestruct();
@@ -530,13 +531,15 @@ void UFarmTerminal::Command(FName A)
 
 namespace Greyline
 {
-    const FLinearColor Ink=FColor::FromHex("142326F5");
-    const FLinearColor Teal=FColor::FromHex("254246FF");
-    const FLinearColor Cream=FColor::FromHex("F5ECD6FF");
-    const FLinearColor Amber=FColor::FromHex("FFB353FF");
-    const FLinearColor Mist=FColor::FromHex("A2C6C4FF");
-    const FLinearColor Leaf=FColor::FromHex("A9DB87FF");
-    const FLinearColor Blue=FColor::FromHex("75CEECFF");
+    const FLinearColor Ink=FColor::FromHex("221F1CF5");
+    const FLinearColor Umber=FColor::FromHex("4A3E36FF");
+    const FLinearColor Recess=FColor::FromHex("322C27FF");
+    const FLinearColor Scrim=FColor::FromHex("1D19168C");
+    const FLinearColor Cream=FColor::FromHex("F6ECD8FF");
+    const FLinearColor Amber=FColor::FromHex("F2B361FF");
+    const FLinearColor Mist=FColor::FromHex("CBC1AEFF");
+    const FLinearColor Leaf=FColor::FromHex("B5D198FF");
+    const FLinearColor Blue=FColor::FromHex("93CADAFF");
     const FButtonStyle& KeyStyle()
     {
         static const FButtonStyle Style=FButtonStyle()
@@ -549,7 +552,7 @@ namespace Greyline
     const FProgressBarStyle& Gauge()
     {
         static const FProgressBarStyle Style=FProgressBarStyle()
-            .SetBackgroundImage(FSlateColorBrush(Teal))
+            .SetBackgroundImage(FSlateColorBrush(Umber))
             .SetFillImage(FSlateColorBrush(FLinearColor::White));
         return Style;
     }
@@ -599,11 +602,12 @@ void UFarmTerminal::Refresh()
     auto* Stock=GetGameInstance()?GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>():nullptr;
     if (!PC || !Stock || !Surface) return;
     GetWorld()->GetTimerManager().ClearTimer(DeferredRefresh);
+    GetWorld()->GetTimerManager().ClearTimer(WarningTimer);
     Surface->ClearChildren();
     auto Button=[this](const FString& Title,FName Action,bool Highlight=false)
     {
         return SNew(SButton).Tag(Action=="Stock"?FName("GreylineInventory"):Action).ButtonStyle(&KeyStyle()).IsFocusable(false).ContentPadding(FMargin(14,9))
-            .ButtonColorAndOpacity(Highlight?Amber:Teal).HAlign(HAlign_Center)
+            .ButtonColorAndOpacity(Highlight?Amber:Umber).HAlign(HAlign_Center)
             .OnClicked_Lambda([Weak=TWeakObjectPtr<UFarmTerminal>(this),Action]()
             {
                 if (Weak.IsValid()) Weak->Command(Action);
@@ -727,14 +731,29 @@ void UFarmTerminal::Refresh()
     if (!Modal() && !Message.IsEmpty()) Put(HAlign_Left,VAlign_Bottom,FMargin(24,0,0,94),Plate(Label(Message,15,Amber)));
     if (!Modal() && PC->Exploring() && PC->GetPawn())
     {
-        for (TActorIterator<ABasinAnimal> It(GetWorld()); It; ++It)
+        // A monster can finish its warning before the next calendar minute.
+        auto Warning=Label(TEXT(""),16,Amber);
+        auto Banner=Plate(Warning,Ink,12);
+        Banner->SetVisibility(EVisibility::Collapsed);
+        Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,135),Banner);
+        auto UpdateWarning=FTimerDelegate::CreateWeakLambda(this,[this,Warning,Banner]()
         {
-            if (!It->IsMonster() || !It->IsLeader()) continue;
-            const auto Alert=It->WarningText(PC->GetPawn()->GetActorLocation());
-            if (Alert.IsEmpty()) continue;
-            Put(HAlign_Center,VAlign_Bottom,FMargin(0,0,0,135),Plate(Label(Alert,16,Amber),Ink,12));
-            break;
-        }
+            FString Alert;
+            if (const auto* Visitor=GetOwningPlayerPawn())
+            {
+                for (TActorIterator<ABasinAnimal> It(GetWorld()); It; ++It)
+                {
+                    if (!It->IsMonster() || !It->IsLeader()) continue;
+                    Alert=It->WarningText(Visitor->GetActorLocation());
+                    if (!Alert.IsEmpty()) break;
+                }
+            }
+            if (Alert==Warning->GetText().ToString()) return;
+            Warning->SetText(FText::FromString(Alert));
+            Banner->SetVisibility(Alert.IsEmpty()?EVisibility::Collapsed:EVisibility::HitTestInvisible);
+        });
+        UpdateWarning.Execute();
+        GetWorld()->GetTimerManager().SetTimer(WarningTimer,UpdateWarning,.3f,true);
     }
     if (Page.IsNone() && PC->IsFirstPerson())
     {
@@ -748,7 +767,7 @@ void UFarmTerminal::Refresh()
     }
     if (Page.IsNone()) return;
     if (Modal())
-        Put(HAlign_Fill,VAlign_Fill,FMargin(0),Plate(SNullWidget::NullWidget,FLinearColor(0.01f,0.02f,0.025f,0.55f),0));
+        Put(HAlign_Fill,VAlign_Fill,FMargin(0),Plate(SNullWidget::NullWidget,Scrim,0));
     auto List=SNew(SVerticalBox);
     auto Add=[List](TSharedRef<SWidget> W){List->AddSlot().AutoHeight().Padding(0,5)[W];};
     auto Meter=[&](FString Title,float N,float Max,FLinearColor C)
@@ -809,7 +828,7 @@ void UFarmTerminal::Refresh()
         if (Leaders.IsEmpty())
         {
             SelectedClans.Remove(WildlifeTab);
-            Add(Plate(Label(TEXT("这一类暂时没有活跃的族群。可切换分类，或退出图鉴，按下方提示前往栖息地。"),15,Cream),Teal,12));
+            Add(Plate(Label(TEXT("这一类暂时没有活跃的族群。可切换分类，或退出图鉴，按下方提示前往栖息地。"),15,Cream),Umber,12));
         }
         else
         {
@@ -831,7 +850,7 @@ void UFarmTerminal::Refresh()
                 auto Controls=SNew(SHorizontalBox);
                 Row(Controls,Button(TEXT("成员"),FName(*FString::Printf(TEXT("Members_%d"),Leader->GetTagNumber())),Selected));
                 Row(Controls,Button(TEXT("看全群"),FName(*FString::Printf(TEXT("Clan_%d"),Leader->GetTagNumber()))));
-                Clans->AddSlot().AutoHeight().Padding(0,2)[Plate(Pair(Info,Plate(Controls,Ink,3)),Teal,7)];
+                Clans->AddSlot().AutoHeight().Padding(0,2)[Plate(Pair(Info,Plate(Controls,Ink,3)),Umber,7)];
             }
             for (auto* Member:Herd)
             {
@@ -841,7 +860,7 @@ void UFarmTerminal::Refresh()
                 Info->AddSlot().AutoHeight().Padding(0,3,0,0)[Live(Member)];
                 const FName Key(*FString::Printf(TEXT("Observe_%d"),Member->GetTagNumber()));
                 auto Link=Button(FString::Printf(TEXT("观察    ·    %d 条"),Member->GetRecordCount()),Key,true);
-                Members->AddSlot().AutoHeight().Padding(0,2)[Plate(Pair(Info,Link),Teal,7)];
+                Members->AddSlot().AutoHeight().Padding(0,2)[Plate(Pair(Info,Link),Umber,7)];
             }
             Add(SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,9,0)[Clans]
@@ -851,7 +870,7 @@ void UFarmTerminal::Refresh()
         Guide->SetAutoWrapText(true);
         Add(Pair(Label(TEXT("全图分布    /    常见地点与活动时段"),15,Amber),
             Label(TEXT("退出图鉴后，族群会继续轮换。"),14,Mist)));
-        Add(Plate(Guide,Teal,10));
+        Add(Plate(Guide,Umber,10));
         if (!Leaders.IsEmpty())
             Add(Label(WildlifeTab=="FieldBeasts"?TEXT("徒步接近会触发首领示警。异兽不会扣血或损坏设施。"):
                 TEXT("选择「成员」查看个体，选择「看全群」跟随整个族群。观察时游戏时间继续，记录仅保留在本局。"),14,Mist));
@@ -871,7 +890,7 @@ void UFarmTerminal::Refresh()
             auto Tile=SNew(SHorizontalBox);
             Row(Tile,SNew(SBox).WidthOverride(65)[Label(Mark,12,E.Category=="Water"?Blue:Leaf)]);
             Row(Tile,Label(Name));
-            Add(Plate(Pair(Tile,Label(FString::Printf(TEXT("×  %02d"),E.Quantity),16,E.Quantity?Cream:Mist)),Teal,10));
+            Add(Plate(Pair(Tile,Label(FString::Printf(TEXT("×  %02d"),E.Quantity),16,E.Quantity?Cream:Mist)),Umber,10));
         }
         Add(Label(TEXT("仓库用水与井内储水独立计量"),13,Mist));
     }
@@ -896,7 +915,7 @@ void UFarmTerminal::Refresh()
                 const TCHAR* Status=Phase=="Idle"?TEXT("待命"):Phase=="ToPump"?TEXT("前往水井"):
                     Phase=="ToSite"?TEXT("前往工位"):Phase=="Fill"?TEXT("取水"):Phase=="Work"?TEXT("作业中"):TEXT("返回");
                 Add(Plate(Pair(Label(FString::Printf(TEXT("W-%02d      %s    /    携水 %.1f"),Worker->Number,Status,Work->Carried),15,Cream),
-                    Button(TEXT("定位"),FName(*FString::Printf(TEXT("Locate%d"),Worker->Number)))),Teal,8));
+                    Button(TEXT("定位"),FName(*FString::Printf(TEXT("Locate%d"),Worker->Number)))),Umber,8));
                 if (Phase=="Work" || Phase=="Fill") Meter(TEXT("进度"),100*Work->Elapsed/Work->Duration,100,Leaf);
             }
         }
@@ -952,7 +971,7 @@ void UFarmTerminal::Refresh()
         if (Offers.IsEmpty())
         {
             if (Listings.IsEmpty()) Add(Label(TEXT("交易站离线    /    暂无报价"),16,Mist));
-            for (const auto& Item:Listings) Add(Plate(Label(Item.ToString()),Teal));
+            for (const auto& Item:Listings) Add(Plate(Label(Item.ToString()),Umber));
         }
         else
         {
@@ -981,7 +1000,7 @@ void UFarmTerminal::Refresh()
                 Info->AddSlot().AutoHeight()[Label(FString::Printf(TEXT("持有 %d     站内 %d     %s"),
                     Offer.OwnedQuantity,Offer.RemainingStock,Offer.BuyPrice==0?TEXT("仅收购"):
                     Offer.bAcceptSales?TEXT("可买卖"):TEXT("不收购")),13,Mist)];
-                Add(Plate(Pair(Info,Actions),FLinearColor(0.012f,0.037f,0.041f),8));
+                Add(Plate(Pair(Info,Actions),Recess,8));
             }
         }
     }
@@ -1022,13 +1041,13 @@ void UFarmTerminal::Refresh()
             Line->AddSlot().FillWidth(1).VAlign(VAlign_Center).Padding(0,0,18,0)
                 [SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Style(&Gauge()).Percent(Hp/100.f).FillColorAndOpacity(Color)]];
             Cell(89,SNew(SButton).ButtonStyle(&KeyStyle()).IsFocusable(false).ContentPadding(FMargin(8,5))
-                .IsEnabled(Hp<100).HAlign(HAlign_Center).ButtonColorAndOpacity(Hp<100?Amber:Teal)
+                .IsEnabled(Hp<100).HAlign(HAlign_Center).ButtonColorAndOpacity(Hp<100?Amber:Umber)
                 .OnClicked_Lambda([Weak=TWeakObjectPtr<UFarmTerminal>(this),Item=TWeakObjectPtr<AActor>(Facility)]()
                 {
                     if (Weak.IsValid() && Weak->GetPage()=="Defense") Weak->RepairFacility(Item.Get());
                     return FReply::Handled();
                 })[Label(Hp<100?TEXT("维修"):TEXT("完好"),14,Hp<100?Ink:Leaf)]);
-            Add(Plate(Line,FLinearColor(.012f,.037f,.041f),6));
+            Add(Plate(Line,Recess,6));
         };
         TArray<APlantBed*> Beds;
         for (TActorIterator<APlantBed> It(GetWorld()); It; ++It) Beds.Add(*It);
@@ -1097,7 +1116,7 @@ void UFarmTerminal::Refresh()
     auto Panel=SNew(SVerticalBox);
     if (Page=="Summary") Panel->AddSlot().AutoHeight()[Label(Caption,20,Amber)];
     else Panel->AddSlot().AutoHeight()[Pair(Label(Caption,20,Amber),Button(TEXT("关闭"),"Close"))];
-    Panel->AddSlot().AutoHeight().Padding(0,12)[SNew(SBox).HeightOverride(2)[Plate(SNullWidget::NullWidget,Teal,0)]];
+    Panel->AddSlot().AutoHeight().Padding(0,12)[SNew(SBox).HeightOverride(2)[Plate(SNullWidget::NullWidget,Umber,0)]];
     Panel->AddSlot().AutoHeight()[SNew(SBox).MaxDesiredHeight(620)[SNew(SScrollBox)+SScrollBox::Slot()[List]]];
     const float Width=Page=="Wildlife"?1100:(Page=="Defense" || Page=="Trade")?640:Modal()?540:350;
     Put(Modal()?HAlign_Center:HAlign_Right,VAlign_Center,FMargin(24,80),
