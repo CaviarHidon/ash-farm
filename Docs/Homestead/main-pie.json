@@ -1,0 +1,270 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "two stations",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "herds retained",
+      "actual": 38,
+      "expected": 38
+    },
+    {
+      "check": "original beds",
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "check": "original opening capacity",
+      "actual": 100,
+      "expected": 100
+    },
+    {
+      "check": "F enters",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "W moves toward the doorway",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Display eye height",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Display E opens panel",
+      "actual": "Annex",
+      "expected": "Annex"
+    },
+    {
+      "check": "insufficient space preserves crop",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "receive via bed",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "no duplication",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "fit first bay",
+      "actual": [
+        150,
+        8
+      ],
+      "expected": [
+        150,
+        8
+      ]
+    },
+    {
+      "check": "two bay limit",
+      "actual": [
+        200,
+        2
+      ],
+      "expected": [
+        200,
+        2
+      ]
+    },
+    {
+      "check": "Annex close restores speed",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "Bedside eye height",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Bedside E opens panel",
+      "actual": "Dwelling",
+      "expected": "Dwelling"
+    },
+    {
+      "check": "indoor circuit",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "lamp blackout",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "emissive fixture groups",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "shades dimmed",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "lamps restored",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "shades restored",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rest advances time",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "normal time restored",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "rest again",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "Dwelling close restores speed",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "return to management",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "clear routes",
+      "actual": [],
+      "expected": []
+    }
+  ],
+  "screenshots": [
+    "Quarter.png",
+    "Sundial.png",
+    "Deck.png",
+    "Living.png",
+    "Berth.png",
+    "Station.png",
+    "Dispatch.png",
+    "AnnexUI.png",
+    "DwellingUI.png"
+  ],
+  "routes": {
+    "cabin": {
+      "samples": 101,
+      "sweeps": 100,
+      "step_rechecks": 2,
+      "max_rise_cm": 6.5,
+      "max_slope_deg": 0.0,
+      "length_cm": 2438.25,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor",
+        "GL_Quarter_HomeShell",
+        "GL_Quarter_Terrace"
+      ],
+      "passed": true
+    },
+    "deck": {
+      "samples": 26,
+      "sweeps": 25,
+      "step_rechecks": 3,
+      "max_rise_cm": 6.5,
+      "max_slope_deg": 0.0,
+      "length_cm": 623.55,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor",
+        "GL_Quarter_Terrace"
+      ],
+      "passed": true
+    },
+    "dispatch": {
+      "samples": 53,
+      "sweeps": 52,
+      "step_rechecks": 6,
+      "max_rise_cm": 13.4,
+      "max_slope_deg": 0.0,
+      "length_cm": 1302.29,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "GL_Quarter_AnnexShell",
+        "GL_Quarter_FreightCourt",
+        "Greyline_Basin",
+        "M04_Greyline_ServiceGround"
+      ],
+      "passed": true
+    },
+    "freight": {
+      "samples": 96,
+      "sweeps": 95,
+      "step_rechecks": 6,
+      "max_rise_cm": 10.61,
+      "max_slope_deg": 4.49,
+      "length_cm": 2335.61,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "GL_Quarter_AnnexShell",
+        "GL_Quarter_FreightCourt",
+        "Greyline_Basin"
+      ],
+      "passed": true
+    },
+    "vault": {
+      "samples": 54,
+      "sweeps": 53,
+      "step_rechecks": 0,
+      "max_rise_cm": 3.16,
+      "max_slope_deg": 0.0,
+      "length_cm": 1306.58,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin",
+        "M04_Greyline_ServiceGround",
+        "M04_Greyline_Warehouse"
+      ],
+      "passed": true
+    },
+    "north": {
+      "samples": 139,
+      "sweeps": 138,
+      "step_rechecks": 0,
+      "max_rise_cm": 5.14,
+      "max_slope_deg": 13.01,
+      "length_cm": 3385.14,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor",
+        "Greyline_Basin"
+      ],
+      "passed": true
+    }
+  },
+  "DisplayEyeCm": 166.15,
+  "Display": "GL_Quarter_Display",
+  "BedsideEyeCm": 166.15,
+  "Bedside": "GL_Quarter_Bedside",
+  "result": "PASS"
+}

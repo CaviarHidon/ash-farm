@@ -9,6 +9,8 @@ class UInputMappingContext;
 class AFarmBuilding;
 class USpringArmComponent;
 class UCameraComponent;
+class UMeshComponent;
+class UCharacterMovementComponent;
 
 /** Mouse selection and keyboard camera controls for the farm map. */
 UCLASS()
@@ -32,6 +34,17 @@ public:
 
     UFUNCTION(Exec)
     void FarmExplore();
+
+    /** F enters eye-level movement and returns to the preceding farm or shoulder view. */
+    UFUNCTION(Exec)
+    void FarmFirstPerson();
+
+    UFUNCTION(BlueprintPure, Category = "Farm|Camera")
+    bool IsFirstPerson() const { return bFirstPerson; }
+    FName InteractionHint() const { return AimHint; }
+
+    /** Called at page transitions so paused season dialogs can release the cursor immediately. */
+    void SyncFirstPersonInput();
 
     /** Exercise the same disaster lifecycle as the automatic schedule. */
     UFUNCTION(Exec)
@@ -66,6 +79,8 @@ protected:
 
 private:
     void RestoreFarmView();
+    void SetShoulderView(float Distance);
+    void LeaveFirstPerson();
     void UpdateExploreView(float DeltaSeconds);
     TWeakObjectPtr<USpringArmComponent> ExploreArm;
     TWeakObjectPtr<UCameraComponent> ExploreCamera;
@@ -77,6 +92,17 @@ private:
     bool bSavedCollisionTest = false;
     bool bSavedAbsoluteRotation = false;
     bool bSavedUsePawnRotation = false;
+    bool bFirstPerson = false;
+    FName AimHint;
+    double NextAimCheck = 0.;
+    bool bReturnToShoulder = false;
+    bool bLookingWithMouse = false;
+    bool bSavedCameraLag = false;
+    bool bSavedRotationLag = false;
+    float ShoulderDistance = 325.f;
+    float SavedWalkSpeed = 0.f;
+    TWeakObjectPtr<UCharacterMovementComponent> WalkingMovement;
+    TArray<TWeakObjectPtr<UMeshComponent>> WorldMeshes;
 
     TWeakObjectPtr<AActor> SelectedActor;
     FVector MoveDestination = FVector::ZeroVector;

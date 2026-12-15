@@ -17,6 +17,10 @@ public:
     ABasinAnimal();
     static void Populate(UWorld* World);
     static TArray<ABasinAnimal*> Census(UWorld* World);
+    static constexpr int32 PopulationLimit() { return 18; }
+    static FString Distribution(UWorld* World,FName Tab);
+    UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
+    FString GetHabitatName() const { return HabitatName; }
     virtual void Tick(float DeltaSeconds) override;
     virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
     virtual void BecomeViewTarget(APlayerController* PC) override;
@@ -64,6 +68,8 @@ public:
     FString Notes() const;
 
 private:
+    friend class ABasinPopulation;
+    FString HabitatName;
     bool Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, float Start, float Size);
     bool CreateRig();
     void ShapeYoung();

@@ -22,13 +22,14 @@ namespace Basin
 #define PART(Kind,Key,X,Y,Z) {TEXT(#Kind), TEXT(#Key), FVector(X,Y,Z)},
 #include "FaunaRig.inl"
 #include "FrontierRig.inl"
+#include "RangeRig.inl"
 #undef PART
     };
 
     FName Parent(FName Species, FName Key, const TMap<FName,FVector>& Joints)
     {
         if (Key == "Body") return NAME_None;
-        if (Key == "EarL" || Key == "EarR" || Key == "Jaw") return "Head";
+        if (Key == "EarL" || Key == "EarR" || Key == "Jaw" || Key == "Antlers") return "Head";
         // The moth's rear wings hinge on the thorax, independently of its forewings.
         if (Species != "Moth" && Key == "TipL") return "WingL";
         if (Species != "Moth" && Key == "TipR") return "WingR";
@@ -57,8 +58,9 @@ namespace Basin
     FString ActionName(FName Key)
     {
         static const TMap<FName,FString> Names = {
+            {"Thermal",TEXT("乘热流盘升")},{"Stoop",TEXT("收翼掠空")},
             {"Watch",TEXT("警戒")},{"Graze",TEXT("采食")},{"Feed",TEXT("收集草籽")},
-            {"Herd",TEXT("结群巡行")},{"Trail",TEXT("追踪跳鼠")},{"Sniff",TEXT("嗅探")},
+            {"Herd",TEXT("结群巡行")},{"Scout",TEXT("沿巢巡查")},{"Trail",TEXT("追踪跳鼠")},{"Sniff",TEXT("嗅探")},
             {"Gather",TEXT("出洞觅食")},{"Cache",TEXT("运籽归巢")},{"Return",TEXT("返回栖地")},
             {"Flee",TEXT("受惊撤离")},{"Retreat",TEXT("紧急避灾")},{"Rest",TEXT("休息")},
             {"Hunker",TEXT("伏低避沙")},{"Shelter",TEXT("避开辐射")},{"Cover",TEXT("躲避酸雨")},
@@ -190,7 +192,7 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
     Distance = Start*Length;
     const FVector Travel = (Path.Last()-Path[0]).GetSafeNormal2D();
     Heading = Facing = Travel.Rotation().Yaw;
-    LensYaw = Heading + (Kind == "Ram" ? -78.f : Kind=="Fox" && !bYoung ? 66.f : -64.f);
+    LensYaw = Heading + (Life.Browser() ? -78.f : Kind=="Fox" && !bYoung ? 66.f : -64.f);
     // Look inwards from the cub's own bank, clear of the larger foxes' tails.
     if (Kind=="Fox" && bYoung && Guide.IsValid() && Path[0].Y<Guide->Path[0].Y)
         LensYaw=Heading+66.f;
@@ -199,7 +201,7 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
     if (Guide.IsValid()) { Pose(0.f); return true; }
     if (Kind=="Armadillo") HabitatProp("Den",Path[0]-Travel*105,1.22f);
     if (Kind=="Fox" || Kind=="Jerboa") HabitatProp("Den",Path[0]-Travel*(Kind=="Fox"?97:51),Kind=="Fox"?1.35f:.74f);
-    if (Life.Forage>0) HabitatProp("Grass",Path.Last()+Travel*(Kind=="Ram"?111:Kind=="Armadillo"?65:40)*SizeFactor,Kind=="Ram"?1.55f:.80f);
+    if (Life.Forage>0) HabitatProp("Grass",Path.Last()+Travel*(Life.Browser()?111:Kind=="Armadillo"?65:40)*SizeFactor,Life.Browser()?1.55f:.80f);
     if (Kind == "Jerboa")
     {
         FVector Site = Path[0]+Travel.RotateAngleAxis(-95.f,FVector::UpVector)*65;
@@ -238,6 +240,7 @@ void ABasinAnimal::Tick(float DeltaSeconds)
     Basin::FSenses Seen;
     Seen.Minute = Season->Minute;
     Seen.Day = Season->Day;
+    Seen.bScoutWindow=(Seen.Minute+ClanId*7)%70<36;
     if (bYoung)
     {
         const float Growth=InitialSize*Basin::YoungScale(Seen.Day);
@@ -251,7 +254,7 @@ void ABasinAnimal::Tick(float DeltaSeconds)
         Seen.Hazard = Hazard->GetActiveType();
     auto* PC = Cast<AFarmPlayerController>(GetWorld()->GetFirstPlayerController());
     const APawn* Visitor = PC && PC->Exploring() ? PC->GetPawn() : nullptr;
-    const bool bRam = Life.Species == "Ram";
+    const bool bRam = Life.Browser();
     SenseClan(Seen,Visitor);
     if (Visitor && Life.Monster() && IsLeader())
     {
@@ -320,7 +323,7 @@ void ABasinAnimal::MoveAlong(float Dt, float Speed)
         const FVector Goal = Point(Ahead);
         const FVector Direction = Goal - GetActorLocation();
         Heading = Direction.Rotation().Yaw;
-        Facing = FMath::FixedTurn(Facing,Heading,Dt*(Life.Species=="Ram"?170.f:320.f));
+        Facing = FMath::FixedTurn(Facing,Heading,Dt*(Life.Browser()?170.f:320.f));
         // Turn first. Avoid skating backwards while a startled animal pivots.
         if (FMath::Abs(FMath::FindDeltaAngleDegrees(Facing,Heading)) < 33.f)
         {
@@ -346,7 +349,7 @@ void ABasinAnimal::MoveAlong(float Dt, float Speed)
         PitchOnSlope=FMath::FInterpTo(PitchOnSlope,float(Outward.Rotation().Pitch*Dot),Dt,12.f);
     }
     Time += Dt;
-    const float Stride = (Life.Species=="Ram" ? 150.f : Life.Species=="Fox" ? 106.f :
+    const float Stride = (Life.Species=="Stag" ? 178.f : Life.Browser() ? 150.f : Life.Species=="Fox" ? 106.f :
         Life.Species=="Maw" ? 195.f : Life.Species=="Armadillo" ? 57.f : 64.f)*SizeFactor;
     Cycle = FMath::Fmod(Cycle + FMath::Abs(Old-Distance)/Stride,1.f);
     Gait = FMath::FInterpTo(Gait,Old==Distance ? 0.f : 1.f,Dt,14.f);
@@ -362,11 +365,11 @@ void ABasinAnimal::Pose(float DeltaSeconds)
 {
     if (Life.Flying()) { PoseFlight(); return; }
     if (Life.Monster() || Life.Species=="Armadillo") { PoseFrontier(DeltaSeconds); return; }
-    const bool Ram = Life.Species=="Ram";
+    const bool Ram = Life.Browser();
     const bool Mouse = Life.Species=="Jerboa";
     const float Phase = UE_TWO_PI*Cycle;
     const float Sway = FMath::Sin(Phase);
-    const float Breath = FMath::Sin(Time*(Ram?2.7f:4.6f));
+    const float Breath = FMath::Sin(Time*(Life.Species=="Stag"?2.1f:Ram?2.7f:4.6f));
     // A single ballistic arc per two-footed bound. Feet tuck and extend on the same beat.
     const float Hop = Mouse ? Gait*4.f*Cycle*(1.f-Cycle) : 0.f;
     SetActorRotation(FRotator(PitchOnSlope,Facing,0));
@@ -375,7 +378,8 @@ void ABasinAnimal::Pose(float DeltaSeconds)
         if (auto* Part=Parts.Find(Key)) (*Part)->SetRelativeRotation(FRotator(Pitch,Yaw,Roll));
     };
     const float Scan = (1.f-Gait)*(1.f-Feeding)*(1.f-Crouch);
-    Turn("Neck",-Feeding*55.f-Crouch*22.f+Breath*1.7f);
+    Turn("Neck",-Feeding*55.f-Crouch*22.f+Breath*1.7f,
+        Life.Species=="Stag"?Scan*12.f*FMath::Sin(.73f*Time):0.f);
     Turn("Head",Breath*2.f-Feeding*(Ram?12.f:Mouse?31.f:23.f)-Crouch*14.f
         +Scan*(3.f+3.f*FMath::Sin(Time*1.6f)),Scan*22.f*FMath::Sin(Time*.97f),4.f*Scan*Breath);
     Turn("EarL",3.f*Breath,6.f*Breath,8.f*Breath+Crouch*24.f);
@@ -420,6 +424,7 @@ void ABasinAnimal::Pose(float DeltaSeconds)
 FString ABasinAnimal::SpeciesTitle() const
 {
     static const TMap<FName,FString> Names={
+        {"Stag",TEXT("星枝鹿")},{"Kite",TEXT("锈翼鸢")},
         {"Fox",TEXT("烬耳狐")},{"Ram",TEXT("星脊岩羊")},{"Jerboa",TEXT("灯尾跳鼠")},
         {"Armadillo",TEXT("盐甲犰狳")},{"Crane",TEXT("风帆鹤")},{"Moth",TEXT("镜斑月蛾")},
         {"Maw",TEXT("裂颚地魁")},{"Veil",TEXT("蚀月浮魇")}};
@@ -429,11 +434,8 @@ FString ABasinAnimal::SpeciesTitle() const
 FString ABasinAnimal::StatusText() const
 {
     const auto* Clock = GetWorld()->GetGameState<AFarmSeason>();
-    const TCHAR* Area=Life.Species=="Ram" ? TEXT("西侧缓坡") : Life.Species=="Maw" ? TEXT("南线岩道") :
-        Life.Species=="Veil" ? TEXT("盆地上空") : Life.Species=="Armadillo" ? TEXT("南坡盐滩") :
-        Life.Species=="Crane" ? TEXT("农场上空") : Life.Species=="Moth" ? TEXT("南门外") : TEXT("北门干沟");
     return FString::Printf(TEXT("%02d:%02d    %s    ·    %s"),Clock?Clock->Minute/60:0,Clock?Clock->Minute%60:0,
-        Area,*Basin::ActionName(Life.Action));
+        *HabitatName,*Basin::ActionName(Life.Action));
 }
 
 FString ABasinAnimal::WarningText(const FVector& Visitor) const
@@ -448,15 +450,17 @@ FString ABasinAnimal::WarningText(const FVector& Visitor) const
 
 FString ABasinAnimal::Account() const
 {
-    if (Life.Species=="Ram") return TEXT("幼羊跟随成羊练习采食。任一只发现脚步，全群撤离。");
-    if (Life.Species=="Fox") return TEXT("一只追踪跳鼠，另一只守巢，幼狐留在巢边。");
+    if (Life.Species=="Stag") return TEXT("成鹿抬角巡视草坡，幼鹿跟随亲体觅食。靠近会惊动全群。");
+    if (Life.Species=="Kite") return TEXT("成鸢乘热流盘升后收翼掠空，幼鸟在上方练习滑翔。");
+    if (Life.Browser()) return TEXT("幼羊跟随成羊练习采食。任一只发现脚步，全群撤离。");
+    if (Life.Species=="Fox") return TEXT("一只沿巢巡查，发现附近的跳鼠便追踪。另一只守着幼狐。");
     if (Life.Monster() && bYoung) return Life.Flying()? TEXT("首领俯冲时，幼兽留在高空，由成体伴飞。"):
         TEXT("首领示警时，幼兽先回岩窝，护卫留下掩护。");
     if (Life.Species=="Maw") return TEXT("张颚时后退可中止突进。辐射会扩大它的警戒圈。");
     if (Life.Species=="Veil") return TEXT("头顶传来低鸣时即将俯冲。辐射也会诱发俯冲。");
     if (Life.Species=="Armadillo") return TEXT("晨昏在盐滩掘食。脚步或地魁靠近时会缩进背甲。");
-    if (Life.Species=="Crane") return TEXT("成鹤带幼鹤绕场。浮魇飞近时全群爬升。");
-    if (Life.Species=="Moth") return TEXT("晨昏在南门展翼，受惊时上飞。酸雨来时贴地收翅。");
+    if (Life.Species=="Crane") return TEXT("成鹤带幼鹤巡飞。浮魇飞近时全群爬升。");
+    if (Life.Species=="Moth") return TEXT("晨昏在低处展翼，受惊时上飞。酸雨来时贴地收翅。");
     return TEXT("夜间采集荒草籽，近狐时逃回洞口。藏籽处会萌芽。");
 }
 
@@ -504,15 +508,32 @@ void ABasinAnimal::EndViewTarget(APlayerController* PC)
 
 void ABasinAnimal::CalcCamera(float DeltaTime,FMinimalViewInfo& OutResult)
 {
-    const bool Ram = Life.Species=="Ram";
+    const bool Ram = Life.Browser();
     const bool Fox = Life.Species=="Fox";
     const bool Veil=Life.Species=="Veil", Maw=Life.Species=="Maw", Moth=Life.Species=="Moth";
     const bool Armadillo=Life.Species=="Armadillo", Crane=Life.Species=="Crane";
-    float Scale=(Ram?1.f:Fox?.59f:Armadillo?.46f:Maw?2.f:Crane?.89f:Moth?.36f:Veil?4.7f:.32f)*SizeFactor;
+    float Scale=(Life.Species=="Stag"?1.29f:Life.Species=="Kite"?.74f:Ram?1.f:Fox?.59f:Armadillo?.46f:Maw?2.f:Crane?.89f:Moth?.36f:Veil?4.7f:.32f)*SizeFactor;
     FVector Focus=GetActorLocation()+FVector(0,0,Scale*(Life.Flying()?0:Maw?96:Armadillo?60:Ram?88:83));
-    const float Azimuth=Life.Flying()?Facing+49.f:LensYaw;
-    const float Height=Veil?(bOtherBank?180.f:-176.f):Moth?390.f:Crane?168.f:Maw?93.f:Armadillo?106.f:bYoung?130.f:64.f;
+    const bool Deer=Life.Species=="Stag";
+    const float Azimuth=Life.Flying()?Facing+49.f:LensYaw+(Deer?21.f:0.f);
+    const float Height=Veil?(bOtherBank?180.f:-176.f):Moth?390.f:Life.Species=="Kite"?151.f:Crane?168.f:Maw?93.f:Armadillo?106.f:bYoung?130.f:64.f;
     FVector Offset=FRotator(0,Azimuth+(bOtherBank?180.f:0.f),0).Vector()*455.f*Scale+FVector(0,0,Scale*Height);
+    // Adult deer take the two outside lanes. A low cross-track lens on a fawn
+    // would look straight through the closest adult, which has no collision.
+    if (Deer && !bClanView)
+    {
+        const FVector Axis=Offset.GetSafeNormal2D();
+        const bool AcrossHerd=Family.ContainsByPredicate([this,Axis](const TWeakObjectPtr<ABasinAnimal>& Other)
+        {
+            return Other.IsValid() && Other.Get()!=this && !Other->bYoung &&
+                (Other->Path[0]-Path[0]).Dot(Axis)>60.;
+        });
+        if (AcrossHerd)
+        {
+            const float Tilt=FMath::DegreesToRadians(bYoung?41.f:23.f);
+            Offset=(Axis*FMath::Cos(Tilt)+FVector::UpVector*FMath::Sin(Tilt))*Offset.Size();
+        }
+    }
     if (bClanView) FrameClan(DeltaTime,Focus,Offset,Scale);
     FVector Eye=Focus+Offset;
     // A fixed bank of the gully keeps a crossing animal in profile during a U-turn.

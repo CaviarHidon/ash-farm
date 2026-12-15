@@ -207,7 +207,7 @@ def make_material(key, spec, textures):
     return mat
 
 
-def import_meshes(groups, materials, scenery=False):
+def import_meshes(groups, materials, scenery=False, source=None, folder=None, smooth=False):
     # Legacy FBX puts each combined mesh into the verified x,-y,z coordinate system.
     ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
     options = ue.FbxImportUI()
@@ -228,8 +228,12 @@ def import_meshes(groups, materials, scenery=False):
     if scenery:
         data.set_editor_property("vertex_color_import_option",ue.VertexColorImportOption.REPLACE)
         data.set_editor_property("generate_lightmap_u_vs",False)
-    folder = PACKAGE + "/Meshes"
-    source = ART / ("Basin" if scenery else "Export")
+    if smooth:
+        data.normal_import_method = ue.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
+        data.set_editor_property("generate_lightmap_u_vs",False)
+        data.one_convex_hull_per_ucx = True
+    folder = folder or PACKAGE + "/Meshes"
+    source = source or ART / ("Basin" if scenery else "Export")
     tasks = [import_task(source / group["file"], folder, "SM_" + group["name"], options) for group in groups]
     TOOLS.import_asset_tasks(tasks)
     meshes = {}
@@ -238,13 +242,16 @@ def import_meshes(groups, materials, scenery=False):
         slots = mesh.get_editor_property("static_materials")
         if not slots:
             raise RuntimeError("No material slots on " + group["name"])
-        for i, slot in enumerate(slots):
+        # Commit one slot array per mesh. set_material for every slot forces
+        # UE to rebuild distance fields repeatedly on large architectural parts.
+        for slot in slots:
             key = str(slot.material_slot_name)
             if key not in materials:
                 key = str(slot.imported_material_slot_name)
             if key not in materials:
                 raise RuntimeError("Unmapped FBX material on " + group["name"] + ": " + key)
-            mesh.set_material(i, materials[key])
+            slot.set_editor_property("material_interface", materials[key])
+        mesh.set_editor_property("static_materials", slots)
         if scenery and "motion" not in group and group["name"] not in ("Scrub", "Meridian"):
             body = mesh.get_editor_property("body_setup")
             body.set_editor_property("collision_trace_flag",ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
@@ -560,7 +567,7 @@ def run():
             materials[key] = make_material(key,mat,textures)
     def importing(g):
         return not parts or g["name"] in parts or not LIB.does_asset_exist(PACKAGE + "/Meshes/SM_" + g["name"])
-    meshes = import_meshes([g for g in spec["groups"] if importing(g)], materials)
+    meshes = import_meshes([g for g in spec["groups"] if importing(g)], materials, smooth=True)
     for group in spec["groups"]:
         if group["name"] not in meshes:
             meshes[group["name"]] = load(PACKAGE + "/Meshes/SM_" + group["name"])
@@ -575,4 +582,5 @@ def run():
            (len(meshes), len(materials), len(textures)))
 
 
-run()
+if __name__ == "__main__":
+    run()

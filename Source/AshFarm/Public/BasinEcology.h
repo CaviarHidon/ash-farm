@@ -15,6 +15,7 @@ namespace Basin
         FName Hazard;
         bool bDisturbed = false;
         bool bPreyOutside = false;
+        bool bScoutWindow = false;
         bool bShadow = false;
         int32 FamilyCache = 0;
         float VisitorRange = MAX_flt;
@@ -37,7 +38,8 @@ namespace Basin
         float Quarry = 0.f;
         bool bInbound = false;
 
-        bool Flying() const { return Species=="Crane" || Species=="Moth" || Species=="Veil"; }
+        bool Flying() const { return Species=="Crane" || Species=="Kite" || Species=="Moth" || Species=="Veil"; }
+        bool Browser() const { return Species=="Ram" || Species=="Stag"; }
         bool Monster() const { return Species=="Maw" || Species=="Veil"; }
 
         // Telegraph, commit to the last seen position, then return to patrol.
@@ -93,7 +95,7 @@ namespace Basin
             return (bInbound?-1.f:1.f)*(Charged ? 246.f : 142.f);
         }
 
-        // Angular speed and vertical offset for the three airborne species.
+        // Angular speed and vertical offset for airborne species.
         FVector2D Air(const FSenses& Seen, float Dt)
         {
             const bool Storm=Seen.Hazard=="Sandstorm";
@@ -120,6 +122,16 @@ namespace Basin
                 if (Action=="Swoop") return {.205,-715.};
                 return {.108,0.};
             }
+            if (Species=="Kite")
+            {
+                if (Seen.bShadow || Surge) { Action="BreakAway"; return {.39,520.}; }
+                if (Storm || Rain) { Action="Windward"; return {.19,230.}; }
+                // The adult banks into a thermal, then trades height for speed.
+                const int32 Leg=Seen.Minute%30;
+                Action=Leg<12?"Thermal":Leg<26?"Glide":"Stoop";
+                if (Leg<12) return {.27,245.};
+                return Leg<26 ? FVector2D(.33,90.) : FVector2D(.52,-135.);
+            }
             if (Species=="Crane")
             {
                 if (Seen.bShadow || Surge) { Action="BreakAway"; return {.32,615.}; }
@@ -137,6 +149,7 @@ namespace Basin
 
         static bool Awake(FName Kind, int32 Minute)
         {
+            if (Kind == "Stag") return Minute>=360 && Minute<1080;
             if (Kind == "Ram")
                 return (Minute >= 300 && Minute < 630) || (Minute >= 960 && Minute < 1170);
             if (Kind == "Armadillo") return Minute < 585 || Minute >= 1000;
@@ -211,9 +224,9 @@ namespace Basin
         float Decide(const FSenses& Seen, float Dt, bool bHome, bool bAtFood)
         {
             const bool bFox = Species == "Fox";
-            const bool bRam = Species == "Ram";
+            const bool bRam = Browser();
             const bool bDigger = Species == "Armadillo";
-            const float Pace = bRam ? 88.f : bFox ? 112.f : bDigger ? 82.f : 99.f;
+            const float Pace = Species=="Stag" ? 104.f : bRam ? 88.f : bFox ? 112.f : bDigger ? 82.f : 99.f;
             if (Seen.Day > LastDay && !bFox)
             {
                 Forage = 4;
@@ -247,7 +260,20 @@ namespace Basin
             const bool bActive = Awake(Species, Seen.Minute);
             // Reserve half the patch for the second activity window. Otherwise all
             // four trips can consume the day's food before the first sunrise.
-            const bool bConserve = !bFox && (Forage == 0 || (Forage <= 2 && Seen.Minute < (bRam ? 960 : bDigger ? 1000 : 1080)));
+            const bool bConserve = !bFox && (Forage == 0 || (Forage <= 2 && Seen.Minute < (Species=="Stag"?720:bRam ? 960 : bDigger ? 1000 : 1080)));
+            // A scout can check a scent post between hunts. Deer walk their range
+            // between meals. Neither action generates prey, food or deposits.
+            if (bActive && Seen.bScoutWindow && !bReturning && Rest<=0.f &&
+                ((bFox && !Seen.bPreyOutside) || (Species=="Stag" && bConserve)))
+            {
+                if (bAtFood)
+                {
+                    Action=bFox?"Sniff":"Watch";
+                    return 0.f;
+                }
+                Action=bFox?"Scout":"Herd";
+                return Pace*.62f;
+            }
             if (!bActive || bConserve || (bFox && !Seen.bPreyOutside) || bReturning)
             {
                 Hold = 0.f;

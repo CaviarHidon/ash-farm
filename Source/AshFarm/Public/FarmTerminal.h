@@ -34,6 +34,9 @@ private:
     void OnChange(const FFarmEvent& E);
     UFUNCTION()
     void Lost(AActor* Actor);
+    UFUNCTION()
+    void ObservedLost(AActor* Actor);
+    void DetachObserved(bool bRestorePlayer);
     void Bind(bool bEnable);
     void Show(FName NewPage);
     void ObserveAnimal(class ABasinAnimal* Animal,bool bClan);
@@ -43,6 +46,7 @@ private:
     void RepairFacility(AActor* Facility);
     void ClearMessage();
     int32 LotSize=1;
+    bool bDisplayedRest=false;
     FName Page, Filter;
     FString Message;
     TArray<FText> Listings;
@@ -50,7 +54,7 @@ private:
     FTimerHandle Dismiss,Watch,DeferredRefresh;
     TWeakObjectPtr<class ABasinAnimal> Observed;
     FName WildlifeTab="FieldLand";
-    int32 SelectedClan=INDEX_NONE;
+    TMap<FName,int32> SelectedClans;
     FString FieldNote;
     TSharedPtr<class SOverlay> Surface;
 };

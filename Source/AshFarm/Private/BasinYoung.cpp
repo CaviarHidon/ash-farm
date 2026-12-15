@@ -23,6 +23,13 @@ void ABasinAnimal::ShapeYoung()
         Shape("Head",FVector(.89,1.03,.81));
         Shape("Tail",FVector(.74,1.,.88));
     }
+    else if (Kind=="Stag")
+    {
+        Parts["Antlers"]->SetVisibility(false);
+        Shape("Head",FVector(1.03,1.12,1.08));
+        Pair("EarL","EarR",FVector(1.12));
+        Shape("Tail",FVector(.75,.9,.85));
+    }
     else if (Kind=="Jerboa")
     {
         Shape("Head",FVector(1.10));
@@ -54,13 +61,13 @@ void ABasinAnimal::ShapeYoung()
         Pair("TipL","TipR",FVector(.72,.87,1.));
         Shape("Tail",FVector(.80,1.06,1.06));
     }
-    else if (Kind=="Crane" || Kind=="Veil")
+    else if (Kind=="Crane" || Kind=="Kite" || Kind=="Veil")
     {
         // Outer wings rotate around local X and inherit the inner span's
         // scale. Keep the Y/Z plane circular so the wrists stay closed.
         Pair("WingL","WingR",FVector(1.,.93,.93));
         Pair("TipL","TipR",FVector(1.,.83,1.));
-        if (Kind=="Crane")
+        if (Kind!="Veil")
         {
             Shape("Head",FVector(.82,1.12,1.10));
             Shape("Tail",FVector(.76,1.,1.));

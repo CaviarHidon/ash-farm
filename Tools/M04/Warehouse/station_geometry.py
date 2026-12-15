@@ -3,6 +3,11 @@ from collections import defaultdict
 from itertools import product
 from math import cos, radians, sin, sqrt, tau
 
+# Eye-level hardware: round the grips, gauges and pipework without
+# subdividing distant landscape props or changing hexagonal fasteners.
+NEAR_PARTS = {"PeopleDoor", "RegistrationCounter", "SortingBench", "PalletJack",
+              "DockReadout", "SeedSamplingBench", "CompressorSkid", "MaintenanceBench"}
+
 
 def add(a, b):
     return tuple(x + y for x, y in zip(a, b))
@@ -127,6 +132,8 @@ class Station:
         self.prism(group,mat,rings,[(3,2,1,0),(4,5,6,7)]+[(i,(i+1)%4,4+(i+1)%4,4+i) for i in range(4)])
 
     def cyl(self, group, mat, start, end, radius, sides=12):
+        if group in NEAR_PARTS and sides > 6:
+            sides = max(sides, 16 if radius < 5 else 28)
         direction = unit(sub(end,start))
         a = unit(cross(direction,(0,0,1) if abs(direction[2]) < .99 else (0,1,0)))
         b = cross(direction, a)

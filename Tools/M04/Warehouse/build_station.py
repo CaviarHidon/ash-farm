@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE))
 import exterior
 import interior
 from concourse import LIGHTS
-from station_geometry import Station
+from station_geometry import Station, NEAR_PARTS
 
 ART = HERE.parents[2] / "ArtSource" / "Greyline"
 EXPORT = ART / "Export"
@@ -144,10 +144,16 @@ def bake_labels(station):
         bpy.data.curves.remove(curve)
 
 
-def make_part(name, geo, pivot, coll, materials, tiles=None):
+def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([tuple((v[i]-pivot[i])/100 for i in range(3)) for v in geo.vertices],[],geo.faces)
     mesh.update()
+    if smooth or name in NEAR_PARTS:
+        # Round profiles share normals while folds, panel joints and the end
+        # caps of pipes retain hard edges.
+        from math import radians
+        mesh.polygons.foreach_set("use_smooth", [True]*len(geo.faces))
+        mesh.set_sharp_from_angle(angle=radians(42))
     for slot in geo.slots:
         mesh.materials.append(materials[slot])
     mesh.polygons.foreach_set("material_index",geo.indices)

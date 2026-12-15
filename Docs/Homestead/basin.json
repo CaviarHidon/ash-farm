@@ -1,0 +1,306 @@
+{
+  "map": "/Game/0_/Maps/Main",
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "profile": "Pawn",
+  "capsule_radius_cm": 42.0,
+  "capsule_half_height_cm": 96.0,
+  "stride_cm": 25.0,
+  "step_up_cm": 20.0,
+  "frame": "author_xyz",
+  "routes": {
+    "RefractionGate": {
+      "samples": 842,
+      "sweeps": 841,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.55,
+      "max_slope_deg": 19.86,
+      "length_cm": 21074.71,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin",
+        "Greyline_Basin_12",
+        "Greyline_Gate"
+      ],
+      "passed": true
+    },
+    "Ark": {
+      "samples": 481,
+      "sweeps": 480,
+      "step_rechecks": 0,
+      "max_rise_cm": 3.75,
+      "max_slope_deg": 9.95,
+      "length_cm": 12014.45,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Ark",
+        "Greyline_Basin_00"
+      ],
+      "passed": true
+    },
+    "Crater": {
+      "samples": 1053,
+      "sweeps": 1052,
+      "step_rechecks": 0,
+      "max_rise_cm": 11.5,
+      "max_slope_deg": 27.34,
+      "length_cm": 26445.95,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor",
+        "Greyline_Basin",
+        "Greyline_Basin_10",
+        "Greyline_Basin_20",
+        "Greyline_Crater"
+      ],
+      "passed": true
+    },
+    "Starport": {
+      "samples": 1362,
+      "sweeps": 1361,
+      "step_rechecks": 51,
+      "max_rise_cm": 13.98,
+      "max_slope_deg": 26.64,
+      "length_cm": 34143.01,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_01",
+        "Greyline_Basin_02",
+        "Greyline_Road",
+        "Greyline_Starport"
+      ],
+      "passed": true
+    },
+    "WestRoad": {
+      "samples": 82,
+      "sweeps": 81,
+      "step_rechecks": 2,
+      "max_rise_cm": 7.91,
+      "max_slope_deg": 8.93,
+      "length_cm": 2014.82,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor",
+        "Greyline_Basin",
+        "Greyline_Basin_01",
+        "Greyline_Road"
+      ],
+      "passed": true
+    },
+    "WaterTower": {
+      "samples": 32,
+      "sweeps": 31,
+      "step_rechecks": 0,
+      "max_rise_cm": 4.21,
+      "max_slope_deg": 11.71,
+      "length_cm": 755.43,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_01",
+        "Greyline_Basin_02"
+      ],
+      "passed": true
+    },
+    "GrainLift": {
+      "samples": 28,
+      "sweeps": 27,
+      "step_rechecks": 0,
+      "max_rise_cm": 4.77,
+      "max_slope_deg": 10.86,
+      "length_cm": 678.28,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_01",
+        "Greyline_Basin_02"
+      ],
+      "passed": true
+    },
+    "Cooling": {
+      "samples": 356,
+      "sweeps": 355,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.72,
+      "max_slope_deg": 20.76,
+      "length_cm": 8873.28,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_10"
+      ],
+      "passed": true
+    },
+    "Reactor": {
+      "samples": 134,
+      "sweeps": 133,
+      "step_rechecks": 1,
+      "max_rise_cm": 9.75,
+      "max_slope_deg": 26.7,
+      "length_cm": 3356.47,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_10"
+      ],
+      "passed": true
+    },
+    "Windfarm": {
+      "samples": 426,
+      "sweeps": 425,
+      "step_rechecks": 0,
+      "max_rise_cm": 13.47,
+      "max_slope_deg": 28.89,
+      "length_cm": 10840.44,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_20",
+        "Greyline_Basin_21"
+      ],
+      "passed": true
+    },
+    "EastPass": {
+      "samples": 996,
+      "sweeps": 995,
+      "step_rechecks": 1,
+      "max_rise_cm": 16.41,
+      "max_slope_deg": 34.72,
+      "length_cm": 25668.57,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_20",
+        "Greyline_Basin_21",
+        "Greyline_Basin_22"
+      ],
+      "passed": true
+    },
+    "WestPass": {
+      "samples": 122,
+      "sweeps": 121,
+      "step_rechecks": 0,
+      "max_rise_cm": 5.96,
+      "max_slope_deg": 19.02,
+      "length_cm": 3008.87,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_02",
+        "Greyline_Causeway"
+      ],
+      "passed": true
+    },
+    "Pylon": {
+      "samples": 137,
+      "sweeps": 136,
+      "step_rechecks": 0,
+      "max_rise_cm": 3.74,
+      "max_slope_deg": 12.88,
+      "length_cm": 3398.07,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_10",
+        "Greyline_Basin_20"
+      ],
+      "passed": true
+    },
+    "BridgeWest": {
+      "samples": 619,
+      "sweeps": 618,
+      "step_rechecks": 2,
+      "max_rise_cm": 6.41,
+      "max_slope_deg": 10.22,
+      "length_cm": 15476.92,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Causeway",
+        "Greyline_Viaduct"
+      ],
+      "passed": true
+    },
+    "BridgeEast": {
+      "samples": 623,
+      "sweeps": 622,
+      "step_rechecks": 4,
+      "max_rise_cm": 7.95,
+      "max_slope_deg": 14.3,
+      "length_cm": 15686.91,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_22",
+        "Greyline_Causeway",
+        "Greyline_Viaduct"
+      ],
+      "passed": true
+    },
+    "Highway": {
+      "samples": 394,
+      "sweeps": 393,
+      "step_rechecks": 6,
+      "max_rise_cm": 13.7,
+      "max_slope_deg": 4.25,
+      "length_cm": 8673.79,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_00",
+        "Greyline_Basin_01",
+        "Greyline_Road"
+      ],
+      "passed": true
+    },
+    "FarmNorth": {
+      "samples": 55,
+      "sweeps": 54,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.9,
+      "max_slope_deg": 2.94,
+      "length_cm": 1307.48,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor",
+        "Greyline_Basin"
+      ],
+      "passed": true
+    },
+    "FarmSouth": {
+      "samples": 51,
+      "sweeps": 50,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.0,
+      "max_slope_deg": 0.0,
+      "length_cm": 1243.45,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor"
+      ],
+      "passed": true
+    },
+    "FarmWest": {
+      "samples": 84,
+      "sweeps": 83,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.0,
+      "max_slope_deg": 0.0,
+      "length_cm": 2070.0,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor"
+      ],
+      "passed": true
+    }
+  },
+  "passed": true,
+  "sweeps": 7858
+}

@@ -19,6 +19,7 @@ void UAshFarmInventorySubsystem::ResetSeason()
     Definitions.Reset();
     Quantities.Reset();
     UsedCapacity=0;
+    InstalledBays=0;
     Capacity = FMath::Max(0, StartingCapacity);
     for (const FAshFarmResourceDefinition& Definition : StartingResources)
     {
@@ -169,6 +170,20 @@ bool UAshFarmInventorySubsystem::TryReceiveHarvest_Implementation(const FPlantYi
 int32 UAshFarmInventorySubsystem::GetQuantity(FName ResourceId) const
 {
     return Quantities.FindRef(ResourceId);
+}
+
+bool UAshFarmInventorySubsystem::FitBay()
+{
+    const int32 Cost = NextBayCost();
+    if (InstalledBays >= MaxBays || Capacity > MAX_int32 - SlotsPerBay ||
+        GetQuantity("Wood") < Cost || !HasCategory("Wood", "Material")) return false;
+
+    // Subscribers must see the new capacity and the paid stock together.
+    ++InstalledBays;
+    Capacity += SlotsPerBay;
+    ApplyStockDelta("Wood", -Cost);
+    OnCapacityChanged.Broadcast(Capacity);
+    return true;
 }
 
 bool UAshFarmInventorySubsystem::SetCapacity(int32 NewCapacity)

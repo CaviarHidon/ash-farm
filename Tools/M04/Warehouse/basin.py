@@ -209,7 +209,7 @@ def highway(s,ground):
                 size = rng.uniform(5,22)
                 s.box(group,rng.choice(('basalt','shale','tarmac')),(x,t,ground(x,t)+size*.1),
                       (size,size*1.42,size*.6),rot=(17,rng.uniform(-20,28),rng.uniform(-65,65)))
-            if i%3 or -5<=i<=2 or rng.random()<.26:
+            if i%3 or -5<=i<=2 or rng.random()<.26 or (side==1 and i in (6,9)):
                 continue
             x = road(y)+side*384
             z = ground(x,y)
@@ -235,7 +235,12 @@ def perimeter(s,ground):
     """Gaps in a windbreak of spliced steel posts, sagging wire and corrugated field repairs."""
     rng = Random(1005)
     g = 'Windbreak'
-    for row,(x,y,dx,dy) in enumerate(PERIMETER):
+    # Keep the original scatter exclusion zones. The fence itself now runs
+    # behind the buildings, with the north trail open between the two wings.
+    fences = list(PERIMETER)
+    fences[0] = (-3180,2530,337,65)
+    fences[2] = (1710,2440,750,65)
+    for row,(x,y,dx,dy) in enumerate(fences):
         vertical = dx<dy
         length = max(dx,dy)
         n = round(length/248)*2

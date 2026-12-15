@@ -39,13 +39,16 @@ void AFarmPlayerController::OpenInventory()
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "FarmInteractable.h"
+#include "GreylineConsole.h"
 #include "FarmEventHUD.h"
 #include "FarmBuildingSubsystem.h"
 #include "FarmBuilding.h"
 #include "PlantBed.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Components/MeshComponent.h"
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
@@ -109,6 +112,7 @@ void AFarmPlayerController::SetupInputComponent()
     Input->BindAction(UpgradeAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleUpgrade);
     Input->BindAction(CancelBuildAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleCancelBuild);
     Input->BindAction(ExploreAction, ETriggerEvent::Started, this, &AFarmPlayerController::FarmExplore);
+    Input->BindAction(AddAction(TEXT("FarmFirstPersonView"), EKeys::F), ETriggerEvent::Started, this, &AFarmPlayerController::FarmFirstPerson);
     Input->BindAction(AddAction(TEXT("FarmInventory"), EKeys::I), ETriggerEvent::Started, this, &AFarmPlayerController::OpenInventory);
     Subsystem->AddMappingContext(FarmMapping, 0);
 }
@@ -117,13 +121,22 @@ bool AFarmPlayerController::TraceFarmActor(FHitResult& Hit) const
 {
     FVector Origin;
     FVector Direction;
-    if (!GetWorld() || !DeprojectMousePositionToWorld(Origin, Direction))
+    if (!GetWorld()) return false;
+    if (bFirstPerson)
+    {
+        if (GetViewTarget() != GetPawn()) return false;
+        FRotator Look;
+        GetPlayerViewPoint(Origin, Look);
+        Direction = Look.Vector();
+    }
+    else if (!DeprojectMousePositionToWorld(Origin, Direction))
     {
         return false;
     }
     FCollisionQueryParams Query(SCENE_QUERY_STAT(FarmInteraction), true);
     Query.AddIgnoredActor(GetPawn());
-    return GetWorld()->LineTraceSingleByChannel(Hit, Origin, Origin + Direction * 50000.0, ECC_Visibility, Query);
+    const double Reach = bFirstPerson && !bBuildMode ? 450.0 : 50000.0;
+    return GetWorld()->LineTraceSingleByChannel(Hit, Origin, Origin + Direction * Reach, ECC_Visibility, Query);
 }
 
 AActor* AFarmPlayerController::GetSelectedFarmActor() const
@@ -177,6 +190,11 @@ bool AFarmPlayerController::InteractWithSelected()
 
 void AFarmPlayerController::HandleSelect()
 {
+    if (bFirstPerson && Terminal && Terminal->GetPage()=="Inspect")
+    {
+        ClearSelection();
+        return;
+    }
     FHitResult Hit;
     if (bBuildMode)
     {
@@ -201,6 +219,11 @@ void AFarmPlayerController::HandleContext()
     if (bBuildMode)
     {
         CancelBuildMode();
+        return;
+    }
+    if (bFirstPerson)
+    {
+        HandleInteract();
         return;
     }
     FHitResult Hit;
@@ -231,6 +254,15 @@ bool AFarmPlayerController::SetFarmDestination(FVector Destination)
 
 void AFarmPlayerController::HandleInteract()
 {
+    if (bFirstPerson)
+    {
+        if (bBuildMode || (Terminal && Terminal->Modal())) return;
+        if (!Terminal || Terminal->GetPage().IsNone())
+        {
+            FHitResult Hit;
+            if (!SelectFarmActor(TraceFarmActor(Hit) ? Hit.GetActor() : nullptr)) return;
+        }
+    }
     InteractWithSelected();
 }
 
@@ -254,14 +286,15 @@ void AFarmPlayerController::HandleBuild()
         CancelBuildMode();
         return;
     }
+    if (bFirstPerson && Terminal && Terminal->GetPage()=="Inspect") ClearSelection();
     bBuildMode = true;
     BuildRecipeId = TEXT("Shelter");
 }
 
 void AFarmPlayerController::HandleCancelBuild()
 {
-    if (!bBuildMode && Terminal) Terminal->Command("Close");
-    CancelBuildMode();
+    if (bBuildMode) CancelBuildMode();
+    else if (Terminal) Terminal->Command("Close");
 }
 
 void AFarmPlayerController::CancelBuildMode()
@@ -295,6 +328,7 @@ void AFarmPlayerController::HandleUpgrade()
 
 void AFarmPlayerController::Pan(const FVector& Direction)
 {
+    if (bFirstPerson && Terminal && !Terminal->GetPage().IsNone()) return;
     bMovingToDestination = false;
     if (APawn* ControlledPawn = GetPawn())
     {
@@ -313,6 +347,7 @@ void AFarmPlayerController::PanRight() { Pan(FVector::RightVector); }
 
 void AFarmPlayerController::Zoom(float Delta)
 {
+    if (bFirstPerson) return;
     if (APawn* ControlledPawn = GetPawn())
     {
         if (USpringArmComponent* Boom = ControlledPawn->FindComponentByClass<USpringArmComponent>())
@@ -329,6 +364,7 @@ void AFarmPlayerController::ZoomOut() { Zoom(100.0f); }
 
 void AFarmPlayerController::RestoreFarmView()
 {
+    LeaveFirstPerson();
     if (UCameraComponent* Camera = ExploreCamera.Get())
     {
         Camera->SetFieldOfView(SavedFov);
@@ -350,6 +386,13 @@ void AFarmPlayerController::RestoreFarmView()
 
 void AFarmPlayerController::FarmExplore()
 {
+    if (bFirstPerson)
+    {
+        LeaveFirstPerson();
+        SetShoulderView(ShoulderDistance);
+        if (Terminal) Terminal->Refresh();
+        return;
+    }
     if (ExploreArm.IsValid())
     {
         RestoreFarmView();
@@ -366,12 +409,9 @@ void AFarmPlayerController::FarmExplore()
     bSavedCollisionTest = Boom->bDoCollisionTest;
     bSavedAbsoluteRotation = Boom->IsUsingAbsoluteRotation();
     bSavedUsePawnRotation = Boom->bUsePawnControlRotation;
-    Boom->bDoCollisionTest = true;
     Boom->bUsePawnControlRotation = false;
     Boom->SetUsingAbsoluteRotation(true);
-    Boom->TargetArmLength = 325.f;
-    Boom->TargetOffset = FVector(0., 0., 96.);
-    Boom->SocketOffset = FVector(0., 44., 0.);
+    SetShoulderView(325.f);
     // Face the break in the viaduct. The map's north is world +X.
     Boom->SetWorldRotation(FRotator(-7., 0., 0.));
     if (UCameraComponent* Camera = GetPawn()->FindComponentByClass<UCameraComponent>())
@@ -380,6 +420,100 @@ void AFarmPlayerController::FarmExplore()
         SavedFov = Camera->FieldOfView;
         Camera->SetFieldOfView(90.f);
     }
+}
+
+void AFarmPlayerController::SetShoulderView(float Distance)
+{
+    if (USpringArmComponent* Boom = ExploreArm.Get())
+    {
+        Boom->bDoCollisionTest = true;
+        Boom->TargetArmLength = Distance;
+        Boom->TargetOffset = FVector(0., 0., 96.);
+        Boom->SocketOffset = FVector(0., 44., 0.);
+        FRotator Look = Boom->GetComponentRotation();
+        Look.Pitch = FMath::Clamp(Look.Pitch, -72., 57.);
+        Boom->SetWorldRotation(Look);
+    }
+}
+
+void AFarmPlayerController::FarmFirstPerson()
+{
+    if (bFirstPerson)
+    {
+        if (bReturnToShoulder) FarmExplore();
+        else RestoreFarmView();
+        return;
+    }
+    APawn* Visitor = GetPawn();
+    if (!Visitor || (Terminal && Terminal->Modal()) || !Visitor->FindComponentByClass<UCameraComponent>()) return;
+    bReturnToShoulder = Exploring();
+    if (!bReturnToShoulder) FarmExplore();
+    USpringArmComponent* Boom = ExploreArm.Get();
+    if (!Boom || Boom->GetOwner() != Visitor) return;
+    bMovingToDestination = false;
+    ClearSelection();
+    bFirstPerson = true;
+    ShoulderDistance = Boom->TargetArmLength;
+    bSavedCameraLag = Boom->bEnableCameraLag;
+    bSavedRotationLag = Boom->bEnableCameraRotationLag;
+    Boom->bEnableCameraLag = false;
+    Boom->bEnableCameraRotationLag = false;
+    Boom->bDoCollisionTest = false;
+    Boom->TargetArmLength = 0.f;
+    // The pawn's 96 cm half-height capsule protects the camera at 1.64 m.
+    // World-space offset keeps the eye still while the walk animation cycles.
+    Boom->TargetOffset = FVector(0., 0., 68.);
+    Boom->SocketOffset = FVector::ZeroVector;
+    if (!bReturnToShoulder)
+        Boom->SetWorldRotation(FRotator(-5., Visitor->GetActorRotation().Yaw, 0.));
+
+    // Keep the body for external views and shadows without looking through its head.
+    TInlineComponentArray<UMeshComponent*> Meshes(Visitor);
+    for (UMeshComponent* Mesh : Meshes)
+    {
+        if (Mesh->FirstPersonPrimitiveType != EFirstPersonPrimitiveType::None) continue;
+        Mesh->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
+        WorldMeshes.Add(Mesh);
+    }
+    if (auto* Movement = Visitor->FindComponentByClass<UCharacterMovementComponent>())
+    {
+        WalkingMovement = Movement;
+        SavedWalkSpeed = Movement->MaxWalkSpeed;
+        Movement->MaxWalkSpeed = FMath::Min(SavedWalkSpeed, 320.f);
+    }
+    SyncFirstPersonInput();
+    if (Terminal) Terminal->Refresh();
+}
+
+void AFarmPlayerController::LeaveFirstPerson()
+{
+    if (!bFirstPerson) return;
+    bFirstPerson = false;
+    AimHint = NAME_None;
+    NextAimCheck = 0.;
+    if (USpringArmComponent* Boom = ExploreArm.Get())
+    {
+        Boom->bEnableCameraLag = bSavedCameraLag;
+        Boom->bEnableCameraRotationLag = bSavedRotationLag;
+    }
+    for (auto& Mesh : WorldMeshes)
+        if (Mesh.IsValid()) Mesh->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::None);
+    WorldMeshes.Reset();
+    if (WalkingMovement.IsValid()) WalkingMovement->MaxWalkSpeed = SavedWalkSpeed;
+    WalkingMovement.Reset();
+    SyncFirstPersonInput();
+}
+
+void AFarmPlayerController::SyncFirstPersonInput()
+{
+    // Inspect is non-modal but its plant and pump controls still need a pointer.
+    const bool bCapture = bFirstPerson && (!Terminal || Terminal->GetPage().IsNone());
+    if (bLookingWithMouse == bCapture) return;
+    bLookingWithMouse = bCapture;
+    SetShowMouseCursor(!bCapture);
+    if (bCapture) SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
+    else if (!Terminal || !Terminal->Modal())
+        SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
 }
 
 void AFarmPlayerController::UpdateExploreView(float DeltaSeconds)
@@ -393,20 +527,49 @@ void AFarmPlayerController::UpdateExploreView(float DeltaSeconds)
         return;
     }
     float DX = 0.f, DY = 0.f;
-    if (IsInputKeyDown(EKeys::MiddleMouseButton)) GetInputMouseDelta(DX, DY);
+    if (bLookingWithMouse || IsInputKeyDown(EKeys::MiddleMouseButton)) GetInputMouseDelta(DX, DY);
     const int32 Yaw = IsInputKeyDown(EKeys::Right) - IsInputKeyDown(EKeys::Left);
     const int32 Pitch = IsInputKeyDown(EKeys::Up) - IsInputKeyDown(EKeys::Down);
     FRotator Look = Boom->GetComponentRotation();
-    Look.Yaw += 105. * Yaw * DeltaSeconds + DX * .23;
-    Look.Pitch = FMath::Clamp(Look.Pitch + 65. * Pitch * DeltaSeconds + DY * .23, -72., 57.);
+    // Mouse deltas already include the project's 0.07 axis sensitivity.
+    const double MouseScale = bFirstPerson ? .8 : .23;
+    Look.Yaw += 105. * Yaw * DeltaSeconds + DX * MouseScale;
+    Look.Pitch = FMath::Clamp(Look.Pitch + 65. * Pitch * DeltaSeconds + DY * MouseScale,
+        bFirstPerson ? -85. : -72., bFirstPerson ? 85. : 57.);
     Boom->SetWorldRotation(Look);
 }
 
 void AFarmPlayerController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (bFirstPerson)
+    {
+        if (!ExploreArm.IsValid() || ExploreArm->GetOwner() != GetPawn()) RestoreFarmView();
+        SyncFirstPersonInput();
+        if (Terminal && !Terminal->GetPage().IsNone()) return;
+    }
     if (Terminal && Terminal->Modal()) return;
     UpdateExploreView(DeltaSeconds);
+    // Only redraw the prompt when the target changes. Interaction itself
+    // always uses a fresh trace at the instant E is pressed.
+    if (bFirstPerson && Terminal && GetWorld()->GetRealTimeSeconds()>=NextAimCheck)
+    {
+        NextAimCheck=GetWorld()->GetRealTimeSeconds()+.10;
+        FHitResult Hit;
+        AActor* Focus = !bBuildMode && TraceFarmActor(Hit) ? Hit.GetActor() : nullptr;
+        FName Hint;
+        if (const auto* Panel=Cast<AGreylineConsole>(Focus))
+        {
+            if (Panel->CanUse(this)) Hint=Panel->bResidence ? "Dwelling" : "Annex";
+        }
+        else if (Focus && Focus->GetClass()->ImplementsInterface(UFarmInteractable::StaticClass()))
+            Hint="Use";
+        if (Hint!=AimHint)
+        {
+            AimHint=Hint;
+            Terminal->Refresh();
+        }
+    }
     if (bBuildMode)
     {
         UpdateBuildPreview();
@@ -435,6 +598,7 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
             bMovingToDestination = false;
         }
     }
+    if (bFirstPerson) return;
     if (AActor* Actor = GetSelectedFarmActor())
     {
         FVector Center, Extent;

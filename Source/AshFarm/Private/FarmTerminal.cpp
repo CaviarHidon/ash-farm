@@ -1,4 +1,5 @@
 #include "FarmTerminal.h"
+#include "GreylineConsole.h"
 #include "BasinAnimal.h"
 #include "GameFramework/Pawn.h"
 #include "FarmSeason.h"
@@ -70,6 +71,11 @@ void UFarmTerminal::NativeConstruct()
 
 void UFarmTerminal::NativeDestruct()
 {
+    if (Page=="Observe")
+    {
+        DetachObserved(true);
+        Page=NAME_None;
+    }
     Bind(false);
     if (GetWorld())
         if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>()) Market->Changed.RemoveAll(this);
@@ -149,6 +155,11 @@ void UFarmTerminal::SyncSeason()
     if (S && !S->Result.IsNone()) Show("Summary");
     else if (M && !M->GetRate()) Show("Pause");
     else if (Page=="Pause") Show(NAME_None);
+    else if (Page=="Dwelling")
+    {
+        const auto* Console=Cast<AGreylineConsole>(Target.Get());
+        if (Console && bDisplayedRest!=(Console->MinutesLeft()>0)) RefreshFromEvent();
+    }
     else if (!Modal() && !FSlateApplication::Get().GetPressedMouseButtons().Num()) Refresh();
 }
 
@@ -182,6 +193,16 @@ void UFarmTerminal::SelectionChanged()
         });
     if (Target.IsValid()) Target->OnDestroyed.AddUniqueDynamic(this,&UFarmTerminal::Lost);
     if (!Target.IsValid()) Show(NAME_None);
+    else if (auto* Console=Cast<AGreylineConsole>(Target.Get()))
+    {
+        Message.Reset();
+        if (!Console->CanUse(GetOwningPlayer()))
+        {
+            Show(NAME_None);
+            Notify(TEXT("请走近控制台再操作"));
+        }
+        else Show(Console->bResidence?"Dwelling":"Annex");
+    }
     else if (Target->IsA<ATradeStation>()) Show("Trade");
     else if (Target->IsA<APlantBed>() || Target->IsA<AHandPump>() || Target->IsA<AFarmBuilding>()) Show("Inspect");
     else Show("Stock");
@@ -193,15 +214,41 @@ void UFarmTerminal::Lost(AActor*)
     Show(NAME_None);
 }
 
+void UFarmTerminal::ObservedLost(AActor* Actor)
+{
+    if (Page!="Observe" || (Observed.IsValid() && Observed.Get()!=Actor)) return;
+    Observed.Reset();
+    if (Surface && GetWorld() && !GetWorld()->bIsTearingDown && IsValid(GetOwningPlayer()))
+        Show("Wildlife");
+}
+
+void UFarmTerminal::DetachObserved(bool bRestorePlayer)
+{
+    if (auto* Animal=Observed.Get())
+    {
+        Animal->OnDestroyed.RemoveDynamic(this,&UFarmTerminal::ObservedLost);
+        Animal->SetClanView(false);
+    }
+    Observed.Reset();
+    FieldNote.Reset();
+    auto* Viewer=GetOwningPlayer();
+    if (bRestorePlayer && GetWorld() && !GetWorld()->bIsTearingDown && IsValid(Viewer) && IsValid(Viewer->GetPawn()))
+        Viewer->SetViewTarget(Viewer->GetPawn());
+}
+
 void UFarmTerminal::ObserveAnimal(ABasinAnimal* Animal,bool bClan)
 {
     auto* Viewer=GetOwningPlayer();
-    if (!Viewer || !Animal || (bClan && !Animal->IsLeader())) return;
+    if (!Viewer || !IsValid(Animal) || Animal->IsActorBeingDestroyed() || (bClan && !Animal->IsLeader())) return;
     GetWorld()->GetTimerManager().ClearTimer(Watch);
-    if (Observed.IsValid() && Observed.Get()!=Animal) Observed->SetClanView(false);
-    Observed=Animal;
-    SelectedClan=Animal->GetClanId();
+    if (Observed.Get()!=Animal)
+    {
+        DetachObserved(false);
+        Observed=Animal;
+        Animal->OnDestroyed.AddUniqueDynamic(this,&UFarmTerminal::ObservedLost);
+    }
     WildlifeTab=Greyline::FieldTab(*Animal);
+    SelectedClans.Add(WildlifeTab,Animal->GetClanId());
     FieldNote.Reset();
     // Changing from a leader portrait to its clan can reuse the same view target.
     Animal->SetClanView(bClan);
@@ -212,14 +259,9 @@ void UFarmTerminal::ObserveAnimal(ABasinAnimal* Animal,bool bClan)
 void UFarmTerminal::Show(FName Next)
 {
     const bool WasModal=Modal();
-    if (Page=="Observe" && Next!="Observe")
-    {
-        if (Observed.IsValid()) Observed->SetClanView(false);
-        auto* Viewer=GetOwningPlayer();
-        if (Viewer && Viewer->GetPawn()) Viewer->SetViewTarget(Viewer->GetPawn());
-        Observed.Reset();
-        FieldNote.Reset();
-    }
+    if (Page=="Dwelling" && Next!=Page)
+        if (auto* Console=Cast<AGreylineConsole>(Target.Get())) Console->EndRest();
+    if (Page=="Observe" && Next!="Observe") DetachObserved(true);
     if (Next=="Trade" && Page!=Next) LotSize=1;
     Page=Next;
     auto* PC=GetOwningPlayer<AFarmPlayerController>();
@@ -229,6 +271,7 @@ void UFarmTerminal::Show(FName Next)
         SetKeyboardFocus();
     }
     else if (WasModal) PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+    PC->SyncFirstPersonInput();
     Refresh();
 }
 FReply UFarmTerminal::NativeOnPreviewKeyDown(const FGeometry& G,const FKeyEvent& E)
@@ -289,6 +332,43 @@ void UFarmTerminal::Command(FName A)
         }
         if (Page=="Pause") { Rules->Speed(1); return; }
     }
+    if (Page=="Annex" || Page=="Dwelling")
+    {
+        auto* Console=Cast<AGreylineConsole>(Target.Get());
+        if (!Console || !Console->CanUse(PC)) { Show(NAME_None); return; }
+        if (Console->bResidence)
+        {
+            if (A=="Lamp") { Console->ToggleLights(); Refresh(); return; }
+            if (A=="Rest")
+            {
+                if (Console->MinutesLeft()) Console->EndRest();
+                else if (!Console->BeginRest()) { Notify(TEXT("灾害期间或临近季末，无法休息")); return; }
+                Refresh();
+                return;
+            }
+        }
+        else if (auto* Stock=GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>())
+        {
+            if (A=="FitBay")
+            {
+                if (Stock->GetInstalledBays()>=Stock->MaxBays) Notify(TEXT("货架已全部启用"));
+                else Notify(Stock->FitBay()?TEXT("新货架已接入全站库存"):TEXT("木材不足或已达容量上限"));
+                return;
+            }
+            if (A=="ReceiveAll")
+            {
+                const auto Beds=AGreylineConsole::AvailableBeds(GetWorld());
+                int32 Count=0;
+                for (auto* Ready:Beds)
+                {
+                    if (IsValid(Ready) && Ready->HarvestToWarehouse()) ++Count;
+                    if (Page!="Annex") return; // The last harvest can settle the season.
+                }
+                Notify(FString::Printf(TEXT("入库 %d 床    /    保留 %d 床"),Count,Beds.Num()-Count));
+                return;
+            }
+        }
+    }
     if (A=="Wildlife") { Show("Wildlife"); return; }
     if (Page=="Wildlife" || Page=="Observe")
     {
@@ -298,36 +378,48 @@ void UFarmTerminal::Command(FName A)
             Show("Wildlife");
             return;
         }
-        const FString Action=A.ToString();
-        // Button indices always refer to the complete, tag-sorted census.
-        const bool bMembers=Action.StartsWith(TEXT("Members_"));
-        const bool bClan=Action.StartsWith(TEXT("Clan_"));
-        if (bMembers || bClan || Action.StartsWith(TEXT("Observe_")) || A=="NextAnimal")
+        if (Page=="Observe" && A=="NextAnimal")
         {
             const auto Herd=ABasinAnimal::Census(GetWorld());
-            if (Herd.IsEmpty()) { Show("Wildlife"); return; }
-            if (A=="NextAnimal")
-            {
-                ObserveAnimal(Herd[(Herd.IndexOfByKey(Observed.Get())+1)%Herd.Num()],false);
-                return;
-            }
+            const int32 Current=Herd.IndexOfByKey(Observed.Get());
+            if (Current==INDEX_NONE) Show("Wildlife");
+            else ObserveAnimal(Herd[(Current+1)%Herd.Num()],false);
+            return;
+        }
+        // Tags survive a change of population or a reordering of the census.
+        const FString Action=A.ToString();
+        const bool bMembers=Action.StartsWith(TEXT("Members_"));
+        const bool bClan=Action.StartsWith(TEXT("Clan_"));
+        if (Page=="Wildlife" && (bMembers || bClan || Action.StartsWith(TEXT("Observe_"))))
+        {
             const FString Suffix=Action.Mid(bClan?5:8);
             if (!Suffix.IsNumeric()) return;
-            const int32 Index=FCString::Atoi(*Suffix);
-            if (!Herd.IsValidIndex(Index)) return;
+            const int32 Tag=FCString::Atoi(*Suffix);
+            const auto Herd=ABasinAnimal::Census(GetWorld());
+            const auto* Found=Herd.FindByPredicate([Tag](const ABasinAnimal* Animal)
+            {
+                return Animal->GetTagNumber()==Tag;
+            });
+            if (!Found) { Refresh(); return; }
+            auto* Animal=*Found;
+            if (Greyline::FieldTab(*Animal)!=WildlifeTab) return;
+            if (bMembers || bClan)
+            {
+                if (!Animal->IsLeader()) return;
+            }
+            else if (Animal->GetClanId()!=SelectedClans.FindRef(WildlifeTab)) return;
             if (bMembers)
             {
-                WildlifeTab=Greyline::FieldTab(*Herd[Index]);
-                SelectedClan=Herd[Index]->GetClanId();
-                Show("Wildlife");
+                SelectedClans.Add(WildlifeTab,Animal->GetClanId());
+                Refresh();
             }
-            else ObserveAnimal(Herd[Index],bClan);
+            else ObserveAnimal(Animal,bClan);
             return;
         }
         if ((A=="ToClan" || A=="ToLeader" || A=="FollowYoung") && Observed.IsValid())
         {
             for (auto* Member:ABasinAnimal::Census(GetWorld()))
-                if (Member->GetClanId()==SelectedClan && (A=="FollowYoung"?Member->IsYoung():Member->IsLeader()))
+                if (Member->GetClanId()==Observed->GetClanId() && (A=="FollowYoung"?Member->IsYoung():Member->IsLeader()))
                 {
                     ObserveAnimal(Member,A=="ToClan");
                     break;
@@ -547,7 +639,8 @@ void UFarmTerminal::Refresh()
         }
         const bool bClan=Animal->IsClanView();
         auto Card=SNew(SVerticalBox);
-        const FString Heading=bClan ? TEXT("族群   /   ")+Animal->ClanTitle() : TEXT("个体   /   ")+Animal->NamePlate();
+        const FString Heading=FString::Printf(TEXT("第 %02d 群    /    %s"),Animal->GetClanId(),
+            bClan?*Animal->ClanTitle():*Animal->NamePlate());
         Card->AddSlot().AutoHeight()[Label(Heading,19,Amber)];
         auto Status=SNew(SHorizontalBox);
         if (bClan) Row(Status,Label(TEXT("首领    "),15,Mist));
@@ -643,6 +736,16 @@ void UFarmTerminal::Refresh()
             break;
         }
     }
+    if (Page.IsNone() && PC->IsFirstPerson())
+    {
+        Put(HAlign_Center,VAlign_Center,FMargin(0),Plate(Plate(SNew(SBox).WidthOverride(3).HeightOverride(3),Cream,0),Ink,1));
+        const FName Hint=PC->InteractionHint();
+        if (!Hint.IsNone())
+        {
+            const auto* Tip=Hint=="Dwelling"?TEXT("E    床头控制台"):Hint=="Annex"?TEXT("E    周转仓调度台"):TEXT("E    操作");
+            Put(HAlign_Center,VAlign_Center,FMargin(0,112,0,0),Plate(Label(Tip,15,Amber),Ink,9));
+        }
+    }
     if (Page.IsNone()) return;
     if (Modal())
         Put(HAlign_Fill,VAlign_Fill,FMargin(0),Plate(SNullWidget::NullWidget,FLinearColor(0.01f,0.02f,0.025f,0.55f),0));
@@ -654,6 +757,42 @@ void UFarmTerminal::Refresh()
         Add(SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Style(&Gauge()).Percent(Max>0?FMath::Clamp(N/Max,0.f,1.f):0.f).FillColorAndOpacity(C)]);
     };
     FString Caption;
+    if (Page=="Annex")
+    {
+        Caption=TEXT("03    /    周转仓调度台");
+        Meter(TEXT("全站库存"),Stock->GetUsedCapacity(),Stock->GetCapacity(),Amber);
+        Add(Label(FString::Printf(TEXT("启用货架   %d / %d       剩余木材   %d"),
+            Stock->GetInstalledBays(),Stock->MaxBays,Stock->GetQuantity("Wood")),15,Mist));
+        if (Stock->GetInstalledBays()<Stock->MaxBays)
+            Add(Button(FString::Printf(TEXT("启用下一排    +%d 格    /    %d 木材"),
+                Stock->SlotsPerBay,Stock->NextBayCost()),"FitBay",true));
+        else Add(Label(TEXT("两排货架均已接入"),15,Leaf));
+        Add(Label(TEXT("成熟作物按床号整批入库。工人接单的床位会跳过。"),14,Mist));
+        Add(Label(TEXT("空间不足的批次留在原床，不会损失作物。"),14,Mist));
+        Add(Button(TEXT("收取成熟作物"),"ReceiveAll"));
+        Add(Button(TEXT("查看库存明细"),"Stock"));
+    }
+    if (Page=="Dwelling")
+    {
+        Caption=TEXT("01    /    日晷小屋");
+        if (auto* Console=Cast<AGreylineConsole>(Target.Get()))
+        {
+            Add(Label(Advisory,14,Active?Amber:Mist));
+            auto Clock=Label(TEXT(""),16,Cream);
+            Clock->SetText(TAttribute<FText>::CreateLambda([Weak=TWeakObjectPtr<AGreylineConsole>(Console)]()
+            {
+                const auto* S=Weak.IsValid()?Weak->GetWorld()->GetGameState<AFarmSeason>():nullptr;
+                if (!S) return FText::GetEmpty();
+                return FText::FromString(FString::Printf(TEXT("第 %d 天    %02d:%02d     %s"),S->Day,S->Minute/60,S->Minute%60,
+                    Weak->MinutesLeft()?*FString::Printf(TEXT("休息中    剩 %d 分钟"),Weak->MinutesLeft()):TEXT("清醒")));
+            }));
+            Add(Clock);
+            Add(Button(Console->LightsOn()?TEXT("关闭室内照明"):TEXT("打开室内照明"),"Lamp"));
+            bDisplayedRest=Console->MinutesLeft()>0;
+            Add(Button(bDisplayedRest?TEXT("提前起身"):TEXT("休息两小时    /    4×"),"Rest",true));
+            Add(Label(TEXT("农场照常运转。遇到灾害或关闭面板时提前起身。"),14,Mist));
+        }
+    }
     if (Page=="Wildlife")
     {
         Caption=TEXT("野外观察    /    灰线动物志");
@@ -662,39 +801,45 @@ void UFarmTerminal::Refresh()
         Row(Tabs,Button(TEXT("地栖动物"),"FieldLand",WildlifeTab=="FieldLand"));
         Row(Tabs,Button(TEXT("飞行动物"),"FieldAir",WildlifeTab=="FieldAir"));
         Row(Tabs,Button(TEXT("末日异兽"),"FieldBeasts",WildlifeTab=="FieldBeasts"));
-        TArray<int32> Leaders;
-        for (int32 I=0;I<Herd.Num();++I)
-            if (Herd[I]->IsLeader() && FieldTab(*Herd[I])==WildlifeTab) Leaders.Add(I);
-        Add(Pair(Tabs,Label(FString::Printf(TEXT("盆地共 %d 只    /    当前 %d 群"),Herd.Num(),Leaders.Num()),15,Mist)));
-        if (Leaders.IsEmpty()) Add(Label(TEXT("这片区域暂无可观察的族群"),14,Mist));
+        TArray<ABasinAnimal*> Leaders;
+        for (auto* Animal:Herd)
+            if (Animal->IsLeader() && FieldTab(*Animal)==WildlifeTab) Leaders.Add(Animal);
+        Add(Pair(Tabs,Label(FString::Printf(TEXT("全图活动 %d / %d 只    ·    本类 %d 群"),
+            Herd.Num(),ABasinAnimal::PopulationLimit(),Leaders.Num()),15,Mist)));
+        if (Leaders.IsEmpty())
+        {
+            SelectedClans.Remove(WildlifeTab);
+            Add(Plate(Label(TEXT("这一类暂时没有活跃的族群。可切换分类，或退出图鉴，按下方提示前往栖息地。"),15,Cream),Teal,12));
+        }
         else
         {
-            if (!Leaders.ContainsByPredicate([&](int32 I){ return Herd[I]->GetClanId()==SelectedClan; }))
-                SelectedClan=Herd[Leaders[0]]->GetClanId();
+            const int32 Previous=SelectedClans.FindRef(WildlifeTab);
+            const auto* Match=Leaders.FindByPredicate([Previous](const ABasinAnimal* Animal){ return Animal->GetClanId()==Previous; });
+            auto* Selection=Match?*Match:Leaders[0];
+            SelectedClans.Add(WildlifeTab,Selection->GetClanId());
             auto Clans=SNew(SVerticalBox);
             auto Members=SNew(SVerticalBox);
             Clans->AddSlot().AutoHeight().Padding(0,6)[Label(TEXT("族群    /    首领动态"),15,Mist)];
-            Members->AddSlot().AutoHeight().Padding(0,6)[Label(TEXT("成员    /    个体记录"),15,Mist)];
-            for (int32 I:Leaders)
+            Members->AddSlot().AutoHeight().Padding(0,6)[Label(FString::Printf(TEXT("第 %02d 群    ·    %s    /    成员记录"),
+                Selection->GetClanId(),*Selection->GetHabitatName()),15,Amber)];
+            for (auto* Leader:Leaders)
             {
-                auto* Leader=Herd[I];
-                const bool Selected=Leader->GetClanId()==SelectedClan;
+                const bool Selected=Leader==Selection;
                 auto Info=SNew(SVerticalBox);
-                Info->AddSlot().AutoHeight()[Label(Leader->ClanTitle(),17,Selected?Amber:Cream)];
-                Info->AddSlot().AutoHeight().Padding(0,7,0,0)[Live(Leader)];
+                Info->AddSlot().AutoHeight()[Label(FString::Printf(TEXT("%02d    %s"),Leader->GetClanId(),*Leader->ClanTitle()),16,Selected?Amber:Cream)];
+                Info->AddSlot().AutoHeight().Padding(0,3,0,0)[Live(Leader)];
                 auto Controls=SNew(SHorizontalBox);
-                Row(Controls,Button(TEXT("成员"),FName(*FString::Printf(TEXT("Members_%d"),I)),Selected));
-                Row(Controls,Button(TEXT("看全群"),FName(*FString::Printf(TEXT("Clan_%d"),I))));
-                Clans->AddSlot().AutoHeight().Padding(0,3)[Plate(Pair(Info,Plate(Controls,Ink,3)),Teal,10)];
+                Row(Controls,Button(TEXT("成员"),FName(*FString::Printf(TEXT("Members_%d"),Leader->GetTagNumber())),Selected));
+                Row(Controls,Button(TEXT("看全群"),FName(*FString::Printf(TEXT("Clan_%d"),Leader->GetTagNumber()))));
+                Clans->AddSlot().AutoHeight().Padding(0,2)[Plate(Pair(Info,Plate(Controls,Ink,3)),Teal,7)];
             }
-            for (int32 I=0;I<Herd.Num();++I)
+            for (auto* Member:Herd)
             {
-                auto* Member=Herd[I];
-                if (Member->GetClanId()!=SelectedClan) continue;
+                if (Member->GetClanId()!=Selection->GetClanId()) continue;
                 auto Info=SNew(SVerticalBox);
                 Info->AddSlot().AutoHeight()[Label(Member->NamePlate(),16,Member->IsYoung()?Blue:Cream)];
                 Info->AddSlot().AutoHeight().Padding(0,3,0,0)[Live(Member)];
-                const FName Key(*FString::Printf(TEXT("Observe_%d"),I));
+                const FName Key(*FString::Printf(TEXT("Observe_%d"),Member->GetTagNumber()));
                 auto Link=Button(FString::Printf(TEXT("观察    ·    %d 条"),Member->GetRecordCount()),Key,true);
                 Members->AddSlot().AutoHeight().Padding(0,2)[Plate(Pair(Info,Link),Teal,7)];
             }
@@ -702,8 +847,14 @@ void UFarmTerminal::Refresh()
                 +SHorizontalBox::Slot().FillWidth(1).Padding(0,0,9,0)[Clans]
                 +SHorizontalBox::Slot().FillWidth(1).Padding(9,0,0,0)[Members]);
         }
-        Add(Label(WildlifeTab=="FieldBeasts"?TEXT("徒步接近会触发首领示警。异兽不会扣血或损坏设施。"):
-            TEXT("选择「成员」查看个体，选择「看全群」跟随整个族群。观察时游戏时间继续，记录仅保留在本局。"),14,Mist));
+        auto Guide=Label(ABasinAnimal::Distribution(GetWorld(),WildlifeTab),14,Cream);
+        Guide->SetAutoWrapText(true);
+        Add(Pair(Label(TEXT("全图分布    /    常见地点与活动时段"),15,Amber),
+            Label(TEXT("退出图鉴后，族群会继续轮换。"),14,Mist)));
+        Add(Plate(Guide,Teal,10));
+        if (!Leaders.IsEmpty())
+            Add(Label(WildlifeTab=="FieldBeasts"?TEXT("徒步接近会触发首领示警。异兽不会扣血或损坏设施。"):
+                TEXT("选择「成员」查看个体，选择「看全群」跟随整个族群。观察时游戏时间继续，记录仅保留在本局。"),14,Mist));
     }
     if (Page=="Stock")
     {
@@ -779,6 +930,8 @@ void UFarmTerminal::Refresh()
         Add(Label(TEXT("灾前查看防护，灾后选中设施维修，或给床位派工。"),14));
         Add(Label(TEXT("B   放置庇护所        U   安装温室")));
         Add(Label(TEXT("V   切换探索        WASD   移动        滚轮   缩放")));
+        Add(Label(TEXT("F   第一人称        鼠标转向        E 或右键瞄准操作"),15));
+        Add(Label(TEXT("面朝仓库，左侧周转仓可扩容，右侧住宅床头可休息。"),14,Mist));
         Add(Label(TEXT("I   仓库        Esc   关闭面板或取消放置")));
     }
     if (Page=="Build")

@@ -2,7 +2,16 @@
 from math import cos, hypot, sin, tau
 from random import Random
 
-from station_geometry import add, cross, mul, sub, unit
+from station_geometry import Station, add, cross, mul, sub, unit
+
+
+def outside_yard(station, x, y, radius):
+    # Draw each displaced clump into a disposable mesh. Keep the seed stream
+    # identical for every other rock, blade and trail in the basin.
+    for x0,x1,y0,y1 in ((-3540,-2660,415,2170),(540,2160,985,2170)):
+        if x0-radius < x < x1+radius and y0-radius < y < y1+radius:
+            return Station()
+    return station
 
 
 def _offset(x, y, bearing, distance):
@@ -16,6 +25,7 @@ def _belt(n):
 def _rock(s, rng, ground, x, y, radius, bearing, grade, mat, ledge):
     """A continuous, dipping caprock over softer, undercut strata."""
     n = rng.randint(6, 8) if ledge else 5
+    s = outside_yard(s,x,y,radius*1.3)
     depth = radius * rng.uniform(.44, .82)
     height = radius * rng.uniform(.40, 1.15)
     origin = ground(x, y)
@@ -114,6 +124,7 @@ def _snag(s, rng, ground, x, y, height, near):
 
 
 def _grass(s, rng, ground, x, y, height, near):
+    s = outside_yard(s,x,y,height*1.4)
     # Each blade has a folded section instead of a camera-facing surface.
     z = ground(x,y) - height*.13
     count = rng.randint(8,12) if near else 6
@@ -145,6 +156,7 @@ def _grass(s, rng, ground, x, y, height, near):
 
 
 def _seedheads(s,rng,x,y,z,h):
+    s = outside_yard(s,x,y,h)
     """A few old seed spikes that catch the light above a close tussock."""
     for i in range(3):
         a = i*2.4+rng.random()

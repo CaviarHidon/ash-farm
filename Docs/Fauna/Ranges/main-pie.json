@@ -1,0 +1,1187 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "opening population",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "poster targets permanent tag",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "observed population pinned",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "guide population pinned",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "distant families recycled",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "NE wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "NE apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "gate wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "gate apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "port wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "port apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "ark wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "ark apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SW wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SW apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "south wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "south apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "crater wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "crater apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "turbine wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "turbine apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "farm wildlife present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "farm apex limit",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "turnover without walking",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "fresh world",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "58 registered families",
+      "actual": 58,
+      "expected": 58
+    },
+    {
+      "check": "all routes, models and guides",
+      "actual": [],
+      "expected": []
+    },
+    {
+      "check": "over budget preview refused",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "two deer families plus kites",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "obsolete tag refused",
+      "actual": "Wildlife",
+      "expected": "Wildlife"
+    },
+    {
+      "check": "stag family camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "stag juvenile camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "stag distinct record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "stag leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "stag-ark family camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "stag-ark juvenile camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "stag-ark distinct record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "stag-ark leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "kite family camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "kite juvenile camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "kite distinct record",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "kite leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "temporary light off",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "no stale actors",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "juveniles cannot duplicate seeds",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "shared seed cache",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "journals restored by tag",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "cache retained across unloading",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "weather set [1, 3, 5, 6]",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "pause",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "weather set [7, 9, 1100]",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "pause",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "birds AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "birds AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "birds Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "birds Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "birds Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moths Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "birds Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "weather set [11, 12, 1030]",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "pause",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared AcidRain",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Sandstorm",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "trigger Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "at refuge Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "veil Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hazard cleared Radiation",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wild food isolated",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "cash isolated",
+      "actual": 500,
+      "expected": 500
+    },
+    {
+      "check": "encounter set",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "clean records",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "herd responds",
+      "actual": [
+        "Flee",
+        "Flee"
+      ],
+      "expected": [
+        "Flee",
+        "Flee"
+      ]
+    },
+    {
+      "check": "maw signals before rush",
+      "actual": "Challenge",
+      "expected": "Challenge"
+    },
+    {
+      "check": "maw shields young",
+      "actual": "Shield",
+      "expected": "Shield"
+    },
+    {
+      "check": "young maws evade",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw responds after warning",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maw roar",
+      "actual": "Bellow",
+      "expected": "Bellow"
+    },
+    {
+      "check": "maw recovery",
+      "actual": "Recover",
+      "expected": "Recover"
+    },
+    {
+      "check": "veil overhead alert",
+      "actual": "Resonate",
+      "expected": "Resonate"
+    },
+    {
+      "check": "veil swoop",
+      "actual": "Swoop",
+      "expected": "Swoop"
+    },
+    {
+      "check": "veil shields young",
+      "actual": "Shield",
+      "expected": "Shield"
+    },
+    {
+      "check": "young veils stay high",
+      "actual": [
+        "StayHigh",
+        "StayHigh"
+      ],
+      "expected": [
+        "StayHigh",
+        "StayHigh"
+      ]
+    },
+    {
+      "check": "young veils above leader",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "day two same residents",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "juvenile growth only",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "screenshots": [
+    "guide.png",
+    "clan-stag.png",
+    "fawn.png",
+    "fawn-reverse.png",
+    "stag.png",
+    "stag-reverse.png",
+    "clan-stag-ark.png",
+    "stag-ark.png",
+    "stag-ark-reverse.png",
+    "clan-kite.png",
+    "kite.png",
+    "kite-reverse.png",
+    "warning.png"
+  ],
+  "opening": [
+    1,
+    3,
+    5
+  ],
+  "transect": [
+    {
+      "site": "NE",
+      "families": {
+        "1390": [
+          "Stag",
+          "东北山口",
+          4
+        ],
+        "1410": [
+          "Jerboa",
+          "东北碎石滩",
+          4
+        ]
+      },
+      "animals": 8
+    },
+    {
+      "site": "gate",
+      "families": {
+        "1040": [
+          "Jerboa",
+          "北线干沟",
+          3
+        ],
+        "1050": [
+          "Fox",
+          "北线沙洲",
+          4
+        ],
+        "1060": [
+          "Crane",
+          "门外风口",
+          3
+        ]
+      },
+      "animals": 10
+    },
+    {
+      "site": "port",
+      "families": {
+        "1180": [
+          "Fox",
+          "星港西巷",
+          3
+        ],
+        "1190": [
+          "Jerboa",
+          "星港东滩",
+          4
+        ],
+        "1200": [
+          "Maw",
+          "星港南路",
+          3
+        ],
+        "1280": [
+          "Crane",
+          "西引桥",
+          3
+        ]
+      },
+      "animals": 13
+    },
+    {
+      "site": "ark",
+      "families": {
+        "1070": [
+          "Armadillo",
+          "方舟盐床",
+          4
+        ],
+        "1080": [
+          "Stag",
+          "方舟背坡",
+          3
+        ],
+        "1280": [
+          "Crane",
+          "西引桥",
+          3
+        ],
+        "1300": [
+          "Maw",
+          "冷却塔外",
+          3
+        ]
+      },
+      "animals": 13
+    },
+    {
+      "site": "SW",
+      "families": {
+        "1470": [
+          "Maw",
+          "西南岩台",
+          3
+        ]
+      },
+      "animals": 3
+    },
+    {
+      "site": "south",
+      "families": {
+        "1330": [
+          "Veil",
+          "南部裂谷",
+          3
+        ],
+        "1450": [
+          "Kite",
+          "南部风口",
+          4
+        ]
+      },
+      "animals": 7
+    },
+    {
+      "site": "crater",
+      "families": {
+        "1160": [
+          "Crane",
+          "晶坑上空",
+          3
+        ],
+        "1220": [
+          "Ram",
+          "风场南丘",
+          3
+        ],
+        "1230": [
+          "Armadillo",
+          "风场盐盘",
+          4
+        ]
+      },
+      "animals": 10
+    },
+    {
+      "site": "turbine",
+      "families": {
+        "1160": [
+          "Crane",
+          "晶坑上空",
+          3
+        ],
+        "1220": [
+          "Ram",
+          "风场南丘",
+          3
+        ],
+        "1230": [
+          "Armadillo",
+          "风场盐盘",
+          4
+        ]
+      },
+      "animals": 10
+    },
+    {
+      "site": "farm",
+      "families": {
+        "1": [
+          "Ram",
+          "西侧缓坡",
+          4
+        ],
+        "6": [
+          "Armadillo",
+          "南坡盐滩",
+          4
+        ],
+        "11": [
+          "Maw",
+          "南线岩道",
+          4
+        ]
+      },
+      "animals": 12
+    }
+  ],
+  "at_home": [
+    [
+      578,
+      [
+        1,
+        6,
+        11,
+        1260
+      ],
+      15
+    ],
+    [
+      632,
+      [
+        1,
+        6,
+        11,
+        1260
+      ],
+      15
+    ],
+    [
+      686,
+      [
+        1,
+        6,
+        1260,
+        1300
+      ],
+      14
+    ],
+    [
+      740,
+      [
+        1,
+        6,
+        1040,
+        1300
+      ],
+      14
+    ],
+    [
+      794,
+      [
+        1,
+        6,
+        1040,
+        1300
+      ],
+      14
+    ],
+    [
+      848,
+      [
+        1,
+        12,
+        1040
+      ],
+      11
+    ],
+    [
+      901,
+      [
+        1,
+        12,
+        1320
+      ],
+      11
+    ],
+    [
+      955,
+      [
+        1,
+        12,
+        1320
+      ],
+      11
+    ],
+    [
+      1010,
+      [
+        1,
+        11,
+        1290,
+        1320
+      ],
+      15
+    ],
+    [
+      1063,
+      [
+        1,
+        11,
+        1290,
+        1320
+      ],
+      15
+    ]
+  ],
+  "ranges": {
+    "1": [
+      "Ram",
+      "西侧缓坡",
+      4
+    ],
+    "3": [
+      "Jerboa",
+      "北门干沟",
+      5
+    ],
+    "5": [
+      "Fox",
+      "北门狐穴",
+      4
+    ],
+    "6": [
+      "Armadillo",
+      "南坡盐滩",
+      4
+    ],
+    "7": [
+      "Crane",
+      "农场上空",
+      6
+    ],
+    "9": [
+      "Moth",
+      "南门外",
+      7
+    ],
+    "11": [
+      "Maw",
+      "南线岩道",
+      4
+    ],
+    "12": [
+      "Veil",
+      "盆地上空",
+      4
+    ],
+    "1010": [
+      "Ram",
+      "折光门东坡",
+      4
+    ],
+    "1020": [
+      "Moth",
+      "折光门西滩",
+      5
+    ],
+    "1030": [
+      "Stag",
+      "折光门北台",
+      4
+    ],
+    "1040": [
+      "Jerboa",
+      "北线干沟",
+      3
+    ],
+    "1050": [
+      "Fox",
+      "北线沙洲",
+      4
+    ],
+    "1060": [
+      "Crane",
+      "门外风口",
+      3
+    ],
+    "1070": [
+      "Armadillo",
+      "方舟盐床",
+      4
+    ],
+    "1080": [
+      "Stag",
+      "方舟背坡",
+      3
+    ],
+    "1090": [
+      "Jerboa",
+      "方舟浅谷",
+      4
+    ],
+    "1100": [
+      "Kite",
+      "方舟断脊",
+      3
+    ],
+    "1110": [
+      "Moth",
+      "方舟东径",
+      5
+    ],
+    "1120": [
+      "Ram",
+      "晶坑北坡",
+      3
+    ],
+    "1130": [
+      "Moth",
+      "晶坑西岸",
+      5
+    ],
+    "1140": [
+      "Maw",
+      "晶坑南缘",
+      3
+    ],
+    "1150": [
+      "Armadillo",
+      "东线盐地",
+      4
+    ],
+    "1160": [
+      "Crane",
+      "晶坑上空",
+      3
+    ],
+    "1170": [
+      "Stag",
+      "星港北坪",
+      4
+    ],
+    "1180": [
+      "Fox",
+      "星港西巷",
+      3
+    ],
+    "1190": [
+      "Jerboa",
+      "星港东滩",
+      4
+    ],
+    "1200": [
+      "Maw",
+      "星港南路",
+      3
+    ],
+    "1210": [
+      "Kite",
+      "星港外围",
+      4
+    ],
+    "1220": [
+      "Ram",
+      "风场南丘",
+      3
+    ],
+    "1230": [
+      "Armadillo",
+      "风场盐盘",
+      4
+    ],
+    "1240": [
+      "Moth",
+      "风场东麓",
+      5
+    ],
+    "1250": [
+      "Veil",
+      "东风口",
+      3
+    ],
+    "1260": [
+      "Fox",
+      "东线干涧",
+      3
+    ],
+    "1270": [
+      "Kite",
+      "东引桥",
+      4
+    ],
+    "1280": [
+      "Crane",
+      "西引桥",
+      3
+    ],
+    "1290": [
+      "Jerboa",
+      "旧粮仓外",
+      4
+    ],
+    "1300": [
+      "Maw",
+      "冷却塔外",
+      3
+    ],
+    "1310": [
+      "Fox",
+      "反应堆北坡",
+      4
+    ],
+    "1320": [
+      "Armadillo",
+      "南线盐滩",
+      3
+    ],
+    "1330": [
+      "Veil",
+      "南部裂谷",
+      3
+    ],
+    "1340": [
+      "Stag",
+      "西部台地",
+      3
+    ],
+    "1350": [
+      "Ram",
+      "西北隘口",
+      4
+    ],
+    "1360": [
+      "Crane",
+      "西北峡谷",
+      3
+    ],
+    "1370": [
+      "Maw",
+      "北部台地",
+      3
+    ],
+    "1380": [
+      "Veil",
+      "北部断崖",
+      3
+    ],
+    "1390": [
+      "Stag",
+      "东北山口",
+      4
+    ],
+    "1400": [
+      "Kite",
+      "东北荒岭",
+      3
+    ],
+    "1410": [
+      "Jerboa",
+      "东北碎石滩",
+      4
+    ],
+    "1420": [
+      "Ram",
+      "东部山脊",
+      3
+    ],
+    "1430": [
+      "Veil",
+      "东南岩谷",
+      3
+    ],
+    "1440": [
+      "Moth",
+      "南部盐谷",
+      5
+    ],
+    "1450": [
+      "Kite",
+      "南部风口",
+      4
+    ],
+    "1460": [
+      "Armadillo",
+      "西南盐沟",
+      3
+    ],
+    "1470": [
+      "Maw",
+      "西南岩台",
+      3
+    ],
+    "1480": [
+      "Crane",
+      "西部隘口",
+      3
+    ],
+    "1490": [
+      "Fox",
+      "东南干沟",
+      4
+    ],
+    "1500": [
+      "Veil",
+      "西部裂谷",
+      3
+    ]
+  },
+  "unique_tags": 216,
+  "veil_after_maw": "Swoop",
+  "result": "PASS"
+}

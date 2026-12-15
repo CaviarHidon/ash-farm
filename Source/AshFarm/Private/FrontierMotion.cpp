@@ -19,6 +19,11 @@ void ABasinAnimal::Fly(float Dt, const Basin::FSenses& Seen)
                 Diving ? (bYoung?"StayHigh":"Shield") : (bYoung?"LearnFlight":"Escort");
             Motion.Y=Signal=="Ascend"?840.:Diving?(bYoung?430.:145.):0.;
         }
+        else if (Life.Species=="Kite" && (Signal=="Stoop" || Signal=="Thermal" || Signal=="Glide"))
+        {
+            Life.Action=bYoung?"LearnFlight":"Escort";
+            Motion.Y=Signal=="Thermal"?230.:bYoung?140.:65.;
+        }
         else
         {
             Motion=Life.Air(Seen,Dt);
@@ -32,6 +37,8 @@ void ABasinAnimal::Fly(float Dt, const Basin::FSenses& Seen)
         OrbitPhase=FMath::Fmod(OrbitPhase+float(Motion.X)*Dt,UE_TWO_PI);
     }
     Time+=Dt;
+    if (Life.Species=="Kite")
+        Display=FMath::FInterpTo(Display,Life.Action=="Stoop"?1.f:0.f,Dt,5.f);
     const float OldLift=FlightLift;
     FlightLift=FMath::FInterpTo(FlightLift,float(Motion.Y),Dt,Veil?1.3f:2.8f);
     const float S=FMath::Sin(OrbitPhase), C=FMath::Cos(OrbitPhase);
@@ -44,7 +51,7 @@ void ABasinAnimal::Fly(float Dt, const Basin::FSenses& Seen)
     Facing=Tangent.Rotation().Yaw;
     const float Tilt=FMath::Clamp((FlightLift-OldLift)/FMath::Max(.001f,Dt)*(Veil?.028f:Moth?.07f:.022f),-22.f,16.f);
     PitchOnSlope=FMath::FInterpTo(PitchOnSlope,Tilt+float(Tangent.Rotation().Pitch)*.55f,Dt,4.f);
-    const float Bank=(Veil?6.f:Moth?13.f:9.f)+4.f*S;
+    const float Bank=(Veil?6.f:Moth?13.f:Life.Species=="Kite"?19.f:9.f)+4.f*S;
     SetActorLocationAndRotation(P,FRotator(PitchOnSlope,Facing,Bank));
 }
 
@@ -54,7 +61,10 @@ void ABasinAnimal::PoseFlight()
     const bool Moth=Life.Species=="Moth";
     const float Beat=FMath::Sin(WingPhase);
     const float Follow=FMath::Sin(WingPhase-.86f);
-    const bool Glide=Life.Action=="Glide" || Life.Action=="Swoop";
+    const bool Glide=Life.Action=="Glide" || Life.Action=="Swoop" ||
+        (Life.Species=="Kite" && Life.Action!="BreakAway" && Life.Action!="Windward" &&
+            (Life.Action!="LearnFlight" || FMath::Sin(Time)>.3f));
+    const float Sweep=Life.Species=="Kite"?19.f*Display:0.f;
     const bool Fold=Life.Action=="Fold";
     const float Spread=Life.Action=="Resonate" ? 18.f : 0.f;
     const float Arc=Veil ? Spread+Beat*(Glide?3.f:11.f) :
@@ -64,7 +74,7 @@ void ABasinAnimal::PoseFlight()
     for (const bool Left : {true,false})
     {
         const float Side=Left ? 1.f : -1.f;
-        Parts[Left?"WingL":"WingR"]->SetRelativeRotation(FRotator(0,0,Side*Arc));
+        Parts[Left?"WingL":"WingR"]->SetRelativeRotation(FRotator(0,-Side*Sweep,Side*Arc));
         Parts[Left?"TipL":"TipR"]->SetRelativeRotation(FRotator(0,0,Side*Tip));
         if (Veil)
             Parts[Left?"TendrilL":"TendrilR"]->SetRelativeRotation(FRotator(

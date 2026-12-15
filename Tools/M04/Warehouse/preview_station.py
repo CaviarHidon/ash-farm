@@ -11,9 +11,14 @@ MAIN = "/Game/0_/Maps/Main"
 STATION = "M04_Greyline_Warehouse"
 SIMULATION_TIMEOUT = 60.0
 EXPEDITION = os.environ.get("ASHFARM_EXPEDITION") == "1"
+QUARTER = os.environ.get("ASHFARM_HOMESTEAD") == "1"
 
 
 def frame_entrance(editor, station):
+    if QUARTER:
+        eye, target = ue.Vector(-1910,-700,1350),ue.Vector(1180,-600,146)
+        editor.set_level_viewport_camera_info(eye, ue.MathLibrary.find_look_at_rotation(eye, target))
+        return
     if EXPEDITION:
         eye = ue.Vector(1160, 440, 179)
         target = ue.Vector(9650, 0, 2360)
@@ -67,9 +72,12 @@ def open_preview():
                 pawn = ue.GameplayStatics.get_player_pawn(game, 0)
                 arm = pawn.get_component_by_class(ue.SpringArmComponent) if pawn else None
                 if pc and arm:
-                    ue.SystemLibrary.execute_console_command(game, "FarmExplore", pc)
-                    # Look up from the normal spawn, without relocating the character.
-                    arm.set_world_rotation(ue.Rotator(pitch=14, yaw=-10), False, False)
+                    if QUARTER:
+                        ue.SystemLibrary.execute_console_command(game, "FarmFirstPerson", pc)
+                        arm.set_world_rotation(ue.Rotator(pitch=2, yaw=44), False, False)
+                    else:
+                        ue.SystemLibrary.execute_console_command(game, "FarmExplore", pc)
+                        arm.set_world_rotation(ue.Rotator(pitch=14, yaw=-10), False, False)
                     ue.log(f"ASHFARM_EXPEDITION_READY map={game.get_path_name()}")
                     ue.unregister_slate_post_tick_callback(handle)
                     return

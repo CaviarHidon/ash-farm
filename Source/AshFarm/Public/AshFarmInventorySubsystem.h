@@ -77,6 +77,13 @@ public:
     UFUNCTION(BlueprintCallable, Category = "仓库")
     bool SetCapacity(int32 NewCapacity);
 
+    // Each bay belongs to this season and the same stock as the original station.
+    static constexpr int32 MaxBays = 2;
+    static constexpr int32 SlotsPerBay = 50;
+    int32 GetInstalledBays() const { return InstalledBays; }
+    int32 NextBayCost() const { return 4 + 2 * InstalledBays; }
+    bool FitBay();
+
     /** NAME_None selects all categories. Entries follow their registration order. */
     UFUNCTION(BlueprintPure, Category = "仓库")
     TArray<FAshFarmInventoryEntry> GetEntries(FName Category = NAME_None, bool bIncludeEmpty = false) const;
@@ -110,6 +117,7 @@ private:
 
     TMap<FName, int32> Quantities;
     int32 Capacity = 100;
+    int32 InstalledBays = 0;
     int32 UsedCapacity = 0;
 
     void RegisterPlantResources();

@@ -1,4 +1,4 @@
-"""Encode the Frontier take, or set ASHFARM_FAUNA_SET to Original or Clans."""
+"""Encode the Frontier take, or set ASHFARM_FAUNA_SET to Original, Clans or Ranges."""
 from pathlib import Path
 import json
 import os
@@ -8,9 +8,9 @@ import bpy
 root = Path(__file__).resolve().parents[2]
 edition = os.environ.get("ASHFARM_FAUNA_SET", "Frontier").casefold()
 original = edition == "original"
-families = edition == "clans"
-directory = root / ("Saved/ClanClip" if families else "Saved/FaunaClip" if original else "Saved/FrontierClip")
-destination = root / ("Docs/Fauna/Clans" if families else "Docs/Fauna" if original else "Docs/Fauna/Frontier")
+directory = root / "Saved" / {"original":"FaunaClip", "clans":"ClanClip", "ranges":"RangesClip",
+                              "frontier":"FrontierClip"}[edition]
+destination = root / "Docs/Fauna" / ("" if original else edition.title())
 destination.mkdir(parents=True, exist_ok=True)
 rows = json.loads((directory/"frames.json").read_text(encoding="utf8"))
 if not rows or [row[0] for row in rows] != list(range(len(rows))):
@@ -43,15 +43,19 @@ scene.view_settings.view_transform = "Standard"
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
-if not original:
+if edition in ("clans", "frontier"):
     # PIE is captured offscreen. Re-cue the same WAV files using recorded state transitions.
     calls = {"Challenge":"S_MawWarn", "Bellow":"S_MawRoar", "Resonate":"S_VeilHum"}
     for i, row in enumerate(rows):
         if row[4] not in calls or (i and row[4] == rows[i-1][4]):
             continue
         path = root/"ArtSource/Fauna/Frontier/Calls"/(calls[row[4]] + ".wav")
-        # Radiation starts 24 frames before the cut and there are 5 settling frames.
-        start = i+1 - (29 if row[4]=="Resonate" else 0)
+        # Radiation starts 24 frames before the cut. Include the unrecorded
+        # frames spent closing the guide and settling the next camera.
+        start = i+1
+        if row[4]=="Resonate" and i and row[3]!=rows[i-1][3]:
+            skipped = max(0, round((row[2]-rows[i-1][2])*scene.render.fps) - 1)
+            start -= 24 + skipped
         sound = edit.sequences.new_sound(row[4],str(path),2+list(calls).index(row[4]),start)
         sound.volume = .62
     scene.render.ffmpeg.audio_codec = "AAC"

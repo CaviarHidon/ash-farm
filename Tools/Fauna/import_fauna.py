@@ -6,8 +6,9 @@ import unreal as ue
 
 
 ART = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())) / "ArtSource/Fauna"
-if os.environ.get("ASHFARM_FAUNA_SET") == "Frontier":
-    ART = ART / "Frontier"
+edition = os.environ.get("ASHFARM_FAUNA_SET")
+if edition in ("Frontier", "Ranges"):
+    ART = ART / edition
 DEST = "/Game/0_/Fauna"
 LIB = ue.EditorAssetLibrary
 
@@ -39,6 +40,8 @@ def run():
     data.force_front_x_axis = False
     data.transform_vertex_to_absolute = True
     data.auto_generate_collision = False
+    if edition == "Ranges":
+        data.normal_import_method = ue.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS
     data.set_editor_property("generate_lightmap_u_vs", False)
     tasks = []
     for row in spec["meshes"]:

@@ -1,0 +1,72 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "BasinEcology.h"
+#include "BasinPopulation.generated.h"
+
+class ABasinAnimal;
+
+namespace Basin
+{
+    struct FRangeMember
+    {
+        int32 Tag;
+        int32 Guide;
+        bool Young;
+        TArray<FVector> Route;
+        float Start;
+        float Size;
+    };
+
+    struct FRangePlan
+    {
+        FName Species;
+        FString Name;
+        FVector Centre=FVector::ZeroVector;
+        TArray<FRangeMember> Members;
+        TArray<TWeakObjectPtr<ABasinAnimal>> Residents;
+        double EligibleAt=0.;
+        double SettledAt=0.;
+    };
+
+    struct FTrack
+    {
+        FBehaviour Life;
+        TArray<FName> Journal;
+        float Progress=0.f;
+    };
+}
+
+/** One per Main world. Empty habitats hold route data and field notes only. */
+UCLASS(NotBlueprintable, Transient)
+class ASHFARM_API ABasinPopulation : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    ABasinPopulation();
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+
+#if WITH_EDITOR
+    // Artists can inspect a set of families in PIE. An empty selection resumes the scheduler.
+    UFUNCTION(BlueprintCallable, Category="Basin|Preview")
+    bool PreviewFamilies(const TArray<int32>& LeaderTags);
+#endif
+
+private:
+    friend class ABasinAnimal;
+    void AddFarmRanges();
+    void AddRange(int32 Id,FName Species,const FString& Name,FVector Centre,double Yaw);
+    void Refresh(bool Initial);
+    bool IsWatching() const;
+    bool Settle(int32 Id);
+    void Dismiss(int32 Id,double Cooldown);
+    void LinkResidents();
+    TMap<int32,Basin::FRangePlan> Sites;
+    TMap<int32,Basin::FTrack> Tracks;
+#if WITH_EDITOR
+    bool bPreview=false;
+#endif
+};

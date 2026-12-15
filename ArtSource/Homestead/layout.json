@@ -1,0 +1,455 @@
+{
+  "units": "cm",
+  "groups": [
+    {
+      "name": "HomeShell",
+      "file": "HomeShell.fbx",
+      "pivot": [
+        1550,
+        1680,
+        12
+      ],
+      "materials": [
+        "concrete_dark",
+        "dark",
+        "wood",
+        "steel",
+        "warm",
+        "paper",
+        "tread",
+        "patina",
+        "brass",
+        "zinc",
+        "ink",
+        "blue"
+      ],
+      "hulls": 23,
+      "triangles": 12281
+    },
+    {
+      "name": "HomeGlass",
+      "file": "HomeGlass.fbx",
+      "pivot": [
+        1550,
+        1680,
+        12
+      ],
+      "materials": [
+        "glass"
+      ],
+      "hulls": 0,
+      "triangles": 52
+    },
+    {
+      "name": "HomeDetails",
+      "file": "HomeDetails.fbx",
+      "pivot": [
+        1550,
+        1680,
+        12
+      ],
+      "materials": [
+        "patina",
+        "dark",
+        "steel",
+        "zinc",
+        "brass",
+        "oxblood",
+        "grease",
+        "olive",
+        "leaf",
+        "ink",
+        "paper",
+        "warm",
+        "wood",
+        "canvas",
+        "enamel",
+        "painted",
+        "old_paint",
+        "carrot"
+      ],
+      "hulls": 0,
+      "triangles": 18150
+    },
+    {
+      "name": "HomeFit",
+      "file": "HomeFit.fbx",
+      "pivot": [
+        1550,
+        1680,
+        12
+      ],
+      "materials": [
+        "dark",
+        "wood",
+        "olive",
+        "patina",
+        "brass",
+        "paper",
+        "canvas",
+        "old_paint",
+        "warm",
+        "oxblood",
+        "enamel",
+        "zinc",
+        "ink"
+      ],
+      "hulls": 18,
+      "triangles": 13328
+    },
+    {
+      "name": "AnnexShell",
+      "file": "AnnexShell.fbx",
+      "pivot": [
+        -3110,
+        1520,
+        32
+      ],
+      "materials": [
+        "concrete_dark",
+        "shop_floor",
+        "concrete",
+        "painted",
+        "steel",
+        "zinc",
+        "dark",
+        "rust",
+        "frost",
+        "warm",
+        "white",
+        "old_paint"
+      ],
+      "hulls": 4,
+      "triangles": 5857
+    },
+    {
+      "name": "AnnexGlass",
+      "file": "AnnexGlass.fbx",
+      "pivot": [
+        -3110,
+        1520,
+        32
+      ],
+      "materials": [
+        "glass"
+      ],
+      "hulls": 0,
+      "triangles": 60
+    },
+    {
+      "name": "AnnexFront",
+      "file": "AnnexFront.fbx",
+      "pivot": [
+        -3110,
+        1520,
+        32
+      ],
+      "materials": [
+        "concrete",
+        "painted",
+        "steel",
+        "rubber",
+        "zinc",
+        "dark",
+        "yellow",
+        "ink",
+        "orange",
+        "white",
+        "rust",
+        "warm",
+        "patina",
+        "cyan",
+        "hatch",
+        "old_paint"
+      ],
+      "hulls": 10,
+      "triangles": 5198
+    },
+    {
+      "name": "AnnexFit",
+      "file": "AnnexFit.fbx",
+      "pivot": [
+        -3110,
+        1520,
+        32
+      ],
+      "materials": [
+        "rubber",
+        "painted",
+        "dark",
+        "blue",
+        "zinc",
+        "paper",
+        "wood",
+        "steel",
+        "warm",
+        "patina",
+        "ink",
+        "cyan",
+        "signal",
+        "orange",
+        "enamel",
+        "yellow",
+        "canvas",
+        "white",
+        "frost",
+        "old_paint",
+        "concrete",
+        "rust"
+      ],
+      "hulls": 7,
+      "triangles": 17561
+    },
+    {
+      "name": "AnnexRack",
+      "file": "AnnexRack.fbx",
+      "pivot": [
+        -3110,
+        1520,
+        32
+      ],
+      "materials": [
+        "steel",
+        "blue",
+        "yellow",
+        "ink",
+        "orange",
+        "white",
+        "wood",
+        "olive",
+        "dark",
+        "zinc",
+        "paper",
+        "patina",
+        "painted",
+        "oxblood",
+        "warm"
+      ],
+      "hulls": 1,
+      "triangles": 10708
+    },
+    {
+      "name": "FreightCourt",
+      "file": "FreightCourt.fbx",
+      "pivot": [
+        -3000,
+        700,
+        0
+      ],
+      "materials": [
+        "concrete_dark",
+        "shop_floor",
+        "old_paint",
+        "dark",
+        "yellow",
+        "warm",
+        "steel",
+        "zinc",
+        "painted",
+        "ink",
+        "tread",
+        "paper"
+      ],
+      "hulls": 7,
+      "triangles": 3967
+    },
+    {
+      "name": "Terrace",
+      "file": "Terrace.fbx",
+      "pivot": [
+        800,
+        1400,
+        0
+      ],
+      "materials": [
+        "concrete_dark",
+        "concrete",
+        "dark",
+        "steel",
+        "wood",
+        "rust",
+        "shop_floor",
+        "brass",
+        "warm",
+        "patina",
+        "rubber",
+        "zinc",
+        "olive",
+        "old_paint",
+        "canvas",
+        "grease",
+        "leaf"
+      ],
+      "hulls": 14,
+      "triangles": 13776
+    }
+  ],
+  "markers": {
+    "Rest": [
+      1757,
+      1898,
+      12
+    ],
+    "Bedside": [
+      1775,
+      2007,
+      99
+    ],
+    "Dispatch": [
+      -2865,
+      1190,
+      32
+    ],
+    "Display": [
+      -2865,
+      1288,
+      172
+    ]
+  },
+  "lights": [
+    {
+      "name": "home_00",
+      "loc": [
+        1550,
+        1168,
+        247
+      ],
+      "lumens": 365,
+      "kelvin": 3200,
+      "radius": 325,
+      "switched": false
+    },
+    {
+      "name": "home_01",
+      "loc": [
+        1304,
+        1498,
+        234
+      ],
+      "lumens": 680,
+      "kelvin": 3350,
+      "radius": 415,
+      "switched": true
+    },
+    {
+      "name": "home_02",
+      "loc": [
+        1298,
+        1855,
+        235
+      ],
+      "lumens": 570,
+      "kelvin": 3900,
+      "radius": 358,
+      "switched": true
+    },
+    {
+      "name": "home_03",
+      "loc": [
+        1775,
+        2003,
+        144
+      ],
+      "lumens": 128,
+      "kelvin": 2870,
+      "radius": 245,
+      "switched": true
+    },
+    {
+      "name": "home_04",
+      "loc": [
+        1873,
+        1507,
+        231
+      ],
+      "lumens": 475,
+      "kelvin": 3300,
+      "radius": 330,
+      "switched": true
+    },
+    {
+      "name": "annex_00",
+      "loc": [
+        -3230,
+        815,
+        340
+      ],
+      "lumens": 750,
+      "kelvin": 3700,
+      "radius": 355,
+      "switched": false
+    },
+    {
+      "name": "annex_01",
+      "loc": [
+        -2866,
+        1218,
+        241
+      ],
+      "lumens": 430,
+      "kelvin": 4150,
+      "radius": 245,
+      "switched": false
+    },
+    {
+      "name": "annex_02",
+      "loc": [
+        -3288,
+        1388,
+        311
+      ],
+      "lumens": 1340,
+      "kelvin": 5400,
+      "radius": 440,
+      "switched": false
+    },
+    {
+      "name": "annex_03",
+      "loc": [
+        -3090,
+        1795,
+        342
+      ],
+      "lumens": 1750,
+      "kelvin": 4350,
+      "radius": 480,
+      "switched": false
+    },
+    {
+      "name": "court_00",
+      "loc": [
+        720,
+        1320,
+        247
+      ],
+      "lumens": 251,
+      "kelvin": 3050,
+      "radius": 390,
+      "switched": false
+    },
+    {
+      "name": "court_01",
+      "loc": [
+        1420,
+        886,
+        175
+      ],
+      "lumens": 155,
+      "kelvin": 2980,
+      "radius": 325,
+      "switched": false
+    },
+    {
+      "name": "court_02",
+      "loc": [
+        -2692,
+        653,
+        270
+      ],
+      "lumens": 655,
+      "kelvin": 3750,
+      "radius": 427,
+      "switched": false
+    }
+  ]
+}

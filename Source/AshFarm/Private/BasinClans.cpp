@@ -2,37 +2,22 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 
-// Numbers are permanent journal tags. A clan's tag is the tag of its leader.
-// The guide can be a second forager. It must have its own route and tick first.
-void ABasinAnimal::Populate(UWorld* World)
+#include "BasinPopulation.h"
+
+// Preserve the original refuge positions and the journal tags of the first eight families.
+void ABasinPopulation::AddFarmRanges()
 {
-    if (!World || !Census(World).IsEmpty()) return;
-    TMap<int32,ABasinAnimal*> Residents;
     using FRoute=TArray<FVector>;
+    const TMap<int32,FString> Names={{1,TEXT("西侧缓坡")},{3,TEXT("北门干沟")},{5,TEXT("北门狐穴")},
+        {6,TEXT("南坡盐滩")},{7,TEXT("农场上空")},{9,TEXT("南门外")},{11,TEXT("南线岩道")},{12,TEXT("盆地上空")}};
     auto Spawn=[&](FName Kind,int32 Id,int32 Clan,int32 Parent,bool Young,const FRoute& Route,float Start,float Scale)
     {
-        auto* Head=Residents.FindRef(Clan);
-        auto* GuideAnimal=Residents.FindRef(Parent);
-        if ((Clan!=Id && !Head) || (Parent && !GuideAnimal))
-        {
-            UE_LOG(LogTemp,Warning,TEXT("Fauna: missing family for %s %d"),*Kind.ToString(),Id);
-            return;
-        }
-        auto* Animal=World->SpawnActor<ABasinAnimal>();
-        if (!Animal) return;
-        Animal->ClanId=Clan;
-        Animal->Leader=Head?Head:Animal;
-        Animal->Guide=GuideAnimal;
-        Animal->bYoung=Young;
-        if (!Animal->Settle(Kind,Id,Route,Start,Scale))
-        {
-            UE_LOG(LogTemp,Warning,TEXT("Fauna: missing geometry or obstructed habitat for %s %d"),*Kind.ToString(),Id);
-            Animal->Destroy();
-            return;
-        }
-        if (Head) Animal->AddTickPrerequisiteActor(Head);
-        if (GuideAnimal && GuideAnimal!=Head) Animal->AddTickPrerequisiteActor(GuideAnimal);
-        Residents.Add(Id,Animal);
+        auto& Site=Sites.FindOrAdd(Clan);
+        Site.Name=Names[Clan];
+        Site.Species=Kind;
+        if (Id==Clan)
+            Site.Centre=Kind=="Moth" || Kind=="Veil" || Kind=="Crane" ? Route[0] : (Route[0]+Route.Last())*.5;
+        Site.Members.Add({Id,Parent,Young,Route,Start,Scale});
     };
     auto Offset=[](FRoute Trail,double X,double Y)
     {
@@ -101,18 +86,6 @@ void ABasinAnimal::Populate(UWorld* World)
     Spawn("Veil",37,12,12,true,{{-3000,4900,5210},{3620,2470,190}},.538f,.43f);
     Spawn("Veil",38,12,12,true,{{-3000,4900,4590},{4500,3350,190}},.48f,.36f);
 
-    for (const auto& Entry : Residents)
-    {
-        auto* Animal=Entry.Value;
-        for (const auto& Pair : Residents)
-        {
-            auto* Other=Pair.Value;
-            if (Animal->ClanId==Other->ClanId) Animal->Family.Add(Other);
-            else if (Animal->IsLeader() && (Other->IsLeader() ||
-                (Other->Life.Species=="Jerboa" && !Other->bYoung))) Animal->Neighbours.Add(Other);
-        }
-    }
-    UE_LOG(LogTemp,Display,TEXT("Fauna: %d animals settled in Main"),Residents.Num());
 }
 
 int32 ABasinAnimal::GetFamilyCache() const
@@ -139,12 +112,12 @@ void ABasinAnimal::SenseClan(Basin::FSenses& Seen,const APawn* Visitor)
         return false;
     };
     if (Visitor && !Life.Monster())
-        Seen.bDisturbed=NearFamily(Visitor,Life.Species=="Ram"?540.f:Life.Species=="Fox"?400.f:265.f);
+        Seen.bDisturbed=NearFamily(Visitor,Life.Species=="Stag"?750.f:Life.Browser()?540.f:Life.Species=="Fox"?400.f:265.f);
     for (auto Weak : Neighbours)
     {
         const auto* Other=Weak.Get();
         if (!Other) continue;
-        if (Other->Life.Species=="Jerboa" && Other->Distance>85.f) Seen.bPreyOutside=true;
+        if (Other->Life.Species=="Jerboa" && Other->Distance>85.f && NearFamily(Other,1200.f)) Seen.bPreyOutside=true;
         if (Life.Species=="Jerboa" && Other->Life.Species=="Fox" && NearFamily(Other,320.f))
             Seen.bDisturbed=true;
         if (!Life.Monster() && Other->Life.Monster() &&
@@ -184,19 +157,19 @@ void ABasinAnimal::SetClanView(bool bShow)
 void ABasinAnimal::FrameClan(float Dt,FVector& Focus,FVector& Offset,float& Scale)
 {
     const FName Kind=Life.Species;
-    const bool Veil=Kind=="Veil", Maw=Kind=="Maw", Crane=Kind=="Crane", Moth=Kind=="Moth";
+    const bool Veil=Kind=="Veil", Maw=Kind=="Maw", Crane=Kind=="Crane" || Kind=="Kite", Moth=Kind=="Moth";
     // Constant extents avoid zooming in and out with the individual wing beats.
     const double HalfHeight=Veil?270.:Maw?198.:Crane?65.:Moth?24.:
-        Kind=="Ram"?91.:Kind=="Fox"?49.:Kind=="Jerboa"?23.:29.;
+        Kind=="Stag"?127.:Kind=="Ram"?91.:Kind=="Fox"?49.:Kind=="Jerboa"?23.:29.;
     const double Radius=Veil?1080.:Maw?340.:Crane?181.:Moth?62.:
-        Kind=="Ram"?130.:Kind=="Fox"?85.:Kind=="Jerboa"?46.:83.;
+        Kind=="Stag"?148.:Kind=="Ram"?130.:Kind=="Fox"?85.:Kind=="Jerboa"?46.:83.;
     const auto CentreOf=[&](const ABasinAnimal* A)
     {
         return A->GetActorLocation()+FVector(0,0,Life.Flying()?0.:HalfHeight*A->SizeFactor);
     };
     const double Azimuth=Life.Flying()?Facing+(Veil?62.:Crane?57.:39.):
-        Maw?42.:Kind=="Ram"?122.:Kind=="Fox"?204.:Kind=="Armadillo"?145.:48.;
-    const double Elevation=Veil?(bOtherBank?20.:-14.):Moth?55.:Crane?21.:Maw?23.:Kind=="Ram"?38.:32.;
+        Maw?42.:Life.Browser()?122.:Kind=="Fox"?204.:Kind=="Armadillo"?145.:48.;
+    const double Elevation=Veil?(bOtherBank?20.:-14.):Moth?55.:Crane?21.:Maw?23.:Life.Browser()?38.:32.;
     const FRotator View(-Elevation,Azimuth+(bOtherBank?0.:180.),0.);
     const FVector Axis=View.Vector(),Right=View.RotateVector(FVector::RightVector);
     const FVector Up=View.RotateVector(FVector::UpVector);

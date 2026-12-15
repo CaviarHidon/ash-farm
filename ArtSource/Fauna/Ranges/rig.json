@@ -1,0 +1,280 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "meshes": [
+    {
+      "name": "Stag_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "ochre",
+        "white",
+        "bark",
+        "aether"
+      ],
+      "triangles": 1344
+    },
+    {
+      "name": "Stag_Tail",
+      "pivot": [
+        -73,
+        0,
+        115
+      ],
+      "slots": [
+        "white",
+        "bark"
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "Stag_Neck",
+      "pivot": [
+        52,
+        0,
+        105
+      ],
+      "slots": [
+        "bark",
+        "white"
+      ],
+      "triangles": 380
+    },
+    {
+      "name": "Stag_Head",
+      "pivot": [
+        84,
+        0,
+        148
+      ],
+      "slots": [
+        "bark",
+        "white",
+        "ink",
+        "amber_arc"
+      ],
+      "triangles": 1752
+    },
+    {
+      "name": "Stag_Antlers",
+      "pivot": [
+        93,
+        0,
+        175
+      ],
+      "slots": [
+        "bark",
+        "jade",
+        "aether"
+      ],
+      "triangles": 1376
+    },
+    {
+      "name": "Stag_FR",
+      "pivot": [
+        52,
+        18,
+        100
+      ],
+      "slots": [
+        "ochre",
+        "bark"
+      ],
+      "triangles": 234
+    },
+    {
+      "name": "Stag_FRL",
+      "pivot": [
+        53,
+        18,
+        53
+      ],
+      "slots": [
+        "bark",
+        "ink"
+      ],
+      "triangles": 268
+    },
+    {
+      "name": "Stag_BR",
+      "pivot": [
+        -54,
+        18,
+        103
+      ],
+      "slots": [
+        "ochre",
+        "bark"
+      ],
+      "triangles": 278
+    },
+    {
+      "name": "Stag_BRL",
+      "pivot": [
+        -71,
+        18,
+        48
+      ],
+      "slots": [
+        "bark",
+        "ink"
+      ],
+      "triangles": 268
+    },
+    {
+      "name": "Stag_FL",
+      "pivot": [
+        52,
+        -18,
+        100
+      ],
+      "slots": [
+        "ochre",
+        "bark"
+      ],
+      "triangles": 234
+    },
+    {
+      "name": "Stag_FLL",
+      "pivot": [
+        53,
+        -18,
+        53
+      ],
+      "slots": [
+        "bark",
+        "ink"
+      ],
+      "triangles": 268
+    },
+    {
+      "name": "Stag_BL",
+      "pivot": [
+        -54,
+        -18,
+        103
+      ],
+      "slots": [
+        "ochre",
+        "bark"
+      ],
+      "triangles": 278
+    },
+    {
+      "name": "Stag_BLL",
+      "pivot": [
+        -71,
+        -18,
+        48
+      ],
+      "slots": [
+        "bark",
+        "ink"
+      ],
+      "triangles": 268
+    },
+    {
+      "name": "Kite_Body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "slots": [
+        "carrot",
+        "bark",
+        "ochre"
+      ],
+      "triangles": 1184
+    },
+    {
+      "name": "Kite_Head",
+      "pivot": [
+        15,
+        0,
+        2
+      ],
+      "slots": [
+        "white",
+        "ink",
+        "old_paint"
+      ],
+      "triangles": 1102
+    },
+    {
+      "name": "Kite_Tail",
+      "pivot": [
+        -19,
+        0,
+        1
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "amber_arc"
+      ],
+      "triangles": 816
+    },
+    {
+      "name": "Kite_WingL",
+      "pivot": [
+        9,
+        -8,
+        3
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "white"
+      ],
+      "triangles": 1452
+    },
+    {
+      "name": "Kite_TipL",
+      "pivot": [
+        15,
+        -60,
+        9
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "white",
+        "amber_arc"
+      ],
+      "triangles": 2368
+    },
+    {
+      "name": "Kite_WingR",
+      "pivot": [
+        9,
+        8,
+        3
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "white"
+      ],
+      "triangles": 1452
+    },
+    {
+      "name": "Kite_TipR",
+      "pivot": [
+        15,
+        60,
+        9
+      ],
+      "slots": [
+        "ink",
+        "carrot",
+        "white",
+        "amber_arc"
+      ],
+      "triangles": 2368
+    }
+  ]
+}
