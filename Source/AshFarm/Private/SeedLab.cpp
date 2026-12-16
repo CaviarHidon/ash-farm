@@ -97,19 +97,21 @@ FString ASeedLab::Act(APlayerController* PC,FName Action)
     return TEXT("状态已变化，请查看档案");
 }
 
-void ASeedLab::Install(UWorld* World)
+void ASeedLab::Install(UWorld* World,bool bEstate)
 {
-    auto* Desk=World->SpawnActor<ASeedLab>(FVector(-3100,985,-22),FRotator::ZeroRotator);
+    auto* Desk=World->SpawnActor<ASeedLab>(bEstate?FVector(-7650,2775,13):FVector(-3100,985,-22),FRotator::ZeroRotator);
     Desk->Lab=Desk;
     Desk->Furnish();
     Desk->BuildStation();
-    auto* Hatch=World->SpawnActor<ASeedLab>(FVector(-2680,430,-22),FRotator::ZeroRotator);
+    auto* Hatch=World->SpawnActor<ASeedLab>(bEstate?FVector(-7230,2220,13):FVector(-2680,430,-22),FRotator::ZeroRotator);
     Hatch->Lab=Desk;
     Hatch->bHatch=true;
     Hatch->BuildStation();
     for (int32 I=0;I<3;++I)
     {
         FVector P=Crops[I].Location;
+        if (bEstate && I==0) P=FVector(-7600,-2400,0);
+        if (bEstate && I==1) P=FVector(4490,270,0);
         FHitResult Hit;
         if (World->LineTraceSingleByChannel(Hit,P+FVector(0,0,125),P-FVector(0,0,500),ECC_Visibility))
             P.Z=Hit.ImpactPoint.Z;

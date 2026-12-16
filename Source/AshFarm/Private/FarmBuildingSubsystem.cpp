@@ -1,5 +1,6 @@
 #include "FarmBuildingSubsystem.h"
 #include "FarmGameMode.h"
+#include "Farmstead.h"
 
 #include "AshFarmInventorySubsystem.h"
 #include "Components/StaticMeshComponent.h"
@@ -181,6 +182,14 @@ bool UFarmBuildingSubsystem::InstallGreenhouse(APlantBed* Bed)
     }
     Cover->Activate(true);
     Cover->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
+    if (Bed->ActorHasTag("ProductionField") && Cover->GetStaticMesh())
+    {
+        const auto Bounds=Cover->GetStaticMesh()->GetBoundingBox();
+        const auto Size=Bounds.GetSize().ComponentMax(FVector(1));
+        const FVector Scale=FVector(2*Farmstead::HalfLength,2*Farmstead::HalfWidth,540)/Size;
+        Cover->SetRelativeScale3D(Scale);
+        Cover->SetRelativeLocation(-Scale*FVector(Bounds.GetCenter().X,Bounds.GetCenter().Y,Bounds.Min.Z));
+    }
     if (Inventory->RemoveResource(WoodId, GreenhouseWoodCost) != GreenhouseWoodCost)
     {
         Cover->DestroyComponent();

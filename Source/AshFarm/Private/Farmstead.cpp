@@ -1,0 +1,665 @@
+#include "Farmstead.h"
+#include "PlantBed.h"
+#include "PlantBase.h"
+#include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "Materials/MaterialInterface.h"
+#include "NavMesh/NavMeshBoundsVolume.h"
+#include "NavigationSystem.h"
+#include "TimerManager.h"
+
+namespace Farmstead
+{
+// Architectural coordinates in cm: east, north, elevation. The level uses +X north.
+static FVector P(double E,double N,double H) { return FVector(N,E,H); }
+
+static UMaterialInterface* Finish(const FString& Name)
+{
+    return LoadObject<UMaterialInterface>(nullptr,*FString::Printf(TEXT("/Game/0_/Farmstead/M_%s.M_%s"),*Name,*Name));
+}
+
+static AActor* Assembly(UWorld* W,FVector At=FVector::ZeroVector)
+{
+    auto* Owner=W->SpawnActor<AActor>();
+    auto* Root=NewObject<USceneComponent>(Owner);
+    Owner->SetRootComponent(Root);
+    Root->RegisterComponent();
+    Owner->SetActorLocation(At);
+    Owner->Tags.Add("GreylineEstate");
+    return Owner;
+}
+
+static void PlantMaterials(UInstancedStaticMeshComponent* Rows)
+{
+    UStaticMesh* Mesh=Rows->GetStaticMesh();
+    for (int I=0;I<Mesh->GetStaticMaterials().Num();++I)
+    {
+        auto* Source=Mesh->GetMaterial(I);
+        const bool Leaves=Source && Source->GetName().Contains(TEXT("Leaves"));
+        Rows->SetMaterial(I,Finish(Leaves?TEXT("leaves"):TEXT("crops")));
+    }
+}
+
+struct FKit
+{
+    AActor* Owner;
+    TMap<FString,UInstancedStaticMeshComponent*> Groups;
+    explicit FKit(AActor* In):Owner(In) {}
+
+    UInstancedStaticMeshComponent* Batch(const FString& Mat,bool Round=false,bool Solid=false,UStaticMesh* Crop=nullptr)
+    {
+        const FString Key=Mat+(Round?TEXT("C"):TEXT("B"))+(Solid?TEXT("+"):TEXT("-"));
+        auto*& Part=Groups.FindOrAdd(Key);
+        if (!Part)
+        {
+            Part=NewObject<UInstancedStaticMeshComponent>(Owner);
+            Part->SetupAttachment(Owner->GetRootComponent());
+            Part->SetStaticMesh(Crop?Crop:LoadObject<UStaticMesh>(nullptr,Round?
+                TEXT("/Engine/BasicShapes/Cylinder.Cylinder"):TEXT("/Engine/BasicShapes/Cube.Cube")));
+            if (Crop) PlantMaterials(Part);
+            else Part->SetMaterial(0,Finish(Mat));
+            Part->SetCollisionProfileName(Solid?TEXT("BlockAll"):TEXT("NoCollision"));
+            Part->SetCanEverAffectNavigation(Solid);
+            Part->SetGenerateOverlapEvents(false);
+            Part->SetCastShadow(Solid && Mat!=TEXT("glass"));
+            Part->RegisterComponent();
+        }
+        return Part;
+    }
+    void B(const char* M,double E,double N,double Z,double W,double L,double H,bool Solid=false,FRotator R=FRotator::ZeroRotator)
+    {
+        Batch(M,false,Solid)->AddInstance(FTransform(R,P(E,N,Z),P(W,L,H)/100.));
+    }
+    void C(const char* M,double E,double N,double Z,double Radius,double H,bool Solid=false)
+    {
+        Batch(M,true,Solid)->AddInstance(FTransform(FQuat::Identity,P(E,N,Z),FVector(Radius*2,Radius*2,H)/100.));
+    }
+    void Beam(const char* M,FVector A,FVector End,double W,double D=0)
+    {
+        const FVector Axis=End-A;
+        Batch(M)->AddInstance(FTransform(FRotationMatrix::MakeFromX(Axis).ToQuat(),(A+End)/2,
+            FVector(Axis.Size(),W,D>0?D:W)/100.));
+    }
+    void Light(double E,double N,double Z,float Power,float Reach)
+    {
+        auto* Lamp=NewObject<UPointLightComponent>(Owner);
+        Lamp->SetupAttachment(Owner->GetRootComponent());
+        Lamp->SetRelativeLocation(P(E,N,Z));
+        Lamp->SetLightColor(FLinearColor(1,.56f,.22f));
+        Lamp->SetIntensity(Power);
+        Lamp->SetAttenuationRadius(Reach);
+        Lamp->SetCastShadows(false);
+        Lamp->RegisterComponent();
+    }
+    void Rail(int E,int N,int Z,int Length)
+    {
+        for (int H:{42,96}) B("steel",E,N,Z+H,Length,6,5);
+        for (int I=0;I<=Length;I+=100) B("steel",E-Length/2+I,N,Z+50,6,6,100);
+    }
+    void Crate(int E,int N,int Z)
+    {
+        B("wood",E,N,Z+43,100,85,86,true);
+        for (int H:{8,77}) B("rust",E,N,Z+H,104,90,8);
+        for (int D:{-42,42}) B("dark",E+D,N,Z+43,6,92,88);
+        B("paper",E,N-44,Z+49,28,3,13);
+    }
+    void Window(int E,int N,int Z,int W,int H)
+    {
+        B("dark",E,N,Z,W+14,13,H+14);
+        B("pane",E,N-8,Z,W,5,H);
+        for (int I=0;I<=W;I+=65) B("steel",E-W/2+I,N-13,Z,5,6,H);
+        B("dark",E,N-13,Z+H/5,W,8,5);
+        B("zinc",E,N-22,Z+H/2+8,W+18,55,7);
+    }
+    void Door(int E,int N,int Z)
+    {
+        B("dark",E,N,Z+129,196,21,258);
+        B("wood",E,N-12,Z+125,170,8,244);
+        for (int D:{-75,0,75}) B("steel",E+D,N-21,Z+124,6,6,243);
+        B("brass",E+16,N-26,Z+115,6,7,26);
+        B("dark",E,N-30,Z+273,90,39,11);
+        B("warm",E,N-32,Z+265,74,27,7);
+    }
+    void Solar(int E,int N,int Z,int W,int L,double Angle)
+    {
+        FRotator R(0,0,Angle);
+        const FVector Origin=P(E,N,Z);
+        B("zinc",E,N,Z,W,L,12,false,R);
+        for (int I=0;I<4;++I) for (int J=0;J<6;++J)
+        {
+            FVector Q=Origin+R.RotateVector(P((I-1.5)*W/4.,(J-2.5)*L/6.,9));
+            B("cell",Q.Y,Q.X,Q.Z,W/4.-4,L/6.-4,7,false,R);
+        }
+    }
+};
+
+void Refresh(APlantBed* Bed,UStaticMesh* Mesh)
+{
+    if (!Bed->ActorHasTag("ProductionField")) return;
+    auto* Rows=Bed->FindComponentByClass<UInstancedStaticMeshComponent>();
+    if (!Rows) return;
+    Rows->ClearInstances();
+    Rows->SetStaticMesh(Mesh);
+    if (!Mesh || !IsValid(Bed->CurrentPlant)) return;
+    PlantMaterials(Rows);
+    const auto& Config=Bed->CurrentPlant->GetConfig();
+    const FName Seed=Config.SeedItemId;
+    const int Stage=Bed->CurrentPlant->GetVisualStage();
+    const bool Tall=Seed=="Seed_Corn";
+    const double Span=Tall?102:Seed=="Seed_Potato"?92:78;
+    const double Factor=Stage==0?.39:Stage==1?.72:1.;
+    const auto Bounds=Mesh->GetBoundingBox();
+    const double Scale=Span*Factor/FMath::Max(1.,Bounds.GetSize().X);
+    FRandomStream Random(91+Bed->BedID);
+    TArray<FTransform> Instances;
+    for (int I=-7;I<=7;++I) for (int J=0;J<(Tall?17:20);++J)
+    {
+        const double Size=Scale*Random.FRandRange(.91f,1.05f);
+        FVector Q=P(I*85+Random.FRandRange(-5,5),-760+J*(Tall?95:80)+Random.FRandRange(-6,6),
+                    19-Bounds.Min.Z*Size);
+        Instances.Emplace(FRotator(0,Random.FRandRange(0,360),0),Q,FVector(Size));
+    }
+    Rows->AddInstances(Instances,false,false,false);
+}
+
+static void Fields(UWorld* World)
+{
+    for (TActorIterator<APlantBed> It(World);It;++It)
+    {
+        APlantBed* Bed=*It;
+        const int ID=Bed->BedID;
+        if (ID<0 || ID>=6) continue;
+        const int Sign=(ID%2)?1:-1;
+        const int E=Sign*1210,N=-1150-(ID/2)*2200;
+        Bed->SetActorLocationAndRotation(P(E,N,0),FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
+        Bed->Tags.Add("ProductionField");
+        auto* Box=Bed->FindComponentByClass<UBoxComponent>();
+        Box->SetBoxExtent(FVector(HalfLength,HalfWidth,42));
+        Box->SetRelativeLocation(FVector(0,0,38));
+        UStaticMesh* Crop=nullptr;
+        TArray<UStaticMeshComponent*> Parts;
+        Bed->GetComponents(Parts);
+        for (auto* Part:Parts)
+        {
+            if (Part->GetFName()=="CropMesh") Crop=Part->GetStaticMesh();
+            Part->SetVisibility(false);
+        }
+        auto* Rows=NewObject<UInstancedStaticMeshComponent>(Bed,TEXT("FieldRows"));
+        Rows->SetupAttachment(Bed->GetRootComponent());
+        Rows->SetCastShadow(false);
+        Rows->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Rows->SetCanEverAffectNavigation(false);
+        Rows->RegisterComponent();
+        Refresh(Bed,Crop);
+        FKit K(Assembly(World,P(E,N,0)));
+        K.B("tilled",0,0,6,1330,1690,14);
+        auto* Soil=K.Batch("tilled");
+        for (int I=-7;I<=7;++I)
+        {
+            K.B("tilled",I*85,0,16,73,1660,13);
+            K.B("rubber",I*85+33,0,24,3,1650,3);
+        }
+        FTimerHandle SoilTimer;
+        World->GetTimerManager().SetTimer(SoilTimer,FTimerDelegate::CreateWeakLambda(Bed,
+            [Bed,Surface=TWeakObjectPtr<UInstancedStaticMeshComponent>(Soil),Last=-1]() mutable
+            {
+                const int Wet=Bed->GetMoisture()>30?1:0;
+                if (Surface.IsValid() && Wet!=Last)
+                {
+                    Surface->SetMaterial(0,Finish(Wet?TEXT("moist"):TEXT("tilled")));
+                    Last=Wet;
+                }
+            }),.5f,true,0.f);
+
+        for (int S:{-1,1})
+        {
+            K.B("concrete",0,845*S,14,1350,16,32);
+            K.B("concrete",S*667,0,14,16,1688,32);
+            for (int J=-4;J<=4;++J)
+                K.B("rust",S*666,J*200,38,9,10,76);
+            K.B("wood",S*666,0,65,8,1650,9);
+            K.B("brass",S*666,0,39,6,1650,5);
+        }
+        // Walkable channels and three narrow bridges per plot.
+        const int U=-Sign*739;
+        K.B("channel",U,0,5,105,1680,7);
+        K.B("glass",U,0,11,104,1680,3);
+        for (int Side:{-1,1}) K.B("concrete",U+Side*58,0,11,12,1700,22);
+        for (int V:{-760,0,760})
+        {
+            K.B("tread",U,V,24,153,123,7);
+            K.C("brass",U+Sign*49,V,47,6,50);
+            K.C("oxblood",U+Sign*49,V,72,19,5);
+            K.B("dark",U-Sign*54,V,59,14,14,79);
+            K.B("warm",U-Sign*54,V,101,26,26,10);
+            K.B("steel",U-Sign*54,V,111,37,37,8);
+            if (V) K.Light(U-Sign*80,V,145,4550,532);
+        }
+    }
+}
+
+static void House(FKit& K,int E,int N)
+{
+    K.B("wood",E,N,182,838,925,375,true);
+    K.B("dark",E,N,34,877,953,68);
+    for (int D:{-1,1})
+    {
+        K.B("zinc",E+D*215,N,446,491,1030,26,false,FRotator(0,0,D*21));
+        K.B("dark",E+D*420,N,180,16,940,368);
+        K.Window(E+D*267,N-470,186,195,133);
+    }
+    K.B("wood",E,N,402,496,921,107);
+    K.B("wood",E,N,477,260,921,76);
+    K.Door(E,N-471,0);
+    K.B("oxblood",E,N-560,311,480,240,13,false,FRotator(15,0,0));
+    for (int S:{-1,1}) K.C("dark",E+S*223,N-660,142,7,284,true);
+    K.C("steel",E+233,N+233,525,27,199);
+    K.Solar(E-215,N,474,333,650,-21);
+    K.Light(E,N-542,229,3650,536);
+    K.Crate(E-329,N-589,0);
+}
+
+static void Hothouse(FKit& K,int E)
+{
+    constexpr int N=-4060,L=3660,R=370;
+    K.B("concrete",E,N,5,745,L,12,true);
+    for (int D:{-1,1})
+    {
+        K.B("concrete",E+D*R,N,53,21,L,110,true);
+        K.B("glass",E+D*R,N,177,6,L,179,true);
+        K.B("dark",E+D*R,N,265,13,L,13);
+        K.B("dark",E+D*199,N,67,136,L-170,126,true);
+        for (int H:{134,223})
+        {
+            K.B("wood",E+199*D,N,H,144,L-165,15);
+            UStaticMesh* Seedling=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/PolygonFarm/Meshes/Plants/SM_Prop_Cabbage_01_M.SM_Prop_Cabbage_01_M"));
+            if (Seedling)
+            {
+                auto* Tray=K.Batch(TEXT("Nursery"),false,false,Seedling);
+                for (int J=-32;J<=32;++J) for (int Q:{-1,1})
+                    Tray->AddInstance(FTransform(FRotator(0,J*53,0),P(E+199*D+Q*33,N+J*52,H+10-Seedling->GetBoundingBox().Min.Z*1.65),FVector(1.65)));
+            }
+        }
+        for (int End:{-1,1})
+        {
+            K.B("glass",E+D*249,N+End*L/2,132,241,8,272,true);
+            K.B("dark",E+D*126,N+End*L/2,133,13,17,270,true);
+            K.B("zinc",E+D*249,N+End*L/2,35,241,21,70);
+        }
+    }
+    for (int I=0;I<12;++I)
+    {
+        double A=PI*(I+.5)/12.;
+        K.B("glass",E+R*FMath::Cos(A),N,265+R*FMath::Sin(A),100,L,5,false,FRotator(0,0,90-(I+.5)*15));
+        for (int End:{-1,1})
+            K.B("glass",E+R*FMath::Cos(A),N+End*L/2,265+R*FMath::Sin(A)/2,
+                2*R*FMath::Sin(A)*FMath::Sin(PI/24),6,R*FMath::Sin(A));
+    }
+    for (int J=-6;J<=6;++J)
+    {
+        int Y=N+J*305;
+        for (int S:{-1,1}) K.B("steel",E+S*R,Y,134,12,10,268);
+        for (int I=0;I<12;++I)
+        {
+            double A=I*PI/12.,B=A+PI/12.;
+            K.Beam("steel",P(E+R*FMath::Cos(A),Y,265+R*FMath::Sin(A)),
+                   P(E+R*FMath::Cos(B),Y,265+R*FMath::Sin(B)),14);
+        }
+        K.B("steel",E,Y,265,R*2,9,9);
+        K.B("warm",E,Y,360,180,13,9);
+        if (J%3==0) K.Light(E,Y,305,15300,834);
+    }
+    K.B("steel",E,N,636,17,L,13);
+    K.Crate(E+231,N-L/2-78,0);
+}
+
+static void Windmill(UWorld* W,int E)
+{
+    FKit K(Assembly(W,P(E,-8680,0)));
+    K.C("concrete",0,0,61,76,143,true);
+    K.C("bone",0,0,637,21,1180,true);
+    K.B("steel",0,0,1220,80,157,80);
+    auto* Rotor=Assembly(W,P(E,-8770,1220));
+    FKit R(Rotor);
+    R.B("bone",0,0,0,58,58,58);
+    for (int I=0;I<3;++I)
+    {
+        double A=I*2*PI/3;
+        R.Beam("bone",P(0,0,0),P(178*FMath::Cos(A),0,178*FMath::Sin(A)),33,16);
+        R.Beam("bone",P(178*FMath::Cos(A),0,178*FMath::Sin(A)),P(331*FMath::Cos(A),0,331*FMath::Sin(A)),19,10);
+    }
+    FTimerHandle Handle;
+    W->GetTimerManager().SetTimer(Handle,FTimerDelegate::CreateWeakLambda(Rotor,[Rotor]()
+    {
+        Rotor->AddActorLocalRotation(FRotator(0,0,1.4));
+    }),1.f/30,true);
+}
+
+static void Campus(UWorld* W)
+{
+    FKit K(Assembly(W));
+    for (int D:{-1,1})
+    {
+        for (int I=0;I<35;++I)
+        {
+            int N=-8900+400*I;
+            K.B("concrete",D*3970,N,221,59,399,456,true);
+            K.B("concrete_dark",D*3970,N,39,88,400,92);
+            K.B("zinc",D*3970,N,453,71,400,10);
+            K.B("concrete_dark",D*3970,N-196,241,96,29,495);
+        }
+        for (int Y:{-9110,4930})
+        {
+            int Gap=Y>0?650:0;
+            int Start=Gap+480*D;
+            int Span=FMath::Abs(3980*D-Start);
+            for (int I=0;I<9;++I)
+            {
+                double X=Start+D*(I+.5)*Span/9.;
+                K.B("concrete",X,Y,232,Span/9.-1,70,480,true);
+                K.B("concrete_dark",X,Y,47,Span/9.,85,104);
+                K.B("oxblood",X,Y,235,Span/9.,76,58);
+                K.B("concrete_dark",X+D*Span/18.,Y,251,35,108,520);
+            }
+            K.B("concrete_dark",Start,Y,310,168,153,634,true);
+            K.B("oxblood",Start,Y,235,170,158,58);
+            K.B("dark",Start,Y-93,496,112,54,25);
+            K.B("warm",Start,Y-100,476,93,36,14);
+            K.Light(Start,Y-145,434,5600,608);
+            K.Light(Start,Y+145,434,5200,603);
+            K.B("rust",Start+D*105,Y-130,223,454,29,446,true);
+            for (int I=-8;I<=8;++I) K.B("oxblood",Start+D*105+I*26,Y-148,222,14,9,431);
+            for (int H:{19,444}) K.B("steel",Start+D*105,Y-130,H,490,64,25);
+        }
+        Windmill(W,D*3530);
+        for (int N=-8530;N<-150;N+=310)
+            K.B("tread",D*325,N,2,27,289,2);
+    }
+    Hothouse(K,-3420);
+    Hothouse(K,-2560);
+    House(K,3070,-450);
+    House(K,3070,-2460);
+    House(K,3070,-4540);
+    // Solar service shed between the greenhouses and the original freight court.
+    K.B("painted",-3030,-912,257,1550,1870,528,true);
+    for (int S:{-1,1})
+    {
+        K.B("steel",-3030+S*396,-912,626,871,1970,33,false,FRotator(0,0,S*15));
+        K.Solar(-3030+S*396,-912,662,693,1760,S*15);
+    }
+    K.B("painted",-3030,-912,556,1190,1862,115);
+    K.B("painted",-3030,-912,654,525,1861,100);
+    K.Window(-3370,-1857,278,455,120);
+    K.Door(-2770,-1857,0);
+    K.Light(-2770,-1920,296,3300,467);
+    for (int N:{-7230,-7790})
+    {
+        K.C("zinc",-3230,N,257,239,522,true);
+        for (int H:{45,366,512}) K.C("steel",-3230,N,H,248,13);
+        K.C("dark",-3230,N,540,48,55);
+    }
+    // Paddock, solid rails and faceted cattle.
+    for (int D:{-1,1})
+    {
+        K.B("wood",-1570+D*694,-7650,58,12,1350,118,true);
+        K.B("wood",-1570,-7650+D*670,58,1390,12,118,true);
+        for (int J=-3;J<=3;++J)
+        {
+            K.B("rust",-1570+D*694,-7650+J*221,76,18,18,152);
+            K.B("rust",-1570+J*230,-7650+D*670,76,18,18,152);
+        }
+    }
+    for (int I=0;I<3;++I)
+    {
+        auto* Cow=Assembly(W,P(-1910+I*335,-7570+(I%2? -381:176),0));
+        Cow->SetActorRotation(FRotator(0,37+I*98,0));
+        FKit A(Cow);
+        A.B("bone",0,0,111,82,174,85,true);
+        A.B(I==1?"dark":"rust",0,28,114,85,76,84);
+        for (int S:{-1,1}) for (int T:{-1,1})
+        {
+            A.B("bone",S*27,T*65,38,21,20,73);
+            A.B("dark",S*27,T*65,8,23,23,17);
+        }
+        A.B("rust",0,101,121,61,68,62,false,FRotator(-19,0,0));
+        A.B("canvas",0,132,104,53,25,31);
+        for (int D:{-1,1})
+        {
+            A.B("dark",D*30,114,131,6,7,7);
+            A.B("rust",D*38,93,143,25,14,12);
+        }
+        A.Beam("dark",P(0,-86,141),P(4,-105,49),7);
+    }
+    // Flush segmented concrete spine and hooded work lights.
+    for (int I=0;I<30;++I)
+    {
+        int Y=-8910+I*300;
+        K.B("concrete_dark",0,Y,0,611,299,6);
+        for (int D:{-1,1})
+        {
+            K.B("concrete",D*144,Y,3,278,297,4);
+            K.B("brass",D*269,Y,6,6,212,1);
+        }
+    }
+    for (int N:{-8420,-6550,-4450,-2250,-180}) for (int D:{-1,1})
+    {
+        const int E=355*D;
+        K.C("steel",E,N,194,7,388);
+        K.C("rust",E,N,47,16,94);
+        K.B("steel",D*311,N,381,104,10,12);
+        K.Beam("steel",P(E,N,303),P(D*282,N,377),7);
+        K.B("dark",D*265,N,373,56,35,12);
+        K.B("warm",D*265,N,364,48,27,7);
+        K.Light(D*249,N,331,25500,821);
+    }
+    // Gate hardware, supply racks and an open sided collection point.
+    for (int D:{-1,1})
+    {
+        K.B("tread",0,-9210+D*19,2,1610,10,6);
+        K.B("steel",D*394,-9200,190,16,26,380);
+        for (int H:{45,390}) K.B("steel",D*594,-9290,H,469,17,16);
+        K.B("steel",D*448,-9270,166,12,21,102);
+        K.B("rust",D*417,-9270,166,78,15,7);
+        for (int I=0;I<5;++I)
+        {
+            K.B("steel",D*3920,-8260+I*2570,556,14,14,331);
+            K.B("steel",D*3830,-8260+I*2570,712,187,13,13);
+            K.B("warm",D*3750,-8260+I*2570,695,77,44,10);
+            K.Light(D*3700,-8260+I*2570,622,12500,1027);
+        }
+    }
+    for (int N:{-6990,-7140,-7320}) K.Crate(-2760,N,0);
+    for (int I=0;I<4;++I) K.Crate(1380+I*124,-7710,0);
+    K.Solar(2840,-7660,410,518,698,0);
+    for (int Y:{-7940,-7390}) for (int X:{2630,3060}) K.B("dark",X,Y,367,12,12,89);
+    // West-side runnel, nursery lamps and harvest crates.
+    for (int N:{-1150,-3350,-5550})
+    {
+        K.B("channel",-1944,N,5,76,1660,8);
+        K.B("glass",-1944,N,13,74,1660,4);
+        K.B("concrete",-1988,N,9,13,1670,22);
+        for (int Y:{-681,0,681}) K.B("tread",-1944,N+Y,17,126,91,6);
+    }
+    for (int E:{-2560,-3420})
+    {
+        K.B("steel",E,-5911,287,295,37,16);
+        K.B("warm",E,-5930,275,166,17,8);
+        K.Light(E,-6011,240,4600,532);
+        K.C("rust",E-166,-5912,75,7,146);
+        K.C("brass",E-166,-5912,147,19,6);
+    }
+    K.B("canvas",0,4630,310,588,369,17,false,FRotator(9,0,0));
+    for (int X:{-270,270}) K.C("steel",X,4760,162,8,334,true);
+    for (int X:{-175,-60,55}) K.Crate(X,4670,0);
+}
+
+static void Mill(UWorld* W)
+{
+    // Preserve the freight court and the side exit to Brooklyn behind the mill.
+    FKit K(Assembly(W));
+    for (int E:{-3210,-2370})
+    {
+        K.C("concrete_dark",E,3660,65,409,148,true);
+        K.C("bone",E,3660,1055,390,1890,true);
+        K.C("oxblood",E,3660,1625,393,169);
+        for (int Z:{183,736,1230,1980,2070}) K.C("steel",E,3660,Z,397,10);
+        for (int I=0;I<24;++I)
+        {
+            double U=E+392*FMath::Cos(I*PI/12),V=3660+392*FMath::Sin(I*PI/12);
+            K.C("zinc",U,V,1024,3,2050);
+        }
+        for (int S:{-1,1})
+        {
+            K.C("steel",E+S*132,3660,2100,62,211);
+            K.C("zinc",E+S*132,3660,2200,78,20);
+        }
+        K.C("rust",E+180,3304,1050,18,2070);
+        K.Door(E,3266,0);
+    }
+    for (int Z:{1690,1840}) K.B("steel",-700,3600,Z,2780,158,20);
+    for (int I=0;I<18;++I) for (int V:{3529,3671})
+        K.Beam("rust",P(-2050+I*150,V,I%2?1690:1840),P(-1900+I*150,V,I%2?1840:1690),15);
+    for (int D:{-115,115}) K.B("dark",-895+D,3600,1210,28,86,1440);
+    K.C("rust",-895,3600,2050,184,374);
+    for (int H:{1890,2140,2230}) K.C("zinc",-895,3600,H,192,15);
+    K.C("dark",-895,3600,2260,208,45);
+    // Terraced loading hall and stair tower.
+    K.B("concrete",-620,3640,301,2160,1630,608,true);
+    K.B("bone",-392,3680,769,1530,1200,350,true);
+    K.B("painted",1090,4010,1070,1430,1510,2150,true);
+    K.B("oxblood",1230,3240,1530,690,45,1120);
+    K.B("concrete",2315,3750,285,2040,1590,580,true);
+    K.B("steel",2260,3910,1000,790,820,1120,true);
+    for (int E:{-1650,-1150,-650,-150,350,1430,1920,2410,2900,3300})
+        K.B("steel",E,E<400?2820:2947,290,23,35,580);
+    for (int E:{-1310,-730,-120})
+    {
+        K.Door(E,2808,0);
+        K.B("zinc",E,2690,355,567,310,18,false,FRotator(12,0,0));
+        K.Window(E,2808,482,390,133);
+        K.Light(E,2740,265,3100,486);
+        K.Crate(E-172,2640,0);
+    }
+    for (int E:{1590,2220,2860})
+    {
+        K.Window(E,2941,192,390,218);
+        K.B("rust",E,2840,350,517,257,16,false,FRotator(15,0,0));
+        K.Crate(E+120,2770,0);
+    }
+    K.Window(-395,3070,780,1365,254);
+    K.Window(655,3246,1520,260,885);
+    K.Rail(-626,2822,613,2100);
+    K.Rail(2300,2950,588,2000);
+    for (int E:{800,1220,1530})
+    {
+        K.C("dark",E,3900,2290,61,353);
+        K.C("zinc",E,3900,2460,76,31);
+    }
+    // Staggered growing terraces on both roofs.
+    for (int I=0;I<4;++I)
+    {
+        int X=I<2?-400:2330,Y=I<2?3210+I*280:3090+(I-2)*294,Z=I<2?955:596;
+        K.B("wood",X,Y,Z,1400,204,62);
+        for (int J=-8;J<=8;++J) for (int D:{-1,1})
+            K.B(J%3?"leaf":"olive",X+J*79,Y+D*44,Z+61,65,65,66,false,FRotator(J*7,29,27));
+    }
+    // Oversailing glazed control gallery with angled side braces.
+    K.B("oxblood",2210,3640,1555,1520,1040,109,true);
+    K.B("pane",2210,3620,1775,1440,974,370);
+    K.B("dark",2210,3580,1985,1640,1130,70,true);
+    for (int E=1460;E<=2960;E+=150)
+        K.Beam("steel",P(E,3115,1598),P(E,3010,1975),24);
+    for (int H:{1620,1810,1940}) K.B("dark",2210,2998+(1940-H)*.28,H,1510,27,20);
+    for (int Y:{3190,3610,4030})
+        K.Beam("dark",P(2550,Y,1190),P(2930,Y,1520),49);
+    // Real stair treads with a smooth sloped collision surface.
+    for (int Flight=0;Flight<3;++Flight)
+    {
+        int E=Flight*635+20,H=Flight*510;
+        for (int J=0;J<30;++J)
+            K.B("tread",E+J*21,2700,H+J*17,24,190,13);
+        K.B("steel",E+315,2700,H+242,817,182,23,true,FRotator(0,0,-39));
+        for (int D:{-92,92})
+        {
+            K.Beam("brass",P(E,2700+D,H+96),P(E+635,2700+D,H+606),8);
+            for (int I=0;I<=5;++I) K.B("brass",E+127*I,2700+D,H+49+I*102,7,7,98);
+        }
+    }
+    K.B("steel",2040,2890,1522,362,573,23,true);
+    K.Rail(2060,2610,1534,300);
+    // Recessed window bays, utility risers and maintenance landings.
+    for (int I=0;I<10;++I)
+    {
+        K.B("steel",1535+I*150,3122,1675,93,11,124);
+        K.B("dark",1535+I*150,3114,1634,125,11,53);
+    }
+    for (int E:{430,903,1540,1740}) K.C("zinc",E,3200,1110,13,2010);
+    for (int H:{388,901,1426,2010})
+    {
+        K.B("steel",1120,3222,H,1370,57,19);
+        K.Window(1190,3205,H-137,390,112);
+    }
+    for (int I=0;I<8;++I) K.B("brass",517+I*139,3210,2072,6,6,98);
+    K.Rail(1090,3230,2150,1300);
+    K.Rail(2190,3060,2020,1500);
+    for (int E:{-1770,-1600})
+    {
+        K.C("rust",E,3120,666,38,1320);
+        K.B("steel",E+690,3120,1300,1400,72,72);
+        for (int Z=160;Z<1290;Z+=259) K.C("zinc",E,3120,Z,45,19);
+    }
+    for (int I=0;I<9;++I)
+    {
+        K.B("warm",166+I*194,2596,188+I*156,24,16,8);
+        if (I%2==0) K.Light(166+I*194,2520,207+I*156,5800,440);
+    }
+    K.Light(2020,2910,1760,5100,525);
+}
+
+bool Install(UWorld* World)
+{
+    if (FParse::Param(FCommandLine::Get(),TEXT("ClassicFarm"))) return false;
+    // Only replace terrain pieces embedded in the original Brooklyn block.
+    // Retain the hand pump, trade station, living quarter, depot and all six actors.
+    AStaticMeshActor* Ground=nullptr;
+    for (TActorIterator<AStaticMeshActor> It(World);It;++It)
+        if (It->ActorHasTag("FarmGround")) { Ground=*It; break; }
+    if (!Ground) return false;
+    for (TActorIterator<AStaticMeshActor> It(World);It;++It)
+    {
+        UStaticMesh* Surface=It->GetStaticMeshComponent()->GetStaticMesh();
+        if (!Surface) continue;
+        const auto Name=Surface->GetFName();
+        if (Name=="SM_NY_Farm" || Name=="SM_Basin" || Name=="SM_Windbreak")
+        {
+            It->SetActorHiddenInGame(true);
+            It->SetActorEnableCollision(false);
+        }
+    }
+    auto* Floor=Ground->GetStaticMeshComponent();
+    Floor->SetMobility(EComponentMobility::Movable);
+    Floor->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
+    Floor->SetMaterial(0,Finish(TEXT("alluvium")));
+    Floor->SetWorldTransform(FTransform(FQuat::Identity,P(0,-2000,-51),P(84.4,148.4,1)));
+    Floor->SetCollisionProfileName(TEXT("BlockAll"));
+    Floor->SetCanEverAffectNavigation(true);
+    for (TActorIterator<ANavMeshBoundsVolume> It(World);It;++It)
+    {
+        It->GetRootComponent()->SetMobility(EComponentMobility::Movable);
+        FVector O,H;
+        It->GetActorBounds(false,O,H);
+        It->SetActorScale3D(It->GetActorScale3D()*FVector(7300/FMath::Max(1.,H.X),4110/FMath::Max(1.,H.Y),1));
+        It->SetActorLocation(P(0,-2000,0));
+        if (auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(World)) Nav->OnNavigationBoundsUpdated(*It);
+        break;
+    }
+    Fields(World);
+    Campus(World);
+    Mill(World);
+    return true;
+}
+}

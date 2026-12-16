@@ -355,7 +355,7 @@ void AFarmPlayerController::Zoom(float Delta)
         {
             Boom->TargetArmLength = Boom == ExploreArm.Get()
                 ? FMath::Clamp(Boom->TargetArmLength + Delta, 130.0f, 600.0f)
-                : FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 2000.0f);
+                : FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 5500.0f);
         }
     }
 }

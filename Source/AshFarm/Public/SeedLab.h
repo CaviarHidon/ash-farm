@@ -22,7 +22,7 @@ class ASHFARM_API ASeedLab : public AActor, public IFarmInteractable
     GENERATED_BODY()
 public:
     ASeedLab();
-    static void Install(UWorld* World);
+    static void Install(UWorld* World,bool bEstate=false);
     static const FRecoveryCrop Crops[3];
     static bool IsRecoveredSeed(FName Id);
     static bool Unlocked(UWorld* World,FName Row);

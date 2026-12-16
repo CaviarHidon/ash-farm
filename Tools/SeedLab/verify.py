@@ -28,12 +28,15 @@ def exercise():
     labs = actors(world, unreal.SeedLab)
     check("stations", len(labs), 5)
     desk, hatch, a, b, c = [min(labs, key=lambda lab: abs(lab.get_actor_location().x-x))
-                            for x in (-3100, -2680, -7500, 4230, 4300)]
+                            for x in ((-7650, -7230, -7600, 4490, 4300) if any(l.get_actor_location().x < -7550 for l in labs)
+                                      else (-3100, -2680, -7500, 4230, 4300))]
+    offset = desk.get_actor_location()-unreal.Vector(-3100, 985, -22)
 
-    def view(eye, aim):
-        p = unreal.Vector(*eye)
+    def view(eye, aim, local=True):
+        delta = offset if local else unreal.Vector(0, 0, 0)
+        p = unreal.Vector(*eye)+delta
         pawn.set_actor_location(p-unreal.Vector(0, 0, 68), False, True)
-        boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(p, unreal.Vector(*aim)), False, True)
+        boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(p, unreal.Vector(*aim)+delta), False, True)
         yield from frames(23)
 
     def photo(name, hud=False):
@@ -59,7 +62,7 @@ def exercise():
         seed = "Seed_"+row
         check("locked "+row, stock.get_quantity(seed), 0)
         pos = site.get_actor_location()
-        yield from view((pos.x+193, pos.y, pos.z+160), (pos.x, pos.y, pos.z+60))
+        yield from view((pos.x+193, pos.y, pos.z+160), (pos.x, pos.y, pos.z+60), False)
         yield from photo(row, True)
         yield from use(site)
         ui.command("TestClick_RecoverSample")
@@ -97,7 +100,7 @@ def exercise():
         bed.debug_advance_growth()
         check("mature "+row, bed.get_editor_property("current_plant").is_mature(), True)
         ui.command("Close")
-    yield from view((-1350, 1210, 645), (0, 1060, 85))
+    yield from view((-1350, 1210, 645), (0, 1060, 85), False)
     yield from photo("Harvest")
     for i, row in enumerate(["Potato", "Corn", "Beet"]):
         pc.select_farm_actor(beds[i])
@@ -131,12 +134,12 @@ def exercise():
     movement.set_movement_mode(unreal.MovementMode.MOVE_WALKING)
     yield from frames(40)
     for _ in range(270):
-        if pawn.get_actor_location().x < -2960:
+        if pawn.get_actor_location().x < -2960+offset.x:
             break
         pawn.add_movement_input(unreal.Vector(-1, 0, 0), 1, True)
         yield
     report["walk_end"] = str(pawn.get_actor_location())
-    check("walk up ramp", pawn.get_actor_location().x < -2960, True)
+    check("walk up ramp", pawn.get_actor_location().x < -2960+offset.x, True)
     yield from stop()
 
 
