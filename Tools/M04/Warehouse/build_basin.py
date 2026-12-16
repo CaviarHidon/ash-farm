@@ -53,16 +53,29 @@ def main():
             xyz,axis,speed,lift,period = motion[name]
             spec['motion'] = dict(position=xyz,axis=axis,speed=speed,lift=lift,period=period)
         groups.append(spec)
-        if args.parts and name not in args.parts:
+        city = name.startswith("NY_") or name=="Starport"
+        if args.parts and name not in args.parts and not ("NewYork" in args.parts and city):
             continue
         obj = make_part(name,g,(0,0,0),coll,mats,{'alluvium':2250, 'sandstone':500,
                         'shale':3460 if name=='Caldera' else 500,'basalt':500})
-        if name.startswith('Basin') or name == 'Meridian':
+        if name.startswith('Basin') or name in ('Meridian','NY_Farm','NY_Desert'):
             # FBX takes linear vertex data. UE reads it with VertexColorImportOption.REPLACE.
             mesh = obj.data
-            mesh.polygons.foreach_set("use_smooth", [True]*len(g.faces))
+            if name.startswith('NY_'):
+                slot = g.slots.index('alluvium')
+                for poly in mesh.polygons:
+                    poly.use_smooth = poly.material_index==slot
+            else:
+                mesh.polygons.foreach_set("use_smooth", [True]*len(g.faces))
             color = mesh.color_attributes.new(name="Soil", type="FLOAT_COLOR", domain="POINT")
             paint = firmament.band_color if name=='Meridian' else lambda p: basin.paint(*p[:2])
+            if name=='NY_Desert':
+                from math import sin, cos
+                def paint(p):
+                    x,y,z = (v/100 for v in p)
+                    band = sin(.12*y+.06*x+1.9*sin(.042*x)+.073*z)
+                    grit = cos(.2*x-.03*y)*sin(.09*y)
+                    return (.43+.24*band+.19*grit,.71-.09*band+.08*grit+.065*sin(.013*y+.016*x),0,1)
             color.data.foreach_set("color",[channel for p in g.vertices for channel in paint(p)])
             mesh.color_attributes.active_color_index = 0
         export_part(obj,[],folder)

@@ -1,7 +1,7 @@
 """Read-only Main check in the full UE editor (-ExecutePythonScript).
 
 ASHFARM_EXPEDITION_REPORT optionally receives a JSON report. All reported
-positions use the basin author frame in cm: UE world XYZ equals (y, x, z).
+positions use author world coordinates in cm: UE world XYZ equals (y, x, z).
 """
 import json
 import math
@@ -24,6 +24,8 @@ def routes():
         import basin
         import causeway
         import expedition
+        import ny_plan
+        import ny_transit
         import refraction_gate
         from station_geometry import Station
     finally:
@@ -32,24 +34,23 @@ def routes():
     # The exact triangulated surface, including the grade limiter. Sampling
     # basin.height directly here would not match the imported mesh.
     ground = basin.landscape(Station())
-    paths = dict(expedition.PATHS)
-    paths.update(causeway.routes(ground))
-    # Join the farm spur to both off-road trailheads along a lane of the
+    trails = dict(expedition.PATHS)
+    # Join the old basin spur to both off-road trailheads along a lane of the
     # broken highway. Avoid the longitudinal split down the centre of the road.
-    south, middle, north = paths["Ark"][0], paths["WestRoad"][-1], paths["Starport"][0]
+    south, middle, north = trails["Ark"][0], trails["WestRoad"][-1], trails["Starport"][0]
     road = [south]
     for a,b in ((south,middle),(middle,north)):
         for y in range(int(a[1])+175, int(b[1])-65, 175):
             road.append((basin.road(y)+88, y))
         road.append(b)
-    paths["Highway"] = road
-    # Exercise the shared spawn and all three farm exits as well as the
-    # longer trail sections. The capsule must thread between the beds.
-    paths["FarmNorth"] = [(0,0), (320,180), (340,860), paths["RefractionGate"][0]]
-    paths["FarmSouth"] = [(0,0), (0,-500), paths["Crater"][0]]
-    paths["FarmWest"] = [(0,-500), paths["WestRoad"][0]]
+    trails["Highway"] = road
+    # Keep all three original paths through the southern basin. The occupied
+    # farm is now in Brooklyn and has its own NY_Farm... routes below.
+    trails["BasinNorth"] = [(0,0), (320,180), (340,860), trails["RefractionGate"][0]]
+    trails["BasinSouth"] = [(0,0), (0,-500), trails["Crater"][0]]
+    trails["BasinWest"] = [(0,0), (0,-500), trails["WestRoad"][0]]
 
-    def nominal(name, x, y):
+    def basin_height(name, x, y):
         z = ground(x,y)
         if name == "Ark":
             t = min(1., max(0., (-11700-x)/800))
@@ -57,6 +58,30 @@ def routes():
         if name == "RefractionGate":
             t = min(1., max(0., (3200-abs(y-refraction_gate.CENTER[1]))/600))
             return z+(refraction_gate.DECK-z)*t
+        return z
+
+    # The player and traces share the same world-space waypoints. Only the
+    # terrain and broken viaduct use the southern basin translation.
+    paths = {name:[ny_plan.basin_world(x,y,basin_height(name,x,y)) for x,y in path]
+             for name,path in trails.items()}
+    for name,path in causeway.routes(ground).items():
+        paths[name] = [ny_plan.basin_world(*point) for point in path]
+    paths.update(ny_plan.paths(ground))
+    for code,name,path in ny_transit.ramps():
+        key = f"Station_{code}_{name.replace(' ', '_')}"
+        paths[key] = [ny_plan.world(*point) for point in path]
+
+    def nominal(name, x, y, z=0.):
+        # The Homestead test also traces its "north" path over this tile.
+        if name.startswith("NY_Farm") or name=="north":
+            return ny_plan.farm_height(ground,x,y)
+        if name in trails:
+            # A straight line between distant waypoints would miss gullies.
+            # Re-sample the original triangulated ground every STRIDE cm.
+            dx,dy,dz = ny_plan.BASIN_OFFSET
+            return basin_height(name,x-dx,y-dy)+dz
+        # Bridge decks, station ramps, streets and tunnels supply their own
+        # heights, even directly above or below another walkable surface.
         return z
 
     return paths, nominal
@@ -68,9 +93,7 @@ def samples(name, path, nominal):
         count = max(1, math.ceil(length/STRIDE))
         for j in range(0 if i == 0 else 1, count+1):
             v = tuple(p + (q-p)*j/count for p,q in zip(a,b))
-            # Heights supplied by causeway.routes belong to the upper deck,
-            # even when a separate trail crosses underneath at the same XY.
-            yield v if len(v) == 3 else (*v, nominal(name,*v))
+            yield v[0], v[1], nominal(name,*v)
 
 
 def trace(world, a, b):

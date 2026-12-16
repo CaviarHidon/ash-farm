@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import os
 import shutil
+import sys
 import traceback
 import unreal
 
@@ -70,6 +71,24 @@ def advance(world, seconds):
 def natural(world, pc, ui, mode):
     pawn = unreal.GameplayStatics.get_player_pawn(world, 0)
     origin = pawn.get_actor_location()
+    sys.path.insert(0, str(root / "Tools/M04/Warehouse"))
+    try:
+        import ny_plan
+    finally:
+        sys.path.pop(0)
+
+    def wilderness(x, y, z):
+        # All these samples are in basin-local UE axes. The farm stays put.
+        east, north, altitude = ny_plan.basin_world(y, x, z)
+        return unreal.Vector(north, east, altitude)
+
+    transect = [
+        ("NE", wilderness(33500, 30500, 5500)), ("gate", wilderness(16400, 200, 950)),
+        ("checkpoint", wilderness(18300, -17100, 1610)), ("ark", wilderness(-5900, -14000, 600)),
+        ("SW", wilderness(-32000, -33300, 5550)), ("south", wilderness(-30000, -2700, 5520)),
+        ("crater", wilderness(-10200, 14200, 1700)), ("turbine", wilderness(2100, 18600, 3020)),
+        ("farm", origin),
+    ]
     mode.speed(4)
     yield from advance(world, 6)
     start_families = validate(world)
@@ -86,7 +105,7 @@ def natural(world, pc, ui, mode):
     check("poster targets permanent tag", pc.get_view_target() == first, True)
     ui.command("TestClick_LogSighting")
     # Cross the whole map while observing. Neither the camera nor the journal can lose its target.
-    pawn.set_actor_location(unreal.Vector(33500, 30500, 5500), False, True)
+    pawn.set_actor_location(transect[0][1], False, True)
     yield from advance(world, 3)
     check("observed population pinned", validate(world) == start_families, True)
     ui.command("TestClick_Wildlife")
@@ -96,18 +115,14 @@ def natural(world, pc, ui, mode):
     yield from advance(world, 6)
     check("distant families recycled", set(start_families).isdisjoint(validate(world)), True)
     report["transect"] = []
-    for landmark, x, y, z in [
-            ("NE", 33500, 30500, 5500), ("gate", 16400, 200, 950),
-            ("port", 18300, -17100, 1610), ("ark", -5900, -14000, 600),
-            ("SW", -32000, -33300, 5550), ("south", -30000, -2700, 5520),
-            ("crater", -10200, 14200, 1700), ("turbine", 2100, 18600, 3020),
-            ("farm", origin.x, origin.y, origin.z)]:
-        pawn.set_actor_location(unreal.Vector(x,y,z), False, True)
+    for landmark, position in transect:
+        pawn.set_actor_location(position, False, True)
         yield from advance(world, 7)
         current = validate(world)
         summary = {str(k): [str(v[0].get_species()), v[0].get_habitat_name(), len(v)]
                    for k,v in current.items()}
-        report["transect"].append(dict(site=landmark, families=summary, animals=len(census(world))))
+        report["transect"].append(dict(site=landmark, position_cm=[position.x, position.y, position.z],
+                                       families=summary, animals=len(census(world))))
         check(landmark + " wildlife present", bool(current), True)
         check(landmark + " apex limit", sum(v[0].is_monster() for v in current.values()) <= 1, True)
     # Stay home for several windows. Check that the population changes without
@@ -134,10 +149,18 @@ def natural(world, pc, ui, mode):
 def inspect_all(world, manager):
     import re
     table = (root / "Source/AshFarm/Private/WildRanges.inl").read_text(encoding="utf8")
-    remote = {int(n)*10: (kind,name) for n,kind,name in re.findall(r'RANGE\((\d+), (\w+), "([^"]+)"', table)}
     catalog = {v[1][0]:(k,None) for k,v in clans.items()}
-    catalog.update(remote)
+    centres = {}
+    pattern = r'RANGE\((\d+), (\w+), "([^"]+)", (-?\d+), (-?\d+), (-?\d+),'
+    for n, kind, name, x, y, z in re.findall(pattern, table):
+        tag = int(n)*10
+        catalog[tag] = (kind, name)
+        centres[tag] = (int(x), int(y), int(z))
     check("58 registered families", len(catalog), 58)
+    report["range_centres_cm"] = centres
+    # Allow the entire flight formation and weather lift, or a ground trace
+    # of +/-65 cm with its 1 cm foot offset. Detect stale compiled centres.
+    envelopes = {"Crane": (2200, 925), "Kite": (2200, 925), "Veil": (4100, 1650), "Moth": (330, 220)}
     report["ranges"] = {}
     tags = set()
     failures = []
@@ -153,6 +176,12 @@ def inspect_all(world, manager):
             assert {a.get_tag_number() for a in pack} == set(adults + young)
         else:
             assert pack[0].get_habitat_name() == place
+            x, y, z = centres[tag]
+            radius, height = envelopes.get(kind, (725, 66))
+            for animal in pack:
+                p = animal.get_actor_location()
+                assert math.hypot(p.x-x, p.y-y) <= radius and abs(p.z-z) <= height, (
+                    animal.get_tag_number(), p, centres[tag])
         for a in pack:
             number = a.get_tag_number()
             assert number not in tags

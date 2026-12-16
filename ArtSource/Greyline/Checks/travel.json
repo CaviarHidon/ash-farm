@@ -1,7 +1,46 @@
 {
-  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
   "routes": {
-    "RefractionGate": {
+    "NY_FarmSouth": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 6,
+      "goals": 6,
+      "feet": [
+        0,
+        -9927,
+        2
+      ]
+    },
+    "NY_FarmNorth": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 8,
+      "goals": 8,
+      "feet": [
+        650,
+        5956,
+        2
+      ]
+    },
+    "NY_FarmWest": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 4,
+      "goals": 4,
+      "feet": [
+        -4756,
+        -501,
+        2
+      ]
+    },
+    "NY_FarmToQ": {
       "start_xy": [
         0,
         0
@@ -9,74 +48,152 @@
       "reached": 15,
       "goals": 15,
       "feet": [
-        1200,
-        19826,
-        541
+        4530,
+        3929,
+        1226
+      ]
+    },
+    "RefractionGate": {
+      "start_xy": [
+        21000,
+        -73000
+      ],
+      "reached": 15,
+      "goals": 15,
+      "feet": [
+        22200,
+        -53174,
+        -9959
       ]
     },
     "Ark": {
       "start_xy": [
-        0,
-        0
+        21000,
+        -73000
       ],
       "reached": 34,
       "goals": 34,
       "feet": [
-        -16030,
-        -5000,
-        217
+        4950,
+        -78000,
+        -10283
       ]
     },
     "Crater": {
       "start_xy": [
-        0,
-        0
+        21000,
+        -73000
       ],
       "reached": 9,
       "goals": 9,
       "feet": [
-        12700,
-        -8047,
-        -318
+        33700,
+        -81046,
+        -10818
       ]
     },
     "Starport": {
       "start_xy": [
-        0,
-        0
+        21000,
+        -73000
       ],
-      "reached": 36,
-      "goals": 36,
+      "reached": 34,
+      "goals": 34,
       "feet": [
-        -16200,
-        23933,
-        1182
+        4725,
+        -59923,
+        -9318
       ]
     },
-    "BridgeWest": {
+    "NY_Approach": {
       "start_xy": [
-        -17800,
-        10840
+        4800,
+        -59900
       ],
-      "reached": 6,
-      "goals": 6,
+      "reached": 4,
+      "goals": 4,
       "feet": [
-        -2701,
-        8571,
-        2252
+        4800,
+        -18075,
+        2
       ]
     },
-    "BridgeEast": {
+    "Station_Q_SOUTH_YARD": {
       "start_xy": [
-        17800,
-        14900
+        5341.0,
+        -17330.0
       ],
       "reached": 5,
       "goals": 5,
       "feet": [
-        3400,
-        9416,
-        2449
+        5070,
+        -15928,
+        1226
+      ]
+    },
+    "NY_Brooklyn": {
+      "start_xy": [
+        -28800,
+        50000.0
+      ],
+      "reached": 1,
+      "goals": 1,
+      "feet": [
+        -14452,
+        49999,
+        2
+      ]
+    },
+    "NY_MacombsDam": {
+      "start_xy": [
+        -28800,
+        166000.0
+      ],
+      "reached": 1,
+      "goals": 1,
+      "feet": [
+        -24054,
+        165996,
+        2
+      ]
+    },
+    "NY_Tunnel_QueensMidtown": {
+      "start_xy": [
+        -24000,
+        94000.0
+      ],
+      "reached": 5,
+      "goals": 5,
+      "feet": [
+        -9655,
+        94000,
+        2
+      ]
+    },
+    "BridgeWest": {
+      "start_xy": [
+        3200,
+        -62160
+      ],
+      "reached": 6,
+      "goals": 6,
+      "feet": [
+        18294,
+        -64429,
+        -8248
+      ]
+    },
+    "BridgeEast": {
+      "start_xy": [
+        38800,
+        -58100
+      ],
+      "reached": 5,
+      "goals": 5,
+      "feet": [
+        24400,
+        -63584,
+        -8051
       ]
     }
   },
@@ -99,5 +216,10 @@
     "SM_Drift",
     "SM_Splinters",
     "SM_Meteors"
+  ],
+  "spawn_feet": [
+    0,
+    0,
+    2
   ]
 }

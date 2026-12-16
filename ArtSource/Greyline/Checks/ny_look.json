@@ -1,0 +1,814 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main loaded",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "six beds",
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "check": "real seconds per day at 1x",
+      "actual": 3600.0,
+      "expected": 3600.0
+    },
+    {
+      "check": "moving shadows",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moving shadows",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "shadows move between minutes",
+      "actual": 361,
+      "expected": 361
+    },
+    {
+      "check": "two minutes take five seconds",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "pause freezes light",
+      "actual": {
+        "elevation": 16.550577163696282,
+        "yaw": 33.750337303789934,
+        "intensity": 5.075559139251709
+      },
+      "expected": {
+        "elevation": 16.550577163696282,
+        "yaw": 33.750337303789934,
+        "intensity": 5.075559139251709
+      }
+    },
+    {
+      "check": "shoulder view",
+      "actual": 325.0,
+      "expected": 325.0
+    },
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "shorter shadows at noon",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "brighter at noon",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "storm triggered",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "storm density",
+      "actual": 0.32499998807907104,
+      "expected": 0.32499998807907104
+    },
+    {
+      "check": "storm tint",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "density restored",
+      "actual": 0.06499999761581421,
+      "expected": 0.06499999761581421
+    },
+    {
+      "check": "colour restored",
+      "actual": [
+        0.5299999713897705,
+        0.36000001430511475,
+        0.27000001072883606
+      ],
+      "expected": [
+        0.5299999713897705,
+        0.36000001430511475,
+        0.27000001072883606
+      ]
+    },
+    {
+      "check": "long evening shadows",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "opposite morning and evening shadows",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "twilight overlap",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "night fog dims",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "sun below horizon",
+      "actual": 0.0,
+      "expected": 0.0
+    },
+    {
+      "check": "moon lights the basin",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "terminal selects 2x",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "moving moon",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "storm before midnight",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "overnight storm expires",
+      "actual": "None",
+      "expected": "None"
+    },
+    {
+      "check": "night density restored",
+      "actual": 0.06499999761581421,
+      "expected": 0.06499999761581421
+    },
+    {
+      "check": "night colour restored",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "moon still up after midnight",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "screenshots": [
+    "Farm.png",
+    "Walk.png",
+    "CityDawn.png",
+    "FarmDawn.png",
+    "CitySunrise.png",
+    "Dawn.png",
+    "Dunes.png",
+    "Basin.png",
+    "Gate.png",
+    "Court.png",
+    "Living.png",
+    "Approach.png",
+    "Forecourt.png",
+    "City.png",
+    "CityPlan.png",
+    "CityBridge.png",
+    "CityMidtown.png",
+    "CityPark.png",
+    "CityTheatre.png",
+    "CityTimes.png",
+    "CityMetro.png",
+    "CityStreet.png",
+    "CityHomes.png",
+    "CityJFK.png",
+    "CityBronx.png",
+    "FarmBlock.png",
+    "FarmFields.png",
+    "FarmStreet.png",
+    "CityDryValley.png",
+    "CityTunnel.png",
+    "CityGorge.png",
+    "CityAvenue.png",
+    "Storm.png",
+    "CityStorm.png",
+    "CityDusk.png",
+    "CitySunset.png",
+    "Dusk.png",
+    "Twilight.png",
+    "Night.png",
+    "CityNight.png",
+    "Moon.png",
+    "NightCourt.png",
+    "NightFarm.png",
+    "FarmPlatform.png",
+    "FarmCourt.png"
+  ],
+  "lighting": {
+    "Farm": {
+      "minute": 363,
+      "sun": {
+        "elevation": 16.587226867675778,
+        "yaw": 33.80023132835925,
+        "intensity": 5.076953887939453
+      },
+      "moon": {
+        "elevation": 7.524626731872561,
+        "yaw": -146.19976867164075,
+        "intensity": 0.0
+      }
+    },
+    "Walk": {
+      "minute": 363,
+      "sun": {
+        "elevation": 16.632722854614254,
+        "yaw": 33.86216147452927,
+        "intensity": 5.0786967277526855
+      },
+      "moon": {
+        "elevation": 7.487796306610108,
+        "yaw": -146.13783852547076,
+        "intensity": 0.0
+      }
+    },
+    "CityDawn": {
+      "minute": 363,
+      "sun": {
+        "elevation": 16.681270599365238,
+        "yaw": 33.928236177747365,
+        "intensity": 5.080568790435791
+      },
+      "moon": {
+        "elevation": 7.448494911193848,
+        "yaw": -146.0717638222527,
+        "intensity": 0.0
+      }
+    },
+    "FarmDawn": {
+      "minute": 364,
+      "sun": {
+        "elevation": 16.755784988403317,
+        "yaw": 34.02963021903073,
+        "intensity": 5.083467483520508
+      },
+      "moon": {
+        "elevation": 7.388173103332521,
+        "yaw": -145.97036978096926,
+        "intensity": 0.0
+      }
+    },
+    "CitySunrise": {
+      "minute": 364,
+      "sun": {
+        "elevation": 16.800186157226566,
+        "yaw": 34.090035726344496,
+        "intensity": 5.085209369659424
+      },
+      "moon": {
+        "elevation": 7.352229595184328,
+        "yaw": -145.9099642736555,
+        "intensity": 0.0
+      }
+    },
+    "Dawn": {
+      "minute": 364,
+      "sun": {
+        "elevation": 16.844163894653327,
+        "yaw": 34.149855577769536,
+        "intensity": 5.0869460105896
+      },
+      "moon": {
+        "elevation": 7.316628932952882,
+        "yaw": -145.85014442223047,
+        "intensity": 0.0
+      }
+    },
+    "Dunes": {
+      "minute": 364,
+      "sun": {
+        "elevation": 16.889553070068366,
+        "yaw": 34.211587478941425,
+        "intensity": 5.088748455047607
+      },
+      "moon": {
+        "elevation": 7.2798852920532235,
+        "yaw": -145.7884125210586,
+        "intensity": 0.0
+      }
+    },
+    "Basin": {
+      "minute": 721,
+      "sun": {
+        "elevation": 57.99942016601558,
+        "yaw": 114.25401533397542,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99953079223635,
+        "yaw": -65.7459846660246,
+        "intensity": 0.0
+      }
+    },
+    "Gate": {
+      "minute": 721,
+      "sun": {
+        "elevation": 57.999145507812436,
+        "yaw": 114.30791694093489,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.999309539794915,
+        "yaw": -65.69208305906506,
+        "intensity": 0.0
+      }
+    },
+    "Court": {
+      "minute": 721,
+      "sun": {
+        "elevation": 57.99882888793941,
+        "yaw": 114.36060209386811,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.999050140380874,
+        "yaw": -65.63939790613189,
+        "intensity": 0.0
+      }
+    },
+    "Living": {
+      "minute": 721,
+      "sun": {
+        "elevation": 57.998451232910114,
+        "yaw": 114.41482485742219,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99874496459962,
+        "yaw": -65.58517514257777,
+        "intensity": 0.0
+      }
+    },
+    "Approach": {
+      "minute": 722,
+      "sun": {
+        "elevation": 57.99803924560545,
+        "yaw": 114.46693696794304,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.998413085937518,
+        "yaw": -65.53306303205697,
+        "intensity": 0.0
+      }
+    },
+    "Forecourt": {
+      "minute": 722,
+      "sun": {
+        "elevation": 57.99757766723631,
+        "yaw": 114.51857740103773,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.998039245605476,
+        "yaw": -65.48142259896224,
+        "intensity": 0.0
+      }
+    },
+    "City": {
+      "minute": 722,
+      "sun": {
+        "elevation": 57.997070312499964,
+        "yaw": 114.57071105114358,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.997627258300792,
+        "yaw": -65.42928894885637,
+        "intensity": 0.0
+      }
+    },
+    "CityPlan": {
+      "minute": 721,
+      "sun": {
+        "elevation": 57.999420166015604,
+        "yaw": 114.25361638659335,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.999530792236328,
+        "yaw": -65.74638361340665,
+        "intensity": 0.0
+      }
+    },
+    "CityBridge": {
+      "minute": 723,
+      "sun": {
+        "elevation": 57.9958877563476,
+        "yaw": 114.67560862633803,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99667358398438,
+        "yaw": -65.32439137366191,
+        "intensity": 0.0
+      }
+    },
+    "CityMidtown": {
+      "minute": 723,
+      "sun": {
+        "elevation": 57.99525070190425,
+        "yaw": 114.72623692646623,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.996154785156254,
+        "yaw": -65.27376307353369,
+        "intensity": 0.0
+      }
+    },
+    "CityPark": {
+      "minute": 723,
+      "sun": {
+        "elevation": 57.994548797607365,
+        "yaw": 114.77802211780673,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99558639526369,
+        "yaw": -65.22197788219319,
+        "intensity": 0.0
+      }
+    },
+    "CityTheatre": {
+      "minute": 723,
+      "sun": {
+        "elevation": 57.99379730224603,
+        "yaw": 114.82996389248353,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99497985839845,
+        "yaw": -65.17003610751641,
+        "intensity": 0.0
+      }
+    },
+    "CityTimes": {
+      "minute": 724,
+      "sun": {
+        "elevation": 57.99306488037111,
+        "yaw": 114.87769910474425,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99438476562499,
+        "yaw": -65.12230089525572,
+        "intensity": 0.0
+      }
+    },
+    "CityMetro": {
+      "minute": 724,
+      "sun": {
+        "elevation": 57.99214553833003,
+        "yaw": 114.93393708874001,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.993640899658203,
+        "yaw": -65.0660629112599,
+        "intensity": 0.0
+      }
+    },
+    "CityStreet": {
+      "minute": 724,
+      "sun": {
+        "elevation": 57.99124145507807,
+        "yaw": 114.98631465876211,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99291229248046,
+        "yaw": -65.0136853412378,
+        "intensity": 0.0
+      }
+    },
+    "CityHomes": {
+      "minute": 724,
+      "sun": {
+        "elevation": 57.99028015136724,
+        "yaw": 115.03906461046417,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.992130279541023,
+        "yaw": -64.96093538953583,
+        "intensity": 0.0
+      }
+    },
+    "CityJFK": {
+      "minute": 725,
+      "sun": {
+        "elevation": 57.989334106445284,
+        "yaw": 115.08832930367562,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99136734008789,
+        "yaw": -64.91167069632446,
+        "intensity": 0.0
+      }
+    },
+    "CityBronx": {
+      "minute": 725,
+      "sun": {
+        "elevation": 57.988235473632756,
+        "yaw": 115.14312764303125,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.99047851562501,
+        "yaw": -64.85687235696867,
+        "intensity": 0.0
+      }
+    },
+    "FarmBlock": {
+      "minute": 725,
+      "sun": {
+        "elevation": 57.987136840820256,
+        "yaw": 115.19529878292447,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.989585876464854,
+        "yaw": -64.80470121707542,
+        "intensity": 0.0
+      }
+    },
+    "FarmFields": {
+      "minute": 725,
+      "sun": {
+        "elevation": 57.98599243164058,
+        "yaw": 115.24737672210401,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.98866271972656,
+        "yaw": -64.75262327789594,
+        "intensity": 0.0
+      }
+    },
+    "FarmStreet": {
+      "minute": 726,
+      "sun": {
+        "elevation": 57.98480224609373,
+        "yaw": 115.29928520707915,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.987697601318374,
+        "yaw": -64.70071479292086,
+        "intensity": 0.0
+      }
+    },
+    "CityDryValley": {
+      "minute": 726,
+      "sun": {
+        "elevation": 57.983558654785135,
+        "yaw": 115.35138761301297,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.98669052124024,
+        "yaw": -64.64861238698698,
+        "intensity": 0.0
+      }
+    },
+    "CityTunnel": {
+      "minute": 726,
+      "sun": {
+        "elevation": 57.98226165771487,
+        "yaw": 115.40363826452975,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.98564147949219,
+        "yaw": -64.59636173547035,
+        "intensity": 0.0
+      }
+    },
+    "CityGorge": {
+      "minute": 726,
+      "sun": {
+        "elevation": 57.980926513671825,
+        "yaw": 115.45560753582625,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.98455810546876,
+        "yaw": -64.54439246417371,
+        "intensity": 0.0
+      }
+    },
+    "CityAvenue": {
+      "minute": 727,
+      "sun": {
+        "elevation": 57.979503631591776,
+        "yaw": 115.50895612121708,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.983406066894545,
+        "yaw": -64.49104387878288,
+        "intensity": 0.0
+      }
+    },
+    "Storm": {
+      "minute": 727,
+      "sun": {
+        "elevation": 57.97805023193354,
+        "yaw": 115.56152325768608,
+        "intensity": 4.896000385284424
+      },
+      "moon": {
+        "elevation": -25.98223114013673,
+        "yaw": -64.43847674231387,
+        "intensity": 0.0
+      }
+    },
+    "CityStorm": {
+      "minute": 727,
+      "sun": {
+        "elevation": 57.976573944091776,
+        "yaw": 115.61314486673632,
+        "intensity": 4.896000385284424
+      },
+      "moon": {
+        "elevation": -25.98103713989258,
+        "yaw": -64.38685513326368,
+        "intensity": 0.0
+      }
+    },
+    "CityDusk": {
+      "minute": 1081,
+      "sun": {
+        "elevation": 15.779929161071768,
+        "yaw": -164.6996576784589,
+        "intensity": 5.045169353485107
+      },
+      "moon": {
+        "elevation": 8.1781530380249,
+        "yaw": 15.300342321541061,
+        "intensity": 0.0008413053001277149
+      }
+    },
+    "CitySunset": {
+      "minute": 1081,
+      "sun": {
+        "elevation": 15.733520507812495,
+        "yaw": -164.63628836421742,
+        "intensity": 5.042307376861572
+      },
+      "moon": {
+        "elevation": 8.215722084045408,
+        "yaw": 15.363711635782579,
+        "intensity": 0.0012310610618442297
+      }
+    },
+    "Dusk": {
+      "minute": 1081,
+      "sun": {
+        "elevation": 15.680442810058588,
+        "yaw": -164.5637996019754,
+        "intensity": 5.038748741149902
+      },
+      "moon": {
+        "elevation": 8.25868988037109,
+        "yaw": 15.436200398024596,
+        "intensity": 0.0017664290498942137
+      }
+    },
+    "Twilight": {
+      "minute": 1141,
+      "sun": {
+        "elevation": 4.916944503784181,
+        "yaw": -149.3804453731818,
+        "intensity": 1.1182538270950317
+      },
+      "moon": {
+        "elevation": 16.971996307373047,
+        "yaw": 30.619554626818243,
+        "intensity": 1.158992052078247
+      }
+    },
+    "Night": {
+      "minute": 1281,
+      "sun": {
+        "elevation": -16.315128326416023,
+        "yaw": -111.44808190730828,
+        "intensity": 0.0
+      },
+      "moon": {
+        "elevation": 34.15986633300782,
+        "yaw": 68.5519180926917,
+        "intensity": 1.496000051498413
+      }
+    },
+    "CityNight": {
+      "minute": 1281,
+      "sun": {
+        "elevation": -16.344890594482425,
+        "yaw": -111.37678443794135,
+        "intensity": 0.0
+      },
+      "moon": {
+        "elevation": 34.18395996093751,
+        "yaw": 68.62321556205859,
+        "intensity": 1.496000051498413
+      }
+    },
+    "Moon": {
+      "minute": 1281,
+      "sun": {
+        "elevation": -16.373718261718746,
+        "yaw": -111.30762726282559,
+        "intensity": 0.0
+      },
+      "moon": {
+        "elevation": 34.2072982788086,
+        "yaw": 68.69237273717437,
+        "intensity": 1.496000051498413
+      }
+    },
+    "NightCourt": {
+      "minute": 1281,
+      "sun": {
+        "elevation": -16.402748107910156,
+        "yaw": -111.23789072830532,
+        "intensity": 0.0
+      },
+      "moon": {
+        "elevation": 34.23079681396485,
+        "yaw": 68.76210927169473,
+        "intensity": 1.496000051498413
+      }
+    },
+    "NightFarm": {
+      "minute": 1282,
+      "sun": {
+        "elevation": -16.46167755126954,
+        "yaw": -111.09601913550638,
+        "intensity": 0.0
+      },
+      "moon": {
+        "elevation": 34.278503417968764,
+        "yaw": 68.90398086449362,
+        "intensity": 1.496000051498413
+      }
+    },
+    "FarmPlatform": {
+      "minute": 722,
+      "sun": {
+        "elevation": 57.997821807861314,
+        "yaw": 114.49172879748676,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.998237609863292,
+        "yaw": -65.50827120251324,
+        "intensity": 0.0
+      }
+    },
+    "FarmCourt": {
+      "minute": 722,
+      "sun": {
+        "elevation": 57.99733734130855,
+        "yaw": 114.54397834990857,
+        "intensity": 6.800000190734863
+      },
+      "moon": {
+        "elevation": -25.997844696044925,
+        "yaw": -65.45602165009139,
+        "intensity": 0.0
+      }
+    }
+  },
+  "result": "PASS",
+  "supplemental_captures": {
+    "views": [
+      "CityPlan",
+      "FarmPlatform",
+      "FarmCourt"
+    ],
+    "note": "Separate noon PIE pass on the same saved map. Camera framing and approach from Q line."
+  }
+}

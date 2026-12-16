@@ -23,7 +23,7 @@ PATHS = {
     "RefractionGate": NORTH + [(1200,13500),(1200,14100),(1200,16700),(1200,19300),(1200,19900)],
     "Ark": ARK + [(-11700,-5000),(-12500,-5000),(-16100,-5000)],
     "Crater": SOUTH + [(8100,-12400),(12700,-12400),(12700,-8000)],
-    "Starport": CITY + [(-16200,19200),(-16200,24000)],
+    "Starport": CITY,
     "WestRoad": WEST,
     "WaterTower": [(-5630,3440),(-6200,3930)],
     "GrainLift": [(-8960,3369),(-8890,4040)],
@@ -108,8 +108,8 @@ def wayfinding(s,ground):
                 s.box(group,'eclipse',(x,y,z+99),(19,20,6),1)
     for x,y,tag,word,face in (
             (1100,3400,"01","ARC GATE","front"),(-7570,-5420,"02","ARK","right"),
-            (2950,-8480,"03","RIFT","back"),(-6770,3000,"04","PORT","right"),
-            (-4670,2240,"04","PORT","front"),(-4020,-5990,"02","ARK","back")):
+            (2950,-8480,"03","RIFT","back"),(-6770,3000,"04","CITY","right"),
+            (-4670,2240,"04","CITY","front"),(-4020,-5990,"02","ARK","back")):
         z=ground(x,y)
         tall = face=="right"
         def panel(m,off,h,w,d,ht):

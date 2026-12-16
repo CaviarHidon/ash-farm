@@ -259,7 +259,9 @@ def import_meshes(groups, materials, scenery=False, source=None, folder=None, sm
     meshes = {}
     for group in groups:
         mesh = load(folder + "/SM_" + group["name"])
-        slots = mesh.get_editor_property("static_materials")
+        # Iterating a UE array yields copies of StaticMaterial. Keep the
+        # modified structs, including any slots just added by FBX reimport.
+        slots = list(mesh.get_editor_property("static_materials"))
         if not slots:
             raise RuntimeError("No material slots on " + group["name"])
         # Commit one slot array per mesh. set_material for every slot forces
@@ -272,6 +274,9 @@ def import_meshes(groups, materials, scenery=False, source=None, folder=None, sm
                 raise RuntimeError("Unmapped FBX material on " + group["name"] + ": " + key)
             slot.set_editor_property("material_interface", materials[key])
         mesh.set_editor_property("static_materials", slots)
+        for i,slot in enumerate(slots):
+            if mesh.get_material(i) != slot.material_interface:
+                raise RuntimeError(f"Material assignment failed on {group['name']} slot {i}")
         if scenery and "motion" not in group and group["name"] not in ("Scrub", "Meridian"):
             body = mesh.get_editor_property("body_setup")
             body.set_editor_property("collision_trace_flag",ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
@@ -458,28 +463,48 @@ def basin_spec():
 
 
 def install_basin(editor, floor, ground):
+    import sys
+    sys.path.insert(0, str(PROJECT / "Tools/M04/Warehouse"))
+    try:
+        import ny_plan
+    finally:
+        sys.path.pop(0)
     # Preserve the template's collision, build area and all existing references.
     # Only the terrain is drawn. No grid, overlap or exposed slab edges.
     for support in (floor, ground):
         support.static_mesh_component.set_visibility(False, False)
         support.static_mesh_component.set_editor_property("cast_shadow", False)
     actors = main_actors()
-    for group in basin_spec()["groups"]:
+    for old in list(actors):
+        if old.get_actor_label() in ("Greyline_NY_Harbor","Greyline_NY_Staten"):
+            if not isinstance(old,ue.StaticMeshActor) or not editor.destroy_actor(old):
+                raise RuntimeError("Unable to retire former coastal scenery")
+            actors.remove(old)
+    # Fill the old southern settlement's footprint with the same soil tile.
+    for group in basin_spec()["groups"]+[dict(name="SouthSalt")]:
         name = group["name"]
         label = "Greyline_" + name
-        mesh = load(PACKAGE + "/Meshes/SM_" + name)
+        mesh = load(PACKAGE + "/Meshes/SM_" + ("Basin" if name=="SouthSalt" else name))
         existing = [a for a in actors if a.get_actor_label() == label]
         if len(existing)>1 or (existing and not isinstance(existing[0],ue.StaticMeshActor)):
             raise RuntimeError("Conflicting scenery actor " + label)
         motion = group.get("motion")
         kind = ue.GreylineMovingMesh if motion else ue.StaticMeshActor
         x,y,z = motion["position"] if motion else (0,0,0)
+        if not name.startswith("NY_") and name not in ("Basin","Windbreak","Meridian","Meteors","Starport"):
+            x,y,z = ny_plan.basin_world(x,y,z)
         loc = ue.Vector(y,x,z)
         actor = existing[0] if existing else editor.spawn_actor_from_class(kind, loc)
         if actor.get_class() != kind.static_class():
             raise RuntimeError("Unexpected scenery class for " + label)
         actor.set_actor_label(label)
-        actor.set_folder_path("Greyline/Basin/Motion" if motion else "Greyline/Basin")
+        folder = "Greyline/Basin/Motion" if motion else "Greyline/Basin"
+        if name.startswith("NY_") or name=="Starport":
+            folder = "Greyline/New York"
+        actor.set_folder_path(folder)
+        if name=="Meridian":
+            # Keep the same angular size over the farm, well beyond the expanded city.
+            actor.set_actor_scale3d(ue.Vector(4.,4.,4.))
         actor.set_actor_location_and_rotation(loc,ue.Rotator(yaw=90),False,True)
         comp = actor.static_mesh_component
         comp.set_static_mesh(mesh)
@@ -495,22 +520,39 @@ def install_basin(editor, floor, ground):
             comp.set_collision_profile_name("BlockAll")
         if name in ("Meridian","Meteors"):
             comp.set_editor_property("cast_shadow",False)
-    install_site_lights(editor,actors)
+    install_site_lights(editor,actors,ny_plan)
     tune_light(actors)
 
 
-def install_site_lights(editor,actors):
+def install_site_lights(editor,actors,ny_plan):
     # Recessed floodlights below the decks. Short falloffs keep the fields unchanged.
     rigs = (
+        # Existing apartment blocks shade the opening crop view. Two warm
+        # practicals on the southern windbreak keep the seedlings legible.
+        ("NY_FieldWest",(-1570,-1330,589),(-220,80,0),2970,980,255,206,141),
+        ("NY_FieldEast",(1350,-1330,589),(500,70,0),2970,910,255,228,174),
         ("ArkCore",(-16150,-5000,615),(-15400,-5000,248),1720,690,145,175,255),
         ("ArkPort",(-13900,-5550,484),(-13800,-4990,295),1240,350,255,128,55),
         ("ArkStarboard",(-14770,-4450,493),(-14800,-5070,240),1090,378,96,218,255),
         ("Meteor", (13030,-12730,260),(12700,-12400,-320),1720,1450,191,108,255),
-        ("Relief",(-17400,16090,1640),(-17300,15910,1200),860,232,121,245,255),
-        ("Lift",(-16200,23600,2590),(-16200,22700,1200),2120,1580,255,151,78),
+        ("Relief",(-16610,17310,1740),(-16200,17010,1200),1190,680,246,175,91),
+        ("Lift",(-16200,52600,11110),(-16200,53400,10500),1650,1450,255,162,93),
         ("Gate", (1200,16700,1280),(1200,16700,618),1800,960,82,201,255),
     )
+    # Recessed working lamps in the two unlit underpasses. The vehicle bore
+    # is below street level, clear of the dry bank and the elevated railway.
+    for key,(a,b) in ny_plan.TUNNELS.items():
+        left,y = ny_plan.metres(a)
+        right,_ = ny_plan.metres(b)
+        for k,x in enumerate(range(left+34,right-33,9)):
+            side = 1 if k%2 else -1
+            rigs += (("NY_"+key.replace(" ","")+str(k),
+                      ny_plan.world(x,y+side*3.16,-3.68),ny_plan.world(x,y,-6.7),
+                      1090,925,255,184,118),)
     for name,(x,y,z),(u,v,w),radius,lumens,r,g,b in rigs:
+        if not name.startswith("NY_"):
+            x,y,z = ny_plan.basin_world(x,y,z)
+            u,v,w = ny_plan.basin_world(u,v,w)
         label = "GL_Site_" + name
         loc = ue.Vector(y,x,z)
         angle = ue.MathLibrary.find_look_at_rotation(loc,ue.Vector(v,u,w))
@@ -523,6 +565,10 @@ def install_site_lights(editor,actors):
         comp.set_mobility(ue.ComponentMobility.MOVABLE)
         actor.set_actor_location_and_rotation(loc,angle,False,True)
         comp.set_editor_property("intensity_units",ue.LightUnits.LUMENS)
+        if name.startswith("NY_"):
+            actor.set_folder_path("Greyline/New York/Farm Lights" if name.startswith("NY_Field")
+                                  else "Greyline/New York/Tunnel Lights")
+            comp.set_editor_property("cast_shadows",False)
         comp.set_editor_property("light_color",ue.Color(r,g,b,255))
         for key,value in dict(intensity=lumens,attenuation_radius=radius,
                               source_width=250,source_height=86,max_draw_distance=7400,

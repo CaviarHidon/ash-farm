@@ -1,6 +1,6 @@
 {
   "map": "/Game/0_/Maps/Main",
-  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
   "profile": "Pawn",
   "capsule_radius_cm": 42.0,
   "capsule_half_height_cm": 96.0,
@@ -18,9 +18,9 @@
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
-        "Greyline_Basin",
         "Greyline_Basin_12",
-        "Greyline_Gate"
+        "Greyline_Gate",
+        "Greyline_SouthSalt"
       ],
       "passed": true
     },
@@ -45,32 +45,30 @@
       "step_rechecks": 0,
       "max_rise_cm": 11.5,
       "max_slope_deg": 27.34,
-      "length_cm": 26445.95,
+      "length_cm": 26445.94,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
-        "Floor",
-        "Greyline_Basin",
         "Greyline_Basin_10",
         "Greyline_Basin_20",
-        "Greyline_Crater"
+        "Greyline_Crater",
+        "Greyline_SouthSalt"
       ],
       "passed": true
     },
     "Starport": {
-      "samples": 1362,
-      "sweeps": 1361,
-      "step_rechecks": 51,
+      "samples": 926,
+      "sweeps": 925,
+      "step_rechecks": 7,
       "max_rise_cm": 13.98,
       "max_slope_deg": 26.64,
-      "length_cm": 34143.01,
+      "length_cm": 23232.66,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
         "Greyline_Basin_01",
         "Greyline_Basin_02",
-        "Greyline_Road",
-        "Greyline_Starport"
+        "Greyline_Road"
       ],
       "passed": true
     },
@@ -80,14 +78,13 @@
       "step_rechecks": 2,
       "max_rise_cm": 7.91,
       "max_slope_deg": 8.93,
-      "length_cm": 2014.82,
+      "length_cm": 2014.8,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
-        "Floor",
-        "Greyline_Basin",
         "Greyline_Basin_01",
-        "Greyline_Road"
+        "Greyline_Road",
+        "Greyline_SouthSalt"
       ],
       "passed": true
     },
@@ -210,6 +207,64 @@
       ],
       "passed": true
     },
+    "Highway": {
+      "samples": 394,
+      "sweeps": 393,
+      "step_rechecks": 6,
+      "max_rise_cm": 13.7,
+      "max_slope_deg": 4.25,
+      "length_cm": 8673.79,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Basin_00",
+        "Greyline_Basin_01",
+        "Greyline_Road"
+      ],
+      "passed": true
+    },
+    "BasinNorth": {
+      "samples": 55,
+      "sweeps": 54,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.72,
+      "max_slope_deg": 2.94,
+      "length_cm": 1307.46,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_SouthSalt"
+      ],
+      "passed": true
+    },
+    "BasinSouth": {
+      "samples": 51,
+      "sweeps": 50,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.0,
+      "max_slope_deg": 0.0,
+      "length_cm": 1243.45,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_SouthSalt"
+      ],
+      "passed": true
+    },
+    "BasinWest": {
+      "samples": 104,
+      "sweeps": 103,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.0,
+      "max_slope_deg": 0.0,
+      "length_cm": 2570.0,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_SouthSalt"
+      ],
+      "passed": true
+    },
     "BridgeWest": {
       "samples": 619,
       "sweeps": 618,
@@ -241,66 +296,1403 @@
       ],
       "passed": true
     },
-    "Highway": {
-      "samples": 394,
-      "sweeps": 393,
-      "step_rechecks": 6,
-      "max_rise_cm": 13.7,
-      "max_slope_deg": 4.25,
-      "length_cm": 8673.79,
+    "NY_Approach": {
+      "samples": 1677,
+      "sweeps": 1676,
+      "step_rechecks": 31,
+      "max_rise_cm": 11.91,
+      "max_slope_deg": 20.42,
+      "length_cm": 43588.61,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
-        "Greyline_Basin_00",
-        "Greyline_Basin_01",
-        "Greyline_Road"
+        "Greyline_Basin_02",
+        "Greyline_NY_Streets",
+        "Greyline_Starport"
       ],
       "passed": true
     },
-    "FarmNorth": {
-      "samples": 55,
-      "sweeps": 54,
+    "NY_Entrance": {
+      "samples": 1345,
+      "sweeps": 1344,
+      "step_rechecks": 210,
+      "max_rise_cm": 8.4,
+      "max_slope_deg": 0.0,
+      "length_cm": 33616.09,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_South": {
+      "samples": 3489,
+      "sweeps": 3488,
+      "step_rechecks": 70,
+      "max_rise_cm": 6.0,
+      "max_slope_deg": 0.0,
+      "length_cm": 87221.38,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Financial": {
+      "samples": 2657,
+      "sweeps": 2656,
+      "step_rechecks": 48,
+      "max_rise_cm": 3.8,
+      "max_slope_deg": 0.0,
+      "length_cm": 66414.82,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Park": {
+      "samples": 3073,
+      "sweeps": 3072,
+      "step_rechecks": 27,
+      "max_rise_cm": 3.8,
+      "max_slope_deg": 0.0,
+      "length_cm": 76813.79,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Broadway": {
+      "samples": 321,
+      "sweeps": 320,
       "step_rechecks": 0,
-      "max_rise_cm": 0.9,
-      "max_slope_deg": 2.94,
-      "length_cm": 1307.48,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 8001.89,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Harlem": {
+      "samples": 3329,
+      "sweeps": 3328,
+      "step_rechecks": 62,
+      "max_rise_cm": 4.9,
+      "max_slope_deg": 0.0,
+      "length_cm": 83218.05,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Bronx": {
+      "samples": 3329,
+      "sweeps": 3328,
+      "step_rechecks": 24,
+      "max_rise_cm": 2.4,
+      "max_slope_deg": 0.0,
+      "length_cm": 83208.74,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_JFK": {
+      "samples": 4673,
+      "sweeps": 4672,
+      "step_rechecks": 48,
+      "max_rise_cm": 2.4,
+      "max_slope_deg": 0.0,
+      "length_cm": 116813.79,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_LGA": {
+      "samples": 4321,
+      "sweeps": 4320,
+      "step_rechecks": 35,
+      "max_rise_cm": 3.8,
+      "max_slope_deg": 0.0,
+      "length_cm": 108016.09,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_FarmNorth": {
+      "samples": 275,
+      "sweeps": 274,
+      "step_rechecks": 0,
+      "max_rise_cm": 5.51,
+      "max_slope_deg": 13.99,
+      "length_cm": 6768.66,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
         "Floor",
-        "Greyline_Basin"
+        "Greyline_Basin",
+        "Greyline_NY_Farm",
+        "Greyline_NY_Streets"
       ],
       "passed": true
     },
-    "FarmSouth": {
-      "samples": 51,
-      "sweeps": 50,
+    "NY_FarmToQ": {
+      "samples": 447,
+      "sweeps": 446,
       "step_rechecks": 0,
-      "max_rise_cm": 0.0,
-      "max_slope_deg": 0.0,
-      "length_cm": 1243.45,
+      "max_rise_cm": 5.51,
+      "max_slope_deg": 13.99,
+      "length_cm": 11048.58,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
-        "Floor"
+        "Floor",
+        "Greyline_Basin",
+        "Greyline_NY_Farm",
+        "Greyline_NY_Streets"
       ],
       "passed": true
     },
-    "FarmWest": {
-      "samples": 84,
-      "sweeps": 83,
+    "NY_FarmWest": {
+      "samples": 214,
+      "sweeps": 213,
       "step_rechecks": 0,
-      "max_rise_cm": 0.0,
-      "max_slope_deg": 0.0,
-      "length_cm": 2070.0,
+      "max_rise_cm": 3.85,
+      "max_slope_deg": 8.93,
+      "length_cm": 5306.52,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
-        "Floor"
+        "Floor",
+        "Greyline_Basin",
+        "Greyline_NY_Farm",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_FarmSouth": {
+      "samples": 420,
+      "sweeps": 419,
+      "step_rechecks": 0,
+      "max_rise_cm": 10.29,
+      "max_slope_deg": 23.32,
+      "length_cm": 10507.16,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Floor",
+        "Greyline_Basin",
+        "Greyline_NY_Farm",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Brooklyn": {
+      "samples": 577,
+      "sweeps": 576,
+      "step_rechecks": 30,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 14404.04,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Manhattan": {
+      "samples": 577,
+      "sweeps": 576,
+      "step_rechecks": 30,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 14404.04,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Williamsburg": {
+      "samples": 769,
+      "sweeps": 768,
+      "step_rechecks": 40,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 19205.39,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Queensboro": {
+      "samples": 577,
+      "sweeps": 576,
+      "step_rechecks": 30,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 14404.04,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_RFK": {
+      "samples": 769,
+      "sweeps": 768,
+      "step_rechecks": 40,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 19205.39,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_MacombsDam": {
+      "samples": 193,
+      "sweeps": 192,
+      "step_rechecks": 8,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 4801.08,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_UniversityHeights": {
+      "samples": 385,
+      "sweeps": 384,
+      "step_rechecks": 18,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 9602.43,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_BronxWhitestone": {
+      "samples": 641,
+      "sweeps": 640,
+      "step_rechecks": 0,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 16004.32,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_ThrogsNeck": {
+      "samples": 1441,
+      "sweeps": 1440,
+      "step_rechecks": 0,
+      "max_rise_cm": 2.6,
+      "max_slope_deg": 0.0,
+      "length_cm": 36010.51,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Tunnel_Battery": {
+      "samples": 769,
+      "sweeps": 768,
+      "step_rechecks": 0,
+      "max_rise_cm": 6.2,
+      "max_slope_deg": 13.94,
+      "length_cm": 19363.77,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Tunnel_QueensMidtown": {
+      "samples": 577,
+      "sweeps": 576,
+      "step_rechecks": 0,
+      "max_rise_cm": 6.2,
+      "max_slope_deg": 13.94,
+      "length_cm": 14563.77,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Bridges",
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "Station_1_SOUTH_GATE": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_WTC": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_14_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_PENN": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_TIMES_SQ": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_72_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_125_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_181_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_1_242_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_UTICA_AV": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_ATLANTIC": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 5.98,
+      "max_slope_deg": 13.47,
+      "length_cm": 5003.88,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_FULTON": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_UNION_SQ": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_GRAND_CENTRAL": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_86_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_HARLEM": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_YANKEE": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_4_WOODLAWN": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_SOUTH_YARD": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_KINGS_HWY": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4048.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_PROSPECT_PK": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_ATLANTIC": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_CANAL": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_BROADWAY": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4048.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_5_AV": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_Q_57_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_HUDSON_YD": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_TIMES_SQ": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_5_AV": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_GRAND_CENTRAL": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_VERNON": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_QUEENSBORO": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_WOODSIDE": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_111_ST": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_7_FLUSHING": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_INWOOD": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_145_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_59_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_WTC": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_FULTON": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_HIGH_ST": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 1,
+      "max_rise_cm": 20.46,
+      "max_slope_deg": 39.37,
+      "length_cm": 4340.83,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_HOYT": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 1,
+      "max_rise_cm": 20.46,
+      "max_slope_deg": 39.37,
+      "length_cm": 4340.83,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_EAST_NY": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_HOWARD_BCH": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 1,
+      "max_rise_cm": 20.46,
+      "max_slope_deg": 39.37,
+      "length_cm": 4340.83,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_AQUEDUCT": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_A_OZONE_PK": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_8_AV": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_14_ST": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_BROADWAY": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5401.32,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_UNION_SQ": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_BEDFORD": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_BUSHWICK": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_MYRTLE": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 1,
+      "max_rise_cm": 20.46,
+      "max_slope_deg": 39.37,
+      "length_cm": 4340.83,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_L_EAST_NY": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 1,
+      "max_rise_cm": 20.46,
+      "max_slope_deg": 39.37,
+      "length_cm": 4340.83,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_MNR_GRAND_CENTRAL": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_MNR_HARLEM": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_MNR_MELROSE": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_MNR_FORDHAM": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_MNR_WAKEFIELD": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.35,
+      "max_slope_deg": 29.91,
+      "length_cm": 4045.22,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_LIRR_PENN": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_LIRR_LIC": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_LIRR_WOODSIDE": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_LIRR_FOREST_HLS": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_LIRR_JAMAICA": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_LIRR_HOLLIS": {
+      "samples": 200,
+      "sweeps": 199,
+      "step_rechecks": 0,
+      "max_rise_cm": 14.87,
+      "max_slope_deg": 30.78,
+      "length_cm": 5398.26,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_AIR_JAMAICA": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_AIR_AQUEDUCT": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
+      ],
+      "passed": true
+    },
+    "Station_AIR_JFK": {
+      "samples": 152,
+      "sweeps": 151,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.23,
+      "max_slope_deg": 18.26,
+      "length_cm": 3833.19,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets",
+        "Greyline_NY_Transit"
       ],
       "passed": true
     }
   },
   "passed": true,
-  "sweeps": 7858
+  "sweeps": 55826
 }

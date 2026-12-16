@@ -2,22 +2,45 @@
 
 在修改本项目的任何文件前，先读完本页。它适用于主地图、运行时生成内容、美术源文件、导入脚本、界面及宣传截图。只改逻辑时保留已有外观。修改视觉方向时，先在游戏里验证，再更新本页和对应的实机图。
 
-## 星环下的旱谷
+## 旱城里的灰线农场
 
-灰线是一座仍在运转的种子保全站。站在院子里，应当先看清作物、入口和工作灯，再看到横跨盆地的断桥、折光门与远处的星环。让玩家从磨旧的金属、修补过的棚布和有人照料的绿芽看出这里还能生活。
+灰线是一座仍在运转的种子保全站。站在院子里，应当先看清作物、仓库入口和住宅工作灯，再看到布鲁克林的楼群、Q 线高架与星环。向南出城后，断桥、折光门和风蚀山脊才成为视线的重点。让玩家从磨旧的金属、修补过的棚布和有人照料的绿芽看出这里还能生活。
 
-![从前场看灰线仓库、住宅、折光门和星环](Docs/Look/Forecourt.png)
+![从前场看灰线仓库、住宅、城市楼群和星环](Docs/Look/Forecourt.png)
 
 | 视角 | 画面目标 | 实机基准 |
 | --- | --- | --- |
-| 清晨开局 | 长影划过地面，木框和土壤明度有别，幼苗保留绿色 | [种植床](Docs/Look/Farm.png) |
+| 清晨开局 | 长影划过地面，木框和土壤明度有别，幼苗保留绿色 | [种植床](Docs/Look/Farm.png) · [肩后](Docs/Look/Walk.png) |
 | 徒步晴天 | 灰蓝高空过渡到浅杏地平线，星环有纹理，桥墩后方的山脊逐层变浅 | [折光门](Docs/Look/Gate.png) |
-| 盆地清晨 | 仓库正面呈砂金色，背景的扬尘偏杏色，木栏投下长影 | [晨光](Docs/Look/Dawn.png) |
-| 盆地正午 | 屋顶和空地明亮，阴影缩到檐下，星环和远山都有层次 | [正午](Docs/Look/Basin.png) |
-| 盆地黄昏 | 落日移到折光门一侧，桥影横过院子，背光面能看清门窗和路牌 | [落日](Docs/Look/Dusk.png) · [暮光](Docs/Look/Twilight.png) |
-| 盆地夜间 | 冷蓝月光照出道路和建筑轮廓，入口工作灯和星环清楚可辨 | [入夜](Docs/Look/Night.png) · [山谷月色](Docs/Look/Moon.png) |
-| 逆光远眺 | 道路引向亮部，前景保留岩块投影，远山至少分出两道轮廓 | [旱谷](Docs/Look/Valley.png) |
-| 沙暴 | 琥珀尘幕压低远处对比度，先隐去山脊，再弱化断桥，近处的路和门仍可辨 | [同机位沙暴](Docs/Look/Storm.png) |
+| 农场清晨 | 楼群遮住低角度日光，工作灯照亮种植床，住宅轮廓和后排街道可辨 | [晨光](Docs/Look/Dawn.png) |
+| 农场正午 | 屋顶和空地明亮，阴影缩到檐下，高架和楼群在星环下分出层次 | [正午](Docs/Look/Basin.png) · [仓库](Docs/Look/Court.png) · [住宅](Docs/Look/Living.png) |
+| 农场黄昏 | 落日染暖城市天际线，楼影横过院子，背光面能看清门窗和路牌 | [落日](Docs/Look/Dusk.png) · [暮光](Docs/Look/Twilight.png) |
+| 农场夜间 | 冷蓝月光照出道路和建筑轮廓，入口工作灯和星环清楚可辨 | [入夜](Docs/Look/Night.png) · [山谷月色](Docs/Look/Moon.png) |
+| 逆光远眺 | 旧盆地的公路伸向尘雾，保留塔体轮廓与路边引导灯 | [旱谷](Docs/Look/Valley.png) |
+| 沙暴 | 琥珀尘幕压低远处对比度，先隐去山脊，再弱化楼群，近处的路和门仍可辨 | [同机位沙暴](Docs/Look/Storm.png) |
+
+## 纽约四区与干涸河谷
+
+保留曼哈顿、布鲁克林、皇后区和布朗克斯。把谷底、街道和农场接成连续旱地，移除斯塔滕岛、自由岛及海港设施。曼哈顿保留金融区、中城和哈莱姆，高层轮廓沿干谷伸展。桥下铺风蚀冲积土和碎石，原沿岸仓场改作陆路救援仓。干燥荒地用枯枝、褪色布棚、露出地表的供水管和空垄沟表现，留给作物的绿色应当格外醒目。
+
+![从布鲁克林高架旁看农场、灰线仓库和住宅](Docs/Look/FarmBlock.png)
+
+农场占布鲁克林八个相邻街格。出北门沿街向东可到 Q 线国王公路站西侧坡道，西门接货运路，向南沿高架经南场站和 04 BASIN 引道可到旧盆地。用[交通图与农场放大图](Docs/Look/NYC.svg)核对路线。
+
+![从干谷上空看曼哈顿天际线和布鲁克林桥](Docs/Look/CitySunrise.png)
+
+| 视角 | 画面目标 | 实机基准 |
+| --- | --- | --- |
+| 街区农场 | 温室骨架、旧垄沟和储水设施沿院外布置。门架让出步行带，能看到高架和两侧街廓 | [清晨](Docs/Look/FarmDawn.png) · [北门](Docs/Look/FarmStreet.png) · [南侧种植区](Docs/Look/FarmFields.png) · [院落](Docs/Look/FarmCourt.png) · [从 Q 线站台回望](Docs/Look/FarmPlatform.png) |
+| 俯瞰 | 全景左侧为北，斜街贯穿曼哈顿网格，双机场有跑道，外围低层住宅与中城分开 | [四区](Docs/Look/CityPlan.png) · [中城](Docs/Look/CityMidtown.png) · [肯尼迪机场](Docs/Look/CityJFK.png) |
+| 进城 | 旧路通向检疫站，高架从街道中间穿过，坡道、站台和废弃车厢能分辨 | [检疫站](Docs/Look/Approach.png) · [南口](Docs/Look/CityStreet.png) · [站台](Docs/Look/CityMetro.png) |
+| 干谷 | 桥墩落到干谷底，废车避开通行带，隧道内能辨认边线 | [谷底](Docs/Look/CityGorge.png) · [远景](Docs/Look/CityDryValley.png) · [正午](Docs/Look/City.png) · [落日](Docs/Look/CitySunset.png) · [隧道](Docs/Look/CityTunnel.png) |
+| 街区 | 保留破损楼层、锈蚀外梯、木板封窗与断电广告牌。荒草和疏林让开公园四向步道 | [住宅](Docs/Look/CityHomes.png) · [剧院](Docs/Look/CityTheatre.png) · [时代广场](Docs/Look/CityTimes.png) · [中央公园](Docs/Look/CityPark.png) |
+| 布鲁克林桥 | 同机位检查悬索投影、撤离指示和车道净空。沙暴中近端桥塔仍可辨，夜间保留点状引导灯 | [晨光](Docs/Look/CityDawn.png) · [正午](Docs/Look/CityBridge.png) · [黄昏](Docs/Look/CityDusk.png) · [夜间](Docs/Look/CityNight.png) · [沙暴](Docs/Look/CityStorm.png) |
+
+进城引道沿用 Starport 资产名。主城以 [ny_plan.py](Tools/M04/Warehouse/ny_plan.py) 的米制坐标布置，由 `world` 把农场定位到世界原点，UE 使用厘米并交换 XY。农场保留原地形中央边长 72 米的方形地块，周围由 [ny_farm.py](Tools/M04/Warehouse/ny_farm.py) 接入街道，外圈和干谷由 [ny_desert.py](Tools/M04/Warehouse/ny_desert.py) 生成。旧盆地资产和灯具、行走路径与外围栖地用 `basin_world` 统一平移。星球和环带绕农场原点等比放大四倍，保持农场视角下的大小，避免与城市高层相交。两条隧道的工作灯由 `install_site_lights` 沿洞壁布置。
+
+调整建筑或交通线后运行 [铁路检查](Tools/M04/Warehouse/ny_transit.py) 和 [源模型净空检查](Tools/M04/Warehouse/ny_clearance.py)，用 [交通图生成器](Tools/M04/Warehouse/ny_atlas.py) 更新图。用 [栖地生成器](Tools/Fauna/ranges.py) 复查引道两侧的动物与鸟群。导入后运行 [UE 碰撞检查](Tools/M04/Warehouse/verify_expedition.py)，覆盖公路桥、隧道、站台和农场出口，再用 [角色移动检查](Tools/M04/Warehouse/verify_travel.py) 抽查真实行走。
 
 ## 配色与材质
 
@@ -48,7 +71,7 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 1. 默认地图为 `/Game/0_/Maps/Main`。环境参数和材质节点由 [import_station.py](Tools/M04/Warehouse/import_station.py) 的 `tune_light`、`make_material` 维护。改动这些参数时同步保存地图或对应材质资产，确保重新生成后画面一致。正常打开项目无需重导。
 2. [FarmSeason.cpp](Source/AshFarm/Private/FarmSeason.cpp) 的 `InitializeLighting()` 读取地图基准值并在游戏中创建月光。`Lighting()` 按农场时钟驱动日月、天光、大气和雾。保留可移动的太阳和实时捕获天光、雾体的 `GreylineDust` 标签。天空大气分别以索引 0 和 1 绘制日月，游戏中隐藏只绘制太阳的模板天空球。沙暴时雾密度为正午的 5 倍。酸雨与辐射分别带轻微灰绿和灰紫色偏，灾害结束后按当前时刻恢复，避免累乘。
 3. 需要重建时使用独立的 UE 5.8 编辑器进程，启用 `PythonScriptPlugin` 和 `EditorScriptingUtilities`。仅调环境时，给该进程设置 `ASHFARM_LOOK_ONLY=1` 后执行 `import_station.py`。它会保存 Main、`M_alluvium`、`M_sidereal`。未设置该变量时脚本默认执行整站导入。避免在另一个编辑器有未保存改动时覆盖资产。
-4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入 17 张截图和 `main-pie.json`。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、星港、逆光地面、沙暴和月亮。报告记录各机位的时刻、日月角度和强度，检查时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
+4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入 45 张截图和 `main-pie.json`。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、纽约四区、逆光地面、沙暴和月亮。城市另有跨谷桥、站台、隧道、机场、天际线和街区机位。报告记录各机位的时刻、日月角度和强度，检查时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
 
 ```python
 import unreal

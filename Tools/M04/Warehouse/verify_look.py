@@ -91,11 +91,33 @@ def exercise():
         pawn.set_actor_location(p - unreal.Vector(0, 0, 68), False, True)
         boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(p, unreal.Vector(*aim)), False, True)
 
+    import sys
+    sys.path.insert(0, str(root / "Tools/M04/Warehouse"))
+    try:
+        import ny_plan
+    finally:
+        sys.path.pop(0)
+
+    def south(p):
+        x,y,z = ny_plan.basin_world(p[1],p[0],p[2])
+        return y,x,z
+
+    def city(name, eye, aim):
+        def point(p):
+            x,y,z = ny_plan.world(*p)
+            return y,x,z
+        view(point(eye),point(aim))
+        yield from shot(name)
+
+    bridge = ((466,121,3.1), (310,118,24))
+    yield from city("CityDawn", *bridge)
+    yield from city("FarmDawn", (655,-434,39), (619,-375,4))
+    yield from city("CitySunrise", (535,-83,126), (178,247,36))
     basin = ((-4050, -720, 868), (4800, -1800, 1660))
     view(*basin)
     yield from shot("Dawn")
     dawn = sample(sun)
-    view((2350, -3280, 1160), (-5900, -6140, 1400))
+    view(south((2350,-3280,1160)),south((-5900,-6140,1400)))
     yield from shot("Dunes")
     view(*basin)
     yield from advance(720)
@@ -107,12 +129,39 @@ def exercise():
         ("Gate", (1160, 440, 179), (9650, 0, 2360)),
         ("Court", (-300, -1100, 184), (1460, -1090, 240)),
         ("Living", (1360, 1555, 178), (1875, 1364, 144)),
-        ("City", (13400, -16200, 1460), (21000, -16200, 3000)),
+        ("Approach", (14500, -16200, 1357), (19000, -16200, 2010)),
         ("Forecourt", (-3520, 146, 530), (3400, -1340, 1710)),
     ]:
+        if name in ("Gate","Approach"):
+            eye,aim = south(eye),south(aim)
         view(eye, aim)
         yield from shot(name)
 
+    # Keep the arrival road, dry valley, each borough and station access in frame.
+    for name,eye,aim in [
+        ("City", (535,-83,126), (178,247,36)),
+        ("CityPlan", (508,580,1740), (720,580,0)),
+        ("CityBridge", *bridge),
+        ("CityMidtown", (-105,439,174), (236,702,53)),
+        ("CityPark", (192,668,160), (215,969,15)),
+        ("CityTheatre", (158,635,2.3), (170,658,10)),
+        ("CityTimes", (86,635,2.1), (69,650,13)),
+        ("CityMetro", (674.7,-550,14.04), (672.5,-530,13.68)),
+        ("CityStreet", (672,-583,2.1), (672,-480,8.6)),
+        ("CityHomes", (508,118,1.76), (494,142,9.3)),
+        ("CityJFK", (1140,-38,88), (1308,65,0)),
+        ("CityBronx", (393,1253,99), (556,1407,4)),
+        ("FarmBlock", (601,-431,38), (623,-376,3)),
+        ("FarmFields", (663,-482,62), (622,-421,1)),
+        ("FarmPlatform", (669,-339,15), (615,-381,3)),
+        ("FarmCourt", (646,-417,19), (612,-373,4)),
+        ("FarmStreet", (631,-317,2.5), (629,-380,3.2)),
+        ("CityDryValley", (113,-179,91), (166,98,47)),
+        ("CityTunnel", (319,80,-4.28), (395,80,-5.5)),
+        ("CityGorge", (413,23,22), (377,174,4)),
+        ("CityAvenue", (138,466,8.9), (144,583,28)),
+    ]:
+        yield from city(name,eye,aim)
     view(*basin)
     disaster = next(s for s in unreal.ObjectIterator(unreal.FarmDisasterSubsystem) if s.get_outer() == world)
     noon = fog.get_editor_property("fog_density")
@@ -127,10 +176,14 @@ def exercise():
     check("storm density", fog.get_editor_property("fog_density"), 5 * noon)
     check("storm tint", dust_rgb() != sunlit, True)
     yield from shot("Storm", hud=True)
+    yield from city("CityStorm", *bridge)
     disaster.end_disaster()
     check("density restored", fog.get_editor_property("fog_density"), noon)
     check("colour restored", dust_rgb(), sunlit)
     yield from advance(1080)
+    yield from city("CityDusk", *bridge)
+    yield from city("CitySunset", (535,-83,126), (178,247,36))
+    view(*basin)
     yield from shot("Dusk")
     dusk = sample(sun)
     check("long evening shadows", dusk["elevation"] < midday["elevation"] - 30, True)
@@ -143,8 +196,9 @@ def exercise():
     check("sun below horizon", sample(sun)["intensity"], 0.0)
     check("moon lights the basin", sample(moon)["intensity"] > 0, True)
     yield from shot("Night")
+    yield from city("CityNight", *bridge)
     night = sample(moon)
-    eye = unreal.Vector(2350, -3280, 1160)
+    eye = unreal.Vector(*south((2350,-3280,1160)))
     aim = eye - moon.get_forward_vector() * 10000 + unreal.Vector(1650, 0, -3000)
     view(eye.to_tuple(), aim.to_tuple())
     yield from shot("Moon")

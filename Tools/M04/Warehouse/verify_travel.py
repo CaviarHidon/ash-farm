@@ -1,4 +1,4 @@
-"""PIE regression. Walk from the spawn to each landmark, then test both bridges."""
+"""PIE regression for the farm, southern basin, city bridges and rail access."""
 from pathlib import Path
 import json
 import math
@@ -32,21 +32,31 @@ def walks():
     sys.path.insert(0, str(Path(ue.Paths.project_dir())/"Tools/M04/Warehouse"))
     try:
         from verify_expedition import routes
-        paths, nominal = routes()
+        paths, _ = routes()
     finally:
         sys.path.pop(0)
+    # The player walks the first route directly from the level's PlayerStart.
+    # Subsequent trials reset to the first world-space waypoint of each route.
+    for key in ("NY_FarmSouth","NY_FarmNorth","NY_FarmWest"):
+        yield key, paths[key]
+    # Follow the local street right up to the train platform in a single walk.
+    q = paths["Station_Q_KINGS_HWY"]
+    assert paths["NY_FarmToQ"][-1][:2] == q[0][:2]
+    yield "NY_FarmToQ", paths["NY_FarmToQ"]+q[1:]
     road = paths["Highway"]
     fork = road.index(paths["WestRoad"][-1])
-    west = paths["FarmSouth"][:1] + paths["FarmWest"][:-1] + paths["WestRoad"]
+    west = paths["BasinWest"][:-1] + paths["WestRoad"]
     for name, approach in (
-        ("RefractionGate", paths["FarmNorth"][:-1]),
+        ("RefractionGate", paths["BasinNorth"][:-1]),
         ("Ark", west + road[fork-1:0:-1]),
-        ("Crater", paths["FarmSouth"][:-1]),
+        ("Crater", paths["BasinSouth"][:-1]),
         ("Starport", west + road[fork+1:-1]),
     ):
-        prefix = [(x,y,nominal("ground",x,y)) for x,y in approach]
-        yield name, prefix + [(x,y,nominal(name,x,y)) for x,y in paths[name]]
-    for key in ("BridgeWest", "BridgeEast"):
+        yield name, approach + paths[name]
+    # Walk the approach, South Yard station, both city crossings and tunnel,
+    # then both halves of the broken viaduct. The sweep checks every platform.
+    for key in ("NY_Approach","Station_Q_SOUTH_YARD","NY_Brooklyn","NY_MacombsDam",
+                "NY_Tunnel_QueensMidtown","BridgeWest","BridgeEast"):
         yield key, paths[key]
 
 
@@ -86,6 +96,9 @@ def test():
     report['moving']=[a.static_mesh_component.static_mesh.get_name() for a,q in zip(animated,samples)
                       if orientation(a)!=q]
     assert len(report['moving'])==5,report['moving']
+    spawn = pawn.get_actor_location()
+    report["spawn_feet"] = [round(spawn.y),round(spawn.x),
+                            round(spawn.z-pawn.capsule_component.get_scaled_capsule_half_height())]
     # Reset only between trials. Every waypoint uses the normal destination logic.
     for index, (name, route) in enumerate(trials):
         start=route[0]

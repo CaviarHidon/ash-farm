@@ -1,7 +1,7 @@
 """Generate WildRanges.inl from the same meshes and triangle heights as Main.
 
 Run 'python -B Tools/Fauna/ranges.py' from AshFarm after changing basin geometry.
-Anchors use basin author coordinates (metres). UE swaps XY and uses centimetres.
+Anchors stay in basin-local metres. Only the exported UE centres use world cm.
 """
 from collections import defaultdict
 from math import cos, hypot, radians, sin, sqrt
@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools/M04/Warehouse"))
 import basin
+import ny_plan
 from station_geometry import Station
 
 # Keep the order stable. Each entry identifies a potential family, not an animal.
@@ -31,11 +32,11 @@ ANCHORS = (
     ("Maw", "晶坑南缘", 138, -153),
     ("Armadillo", "东线盐地", 108, -55),
     ("Crane", "晶坑上空", 176, -116),
-    ("Stag", "星港北坪", -165, 240),
-    ("Fox", "星港西巷", -207, 206),
-    ("Jerboa", "星港东滩", -123, 188),
-    ("Maw", "星港南路", -165, 148),
-    ("Kite", "星港外围", -223, 148),
+    ("Stag", "引道北坪", -165, 240),
+    ("Fox", "检查站西坡", -207, 206),
+    ("Jerboa", "检查站东滩", -123, 188),
+    ("Maw", "进城南路", -165, 148),
+    ("Kite", "进城隘口", -223, 148),
     ("Ram", "风场南丘", 156.65, -77.35),
     ("Armadillo", "风场盐盘", 161, 8),
     ("Moth", "风场东麓", 213, -11),
@@ -77,15 +78,20 @@ class Survey(Station):
     def __init__(self):
         super().__init__()
         self.grid = defaultdict(list)
+        self.offset = (0, 0, 0)
         ground = self.ground = basin.landscape(self)
         basin.highway(self, ground)
-        basin.perimeter(self, ground)
         basin.relics.build(self, ground)
         basin.scrub.build(self, ground, basin.clear)
         basin.expedition.talus(self, ground, basin.clear)
         for module in (basin.refraction_gate, basin.ark_wreck, basin.crystal_garden,
-                       basin.lost_city, basin.causeway):
+                       basin.causeway,):
             module.build(self, ground)
+        # The approach alone is authored in world cm. Store its boxes in the
+        # same local coordinates as the surrounding terrain and wildlife.
+        self.offset = ny_plan.BASIN_OFFSET
+        basin.lost_city.approach(self)
+        self.offset = (0, 0, 0)
         basin.expedition.wayfinding(self, ground)
         # Swept bounds of the pivot-relative rotors and orbiting shards.
         self.mark(1200, 16700, 4300, 650, 9500)
@@ -97,8 +103,9 @@ class Survey(Station):
             return
         x, y, z = zip(*verts)
         left, right, front, back = min(x), max(x), min(y), max(y)
-        self.mark((left+right)/2, (front+back)/2,
-                  (right-left)/2, (back-front)/2, max(z))
+        ox, oy, oz = self.offset
+        self.mark((left+right)/2-ox, (front+back)/2-oy,
+                  (right-left)/2, (back-front)/2, max(z)-oz)
 
     def mark(self, x, y, w, h, top):
         for i in cells(x-w, x+w):
@@ -181,7 +188,8 @@ def main():
     for ident, (kind, name, a, b) in enumerate(ANCHORS, 101):
         x, y, z, yaw = locate(survey, kind, a, b, sites)
         sites.append((x, y))
-        lines.append(f'RANGE({ident}, {kind}, "{name}", {y}, {x}, {z}, {yaw})')
+        east, north, alt = map(round, ny_plan.basin_world(x, y, z))
+        lines.append(f'RANGE({ident}, {kind}, "{name}", {north}, {east}, {alt}, {yaw})')
     verify_coverage(sites)
     path = ROOT / "Source/AshFarm/Private/WildRanges.inl"
     content = "\n".join(lines) + "\n"

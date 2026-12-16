@@ -2,7 +2,7 @@
 
 **协作前请先读 [项目视觉规范与实机检查方法](agent.md)。** 使用 AI 工具时，请从仓库根目录打开项目。若工具不支持仓库指令，请将 `agent.md` 加入会话上下文。
 
-基于 Unreal Engine 5.8 的单机模拟经营项目。灰线种子保全站已接入 M05 的选中和交互功能。种植、收获、M06 建造和温室升级共用农场库存，登记台和货架随库存变化。团队验收版本为 UE 5.8.4。
+基于 Unreal Engine 5.8 的单机模拟经营项目。灰线种子保全站位于布鲁克林南部，种植床和仓库都可以选中、交互。种植、收获、M06 建造和温室升级共用农场库存，登记台和货架随库存变化。团队验收版本为 UE 5.8.4。
 
 [M02 验收记录](M02_验收记录.md)
 
@@ -32,27 +32,44 @@
 
 首次拉取整合分支后，使用 Unreal Engine 5.8 构建 `AshFarmEditor` C++ 模块。工程、地图、蓝图和全部仓库网格均已入库，无需安装 Blender 或重新导入 FBX。
 
+- **旱城农场**　双击 [查看旱城农场.cmd](查看旱城农场.cmd)，在编辑器里俯瞰农场街区。点击 Play 从种植床旁开始。先看[城区交通图与农场放大图](Docs/Look/NYC.svg)，再沿 Q 线向北探索市区或向南去[旧盆地](ArtSource/Greyline/Preview/ExpeditionMap.svg)。
 - **生活区**　双击 [查看生活区.cmd](查看生活区.cmd)，或在 Main 游玩时按 F 进入第一人称。鼠标控制朝向，WASD 行走，瞄准后按 E。面向灰线仓库，左边 03 号周转仓可扩容和收获，右边 01 号住宅床头能控制室内灯和休息。再按 F 回到原视角。
 
-- **徒步探索**　Windows 下双击 [查看星环废土.cmd](查看星环废土.cmd) 从农场开始游玩。点一下游戏画面，WASD 行走，方向键或按住中键拖动转向，滚轮调远近，V 切换探索和农场视角。工程已打开时，启动器只切回原窗口，在 Main 的 Play 中按 V 即可。沿琥珀色路灯和编号路牌前进，参见[步行路线图](ArtSource/Greyline/Preview/ExpeditionMap.svg)。
+- **徒步探索**　Windows 下双击 [查看星环废土.cmd](查看星环废土.cmd) 从农场开始游玩。点一下游戏画面，WASD 行走，方向键或按住中键拖动转向，滚轮调远近，V 切换探索和农场视角。工程已打开时，启动器只切回原窗口，在 Main 的 Play 中按 V 即可。路边的琥珀灯标出岔道。
 - **查看模型**　Windows 下双击项目根目录的 [查看仓库内部.cmd](查看仓库内部.cmd) 可以从干燥间前的主通道开始模拟。双击 [查看灰线仓库.cmd](查看灰线仓库.cmd) 会从室外入口开始。按住鼠标右键配合 WASD 移动，左侧门内的登记台会显示本局库存。工程已经打开时，再次双击会切回原窗口。
 - **试玩交互**　打开 `AshFarm.uproject`，在默认地图 `/Game/0_/Maps/Main` 中选择 Play。左键选中仓库后按 E 或直接右键查询，结果显示在 Output Log。按 B 在空地建造，选中床位后按 U 升级温室。两项操作都会同步扣除仓库木材。
 - **昼夜交替**　每天从午夜计时，第一天从 06:00 开局。1 倍速下，一昼夜对应现实 60 分钟。开局后约 15 分钟到正午，30 分钟到黄昏，45 分钟到午夜。可在农场视角顶部切换 2 倍或 4 倍速，暂停时日月和阴影也会停下。
 - **交易与补货**　在农场视角点击底部「交易站」，选择 ×1、×3 或 ×5，按本批总价出售收成或购入种子、木材和水。站内每日零点补货，仓库和余额跨日保留。
 - **防灾与维修**　第 2 天中午开始轮换酸雨、沙暴和辐射。点击「灾害防护」查看耐久与减伤，或选中受损床位安排工人维修。开发版控制台可用 `FarmDisaster AcidRain 120` 立即触发酸雨，`FarmDisaster End` 结束灾害。
-- **观察动物**　在 Main 点击「动物志」，按「地栖动物」「飞行动物」「末日异兽」查看附近活跃家庭、最近栖息地方向和时段。10 种生物共享全图 58 个栖息地，最多同时出现 5 群、18 只。点击「看全群」观察带幼和护巢，点「看幼体」切到近景。个体记录在本局内保留。按 Esc 退出，按 V 徒步探索。白天可在折光门北台寻找星枝鹿，在方舟断脊寻找锈翼鸢。
+- **观察动物**　在 Main 点击「动物志」，按「地栖动物」「飞行动物」「末日异兽」查看附近活跃家庭、最近栖息地方向和时段。农场周边与南部旧盆地共分布 10 种生物、58 个栖息地，最多同时出现 5 群、18 只。点击「看全群」观察带幼和护巢，点「看幼体」切到近景。个体记录在本局内保留。按 Esc 退出，按 V 徒步探索。白天可在折光门北台寻找星枝鹿，在方舟断脊寻找锈翼鸢。
 
-![晴天的灰线种子保全站、断桥与星环](Docs/Look/Forecourt.png)
+![灰线种子保全站前场](Docs/Look/Forecourt.png)
 
-[32 秒实机延时 · 从清晨到次日清晨](Docs/Look/DayCycle.mp4)
+[早期场景延时 · 从清晨到次日清晨](Docs/Look/DayCycle.mp4)
 
 同一机位的 [清晨](Docs/Look/Dawn.png) · [正午](Docs/Look/Basin.png) · [黄昏](Docs/Look/Dusk.png) · [暮光](Docs/Look/Twilight.png) · [夜间](Docs/Look/Night.png)
 
 [山谷月色](Docs/Look/Moon.png) · [逆光山谷](Docs/Look/Valley.png) · [沙暴](Docs/Look/Storm.png) · [种植床与终端](Docs/Look/Farm.png) · [晴天折光门](Docs/Look/Gate.png)
 
+## 纽约废城与南部旱谷
+
+灰线农场占据布鲁克林南部的八个网格单元。出北门右转，沿街走到 [Q 线国王公路站西侧坡道](Docs/Look/NYC.svg)。沿高架下的道路向北走，在[布鲁克林桥](Docs/Look/CityBridge.png)所在的横街左转，向西过桥进入曼哈顿。继续向北可经[中央公园](Docs/Look/CityPark.png)前往[布朗克斯](Docs/Look/CityBronx.png)。东侧的皇后区有拉瓜迪亚和[肯尼迪机场](Docs/Look/CityJFK.png)。
+
+![布鲁克林农场与相邻街区](Docs/Look/FarmBlock.png)
+
+向南沿高架步行，经过[南场站](Docs/Look/CityMetro.png)，按 **04 BASIN** 路牌下坡，经[检疫站](Docs/Look/Approach.png)进入旧盆地。顺着[盆地步行图](ArtSource/Greyline/Preview/ExpeditionMap.svg)可到折光门、方舟残骸和晶簇陨坑。返程沿 **04 CITY** 上坡回到布鲁克林。
+
+[农场街口](Docs/Look/FarmStreet.png) · [全城俯视](Docs/Look/CityPlan.png) · [曼哈顿天际线](Docs/Look/City.png) · [中城](Docs/Look/CityMidtown.png) · [干谷](Docs/Look/CityDryValley.png) · [峡谷](Docs/Look/CityGorge.png)
+
+城市按游戏步行尺度改编自[纽约行政区](https://data.nyc.gov/City-Government/Borough-Boundaries/gthc-hcne)和 [MTA 线网](https://www.mta.info/maps)。[源模型净空检查](ArtSource/Greyline/Checks/ny_clearance.json)覆盖 91.464 公里网格道路、百老汇斜街、10 座公路桥、2 条隧道和 68 个站台通道。地铁 1、4、Q、7、A、L 线、两条通勤铁路和机场联络线共 9 条，均以废弃高架表现。站台可步行到达，列车为静态模型，城市建筑以外景为主。
+
+工程已打开时，启动器只切回原窗口。要更换机位，在 Main 停止游玩，按 [M04 机位说明](M04_仓库接入.md#旱城农场与南部旧盆地)运行 [open_nyc.py](Tools/M04/Warehouse/open_nyc.py)。按 G 显示或隐藏编辑器图标。
+
+[晨光](Docs/Look/CitySunrise.png) · [黄昏](Docs/Look/CitySunset.png) · [夜间桥面](Docs/Look/CityNight.png) · [沙暴](Docs/Look/CityStorm.png)
+
 以下为早期版本的场景和路线演示。当前光照和配色以 [视觉规范](agent.md) 中的实机图为准。
 
-[UE 场景短片](ArtSource/Greyline/Preview/UE_Expedition.mp4) · [折光门](ArtSource/Greyline/Preview/UE_Main_Planet.png) · [方舟货舱](ArtSource/Greyline/Preview/UE_Main_Hold.png) · [晶簇陨坑](ArtSource/Greyline/Preview/UE_Main_Rift.png) · [星港主街](ArtSource/Greyline/Preview/UE_Main_City.png)
+[UE 场景短片](ArtSource/Greyline/Preview/UE_Expedition.mp4) · [折光门](ArtSource/Greyline/Preview/UE_Main_Planet.png) · [方舟货舱](ArtSource/Greyline/Preview/UE_Main_Hold.png) · [晶簇陨坑](ArtSource/Greyline/Preview/UE_Main_Rift.png)
 
 [仓库入口](ArtSource/Greyline/Preview/UE_Main_Approach.png) · [装卸前场](ArtSource/Greyline/Preview/UE_Main_Loading.png) · [登记台与实时库存](ArtSource/Greyline/Preview/UE_Main_Registration.png)
 

@@ -1,375 +1,405 @@
-"""Ruins of the orbital lift. District dimensions are centimetres above the salt plain."""
+"""Drought-era New York ruins. The old Starport asset is now only the 04 approach.
+
+Coordinates are local metres, y north, with a single transform for Blender and UE.
+Build distinct meshes so districts can be culled and edited independently.
+"""
 from math import cos, hypot, sin, tau
 from random import Random
 
-from station_geometry import add, mul, sub
+import ny_plan as plan
 
 
-X, Y = -16200, 19600
-
-
-class _District:
-    """Keep the district axes parallel to the common origin of the basin FBX."""
-    def __init__(self,s,z):
-        self.origin = (X,Y,z)
-        self.s = s
+class District:
+    def __init__(self,s,name):
+        self.s,self.group = s,name
 
     def block(self,mat,p,size,rot=(0,0,0),bevel=0):
-        self.s.box("Starport",mat,add(self.origin,p),size,bevel,rot)
+        self.s.box(self.group,mat,plan.world(*p),tuple(v*100 for v in size),bevel*100,rot)
 
     def beam(self,mat,a,b,width,depth=None):
-        self.s.beam("Starport",mat,add(self.origin,a),add(self.origin,b),width,depth)
+        self.s.beam(self.group,mat,plan.world(*a),plan.world(*b),width*100,
+                    depth*100 if depth is not None else None)
 
     def tube(self,mat,a,b,radius,sides=8):
-        self.s.cyl("Starport",mat,add(self.origin,a),add(self.origin,b),radius,sides)
+        self.s.cyl(self.group,mat,plan.world(*a),plan.world(*b),radius*100,sides)
 
     def surface(self,mat,verts,faces):
-        self.s.prism("Starport",mat,[add(self.origin,p) for p in verts],faces)
+        self.s.prism(self.group,mat,[plan.world(*p) for p in verts],faces)
 
     def sign(self,mat,text,p,height,face="front"):
-        self.s.text("Starport",mat,text,add(self.origin,p),height,face)
+        self.s.text(self.group,mat,text,plan.world(*p),height*100,face)
+
+    def strip(self,mat,a,b,w):
+        """Flush pavement or paint. The tops follow the exact gradient at both ends."""
+        dx,dy = b[0]-a[0],b[1]-a[1]
+        k = w/(2*hypot(dx,dy))
+        self.surface(mat,[(x-t*dy*k,y+t*dx*k,z) for (x,y,z),t in
+                          ((a,-1),(b,-1),(b,1),(a,1))],[(0,1,2,3)])
 
 
-def _slab(d,mat,x,y,z,w,h,dz,inset=0):
-    # Chamfered, battered edges on the concrete caissons and floor plates.
-    verts=[]
-    for dw,t in ((0,z),(inset,z+dz)):
-        a,b=w*.5-dw,h*.5-dw
-        c=min(a,b)*.29
-        verts.extend((x+u,y+v,t) for u,v in ((c-a,-b),(a-c,-b),(a,c-b),(a,b-c),
-                                             (a-c,b),(c-a,b),(-a,b-c),(-a,c-b)))
-    d.surface(mat,verts,[(i,(i+1)%8,(i+1)%8+8,i+8) for i in range(8)]
-              +[tuple(reversed(range(8))),tuple(range(8,16))])
-
-
-def _line(d,mat,pt,delta,drop,count,r):
-    def at(i):
-        u=i/count
-        x,y,z=add(pt,mul(delta,u))
-        return x,y,z-4*u*(1-u)*drop
-    for j in range(count):
-        d.beam(mat,at(j),at(j+1),r)
-
-
-def _tower(d,rng,x,y,w,h,floors,frame,clad,drift):
-    # A surviving service core inside hollow floor plates. Stripped upper
-    # storeys expose the diagonals, columns and broken edges from all sides.
-    step=425
-    def datum(i):
-        return x+drift*i/floors, y, 658+step*i
-    _slab(d,"concrete_dark",x,y,-52,w+135,h+130,583,70)
-    _slab(d,"shale",x,y,531,w+84,h+54,127)
-    core=rng.choice(("eclipse","dark","concrete_dark"))
-    a,b=datum(0),datum(floors-.2)
-    d.beam(core,a,b,w*.44,h*.53)
-    for i in range(floors):
-        u,v,z=datum(i)
-        xx,yy,zz=datum(i+1)
-        broken=i>=floors-frame
-        colour=clad if i%4==1 else "concrete_dark"
-        _slab(d,colour,u,v,z,w,h,63)
-        if not broken:
-            _slab(d,"eclipse" if i%3 else "dark",(u+xx)/2,v,z+63,w-142,h-135,362)
-            # Panels occur in banks, leaving open shadow reveals and missing panes.
-            for sign in (-1,1):
-                px=(u+xx)/2+sign*w*.18
-                if rng.random()>.20:
-                    d.block(clad,(px,v-h/2+50,z+149),(w*.321,73,149))
-                if rng.random()>.65:
-                    light=rng.choice(("blue","jade","amber_arc","aether","blue"))
-                    d.block(light,(px,v-h/2+59,z+288),(w*.202,38,rng.uniform(10,32)))
-                if rng.random()>.23:
-                    d.block(clad,(u+sign*(w/2-52),y,z+147),(81,h*.63,152))
-        for sx in (-1,1):
-            for sy in (-1,1):
-                p=(u+w*.346*sx,v+h*.417*sy,z+32)
-                q=(xx+w*.346*sx,yy+h*.417*sy,zz+32)
-                if broken and i==floors-1:
-                    q=add(p,mul(sub(q,p),rng.uniform(.28,1.3)))
-                d.beam("steel" if broken else clad,p,q,61 if broken else 85)
-            if broken:
-                if i%2:
-                    d.beam("rust",(u+sx*w*.345,v-h*.38,z+42),
-                           (xx+sx*w*.345,yy+h*.38,zz),28)
-                elif i+1<floors:
-                    d.beam("steel",(u-w*.345,v+sx*h*.405,z+54),
-                           (xx+w*.345,yy+sx*h*.405,zz),31)
-            elif i%3==1:
-                d.block("zinc",(u+sx*(w/2-31),v,z+296),(43,.51*h,34))
-    # Secondary exoskeleton, carrying the vertical tram guide rails.
-    for sign in (-1,1):
-        start=(x+sign*w*.25,y-h*.5-34,521)
-        end=add(start,(drift*(floors-frame)/floors,0,(floors-frame)*step+111))
-        d.beam(clad,start,end,99,137)
-        if sign<0:
-            d.beam("eclipse",add(start,(0,-64,24)),add(end,(0,-64,-54)),58,40)
-            a=add(start,(0,-90,40))
-            d.beam("aether" if clad=="ceramic" else "amber_arc",a,
-                   add(a,mul(sub(end,start),.52)),19,19)
-        else:
-            d.beam("steel",(x+sign*w*.42,y-h*.5-99,99),
-                   add(start,(0,0,861)),114)
-    top=datum(floors-1)
-    if frame<3:
-        _slab(d,"dark",*top,w*.63,h*.67,446,84)
-        for k in range(3):
-            foot=add(top,((k-1)*w*.16,0,395))
-            head=add(foot,(0,0,rng.uniform(339,987)))
-            d.tube("steel",foot,head,20)
-            d.tube("amber_arc",head,add(head,(0,0,36)),23)
-
-
-def _terminal(d,rng):
-    # Two unmatched shafts flank the remains of the magnetic lift. Its crown
-    # and the oval launch aperture are visible even from below the viaduct.
-    for side in (-1,1):
-        _tower(d,rng,side*1150,5090,1220,1030,23 if side==-1 else 19,
-               2 if side==-1 else 4,"ceramic" if side<0 else "painted",side*147)
-        _slab(d,"eclipse",side*665,4810,-22,581,615,966,63)
-        d.beam("rust",(side*695,4680,892),(side*951,4290,1876),175,201)
-    for z in (1230,4650,7340):
-        d.block("concrete_dark",(0,4780,z),(2120,552,192))
-        d.block("brass",(0,4497,z-35),(1850,34,56))
-        d.block("eclipse",(0,4680,z+177),(1730,347,163))
-        for i in range(-3,4):
-            d.beam("steel",(i*212-114,4500,z+97),(i*212+97,4500,z+254),36)
-    for side in (-1,1):
-        d.beam("steel",(side*930,4310,3370),(side*1224,4597,5220),110)
-        d.beam("brass",(side*408,4310,4063),(side*882,4710,4590),78)
-        d.beam("steel",(side*984,4350,2780),(side*810,4560,1255),98)
-    for radius,y,mat,thickness in ((1220,4310,"eclipse",149),(1137,4229,"brass",72),
-                                   (1069,4250,"ceramic",42),(895,4280,"jade",118)):
-        def point(i,r=radius):
-            a=tau*i/48
-            return r*cos(a),y,3010+r*sin(a)
-        for i in range(48):
-            if (radius==895 and i in range(21,34)) or (radius==1069 and i in range(2,8)):
-                continue
-            d.beam(mat,point(i),point(i+1),thickness,thickness*1.25)
-            if radius==1220 and not i%3:
-                d.beam("steel",point(i,1014),point(i,1350),80,79)
-            if radius==1137 and i%6!=0:
-                d.beam("amber_arc",point(i,1083),point(i+1,1083),19)
-    for side in (-1,1):
-        d.block("dark",(side*720,4480,808),(571,124,262))
-        for dz in range(-89,90,36):
-            d.block("steel",(side*720,4405,808+dz),(519,38,11),rot=(16,0,0))
-    d.block("ink",(0,4471,1226),(1364,76,231),bevel=14)
-    d.sign("ceramic","ORBITAL   /   07",(0,4427,1230),109)
-    # The splintered counterweight hangs crooked in the aperture.
-    d.beam("dark",(-92,4350,4150),(122,4350,2610),183)
-    d.beam("amber_arc",(-92,4248,4085),(114,4248,2750),29)
-    for i in range(3):
-        d.block("brass",(-59+i*26,4350,3830-165*i),(382,249,86),rot=(0,-8,0))
-    _line(d,"dark",(-910,4520,7430),(1970,0,-780),724,14,22)
-    _line(d,"steel",(-1045,4430,7205),(2090,0,0),998,13,17)
-
-def _skyway(d):
-    # The deck is built from actual annular sectors. Bottom flanges,
-    # diaphragms and cut rails are visible from the street below.
-    n=40
-    r=2170
-    def pt(i,dr,h):
-        a=tau*i/n
-        return (r+dr)*cos(a),(r+dr)*sin(a),h
-    def deck(i,h,j,l):
-        verts=[pt(k,offset,z+depth) for depth in (-130,0)
-               for k,offset,z in ((i,-222,h),(i,222,h),(j,222,l),(j,-222,l))]
-        d.surface("concrete_dark",verts,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),
-                                         (2,3,7,6),(3,0,4,7)])
+def approach(s):
+    # The causeway covers the ridge with 18 m of spare headroom at its crest.
+    d = District(s,"Starport")
+    x = 14*plan.DX
+    points = [(a/100-plan.ORIGIN[1],b/100-plan.ORIGIN[2]) for _,a,b in plan.APPROACH[1:]]
+    # Stop the guardrails at the outside curb of the first cross street.
+    points[-1] = (points[-1][0]-6,points[-1][1])
+    for n,((y,z),(v,t)) in enumerate(zip(points,points[1:])):
+        d.strip("tarmac",(x,y,z),(x,v,t),11)
+        d.beam("concrete_dark",(x,y,z-.52),(x,v,t-.52),10.9,.91)
         for side in (-1,1):
-            a,b=pt(i,side*223,h-60),pt(j,side*223,l-60)
-            d.beam("painted",a,b,31,63)
-            d.beam("steel",pt(i,side*144,h-148),pt(j,side*144,l-148),49,53)
-            if i%7:
-                d.beam("ceramic",pt(i,side*212,h+107),pt(j,side*212,l+107),15)
-                d.beam("steel",pt(i,side*212,h),pt(i,side*212,h+109),19)
-            if (i+side)%5==2:
-                d.beam("aether" if side==1 else "amber_arc",
-                       pt(i,side*244,h-60),pt(j,side*244,l-60),14)
-        d.beam("steel",pt(i,-193,h-140),pt(i,193,h-140),34,51)
-    for i in range(n):
-        if 2<=i<6 or 25<=i<30:
-            continue
-        h = 1370
-        if i in (23,24):
-            h-=(i-23)*570
-            deck(i,h,i+1,h-570)
-        elif i==30:
-            deck(i,1200,i+1,1370)
-        else:
-            deck(i,h,i+1,h)
-        if i in (0,7,13,16,20,22,33,36):
-            x,y,_ = pt(i,0,0)
-            _slab(d,"concrete_dark",x,y,-55,351,351,160,63)
-            d.beam("concrete",(x,y,87),(x,y,760),153)
-            d.beam("painted",(x,y,167),(x,y,222),161)
-            for off in (-.73,.73):
-                d.beam("concrete",(x,y,682),pt(i+off,0,1251),113)
-                d.beam("brass",pt(i+off,-130,1190),pt(i+off,130,1190),41)
-    for i,j in ((2,6),(25,30)):
-        for k,off in enumerate((-156,16,186)):
-            a=pt(i,off,1250 if i==2 else 211)
-            b=pt(j,off,1250 if j==6 else 1050)
-            if i==25:
-                # Severed tendons, leaving the boulevard free of low wires.
-                d.beam("rust",a,add(a,(105,-128,-189)),18)
-                d.beam("rust",b,add(b,(52,24,-286-k*72)),18)
+            u = x+side*5.23
+            d.beam("concrete",(u,y,z+.23),(u,v,t+.23),.44,.64)
+            d.beam("rust",(u,y,z+.92),(u,v,t+.92),.19,.19)
+            d.strip("old_paint",(x+side*3.52,y,z+.032),(x+side*3.52,v,t+.032),.16)
+            count = max(1,round((v-y)/8))
+            for i in range(count):
+                j,l = y+(v-y)*i/count,z+(t-z)*i/count
+                d.block("steel",(u,j,l+.58),(.19,.22,1.12))
+                d.block("amber_arc",(u,j,l+1.16),(.19,.2,.13))
+                if not i%3 and n:
+                    d.block("rust",(u,j,l+3.42),(.16,.19,6.8))
+                    d.beam("steel",(u,j,l+6.8),(u-side*2,j,l+7.35),.13)
+                    d.block("warm",(u-side*2,j,l+7.27),(1,.31,.12))
+                    d.block("concrete_dark",(x+side*3.2,j,l/2-54),(1.5,2.3,l+107))
+        for i in range(2,round(v-y)-2,8):
+            d.strip("paper",(x,y+i,z+(t-z)*i/(v-y)+.026),
+                    (x,y+i+3,z+(t-z)*(i+3)/(v-y)+.026),.155)
+    for y,z,word,sub in ((-937,-93.15,"04    /    NEW YORK","CITY GATE    .    370 M"),
+                         (-584,0,"B R O O K L Y N","SOUTH YARD    /    SOUTH")):
+        for sign in (-1,1):
+            d.block("rust",(x+sign*4.78,y,z+3.82),(.32,.38,8.1))
+            d.beam("steel",(x+sign*4.78,y,z+4.5),(x+sign*2.72,y,z+6.5),.21)
+        d.block("dark",(x,y,z+7.45),(10.3,.48,2.19))
+        d.block("patina",(x,y-.26,z+7.47),(9.98,.12,1.91))
+        d.sign("enamel",word,(x,y-.34,z+7.78),.61)
+        d.sign("paper",sub,(x,y-.34,z+6.98),.37)
+        d.sign("old_paint","04   /   BASIN",(x,y+.28,z+7.43),.52,"back")
+        for a in (-3.9,0,3.9):
+            d.block("warm",(x+a,y-.34,z+8.55),(1.03,.2,.12))
+    # Abandoned toll and quarantine checkpoint in the former city footprint.
+    for side in (-1,1):
+        u,y,z = x+side*10,-936,-93.2
+        d.block("concrete_dark",(u,y,z+1.45),(6.7,9,3.15))
+        d.block("ink",(u,y,z+2.3),(6.82,9.12,.85))
+        d.block("rust",(u,y,z+3.3),(7.65,10,.45),rot=(0,side*2,0))
+        d.block("yellow",(u,y-4.57,z+1.34),(5.5,.12,.21))
+        d.block("dark",(u+2,y-4.62,z+1.05),(1.34,.25,2.2))
+        d.sign("paper","QUARANTINE",(u-.5,y-4.59,z+.81),.42)
+        d.tube("steel",(u,y,z+3.3),(u,y,z+10),.12)
+        d.block("signal",(u,y,z+10.1),(.27,.27,.35))
+
+
+def _span(d,name,a,b,style):
+    x,y = plan.metres(a)
+    u,v = plan.metres(b)
+    length = hypot(u-x,v-y)
+    def p(s,t,z):
+        return (x+s,y+t,z) if u!=x else (x-t,y+s,z)
+    def girder(mat,lo,hi,w,depth=None):
+        d.beam(mat,p(*lo),p(*hi),w,depth)
+    def box(mat,s,t,z,l,w,h):
+        d.block(mat,p(s,t,z),(l,w,h) if u!=x else (w,l,h))
+    # Towers sit outside the lanes. Keep a clear slot for elevated passenger rail.
+    stone = style=="gothic"
+    skin = "ceramic" if stone else ("painted" if style=="steel" else "rust")
+    high = 43 if stone else (54 if length>220 else 34)
+    inset = length*.215
+    for s in (inset,length-inset):
+        for side in (-1,1):
+            t = side*5.85
+            box("shale",s,t,-5,8.8,4.35,9.9)
+            if style!="truss":
+                box(skin,s,t,high/2,4.9 if stone else 2.35,2,high)
+                for z in (1,high*.54,high-4,high):
+                    box("concrete_dark" if stone else "steel",s,t,z,5.6 if stone else 2.7,2.5,1.3)
+                box("signal",s,t,high+1,.38,.42,.69)
+                for k in (-1,1):
+                    girder("rust",(s+k*1.3,t,2),(s+k*.92,t,high),.29)
+                if stone:
+                    for k in range(2,41,3):
+                        box("concrete",s,t,k,5,2.15,.3)
+                    girder("ceramic",(s,t,high-15),(s,0,high-6),4.6,1.54)
+                    girder("concrete_dark",(s,t,high-17),(s,0,high-7),4.95,.55)
+        if style!="truss":
+            box(skin,s,0,high-2,4.8 if stone else 2.3,13.8,5)
+            if not stone:
+                for sign in (-1,1):
+                    girder("steel",(s,sign*5.6,high-13),(s,-sign*5.6,high-4),1.18)
             else:
-                _line(d,"rust",a,sub(b,a),318+92*k,10,12)
-
-
-def _crane(d):
-    # An abandoned counter-jib above the western slip. The hoist line has
-    # snapped; its hook hangs above the remains of the construction deck.
-    x,y,z = -3610,1910,8560
+                for i in range(-3,4):
+                    box("dark",s,1.32*i,high-2,4.91,.61,2.85)
+    # Underslung deck. Abutment cross streets have full width at both ends.
+    box("tarmac",length/2,0,-.536,length-12,12,1.07)
+    box("concrete_dark",length/2,0,-1.56,length-12,10.1,1.05)
     for side in (-1,1):
-        for u in (-107,107):
-            d.beam("rust",(x+u,y+side*119,z-1040),(x+u,y+side*119,z+348),31)
-        for i in range(6):
-            a = z-992+208*i
-            dx=107*(-1)**i
-            d.beam("orange",(x-dx,y+side*119,a),(x+dx,y+side*119,a+208),21)
-        d.beam("steel",(x,y+side*112,z+271),(x,y,z+874),26)
-        for rise in (0,181):
-            d.beam("rust",(x-1080,y+side*94,z+rise),(x+2860,y+side*94,z+rise),33)
-        for i in range(17):
-            a=x-1080+i*230
-            h=181*(i%2)
-            d.beam("orange",(a,y+side*94,z+h),(a+230,y+side*94,z+181-h),26)
-    for dx in (-995,1730,2840):
-        d.beam("steel",(x,y,z+842),(x+dx,y,z+183),17)
-    d.block("concrete_dark",(x-838,y,z-65),(490,318,222))
-    d.block("ochre",(x+315,y-45,z-116),(284,222,232))
-    d.block("eclipse",(x+315,y-153,z-97),(244,24,138))
-    d.block("steel",(x+2210,y,z-11),(164,251,102))
-    d.beam("steel",(x+2210,y,z-56),(x+2210,y,z-1420),12)
-    d.block("orange",(x+2210,y,z-1433),(82,82,119))
+        t = side*5.74
+        girder("rust",(6,t,-.77),(length-6,t,-.77),.49,.89)
+        girder("concrete",(6,t,.3),(length-6,t,.3),.53,.67)
+        girder("steel",(6,t,1.12),(length-6,t,1.12),.14)
+        d.strip("old_paint",p(6,side*3.77,.03),p(length-6,side*3.77,.03),.18)
+        for i in range(7,int(length)-6,6):
+            box("steel",i,t,.71,.16,.2,1.17)
+            if i%18==7:
+                box("amber_arc",i,t,1.36,.27,.35,.24)
+        if style=="truss":
+            count = max(6,round(length/6))
+            def top(f):
+                return 3+11*max(0,1-min(abs(f-.215),abs(f-.785))/.31)
+            for i in range(count):
+                r,q=i/count,(i+1)/count
+                s,e=6+r*(length-12),6+q*(length-12)
+                girder("steel",(s,t,top(r)),(e,t,top(q)),.52)
+                girder("rust",(s,t,0 if i%2 else top(r)),(e,t,top(q) if i%2 else 0),.36)
+                girder("steel",(s,t,0),(s,t,top(r)),.29)
+        else:
+            for l,r,k in ((6,inset,0),(inset,length-inset,1),(length-inset,length-6,2)):
+                def cable(i):
+                    f=i/count
+                    z=(1-(4*f*(1-f))*.74 if k==1 else (f if k==0 else 1-f))
+                    return l+(r-l)*f,t,1+z*(high-1)
+                count = max(6,round((r-l)/4.5))
+                for i in range(count):
+                    s,_,z=cable(i)
+                    girder("steel",cable(i),cable(i+1),.36)
+                    if i:
+                        girder("rust",(s,t,.45),(s,t,z),.107)
+                        if stone and k==1:
+                            girder("dark",(inset if i<count/2 else length-inset,t,high-3),
+                                    (s,t,.7),.081)
+    for s in range(8,int(length)-9,9):
+        d.strip("paper",p(s,0,.025),p(s+4,0,.025),.22)
+    # Both directions can read the span name from their approach.
+    if style!="truss":
+        for sign in (1,-1):
+            d.sign("paper",name.upper(),p(inset-sign*(2.5 if stone else 1.21),0,high-3.9),
+                   .95,("left" if sign==1 else "right") if u!=x else ("front" if sign==1 else "back"))
 
 
-def _boulevard(d,rng):
-    # Low chipped pavers and interrupted evacuation markings. Height above
-    # the graded road never exceeds four centimetres inside the central walk.
-    for i in range(26):
-        y=-5850+394*i
+def _wreck(d,r,x,y,horizontal):
+    # Burned-out taxis, some still wearing the yellow enamel of the door panels.
+    def block(mat,a,b,z,l,w,h,rot=0):
+        if horizontal:
+            d.block(mat,(x+a,y+b,z),(l,w,h),rot=(0,0,rot))
+        else:
+            d.block(mat,(x-b,y+a,z),(w,l,h),rot=(0,0,rot))
+    colour = r.choice(("yellow","oxblood","rust","concrete_dark","old_paint"))
+    block("rubber",0,0,.32,3.6,1.72,.48)
+    block(colour,0,0,.64,4.39,1.84,.51)
+    block("ink",-.13,0,1.1,2.42,1.69,.57)
+    block("rust",-.13,0,1.42,2.44,1.73,.13,r.uniform(-7,6))
+    block("steel",2.23,0,.51,.16,1.73,.15)
+    for t in (-.73,.73):
+        block("ceramic",2.2,t,.79,.08,.31,.15)
+        block("rust",0,t*1.16,1.1,.15,.09,.6)
+    if r.random()<.5:
+        block("dark",-.14,0,1.62,.49,.64,.24)
+        block("old_paint",-.11,0,1.74,.46,.63,.06)
+
+
+def _furniture(d,r,a,b,stations):
+    x,y=plan.metres(a)
+    u,v=plan.metres(b)
+    horizontal = x!=u
+    length = plan.DX if horizontal else plan.DY
+    def p(s,t,z):
+        return (x+s,y+t,z) if horizontal else (x+t,y+s,z)
+    # Mark worn double yellows on through routes and crossing stripes on major intersections.
+    main = (a[1] in (-6,3,5,9,15,17,21,35) if horizontal else a[0] in (2,5,6,14,20,24))
+    if main:
+        for t in (-.16,.16):
+            d.strip("old_paint",p(6,t,.031),p(length-6,t,.031),.095)
+        for s in (6.91,length-7.12):
+            for k in range(-3,4):
+                if r.random()<.91:
+                    d.strip("paper",p(s-.8,k*1.24,.038),p(s+.8,k*1.24,.038),.48)
+    elif r.random()<.66:
+        for s in range(8,length-8,9):
+            d.strip("ceramic",p(s,0,.024),p(s+3,0,.024),.14)
+    if ((a[0]+b[0])/2,(a[1]+b[1])/2) in stations:
+        return
+    if 4<=a[1]<=20 and abs(a[0]-6+(a[1]-4)/4)<1.1:
+        return
+    i,j,w,h=plan.FARM
+    if i<=a[0]<=b[0]<=i+w and j<=a[1]<=b[1]<=j+h:
+        return
+    side=r.choice((-1,1))
+    if main or r.random()<.17:
+        # Bent streetlights, snapped arms and dark lamps outnumber working fixtures.
+        t=side*4.8
+        k=r.uniform(-.63,.63)
+        s=10
+        d.block("concrete_dark",p(s,t,.38),(.51,.51,.84))
+        d.beam("rust",p(s,t,.55),p(s+k,t,6.24),.16)
+        d.beam("steel",p(s+k,t,6.15),p(s+k,side*2.75,6.78),.11)
+        d.block("ink",p(s+k,side*2.75,6.72),(.5,.7,.18))
+        if r.random()<.52:
+            d.block("warm",p(s+k,side*2.75,6.6),(.45,.66,.09))
+        if main and r.random()<.32:
+            d.block("dark",p(s,t,3.91),(.62,.64,1.56))
+            d.block("amber_arc",p(s,t,4.3),(.71,.69,.31))
+    if r.random()<(.28 if main else .077):
+        _wreck(d,r,*p(length*.56,side*3.66,0)[:2],horizontal)
+    if r.random()<.29:
+        for _ in range(r.randint(2,6)):
+            d.block(r.choice(("shale","concrete_dark","rust","sandstone")),
+                    p(r.uniform(10,length-8),-side*r.uniform(4.6,5.9),.12),
+                    (r.uniform(.4,1.4),r.uniform(.32,.7),r.uniform(.17,.57)),
+                    rot=(r.uniform(-22,23),12,r.uniform(0,90)))
+
+
+def _streets(d,cells,parcels,edges,stations):
+    # Adjacent road plates extend six metres into the farm on all four sides.
+    fx,fy,fw,fh=plan.FARM
+    cells = {p for p in cells if not (fx<=p[0]<fx+fw and fy<=p[1]<fy+fh)}
+    for j in sorted({j for i,j in cells}):
+        row=sorted(i for i,k in cells if k==j)
+        west=row[0]
+        for i,nxt in zip(row,row[1:]+[1000]):
+            if nxt==i+1:
+                continue
+            x0,x1=west*plan.DX,(i+1)*plan.DX
+            y0=j*plan.DY
+            d.block("tarmac",((x0+x1)/2,y0+plan.DY/2,-.51),(x1-x0+12,plan.DY,1.02))
+            # Bridge the joints between long asphalt plates. Exact edge hits can
+            # miss both adjacent triangles after FBX float conversion in Chaos.
+            for joint in (y0,y0+plan.DY):
+                d.strip("tarmac",(x0-6,joint,-.06),(x1+6,joint,-.06),1.5)
+            west=nxt
+    # The outermost streets extend six metres toward the dry valley. Individual
+    # end caps avoid a duplicate surface along shared borough boundaries.
+    for i,j in sorted(cells):
         for side in (-1,1):
-            d.block("tarmac",(side*306,y,0),(609,391,4))
-            d.block("steel",(side*302,y,2.5),(10,392,1))
-            d.block("concrete_dark",(side*682,y,4),(141,391,14))
-            if i%3!=1:
-                d.block("ochre",(side*416,y,3),(11,307,1))
-        if i%4!=0:
-            d.block("canvas",(0,y+83,3),(11,134,1.4))
-    for side in (-1,1):
-        for i in range(7):
-            y=-4830+i*1327
-            x=side*657
-            d.block("concrete_dark",(x,y,55),(116,145,109),bevel=9)
-            d.block("painted",(x,y,112),(86,116,24))
-            d.block("amber_arc" if i%3==0 else "ink",(x,y-60,98),(68,8,35))
-            if i%3==0:
-                d.beam("dark",(x,y,116),(x+side*63,y,613),21)
-                d.beam("rust",(x+side*63,y,581),(x-side*94,y,709),18)
-                d.block("steel",(x-side*102,y,711),(151,65,24))
-                d.block("aether",(x-side*102,y,695),(136,47,9))
-            # Broken road shoulder cladding and salt drift.
-            if y< -4000 or abs(y)<1220:
-                for _ in range(7):
-                    a=side*rng.uniform(839,1510)
-                    p=y+rng.uniform(-360,360)
-                    d.block(rng.choice(("shale","concrete_dark","tarmac")),
-                            (a,p,22),(rng.uniform(34,142),rng.uniform(51,179),71),
-                            rot=(rng.uniform(-21,21),12,rng.randrange(181)))
-    # Upturned ends of the old guideway. The terminal apron stays level.
-    for side in (-1,1):
-        x=side*553
-        d.block("rust",(x,4140,83),(76,97,154))
-        d.beam("steel",(x,4060,4),(x,4140,118),27)
-        d.block("orange",(x,4136,154),(96,108,36))
-
-
-def _refuge(d):
-    # A derelict evacuation desk with a perforated canopy. The side towards
-    # the main thoroughfare is open to the player along its entire length.
-    x,y=-1380,-3490
-    d.block("hatch",(x,y,1),(934,1418,5))
-    for oy in (-656,0,656):
-        d.block("steel",(x-408,y+oy,337),(36,42,683))
-        d.beam("steel",(x-408,y+oy,430),(x-63,y+oy,609),21)
-        d.beam("zinc",(x-448,y+oy,674),(x+488,y+oy,541),31)
-    for i in range(8):
-        if i==4:
+            if (i,j+side) not in cells:
+                x0=i*plan.DX-(6 if (i-1,j) not in cells else 0)
+                x1=(i+1)*plan.DX+(6 if (i+1,j) not in cells else 0)
+                y=(j+max(0,side))*plan.DY+side*3
+                d.block("tarmac",((x0+x1)/2,y,-.51),(x1-x0,6,1.02))
+    r=Random(536)
+    for a,b in edges:
+        _furniture(d,r,a,b,stations)
+    for (i,j),(w,h,kind) in sorted(parcels.items()):
+        if kind in ("plaza","farm"):
             continue
-        d.block("painted" if i%3 else "rust",(x,y-591+i*169,604),(952,167,24),
-                rot=(0,8,0))
-    d.block("steel",(x+461,y,540),(34,1387,51))
-    for oy in (-335,335):
-        d.block("dark",(x-423,y+oy,268),(14,629,538))
-        for i in range(8):
-            d.block("steel",(x-411,y+oy-277+i*79,261),(17,25,519))
-    d.block("ceramic",(x-198,y-298,70),(236,439,131),bevel=6)
-    d.block("steel",(x-198,y-298,147),(248,448,25))
-    for sign in (-1,1):
-        d.block("patina",(x-203,y-278+97*sign,184),(103,131,55))
-        d.block("dark",(x-203,y-278+97*sign,215),(109,135,8))
-        d.block("paper",(x-148,y-278+97*sign,185),(6,58,21))
-    d.block("ink",(x-368,y+297,252),(99,354,333))
-    d.block("patina",(x-311,y+297,256),(22,323,317))
-    d.sign("ceramic","MED  /  03",(x-296,y+297,362),31,"right")
-    for h in (178,223,268,313):
-        d.block("dark",(x-296,y+297,h),(15,302,31))
-        d.block("steel",(x-281,y+297,h),(16,46,13))
-    # Two crossed light bars read at the street scale from either approach.
-    for a,b in ((x+260,y-674),(x+260,y+674)):
-        d.block("patina",(a,b,424),(201,32,224),bevel=4)
-        d.block("steel",(a,b,556),(23,29,79))
-        d.block("aether",(a,b,424),(135,39,39))
-        d.block("aether",(a,b,424),(39,43,135))
-    d.block("dark",(x+447,y,489),(39,815,88))
-    d.sign("ceramic","EVACUATION",(x+469,y,490),57,"right")
-    _line(d,"ink",(x+458,y-641,564),(0,1282,0),253,9,8)
-
-    # A half-buried single-seat return pod, with a torn-away wall facing
-    # the medical post. The bronze pressure hoop is still connected.
-    x,y=1395,-3420
-    _slab(d,"rust",x,y,-51,716,1158,181,70)
-    _slab(d,"ceramic",x,y,130,650,1027,99,66)
-    d.block("eclipse",(x+244,y,387),(111,803,377))
-    d.block("ceramic",(x+261,y,509),(126,864,111))
-    for side in (-1,1):
-        p=y+side*372
-        d.block("painted",(x,p,394),(439,124,384))
-        d.block("orange",(x,p+side*72,430),(383,37,119))
-        d.tube("steel",(x,p+side*57,352),(x,p+side*143,352),121,12)
-        d.tube("ink",(x,p+side*124,352),(x,p+side*156,352),99,12)
-        d.tube("rust",(x,p+side*144,352),(x,p+side*162,352),50,12)
-        for i in range(8):
-            def hoop(k):
-                return x+274*cos(k*tau/16),p,404+264*sin(k*tau/16)
-            d.beam("brass",hoop(i),hoop(i+1),36)
-        d.beam("steel",(x-271,p,204),(x-271,p,409),35)
-    d.block("rubber",(x+54,y,293),(196,192,128),bevel=16)
-    d.block("ink",(x+126,y,412),(75,189,212),rot=(0,9,0),bevel=8)
-    d.block("brass",(x+85,y,452),(16,155,33))
-    d.block("dark",(x+85,y,526),(95,173,81),bevel=9)
-    for offset in (-139,139):
-        d.beam("steel",(x+81,y+offset,236),(x+81,y+offset,380),22)
-        d.block("patina",(x,y+offset,371),(202,49,46))
-    d.beam("steel",(x-222,y-193,201),(x-449,y-360,24),31)
+        x,y=plan.metres((i+w/2,j+h/2))
+        d.block("floor" if kind!="park" else "gravel",(x,y,.046),
+                (plan.DX*w-10,plan.DY*h-10,.12))
+    for a,b in zip(plan.BROADWAY,plan.BROADWAY[1:]):
+        x,y=plan.metres(a)
+        u,v=plan.metres(b)
+        d.strip("concrete_dark",(x,y,.049),(u,v,.049),10.42)
+        for s in (-1,1):
+            d.strip("old_paint",(x+s*4.36,y,.079),(u+s*4.36,v,.079),.27)
+            # Granite planters picking out the triangular pedestrian plazas.
+            for k in (1,2,3):
+                f=(.75+.5*k)/4
+                px,py=x+(u-x)*f+9*s,y+(v-y)*f+2*s
+                d.block("concrete",(px,py,.5),(2.62,3.35,1.02),rot=(0,0,16.7))
+                d.block("brush",(px,py,1.17),(2.11,2.95,.47),rot=(0,0,16.7))
+                d.beam("bark",(px,py,1),(px+.53,py,6.1),.32)
+                d.beam("bark",(px+.28,py,3.73),(px-1.34,py,5.52),.21)
+                d.beam("bark",(px+.34,py,4.42),(px+2,py-1,5.37),.18)
 
 
 def build(s,ground):
-    d=_District(s,ground(X,Y))
-    rng=Random(68112)
-    _terminal(d,rng)
-    for spec in ((-3530,1910,1370,1870,18,5,"painted",-83),
-                 (3470,2010,1530,1910,15,3,"concrete",262),
-                 (-4650,-426,1240,1500,7,2,"concrete_dark",72),
-                 (4630,-581,1320,1480,10,3,"eclipse",-230),
-                 (-3120,-3190,1580,1460,8,2,"concrete",199),
-                 (3190,-3150,1250,1470,11,4,"ceramic",402)):
-        _tower(d,rng,*spec)
-    _crane(d)
-    _skyway(d)
-    _boulevard(d,rng)
-    _refuge(d)
+    import ny_blocks
+    import ny_services
+    import ny_transit
+    cells,parcels,edges = plan.network()
+    approach(s)
+    stations = {(i,j) for line in ny_transit.STATIONS.values() for _,i,j in line}
+    if ground is not None:
+        import ny_desert
+        import ny_farm
+        ny_desert.build(District(s,"NY_Desert"))
+        ny_farm.build(District(s,"NY_Farm"),ground)
+    _breakdown(District(s,"NY_Bridges"))
+    _streets(District(s,"NY_Streets"),cells,parcels,edges,stations)
+    for name,(a,b,style) in plan.BRIDGES.items():
+        _span(District(s,"NY_Bridges"),name,a,b,style)
+    for name,(a,b) in plan.TUNNELS.items():
+        _tunnel(District(s,"NY_Bridges"),name.upper(),a,b)
+    ny_transit.build(District(s,"NY_Transit"))
+    for (i,j),(w,h,kind) in sorted(parcels.items()):
+        if kind in ("plaza","farm"):
+            continue
+        district = cells[i,j]
+        d = District(s,"NY_"+district)
+        r = Random(7761+453*i+j)
+        module = ny_blocks if kind in ("block","tenement","wtc","empire","chrysler","flatiron","times") else ny_services
+        module.build(d,r,district,*plan.metres((i+w/2,j+h/2)),plan.DX*w-14,plan.DY*h-14,kind)
+
+
+def _tunnel(d,caption,a,b):
+    # A drained river exposes the tunnel crown. Walking ramps descend from each
+    # bank to an enclosed service bore just above the dry bed.
+    x,y = plan.metres(a)
+    u,_ = plan.metres(b)
+    for l,r,z,t in zip((x+6,x+33,u-33),(x+33,u-33,u-6),(0,-6.7,-6.7),(-6.7,-6.7,0)):
+        d.strip("tarmac",(l,y,z),(r,y,t),8)
+        d.beam("concrete_dark",(l,y,z-.46),(r,y,t-.46),8,.85)
+        for side in (-1,1):
+            v=y+side*4
+            d.beam("concrete",(l,v,z+1.9),(r,v,t+1.9),.55,4.34)
+            d.beam("rust",(l,v,z+1),(r,v,t+1),.68,.26)
+            d.strip("old_paint",(l,y+side*2.93,z+.03),(r,y+side*2.93,t+.03),.21)
+    d.block("concrete_dark",((x+u)/2,y,-2.45),(u-x-66,8.72,.68))
+    for s in range(x+34,u-33,9):
+        for side in (-1,1):
+            d.block("steel",(s,y+side*3.61,-4.72),(.35,.34,4.1))
+            d.block("warm",(s,y+side*3.35,-3.62),(.74,.34,.14))
+    for pos,k,face in ((x+33,-1,"left"),(u-33,1,"right")):
+        d.block("ink",(pos,y,-2.67),(.8,9,1.6))
+        d.sign("enamel",caption,(pos+k*.43,y,-2.67),.48,face)
+        for side in (-1,1):
+            d.block("signal",(pos+k*.46,y+side*3.54,-2.73),(.19,.32,.36))
+
+
+def _rubble(d,r,x,y,scale=1):
+    """Sediment piles with rebar and shattered concrete, kept off the centre line."""
+    verts = [(x+.4*scale,y+.12,.29*scale)]
+    for k in range(8):
+        a = k*tau/8
+        radius = scale*r.uniform(.65,1.24)
+        verts.append((x+radius*cos(a),y+radius*sin(a),.008))
+    d.surface("gravel",verts,[(0,1+k,1+(k+1)%8) for k in range(8)])
+    for k in range(5):
+        px,py=x+r.uniform(-.69,.69)*scale,y+r.uniform(-.69,.69)*scale
+        d.block(r.choice(("sandstone","concrete_dark","shale","rust")),
+                (px,py,.14*scale),(.83*scale,.41*scale,.32*scale),
+                rot=(r.uniform(-20,25),r.uniform(-23,27),r.uniform(-88,88)))
+    for k in range(3):
+        t=r.uniform(-.64,.64)
+        d.beam("rust",(x+t,y,.12),(x+t+r.uniform(-.28,.21),y+.3,r.uniform(.55,1.13)),.045)
+
+
+def _breakdown(d):
+    """Evacuation traffic frozen on the outer lanes. Both walking lanes stay open."""
+    r=Random(345)
+    for x,y in ((452,116.7),(446,116.5),(408,123.1),(386,116.8),
+                (379,117.2),(368,123.1),(359,123.6)):
+        _wreck(d,r,x,y,True)
+        _rubble(d,r,x-2.7,y)
+    for x in (358,386,421,432,443,450,460):
+        _rubble(d,r,x,120+r.choice((-4.19,4.19)),r.uniform(1.1,1.78))
+    # Gate booms, stripped wires and a faded evacuation-board on the bridge.
+    for x,t in ((402,-1),(414,1)):
+        y=120+4.63*t
+        d.block("concrete_dark",(x,y,.54),(1.23,1.2,1.16))
+        d.beam("rust",(x,y,.94),(x+.8,y,6.45),.22)
+        d.block("ink",(x+.53,y,4.36),(.28,3.62,2.43),rot=(0,4,0))
+        d.block("old_paint",(x+.76,y,5.41),(.19,3.62,.16))
+        d.sign("paper","EVAC  04",(x+.79,y,4.72),.47,"right")
+        d.sign("old_paint","WALK ONLY",(x+.79,y,3.83),.32,"right")
+    for x,t in ((430,-1),(362,1),(393,-1),(470,1)):
+        y=120+t*5.7
+        for u,h in ((x,6.2),(x+15.3,12.2)):
+            d.beam("rust",(u,y,0),(u,y-t*.18,h),.15)
+        for i in range(9):
+            def end(k):
+                f=k/9
+                return x+k*1.7,y-t*(.18+1.13*sin(f*3.14)),6.2+f*6-6.1*sin(f*3.14)
+            d.beam("rubber",end(i),end(i+1),.062)
+    for x,y in ((668.5,-578),(675.7,-572),(668.8,-568),(668.7,-543)):
+        _wreck(d,r,x,y,False)
+        _rubble(d,r,x,y-2.13,1.26)
