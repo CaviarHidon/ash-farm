@@ -1,4 +1,5 @@
 #include "FarmSeason.h"
+#include "SeedLab.h"
 #include "BasinAnimal.h"
 #include "FarmGameMode.h"
 #include "AshFarmInventorySubsystem.h"
@@ -59,7 +60,10 @@ void AFarmGameMode::StartPlay()
     if (Account) Account->AddFunds(StartingCredits);
     ATradeStation::InstallAtWarehouse(GetWorld());
     if (UGameplayStatics::GetCurrentLevelName(this,true) == TEXT("Main"))
+    {
         ABasinAnimal::Populate(GetWorld());
+        ASeedLab::Install(GetWorld());
+    }
     if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>())
         Market->StartSeason(GetGameState<AFarmSeason>(),Account,Stock);
     if (auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>())

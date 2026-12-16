@@ -1,4 +1,5 @@
 #include "AshFarmInventorySubsystem.h"
+#include "SeedLab.h"
 
 #include "PlantBase.h"
 
@@ -32,7 +33,7 @@ void UAshFarmInventorySubsystem::ResetSeason()
     }
     for (const FAshFarmResourceDefinition& Definition : Definitions)
     {
-        if (Definition.Category == SeedCategory)
+        if (Definition.Category == SeedCategory && !ASeedLab::IsRecoveredSeed(Definition.ResourceId))
         {
             const int32 StartingQuantity = FMath::Clamp(StartingSeedsPerType, 0, GetFreeCapacity());
             Quantities.FindChecked(Definition.ResourceId) = StartingQuantity;

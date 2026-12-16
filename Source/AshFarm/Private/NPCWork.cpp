@@ -1,4 +1,5 @@
 #include "NPCWork.h"
+#include "SeedLab.h"
 #include "Camera/CameraTypes.h"
 #include "PlantBed.h"
 #include "PlantBase.h"
@@ -24,7 +25,7 @@ bool APlantBed::AcceptsWork(FName K) const
     if (K=="Irrigate") return GetRemainingMoistureCapacity()>KINDA_SMALL_NUMBER;
     if (K=="Upgrade") return !FindComponentByClass<UGreenhouseCoverComponent>();
     if (K=="Collect") return CurrentPlant && CurrentPlant->IsMature();
-    return !CurrentPlant && (K=="Carrot" || K=="Cabbage");
+    return !CurrentPlant && (K=="Carrot" || K=="Cabbage" || ASeedLab::Unlocked(GetWorld(),K));
 }
 
 AFieldWorker::AFieldWorker()
@@ -273,6 +274,8 @@ FString UFarmDispatch::Title(FName K)
     if (K=="Repair") return TEXT("维修");
     if (K=="Irrigate") return TEXT("浇水");
     if (K=="Collect") return TEXT("收获");
+    for (const auto& Crop:ASeedLab::Crops)
+        if (K==Crop.Row) return FString(TEXT("播种"))+Crop.Name;
     if (K=="Carrot") return TEXT("播种胡萝卜");
     if (K=="Cabbage") return TEXT("播种卷心菜");
     if (K=="Upgrade") return TEXT("安装温室");

@@ -17,7 +17,7 @@ if not table:
         'DT_Plants', '/Game/0_/Data', unreal.DataTable, factory)
 assert table, 'Could not create the plant DataTable'
 assert unreal.DataTableFunctionLibrary.fill_data_table_from_csv_file(table, str(csv_path)), 'CSV import failed'
-assert set(map(str, unreal.DataTableFunctionLibrary.get_data_table_row_names(table))) == {'Carrot', 'Cabbage'}
+assert set(map(str, unreal.DataTableFunctionLibrary.get_data_table_row_names(table))) == {'Carrot', 'Cabbage', 'Potato', 'Corn', 'Beet'}
 table.get_editor_property('asset_import_data').scripted_add_filename(str(csv_path), 0, 'Plant definitions')
 assert unreal.EditorAssetLibrary.save_loaded_asset(table), 'DataTable save failed'
 
