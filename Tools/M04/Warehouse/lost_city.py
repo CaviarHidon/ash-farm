@@ -91,6 +91,9 @@ def approach(s):
 
 
 def _span(d,name,a,b,style):
+    if style=="gothic":
+        import ny_brooklyn
+        return ny_brooklyn.bridge(d,a,b)
     x,y = plan.metres(a)
     u,v = plan.metres(b)
     length = hypot(u-x,v-y)
@@ -101,34 +104,24 @@ def _span(d,name,a,b,style):
     def box(mat,s,t,z,l,w,h):
         d.block(mat,p(s,t,z),(l,w,h) if u!=x else (w,l,h))
     # Towers sit outside the lanes. Keep a clear slot for elevated passenger rail.
-    stone = style=="gothic"
-    skin = "ceramic" if stone else ("painted" if style=="steel" else "rust")
-    high = 43 if stone else (54 if length>220 else 34)
+    skin = "painted" if style=="steel" else "rust"
+    high = 54 if length>220 else 34
     inset = length*.215
     for s in (inset,length-inset):
         for side in (-1,1):
             t = side*5.85
             box("shale",s,t,-5,8.8,4.35,9.9)
             if style!="truss":
-                box(skin,s,t,high/2,4.9 if stone else 2.35,2,high)
+                box(skin,s,t,high/2,2.35,2,high)
                 for z in (1,high*.54,high-4,high):
-                    box("concrete_dark" if stone else "steel",s,t,z,5.6 if stone else 2.7,2.5,1.3)
+                    box("steel",s,t,z,2.7,2.5,1.3)
                 box("signal",s,t,high+1,.38,.42,.69)
                 for k in (-1,1):
                     girder("rust",(s+k*1.3,t,2),(s+k*.92,t,high),.29)
-                if stone:
-                    for k in range(2,41,3):
-                        box("concrete",s,t,k,5,2.15,.3)
-                    girder("ceramic",(s,t,high-15),(s,0,high-6),4.6,1.54)
-                    girder("concrete_dark",(s,t,high-17),(s,0,high-7),4.95,.55)
         if style!="truss":
-            box(skin,s,0,high-2,4.8 if stone else 2.3,13.8,5)
-            if not stone:
-                for sign in (-1,1):
-                    girder("steel",(s,sign*5.6,high-13),(s,-sign*5.6,high-4),1.18)
-            else:
-                for i in range(-3,4):
-                    box("dark",s,1.32*i,high-2,4.91,.61,2.85)
+            box(skin,s,0,high-2,2.3,13.8,5)
+            for sign in (-1,1):
+                girder("steel",(s,sign*5.6,high-13),(s,-sign*5.6,high-4),1.18)
     # Underslung deck. Abutment cross streets have full width at both ends.
     box("tarmac",length/2,0,-.536,length-12,12,1.07)
     box("concrete_dark",length/2,0,-1.56,length-12,10.1,1.05)
@@ -141,7 +134,7 @@ def _span(d,name,a,b,style):
         for i in range(7,int(length)-6,6):
             box("steel",i,t,.71,.16,.2,1.17)
             if i%18==7:
-                box("amber_arc",i,t,1.36,.27,.35,.24)
+                box("fault_amber" if (i//18)%3==1 else "amber_arc",i,t,1.36,.27,.35,.24)
         if style=="truss":
             count = max(6,round(length/6))
             def top(f):
@@ -164,15 +157,12 @@ def _span(d,name,a,b,style):
                     girder("steel",cable(i),cable(i+1),.36)
                     if i:
                         girder("rust",(s,t,.45),(s,t,z),.107)
-                        if stone and k==1:
-                            girder("dark",(inset if i<count/2 else length-inset,t,high-3),
-                                    (s,t,.7),.081)
     for s in range(8,int(length)-9,9):
         d.strip("paper",p(s,0,.025),p(s+4,0,.025),.22)
     # Both directions can read the span name from their approach.
     if style!="truss":
         for sign in (1,-1):
-            d.sign("paper",name.upper(),p(inset-sign*(2.5 if stone else 1.21),0,high-3.9),
+            d.sign("paper",name.upper(),p(inset-sign*1.21,0,high-3.9),
                    .95,("left" if sign==1 else "right") if u!=x else ("front" if sign==1 else "back"))
 
 
@@ -234,10 +224,11 @@ def _furniture(d,r,a,b,stations):
         d.beam("steel",p(s+k,t,6.15),p(s+k,side*2.75,6.78),.11)
         d.block("ink",p(s+k,side*2.75,6.72),(.5,.7,.18))
         if r.random()<.52:
-            d.block("warm",p(s+k,side*2.75,6.6),(.45,.66,.09))
+            lamp=("warm","fault_amber","fault_warm","fault_cyan","warm")[(a[0]*3+a[1])%5]
+            d.block(lamp,p(s+k,side*2.75,6.6),(.45,.66,.09))
         if main and r.random()<.32:
             d.block("dark",p(s,t,3.91),(.62,.64,1.56))
-            d.block("amber_arc",p(s,t,4.3),(.71,.69,.31))
+            d.block("fault_amber" if (a[0]+a[1])%3 else "amber_arc",p(s,t,4.3),(.71,.69,.31))
     if r.random()<(.28 if main else .077):
         _wreck(d,r,*p(length*.56,side*3.66,0)[:2],horizontal)
     if r.random()<.29:
@@ -308,7 +299,11 @@ def build(s,ground):
     cells,parcels,edges = plan.network()
     approach(s)
     stations = {(i,j) for line in ny_transit.STATIONS.values() for _,i,j in line}
+    import ny_erosion
+    ny_erosion.build(District(s,"NY_Erosion"),cells,parcels,edges,stations)
     if ground is not None:
+        import ny_wind
+        ny_wind.build(District(s,"NY_Dust"),edges)
         import ny_desert
         import ny_farm
         ny_desert.build(District(s,"NY_Desert"))
@@ -344,10 +339,11 @@ def _tunnel(d,caption,a,b):
             d.beam("rust",(l,v,z+1),(r,v,t+1),.68,.26)
             d.strip("old_paint",(l,y+side*2.93,z+.03),(r,y+side*2.93,t+.03),.21)
     d.block("concrete_dark",((x+u)/2,y,-2.45),(u-x-66,8.72,.68))
-    for s in range(x+34,u-33,9):
+    for n,s in enumerate(range(x+34,u-33,9)):
         for side in (-1,1):
             d.block("steel",(s,y+side*3.61,-4.72),(.35,.34,4.1))
-            d.block("warm",(s,y+side*3.35,-3.62),(.74,.34,.14))
+            lamp = plan.tunnel_lamp(n) if side==(1 if n%2 else -1) else ("ink" if n%3==1 else "warm")
+            d.block(lamp,(s,y+side*3.35,-3.62),(.74,.34,.14))
     for pos,k,face in ((x+33,-1,"left"),(u-33,1,"right")):
         d.block("ink",(pos,y,-2.67),(.8,9,1.6))
         d.sign("enamel",caption,(pos+k*.43,y,-2.67),.48,face)

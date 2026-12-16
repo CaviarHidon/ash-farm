@@ -53,6 +53,8 @@
 
 ## 纽约废城与南部旱谷
 
+[查看纽约地标.cmd](查看纽约地标.cmd) 从中城高处打开。沿途可查看[帝国大厦](Docs/Look/CityEmpire.png)、[克莱斯勒大厦](Docs/Look/CityChrysler.png)、[世贸一号](Docs/Look/CityTrade.png)、[熨斗大厦](Docs/Look/CityFlatiron.png)与[布鲁克林桥](Docs/Look/CityArch.png)。[夜间实录](Docs/Look/CityPower.mp4)展示时代广场的故障灯牌和街面投光。
+
 灰线农场占据布鲁克林南部的八个网格单元。出北门右转，沿街走到 [Q 线国王公路站西侧坡道](Docs/Look/NYC.svg)。沿高架下的道路向北走，在[布鲁克林桥](Docs/Look/CityBridge.png)所在的横街左转，向西过桥进入曼哈顿。继续向北可经[中央公园](Docs/Look/CityPark.png)前往[布朗克斯](Docs/Look/CityBronx.png)。东侧的皇后区有拉瓜迪亚和[肯尼迪机场](Docs/Look/CityJFK.png)。
 
 ![布鲁克林农场与相邻街区](Docs/Look/FarmBlock.png)

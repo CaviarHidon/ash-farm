@@ -1,4 +1,4 @@
-"""Civic buildings and public space for the five boroughs, in metres.
+"""Civic buildings and public space for the four boroughs, in metres.
 
 The origin of each design is the centre of its clear plot. The approach is
 from -Y. Uniform scaling preserves the circular sections on narrow lots.
@@ -65,7 +65,7 @@ def _entry(p, title, trim, x=0, y=-7, width=10):
         p.beam("rust", (x+side*width*.42, y, 5.35), (x+side*width*.42, y-2.7, 3.82), .12)
     p.box("concrete_dark", x, y-1.42, 3.75, width+.2, 3, .32)
     p.box(trim, x, y-2.92, 4.24, width, .36, 1.13)
-    p.box("warm", x-1.5, y-3.02, 3.64, 2, .14, .08)
+    p.box("fault_amber" if (int(p.x)//48+int(p.y)//40)%2 else "warm", x-1.5, y-3.02, 3.64, 2, .14, .08)
     p.sign("paper", title, x, y-3.13, 4.25, min(.81, width/(len(title)+1)))
 
 
@@ -346,7 +346,7 @@ def _theatre(p):
     p.box("brass", 0, -9.65, 7.2, 19, 5.1, .4)
     for i in range(-11,12):
         if i not in (4, 5, 7, -8):
-            p.box("warm" if i%3 else "orange", i*.79, -12.25, 7.2, .25, .16, .23)
+            p.box(("fault_amber","warm","ink","fault_warm")[i%4], i*.79, -12.25, 7.2, .25, .16, .23)
     p.box("oxblood", 0, -8, 15.5, 8.2, 2.13, 13.72)
     for i in range(5):
         p.box("brass", (i-2)*1.57, -9.14, 14.2, .32, .24, 12.2-abs(i-2)*2.54)
@@ -385,7 +385,7 @@ def _depot(p):
     p.box("ink", -6.6, -7.32, 7.13, 14.23, .48, 1.54)
     p.sign("paper", "RELIEF   DEPOT", -6.6, -7.61, 7.13, 1.1)
     for x in (-11.6,-1.6):
-        p.box("warm", x, -7.44, 6.21, 1.77, .22, .14)
+        p.box("fault_warm", x, -7.44, 6.21, 1.77, .22, .14)
         p.box("old_paint", x, -8.84, .031, .16, 8.69, .061)
     # Leave a gap between the two roof panels so the bent truss is visible.
     p.box("concrete_dark", 9.62, 10.98, 2.94, 13.38, .63, 5.88)

@@ -16,6 +16,7 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
 
@@ -73,6 +74,16 @@ void AFarmGameMode::StartPlay()
 
 void AFarmGameMode::InitializeLighting()
 {
+    // Only the city dust ribbons use this material. The farm and the
+    // southern basin retain their original atmosphere at ground level.
+    for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+    {
+        if (!It->ActorHasTag(TEXT("GreylineDriftingSand"))) continue;
+        auto* Mesh=It->GetStaticMeshComponent();
+        if (Mesh && Mesh->GetNumMaterials()==1)
+            WindblownSand=Mesh->CreateDynamicMaterialInstance(0);
+        break;
+    }
     for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
     {
         auto* Light=It->FindComponentByClass<UDirectionalLightComponent>();
@@ -193,7 +204,17 @@ void AFarmGameMode::Lighting()
         const auto Amber=FMath::Lerp(FLinearColor(.095f,.047f,.022f),FLinearColor(.87f,.41f,.12f),Daylight);
         const auto Scatter=FMath::Lerp(MoonColor*.08f,SunColor,Daylight);
         Fog->SetFogDensity(DayFogDensity*(Sandstorm ? 5.f : 1.f+.24f*Twilight));
-        Fog->SetFogInscatteringColor(Sandstorm ? Amber : Dust*Tint);
+        float City=0.f;
+        if (const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0))
+        {
+            const FVector P=Pawn->GetActorLocation();
+            City=FMath::SmoothStep(5600.f,17500.f,float(P.Size2D()))*
+                 FMath::SmoothStep(-34000.f,-17000.f,float(P.X));
+        }
+        const auto Silt=FMath::Lerp(Dust,FLinearColor(.82f,.442f,.145f),City*Daylight*.68f);
+        Fog->SetFogInscatteringColor(Sandstorm ? Amber : Silt*Tint);
+        if (auto* Veil=WindblownSand.Get())
+            Veil->SetScalarParameterValue(TEXT("Suspension"),(Sandstorm ? 1.9f : 1.f)*(.42f+.58f*Daylight));
         Fog->SetDirectionalInscatteringColor(DaySunScatter*Scatter*Tint);
     }
 }

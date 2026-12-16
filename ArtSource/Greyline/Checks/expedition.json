@@ -510,10 +510,10 @@
     "NY_Brooklyn": {
       "samples": 577,
       "sweeps": 576,
-      "step_rechecks": 30,
-      "max_rise_cm": 2.6,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.0,
       "max_slope_deg": 0.0,
-      "length_cm": 14404.04,
+      "length_cm": 14400.0,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [

@@ -15,6 +15,13 @@ from build_station import (ART, PALETTE, Station, bake_labels, build_material, c
 
 
 LAND = {
+    'dune_sand': finish('f2c074',.97,texture='dirt_aerial_03'),
+    'soot': finish('44352e',.97), 'fissure':finish('201c1d',.96),
+    'fault_warm':finish('ffdf9d',.38,.06,5.4),
+    'fault_cyan':finish('6cdbef',.35,.08,4.2),
+    'fault_amber':finish('ff6722',.40,.08,4.8),
+    'windblown':finish('eebe74',1),
+
     'sidereal': finish('ffffff',1), 'eclipse':finish('272239',.52,.47),
     'ceramic':finish('dad1b7',.61,.13,texture='concrete_wall_009'),
     'aether':finish('57eeff',.24,.08,4.5), 'amber_arc':finish('ff853d',.3,.08,4),
@@ -56,7 +63,7 @@ def main():
         city = name.startswith("NY_") or name=="Starport"
         if args.parts and name not in args.parts and not ("NewYork" in args.parts and city):
             continue
-        obj = make_part(name,g,(0,0,0),coll,mats,{'alluvium':2250, 'sandstone':500,
+        obj = make_part(name,g,(0,0,0),coll,mats,{'alluvium':2250, 'dune_sand':1180, 'sandstone':500,
                         'shale':3460 if name=='Caldera' else 500,'basalt':500})
         if name.startswith('Basin') or name in ('Meridian','NY_Farm','NY_Desert'):
             # FBX takes linear vertex data. UE reads it with VertexColorImportOption.REPLACE.
@@ -78,6 +85,14 @@ def main():
                     return (.43+.24*band+.19*grit,.71-.09*band+.08*grit+.065*sin(.013*y+.016*x),0,1)
             color.data.foreach_set("color",[channel for p in g.vertices for channel in paint(p)])
             mesh.color_attributes.active_color_index = 0
+        if name=="NY_Dust":
+            mesh = obj.data
+            uv = mesh.uv_layers.active.data
+            for loop in mesh.loops:
+                uv[loop.index].uv = g.sand_uv[loop.vertex_index]
+            attr = mesh.color_attributes.new(name="Density",type="FLOAT_COLOR",domain="POINT")
+            attr.data.foreach_set("color",[c for a in g.density for c in (a,a,a,1.)])
+            mesh.color_attributes.active_color_index=0
         export_part(obj,[],folder)
     (folder/'basin.json').write_text(json.dumps(dict(units="cm",groups=groups,materials=LAND),indent=2),
                                      encoding='utf-8')

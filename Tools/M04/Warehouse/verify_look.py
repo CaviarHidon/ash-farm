@@ -142,6 +142,14 @@ def exercise():
         ("City", (535,-83,126), (178,247,36)),
         ("CityPlan", (508,580,1740), (720,580,0)),
         ("CityBridge", *bridge),
+        ("CityEmpire", (152,428,148), (216,500,134)),
+        ("CityChrysler", (363,567,117), (312,620,123)),
+        ("CityTrade", (-88,57,103), (72,140,97)),
+        ("CityFlatiron", (241,357,28), (264,374,38)),
+        ("CityTowers", (372,389,175), (225,532,96)),
+        ("CityArch", (403,121,13), (366,117,18)),
+        ("CityPavement", (722,-516,2.1), (718,-493,.45)),
+        ("CityScars", (511,119,3.2), (484,120,-1)),
         ("CityMidtown", (-105,439,174), (236,702,53)),
         ("CityPark", (192,668,160), (215,969,15)),
         ("CityTheatre", (158,635,2.3), (170,658,10)),
@@ -163,6 +171,7 @@ def exercise():
     ]:
         yield from city(name,eye,aim)
     view(*basin)
+    yield from frames(15)
     disaster = next(s for s in unreal.ObjectIterator(unreal.FarmDisasterSubsystem) if s.get_outer() == world)
     noon = fog.get_editor_property("fog_density")
     # UE's Python struct wrappers reference live component data. Snapshot the
@@ -177,11 +186,14 @@ def exercise():
     check("storm tint", dust_rgb() != sunlit, True)
     yield from shot("Storm", hud=True)
     yield from city("CityStorm", *bridge)
+    yield from city("CityDust", (722,-516,2.1), (718,-493,.45))
+    view(*basin)
     disaster.end_disaster()
     check("density restored", fog.get_editor_property("fog_density"), noon)
     check("colour restored", dust_rgb(), sunlit)
     yield from advance(1080)
     yield from city("CityDusk", *bridge)
+    yield from city("CityEmpireDusk", (152,428,148), (216,500,134))
     yield from city("CitySunset", (535,-83,126), (178,247,36))
     view(*basin)
     yield from shot("Dusk")
@@ -197,6 +209,29 @@ def exercise():
     check("moon lights the basin", sample(moon)["intensity"] > 0, True)
     yield from shot("Night")
     yield from city("CityNight", *bridge)
+    yield from city("CityNeon", (69,636,1.9), (72,650,7.1))
+    if os.environ.get("ASHFARM_CITY_CAPTURE")=="1":
+        # Same camera and exposure throughout. Keep a timestamp for every
+        # captured frame so the clip preserves the rendered rhythm.
+        directory = output/"CityPower"
+        directory.mkdir(exist_ok=True,parents=True)
+        stamp = str(time.time_ns())
+        timeline=[]
+        clip_start=unreal.GameplayStatics.get_time_seconds(world)
+        while len(timeline)<180:
+            now=unreal.GameplayStatics.get_time_seconds(world)-clip_start
+            if now>9:
+                break
+            if timeline and now-timeline[-1]["time"]<.057:
+                yield
+                continue
+            path=directory/(stamp+"-"+str(len(timeline)).zfill(4)+".png")
+            unreal.SystemLibrary.execute_console_command(world,f'shot filename="{path.as_posix()}"',pc)
+            yield from until(lambda: any(f.stat().st_size>0 for f in directory.glob(path.stem+"*.png")),
+                             "city clip frame",8)
+            frame=next(directory.glob(path.stem+"*.png"))
+            timeline.append(dict(file=frame.name,time=round(now,5)))
+        (directory/"timing.json").write_text(json.dumps(timeline,indent=2),encoding="utf8")
     night = sample(moon)
     eye = unreal.Vector(*south((2350,-3280,1160)))
     aim = eye - moon.get_forward_vector() * 10000 + unreal.Vector(1650, 0, -3000)

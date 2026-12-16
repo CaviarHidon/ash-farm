@@ -78,6 +78,17 @@ def texture_assets(materials, reuse=False):
             tex.set_editor_property("srgb", kind == "color")
             save(tex)
             textures[slug, kind] = tex
+    if "spall_tarmac" in materials:
+        name="T_NY_spall"
+        folder=PACKAGE+"/Textures"
+        path=folder+"/"+name
+        if not reuse or not LIB.does_asset_exist(path):
+            TOOLS.import_asset_tasks([import_task(ART/"Textures/NY_spall.png",folder,name)])
+            mask=load(path)
+            mask.set_editor_property("compression_settings",ue.TextureCompressionSettings.TC_MASKS)
+            mask.set_editor_property("srgb",False)
+            save(mask)
+        textures["spall","data"]=load(path)
     return textures
 
 
@@ -122,6 +133,95 @@ def make_material(key, spec, textures):
         e.set_editor_property("texture", textures[slug, kind])
         e.set_editor_property("sampler_type", sampler)
         return e
+
+    def scale(e, value, x, y, pin=""):
+        op=node(ue.MaterialExpressionMultiply,x,y)
+        op.set_editor_property("const_b",value)
+        connect(e,pin,op,"A")
+        return op
+
+    def offset(e, value, x, y):
+        op=node(ue.MaterialExpressionAdd,x,y)
+        op.set_editor_property("const_b",value)
+        connect(e,"",op,"A")
+        return op
+
+    def pair(cls,a,b,x,y,pin_a="",pin_b=""):
+        op=node(cls,x,y)
+        connect(a,pin_a,op,"A")
+        connect(b,pin_b,op,"B")
+        return op
+
+    def clamp(e,x,y):
+        output=node(ue.MaterialExpressionSaturate,x,y)
+        connect(e,"",output,"")
+        return output
+
+    if key.startswith(("fault_", "circuit_")):
+        # A slow sag and two weaker, incommensurate harmonics. Use the same
+        # absolute render time in the tube shader and projected light function.
+        channel=key.split("_")[1]
+        phase,period={"warm":(1.33,4.51),"cyan":(.22,3.91),"amber":(3.11,5.21)}[channel]
+        clock=offset(node(ue.MaterialExpressionTime,-1860,-240),phase,-1660,-240)
+        waves=[]
+        for i,(seconds,weight) in enumerate(((period,1.),(period*.459,.47),(period*.188,.29))):
+            wave=node(ue.MaterialExpressionSine,-1460,-640+i*192)
+            wave.set_editor_property("period",seconds)
+            connect(clock,"",wave,"")
+            waves.append(scale(wave,weight,-1290,-640+i*192))
+        total=pair(ue.MaterialExpressionAdd,waves[0],waves[1],-1120,-602)
+        total=pair(ue.MaterialExpressionAdd,total,waves[2],-953,-526)
+        pulse=clamp(offset(scale(total,2.43,-792,-500),1.70,-602,-500),-430,-500)
+        if key.startswith("circuit_"):
+            mat.set_editor_property("material_domain",ue.MaterialDomain.MD_LIGHT_FUNCTION)
+            prop(pulse,"",ue.MaterialProperty.MP_EMISSIVE_COLOR)
+        else:
+            tint=node(ue.MaterialExpressionConstant3Vector,-810,-118)
+            tint.set_editor_property("constant",ue.LinearColor(*[srgb_to_linear(v) for v in spec["color"]],1))
+            prop(scale(tint,.042,-330,-15),"",ue.MaterialProperty.MP_BASE_COLOR)
+            tube=pair(ue.MaterialExpressionMultiply,tint,pulse,-247,-335)
+            prop(scale(tube,spec["emission"],-62,-335),"",ue.MaterialProperty.MP_EMISSIVE_COLOR)
+            prop(scalar(.39,-240,136),"",ue.MaterialProperty.MP_ROUGHNESS)
+        MAT.recompile_material(mat)
+        save(mat)
+        return mat
+
+    if key=="windblown":
+        mat.set_editor_property("blend_mode",ue.BlendMode.BLEND_TRANSLUCENT)
+        mat.set_editor_property("two_sided",True)
+        tint=node(ue.MaterialExpressionConstant3Vector,-340,-270)
+        tint.set_editor_property("constant",ue.LinearColor(.93,.524,.209,1))
+        prop(tint,"",ue.MaterialProperty.MP_BASE_COLOR)
+        # Low scattering floor at dusk. Daylight comes from the actual sky.
+        prop(scale(tint,.027,-135,-165),"",ue.MaterialProperty.MP_EMISSIVE_COLOR)
+        slug="dirt_aerial_03"
+        layers=[]
+        for i,(u,v,speed) in enumerate(((1.,.56,-.22),(1.94,.81,-.32))):
+            uv=node(ue.MaterialExpressionTextureCoordinate,-1440,120+i*340)
+            uv.set_editor_property("u_tiling",u)
+            uv.set_editor_property("v_tiling",v)
+            pan=node(ue.MaterialExpressionPanner,-1160,120+i*340)
+            pan.set_editor_property("speed_x",speed)
+            pan.set_editor_property("speed_y",.023 if i else -.016)
+            connect(uv,"",pan,"Coordinate")
+            earth=sampled("color",ue.MaterialSamplerType.SAMPLERTYPE_COLOR,120+i*340)
+            connect(pan,"",earth,"UVs")
+            layers.append(earth)
+        field=pair(ue.MaterialExpressionAdd,layers[0],layers[1],-590,272,"R","R")
+        wisps=clamp(scale(offset(field,-.304,-396,272),7.4,-233,272),-62,272)
+        shade=node(ue.MaterialExpressionVertexColor,-152,542)
+        falloff=pair(ue.MaterialExpressionMultiply,wisps,shade,125,310,"","R")
+        density=node(ue.MaterialExpressionScalarParameter,85,596)
+        density.set_editor_property("parameter_name","Suspension")
+        density.set_editor_property("default_value",1.)
+        opacity=pair(ue.MaterialExpressionMultiply,falloff,density,307,351)
+        soft=node(ue.MaterialExpressionDepthFade,518,348)
+        soft.set_editor_property("fade_distance_default",82.)
+        connect(opacity,"",soft,"Opacity")
+        prop(soft,"",ue.MaterialProperty.MP_OPACITY)
+        MAT.recompile_material(mat)
+        save(mat)
+        return mat
 
     if key == "sidereal":
         # Keep the modelled rings depth-tested. Scatter the current sky through
@@ -196,7 +296,11 @@ def make_material(key, spec, textures):
         MAT.recompile_material(mat)
         save(mat)
         return mat
-    if slug:
+    if key=="dune_sand":
+        # The soil scan is quite dark. Preserve its microrelief, lift its
+        # albedo for the sun-bleached, wind-sorted grains along the gutters.
+        tint=[2.9,2.16,1.30]
+    elif slug:
         strength = {"concrete":.48,"olive":.94,"shop_floor":.49,
                     "oxblood":.98,"patina":.97}.get(key,.71)
         tint = [1 - strength + strength * v for v in tint]
@@ -214,6 +318,38 @@ def make_material(key, spec, textures):
     else:
         prop(scalar(spec["roughness"], -350, 90), "", ue.MaterialProperty.MP_ROUGHNESS)
         prop(scalar(spec["metallic"], -350, 220), "", ue.MaterialProperty.MP_METALLIC)
+    if key.startswith("spall_"):
+        # Uniform world projection on the road, curb, paint and repair plates.
+        # A second, wider mask breaks repetition without hiding lane markings.
+        def field(period, y):
+            uv=node(ue.MaterialExpressionTextureCoordinate,-1360,y)
+            uv.set_editor_property("u_tiling",2./period)
+            uv.set_editor_property("v_tiling",2./period)
+            data=node(ue.MaterialExpressionTextureSample,-1110,y)
+            data.set_editor_property("texture",textures["spall","data"])
+            data.set_editor_property("sampler_type",ue.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            connect(uv,"",data,"UVs")
+            return data
+        hairline=field(15.37,840)
+        bank=field(38.27,1190)
+        strength=.64 if key=="spall_floor" else .98
+        fine=scale(hairline,strength,-794,820,"R")
+        fine=offset(fine,1-strength,-582,837)
+        exposed=pair(ue.MaterialExpressionMultiply,base,fine,-309,762)
+        dust=pair(ue.MaterialExpressionAdd,scale(hairline,.38,-781,1090,"G"),
+                  scale(bank,.66,-743,1290,"G"),-515,1160)
+        mix=node(ue.MaterialExpressionLinearInterpolate,-36,794)
+        sand=node(ue.MaterialExpressionConstant3Vector,-409,982)
+        sand.set_editor_property("constant",ue.LinearColor(.41,.247,.102,1))
+        connect(exposed,"",mix,"A")
+        connect(sand,"",mix,"B")
+        connect(clamp(dust,-285,1210),"",mix,"Alpha")
+        base=mix
+        if key in ("spall_old_paint","spall_paper"):
+            chips=pair(ue.MaterialExpressionMultiply,hairline,bank,-475,1460,"B","B")
+            mat.set_editor_property("blend_mode",ue.BlendMode.BLEND_MASKED)
+            mat.set_editor_property("opacity_mask_clip_value",.27)
+            prop(chips,"",ue.MaterialProperty.MP_OPACITY_MASK)
     prop(base, "", ue.MaterialProperty.MP_BASE_COLOR)
     if key == "glass":
         prop(scalar(.20, -310, 330), "", ue.MaterialProperty.MP_OPACITY)
@@ -272,12 +408,14 @@ def import_meshes(groups, materials, scenery=False, source=None, folder=None, sm
                 key = str(slot.imported_material_slot_name)
             if key not in materials:
                 raise RuntimeError("Unmapped FBX material on " + group["name"] + ": " + key)
+            if group["name"]=="NY_Streets" and "spall_"+key in materials:
+                key="spall_"+key
             slot.set_editor_property("material_interface", materials[key])
         mesh.set_editor_property("static_materials", slots)
         for i,slot in enumerate(slots):
             if mesh.get_material(i) != slot.material_interface:
                 raise RuntimeError(f"Material assignment failed on {group['name']} slot {i}")
-        if scenery and "motion" not in group and group["name"] not in ("Scrub", "Meridian"):
+        if scenery and "motion" not in group and group["name"] not in ("Scrub", "Meridian", "NY_Dust", "NY_Erosion"):
             body = mesh.get_editor_property("body_setup")
             body.set_editor_property("collision_trace_flag",ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         save(mesh)
@@ -515,10 +653,13 @@ def install_basin(editor, floor, ground):
             actor.set_editor_property("degrees_per_second",float(motion["speed"]))
             actor.set_editor_property("lift_cm",float(motion["lift"]))
             actor.set_editor_property("period_seconds",float(motion["period"]))
-        elif name not in ("Scrub","Meridian"):
+        elif name not in ("Scrub","Meridian","NY_Dust","NY_Erosion"):
             # Hit the actual surface for right-click travel. Only Floor_0 has FarmGround.
             comp.set_collision_profile_name("BlockAll")
-        if name in ("Meridian","Meteors"):
+        if name=="NY_Dust":
+            actor.set_editor_property("tags",["GreylineDriftingSand"])
+            comp.set_editor_property("affect_distance_field_lighting",False)
+        if name in ("Meridian","Meteors","NY_Dust","NY_Erosion"):
             comp.set_editor_property("cast_shadow",False)
     install_site_lights(editor,actors,ny_plan)
     tune_light(actors)
@@ -541,12 +682,22 @@ def install_site_lights(editor,actors,ny_plan):
     )
     # Recessed working lamps in the two unlit underpasses. The vehicle bore
     # is below street level, clear of the dry bank and the elevated railway.
+    circuits={}
+    # Pools of broken neon under the two blade signs at Times Square.
+    for name,channel,x,r,g,b in (("West","cyan",59.58,87,215,239),("East","amber",84.42,255,121,47)):
+        circuits["NY_Times"+name]=channel
+        rigs += (("NY_Times"+name,ny_plan.world(x,649.8,7.2),ny_plan.world(x,642.4,.15),
+                  1610,2950,r,g,b),)
     for key,(a,b) in ny_plan.TUNNELS.items():
         left,y = ny_plan.metres(a)
         right,_ = ny_plan.metres(b)
         for k,x in enumerate(range(left+34,right-33,9)):
             side = 1 if k%2 else -1
-            rigs += (("NY_"+key.replace(" ","")+str(k),
+            label="NY_"+key.replace(" ","")+str(k)
+            lamp=ny_plan.tunnel_lamp(k)
+            if lamp.startswith("fault_"):
+                circuits[label]=lamp[6:]
+            rigs += ((label,
                       ny_plan.world(x,y+side*3.16,-3.68),ny_plan.world(x,y,-6.7),
                       1090,925,255,184,118),)
     for name,(x,y,z),(u,v,w),radius,lumens,r,g,b in rigs:
@@ -569,7 +720,20 @@ def install_site_lights(editor,actors,ny_plan):
             actor.set_folder_path("Greyline/New York/Farm Lights" if name.startswith("NY_Field")
                                   else "Greyline/New York/Tunnel Lights")
             comp.set_editor_property("cast_shadows",False)
-        comp.set_editor_property("light_color",ue.Color(r,g,b,255))
+            if name in circuits:
+                comp.set_light_function_material(load(PACKAGE+"/Materials/M_circuit_"+circuits[name]))
+                if name.startswith("NY_Times"):
+                    actor.set_folder_path("Greyline/New York/Times Square")
+                if circuits[name]=="cyan":
+                    r,g,b=93,212,253
+                elif circuits[name]=="amber":
+                    r,g,b=255,119,60
+            else:
+                comp.set_light_function_material(None)
+        # FColor positional arguments follow the engine's BGR storage.
+        # The new neon fixtures must match the RGB of their glass.
+        light_color = ue.Color(r=r,g=g,b=b,a=255) if name in circuits else ue.Color(r,g,b,255)
+        comp.set_editor_property("light_color",light_color)
         for key,value in dict(intensity=lumens,attenuation_radius=radius,
                               source_width=250,source_height=86,max_draw_distance=7400,
                               max_distance_fade_range=1900,volumetric_scattering_intensity=.6).items():
@@ -670,6 +834,12 @@ def run():
     basin = basin_spec() if (os.environ.get("ASHFARM_INTERIOR_ONLY") != "1" and
                              (ART / "Basin" / "basin.json").is_file()) else {}
     palette = {**spec["materials"], **basin.get("materials",{})}
+    if "windblown" in palette:
+        for key in ("tarmac","floor","old_paint","paper"):
+            palette["spall_"+key]=palette[key]
+    for channel in ("amber","warm","cyan"):
+        if "fault_"+channel in palette:
+            palette["circuit_"+channel]=palette["fault_"+channel]
     parts = set(os.environ.get("ASHFARM_STATION_PARTS","").split())
     textures = texture_assets(palette, reuse=bool(parts))
     materials = {}

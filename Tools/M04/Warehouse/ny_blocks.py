@@ -5,6 +5,7 @@ buildable parcel. Recesses, glazing and cladding use outward-facing quads so hun
 of blocks can share the same FBX budget as a handful of detailed hero buildings.
 """
 from math import cos, sin, tau
+from random import Random
 
 
 def _loft(d, mat, lower, upper):
@@ -29,10 +30,53 @@ def _panel(d, mat, a, b, low, high, left=0, right=1, offset=.045):
               [(0, 1, 2, 3)])
 
 
+def _scar(d, mat, a, b, depth, sections):
+    """A strip of changing width, from the bottom of a facade upwards."""
+    dx, dy = b[0]-a[0], b[1]-a[1]
+    k = depth/(dx*dx+dy*dy)**.5
+    verts = [(a[0]+t*dx+k*dy, a[1]+t*dy-k*dx, z)
+             for left,right,z in sections for t in (left,right)]
+    d.surface(mat,verts,[(i,i+1,i+3,i+2) for i in range(0,len(verts)-2,2)])
+
+
+def _fracture(d, a, b, bottom, pitch, bays, index, severe):
+    # A blackened reveal, teeth of broken glass, a snapped mullion and a
+    # stepped crack cutting through the lintel. Keep the sill in front of it.
+    u = (index+.5)/bays
+    t = .28/bays
+    lo, hi = bottom+.21*pitch, bottom+.79*pitch
+    _panel(d,"fissure",a,b,lo,hi,u-t,u+t,.116)
+    _scar(d,"steel",a,b,.129,[(u-t,u+.54*t,lo),(u-.91*t,u-.4*t,lo+.10*pitch),
+                              (u-.88*t,u-.85*t,lo+.36*pitch)])
+    _scar(d,"zinc",a,b,.135,[(u+.42*t,u+.5*t,lo),(u+.18*t,u+.26*t,lo+.38*pitch)])
+    _panel(d,"concrete_dark",a,b,lo-.1,lo,u-t*1.14,u+t*1.14,.16)
+    _scar(d,"fissure",a,b,.137,[(u+.21*t,u+.33*t,hi-.06),(u+.06*t,u+.14*t,hi+.19*pitch),
+                                (u+.43*t,u+.51*t,hi+.23*pitch),(u+.29*t,u+.30*t,bottom+pitch)])
+    if severe:
+        _scar(d,"soot",a,b,.114,[(u-1.22*t,u+1.35*t,lo),(u-1.54*t,u+1.47*t,hi),
+                                  (u-.78*t,u+1.3*t,hi+.26*pitch),
+                                  (u+.14*t,u+.35*t,bottom+1.74*pitch)])
+        _scar(d,"wood",a,b,.16,[(u-.94*t,u-.66*t,lo),(u+.70*t,u+.98*t,hi)])
+
+
+def _drift(d, x, front, w, side):
+    # Windward crest against the wall, with a long, scalloped leeward toe.
+    reach = min(w*.32,6.2)
+    verts = [(x+side*w*.38+side*reach*t,front-dy,z) for t,dy,z in
+             ((.29,.02,.02),(-1,.02,.02),(-.6,.58,.02),(-.52,.47,.02),
+              (-.18,1.36,.02),(.12,1.22,.02),(.28,.61,.02),(.04,.06,.81),(-.54,.08,.26))]
+    faces = [(0,1,8),(0,8,7),(1,2,8),(2,3,8),(3,4,8),(4,7,8),(4,5,7),(5,6,7),(6,0,7)]
+    d.surface("dune_sand",verts,faces if side>0 else [f[::-1] for f in faces])
+
+
 def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
     # Separate glazing strips from the applied masonry piers. Missing strips
     # expose larger areas of weathered, boarded-up wall.
     pitch = (roof-base)/floors
+    # Use an independent sequence so changing detail never moves the next
+    # house, modifies a roofline or alters a collapse on the same parcel.
+    wear = Random(round(917*corners[0][0]+531*corners[0][1]+13*base))
+    extra = wear.choice((1,2,3))
     for side, a in enumerate(corners):
         b = corners[(side+1) % len(corners)]
         for i in range(floors):
@@ -42,19 +86,54 @@ def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
             _panel(d, glass, a, b, z+.21*pitch, z+.79*pitch, .065, .935)
             if r.random() < .032:
                 u = r.randrange(bays)
-                _panel(d, "warm", a, b, z+.29*pitch, z+.41*pitch,
+                lamp = wear.choice(("warm","fault_warm","fault_warm","fault_amber"))
+                _panel(d, lamp, a, b, z+.29*pitch, z+.57*pitch,
                        (u+.38)/bays, (u+.64)/bays, .085)
         for i in range(1, bays):
             _panel(d, wall, a, b, base, roof, (i-.14)/bays, (i+.14)/bays, .105)
+        if side==0 or (side==extra and wear.random()<.35):
+            i = wear.randrange(min(3,floors))
+            _fracture(d,a,b,base+pitch*i,pitch,bays,wear.randrange(bays),
+                      i+1<floors and wear.random()<.66)
+        elif wear.random()<.63:
+            u = wear.uniform(.12,.83)
+            z = base+pitch*wear.randrange(floors)
+            _scar(d,"fissure",a,b,.119,[(u,u+.012,z),(u+.046,u+.055,z+.34*pitch),
+                                         (u+.024,u+.033,z+.38*pitch),(u+.08,u+.081,z+.94*pitch)])
 
 
-def _store(d, r, x, front, w):
+def _store(d, r, x, front, w, detailed=False):
     a, b = (x-w/2,front), (x+w/2,front)
     _panel(d, "dark", a, b, .1, 2.88, .09, .91)
     _panel(d, "rust", a, b, .05, 2.6, .18, .44, .09)
     shade = r.choice(("oxblood", "brass", "olive", "painted", "rust", "canvas"))
     d.block(shade, (x,front-.63,3.08), (w*.86,1.35,.28),
             rot=(r.choice((0,0,0,12)), r.choice((0,0,0,-4)), 0))
+    wear = Random(round(751*x-133*front))
+    side = wear.choice((-1,1))
+    _drift(d,x,front,w,side)
+    # Buckled roller shutter, a splintered door light and a tipped jamb.
+    for i in range(3):
+        z = .69+.68*i
+        _panel(d,"soot",a,b,z,z+.056,.18,.44,.118)
+    _scar(d,"fissure",a,b,.121,[(.27,.283,.08),(.26,.39,.32),
+                                (.31,.37,.68),(.33,.338,wear.uniform(.84,2.23))])
+    _scar(d,"rust",a,b,.115,[(.64,.65,.08),(.60,.61,2.87)])
+    _panel(d,"steel",a,b,1.86,1.95,.44,.91,.132)
+    # Ragged underside of the cloth awning, set back from the kerb.
+    c,e = (a[0],front-1.32),(b[0],front-1.32)
+    u = wear.uniform(.13,.62)
+    _scar(d,shade,c,e,.01,[(u+.045,u+.11,2.27),(u,u+.15,2.76),(u,u+.22,3.1)])
+    _scar(d,"rust",c,e,.012,[(u+.25,u+.26,2.68),(u+.19,u+.28,3.08)])
+    if not detailed and wear.random()<.065:
+        # Only scatter baked text on a few shopfronts. Leave most signs dark.
+        lamp = wear.choice(("fault_cyan","fault_amber","fault_warm","paper","old_paint"))
+        label = wear.choice(("DELI","REPAIR","FOOD","HOTEL","OPEN","SUPPLY","DINER"))
+        p = x-side*w*.22
+        _panel(d,"soot",c,e,2.655,3.545,.5-side*.22-2.08/w,.5-side*.22+2.08/w,.096)
+        d.sign(lamp,label,(p,front-1.43,3.10),.56)
+        _panel(d,"rust",c,e,2.57,2.66,.5-side*.22-2.16/w,.5-side*.22+2.16/w,.099)
+        _panel(d,lamp,c,e,3.44,3.48,.5-side*.22-1.9/w,.5-side*.22+.75/w,.112)
 
 
 def _tank(d, x, y, z, detail=False):
@@ -102,11 +181,13 @@ def _scorch(d,r,x,y,w,h,z):
         b = corners[(side+1)%4]
         u = r.uniform(.19,.65)
         low = r.uniform(.33,.74)*z
-        _panel(d,"rubber",a,b,low,z+.04,u,u+.17,.14)
+        _scar(d,"soot",a,b,.14,[(u+.04,u+.12,low*.86),(u-.04,u+.21,low),
+                                  (u+.025,u+.18,low+.35*(z-low)),(u+.12,u+.22,z+.04)])
         for k in range(3):
             t = u+.065*k
-            _panel(d,r.choice(("basalt","grease","rubber")),a,b,low*r.uniform(.42,.95),
-                   low+.13,t,t+r.uniform(.016,.04),.175)
+            mat = r.choice(("basalt","fissure","rubber"))
+            heel, span = low*r.uniform(.42,.95),r.uniform(.016,.04)
+            _scar(d,mat,a,b,.175,[(t-.024,t-.021,heel),(t,t+span,low+.13)])
 
 
 def _collapse(d,r,x,y,w,h,z,levels,wall,tall):
@@ -140,6 +221,16 @@ def _collapse(d,r,x,y,w,h,z,levels,wall,tall):
                  (.47,lip-.015),(.47,back),(left,back)]
         broken(r.choice(("concrete_dark","floor","concrete")),
                [(u,v,j*pitch-tilt*(.47-u)) for u,v in shape])
+        if j==1 or j==levels:
+            # Rebar pulled out of the exposed edge. A doubled three-point
+            # strip keeps the bend visible from both streets.
+            for k in range(4):
+                u = .20+.033*k
+                z0 = j*pitch-tilt*(.47-u)-.16
+                verts = [point(u+dx+side*.038/w,lip+dy,z0-dz)
+                         for dx,dy,dz in ((0,.11,0),(.005,-.004,.16),(.015,-.012,.6+.34*(k%3)))
+                         for side in (-1,1)]
+                d.surface("rust",verts,[(0,1,3,2),(2,3,5,4),(2,3,1,0),(4,5,3,2)])
     # Standing columns alternate with a snapped one and a fallen diagonal.
     for u,v in ((-.4,.34),(-.37,-.36),(.38,-.36),(.11,-.36)):
         end = r.uniform(.28,1.24)*top
@@ -227,6 +318,7 @@ def _houses(d, r, x, y, w, h):
         d.block("rust", (u+a*.49,v,z+1.47), (.86,1.2,3.65))
         d.block("wood", (u,v-b-.32,1.25), (1.6,.75,2.5))
         d.block("dark", (u,v-b-.88,2.65), (a*1.3,1.85,.26), rot=(7,0,0))
+        _drift(d,u,v-b,2*a,side)
         if r.random() < .56:
             d.block("brush", (u-a*.69,v-b-2,.62), (.85,3.8,1.3), rot=(0,8,0))
 
@@ -271,9 +363,17 @@ def _tenement(d, r, x, y, w, h):
         z = 3.85+3.2*n
         d.block(brick,(u,v,z/2),(a,b,z))
         _windows(d,r,_walls(u,v,a,b),3.85,z,brick,n,4)
-        _store(d,r,u,front,a)
-        d.block("ink",(u,front-.11,3.75),(a*.92,.26,1.02))
-        d.sign("paper",("LAUNDRY", "MARKET", "PHARMACY")[j],(u,front-.27,3.75),.62)
+        _store(d,r,u,front,a,True)
+        lamp = ("fault_cyan","fault_amber","fault_warm")[j]
+        d.block("ink",(u,front-1.31,3.54),(a*.92,.26,1.02))
+        d.sign(lamp,("LAUNDRY", "MARKET", "PHARMACY")[j],(u,front-1.46,3.54),.62)
+        d.block("rust",(u,front-1.46,3.04),(a*.95,.27,.08))
+        for k in (-1,1):
+            d.block(lamp if k!=j else "zinc",(u+k*.35*a,front-1.46,3.54),(a*.12,.06,.055))
+        d.block("rust",(u-a*.42,front-1.04,5.1),(.55,1.2,3.55),rot=(0,-5,0))
+        for k in range(3):
+            d.block(lamp if k!=j else "soot",(u-a*.42+.08*k,front-1.66,4.4+.69*k),
+                    (.20,.04,.46),rot=(0,-5,0))
         for k in (-1,1):
             d.beam("wood",(u+.01*a,front-.15,1.45+k*.8),
                    (u+.38*a,front-.15,1.45-k*.8),.21,.17)
@@ -283,8 +383,14 @@ def _tenement(d, r, x, y, w, h):
             t = 4.12+3.2*i
             d.block("dark",(u,front-.76,t),(4.7,1.6,.18))
             d.beam("rust",(u-2.29,front-1.52,t+.95),(u+2.29,front-1.52,t+.95),.09)
+            # Thin street-facing iron strips. Several have buckled or vanished.
             for k in range(-4,5):
-                d.beam("steel",(u+k*.56,front-1.53,t),(u+k*.56,front-1.53,t+.95),.062)
+                if (k+i+j)%11==4:
+                    continue
+                lean = .24 if (k-i)%7==1 else 0.
+                c = u+k*.56
+                d.surface("steel",[(c+dx,front-1.53,t+dz) for dx,dz in
+                          ((-.034,0),(.034,0),(.034+lean,.95),(-.034+lean,.95))],[(0,1,2,3)])
             side = (-1)**i
             if i:
                 d.beam("rust",(u+side*1.65,front-.84,t),(u-side*1.65,front-.84,t-3.2),.83,.16)
@@ -299,97 +405,6 @@ def _tenement(d, r, x, y, w, h):
             _wreck(d,r,u,v,a,b,z+.33)
 
 
-def _spire(d, x, y, base, height):
-    for f, t, radius, mat in ((0,.38,.94,"steel"),(.38,.76,.52,"rust"),
-                              (.76,.98,.21,"steel"),(.98,1,.25,"amber_arc")):
-        d.tube(mat, (x,y,base+height*f), (x,y,base+height*t), radius)
-    for i in range(4):
-        a = tau*i/4
-        d.beam("dark", (x+2*cos(a),y+2*sin(a),base), (x,y,base+height*.36), .22)
-
-
-def _deco(d, r, x, y, w, h, empire):
-    # Repeated limestone setbacks on Empire. Chrysler terminates in a
-    # stepped stainless-steel sunburst with triangular attic lights.
-    tiers = ((1,15),(.86,26),(.71,39),(.59,108),(.49,121),(.38,131),(.27,138)) if empire else (
-             (1,18),(.86,32),(.69,81),(.61,99))
-    z = 0
-    for scale, top in tiers:
-        a, b = w*scale,h*scale
-        d.block("concrete",(x,y,(z+top)/2),(a,b,top-z))
-        _windows(d,r,_walls(x,y,a,b),max(z,3.6),top,"ceramic",max(1,round((top-z)/3.7)),8)
-        for side in (-1,1):
-            for t in (-.42,-.22,.22,.42):
-                d.block("ceramic",(x+t*a,y+side*b/2,(z+top)/2),(.72,.76,top-z+.32))
-                d.block("ceramic",(x+side*a/2,y+t*b,(z+top)/2),(.76,.72,top-z+.32))
-        d.block("concrete_dark",(x,y,top),(a+.98,b+.98,.48))
-        z = top
-    _store(d,r,x,y-h/2,w)
-    if empire:
-        for i,(radius, mat) in enumerate(((4.2,"steel"),(3.65,"ceramic"),(2.6,"steel"))):
-            d.tube(mat,(x,y,z+i*4),(x,y,z+(i+1)*4),radius,12)
-        _spire(d,x,y,z+12,30)
-    else:
-        for i in range(7):
-            radius = min(w,h)*.34*(1-i*.13)
-            centre = z+i*4.4
-            d.tube("zinc",(x,y,centre),(x,y,centre+4.55),radius,12)
-            for k in range(12):
-                angle = k*tau/12
-                def pt(t,dz):
-                    return (x+radius*1.025*cos(angle+t),y+radius*1.025*sin(angle+t),centre+dz)
-                d.surface("ink",[pt(-.21,.28),pt(.21,.28),pt(0,3.76)],[(0,1,2)])
-            d.tube("steel",(x,y,centre+4.1),(x,y,centre+4.45),radius+.22,12)
-        _spire(d,x,y,z+30.8,21)
-    # Loose cradle and a damaged maintenance mast.
-    d.beam("rust",(x-.35*w,y-h*.41,18),(x-.29*w,y-h*.36,36),.32)
-    d.beam("rust",(x+.35*w,y-h*.41,18),(x+.26*w,y-h*.36,32),.29)
-    d.block("dark",(x,y-h*.45,18),(w*.74,1.2,.95),rot=(0,4,0))
-
-
-def _world_trade(d, x, y, w, h):
-    # Eight triangular planes rise from the square base to a rotated square
-    # at the observation floor. Keep facets separate so FBX preserves creases.
-    a, b = .46*w, .46*h
-    d.block("concrete_dark",(x,y,9),(2*a,2*b,18))
-    low = [(u,v,18) for u,v in _walls(x,y,2*a,2*b)]
-    high = [(x,y-.93*b,143),(x+.93*a,y,143),(x,y+.93*b,143),(x-.93*a,y,143)]
-    for i in range(4):
-        j = (i+1)%4
-        d.surface("steel", [low[i],low[j],high[i]], [(0,1,2)])
-        d.surface("dark", [low[j],high[j],high[i]], [(0,1,2)])
-        for u in (i,j):
-            d.beam("zinc",low[u],high[i],.59)
-        d.beam("concrete",high[i],high[j],1.22)
-        for step in range(1,31):
-            f = step/32
-            def edge(u,v):
-                return tuple((1-f)*p+f*q for p,q in zip(low[u],high[v]))
-            col = "ink" if step%4 else "zinc"
-            d.beam(col,edge(i,i),edge(j,i),.26,.45)
-            d.beam(col,edge(j,i),edge(j,j),.26,.45)
-    _loft(d,"dark",high,[(u,v,146) for u,v,_ in high])
-    _spire(d,x,y,146,33)
-    d.block("ink",(x,y-b,4),(w*.42,.31,8))
-    d.block("concrete",(x,y-b-.8,8),(w*.49,2.2,.72))
-    d.sign("paper","ONE   /   WTC",(x,y-b-.32,5),1.06)
-
-
-def _flatiron(d, r, x, y, w, h):
-    # Narrow, clipped prow at the south end of the parcel.
-    def outline(s):
-        return [(x+w*u*s,y+h*v*s) for u,v in
-                ((-.062,-.46),(.062,-.46),(.435,.36),(.425,.44),(-.425,.44),(-.435,.36))]
-    def course(mat, bottom, top, scale):
-        _loft(d,mat,[(u,v,bottom) for u,v in outline(scale)],[(u,v,top) for u,v in outline(scale)])
-    course("concrete",0,49,1)
-    _windows(d,r,outline(1),.25,49,"ceramic",14,6)
-    for t in (3.5,7,38.5,42,48.5):
-        course("ceramic",t,t+.62,1.055)
-    course("concrete_dark",49.12,50,.96)
-    _wreck(d,r,x,y+h*.23,.49*w,.33*h,50)
-
-
 def _times(d, r, x, y, w, h):
     a, b = .64*w,.66*h
     v = y+.055*h
@@ -397,6 +412,8 @@ def _times(d, r, x, y, w, h):
     d.block("shale",(x,v,29),(a,b,58))
     _windows(d,r,_walls(x,v,a,b),4,58,"concrete_dark",15,6)
     _wreck(d,r,x,v,a,b,58)
+    _store(d,r,x,front,a,True)
+    _scorch(d,r,x,v,a,b,58)
     for i in (-1,1):
         u = x+i*a*.41
         d.beam("rust",(u,front-.9,0),(u,front-.9,67),.48)
@@ -404,22 +421,68 @@ def _times(d, r, x, y, w, h):
         for k in range(4):
             d.block(("oxblood","rust","ink","painted")[k],(x+i*(a/2+1.09),v,9+7.4*k),
                     (.23,b*.82,6.7),rot=(i*(4-k),0,0))
-        d.sign("paper","42 ST",(x+i*(a/2+1.25),v,23.8),2.2,"left" if i<0 else "right")
+        face = "left" if i<0 else "right"
+        q = x+i*(a/2+1.33)
+        d.sign("fault_cyan","42 ST",(q,v,23.8),2.2,face)
+        d.sign("old_paint","LAST SHOW",(q,v,9),1.34,face)
+        for k in range(8):
+            d.block("rust" if k%3 else "fault_amber",(q,v-b*.39,7.2+k*3.5),(.16,.20,3.1))
+        # Vertical blade signs frame the broken display stack. Lettering and
+        # remaining neon have separate circuits from the dying lamps below.
+        p = x+i*(a*.50+1.54)
+        d.block("rust",(p,front-1.53,12.4),(2.42,1.78,15))
+        d.block("soot",(p,front-2.45,12.4),(2.16,.11,14.7))
+        for k,letter in enumerate("RADIO" if i<0 else "HOTEL"):
+            lamp = "zinc" if k==2+i else ("fault_cyan" if i<0 else "fault_amber")
+            d.sign(lamp,letter,(p,front-2.55,17.75-2.67*k),1.59)
+        for k in range(6):
+            d.block("rust" if k in (0,4) else "fault_warm",
+                    (p+i*1.12,front-2.56,6.36+k*2.47),(.082,.085,2.15))
+        for z in (6,12,18):
+            d.beam("steel",(u,front-.9,z+1),(p,front-1.38,z),.29)
+        for dx in (-.95,.95):
+            d.beam("rust",(p+dx,front-1.27,.1),(p+dx,front-1.63,5),.24)
+        _drift(d,p,front-1.48,5.6,i)
     for i in range(8):
         z = 6+i*7.5
         u = a*.41*(-1)**i
         d.beam("steel",(x+u,front-.88,z),(x-u,front-.88,z+7.5),.36)
     # Faded public bulletins and empty gaps in the sign racks.
     for z, mat, letters, label, size in (
-            (6,"ink","amber_arc","TIMES SQ",1.72),(13,"oxblood","paper","EVACUATE",1.61),
-            (24,"painted","paper","WATER",2.52),(42,"dark","brass","NO SIGNAL",1.68),
+            (6,"ink","fault_amber","TIMES SQ",1.72),(13,"oxblood","fault_warm","EVACUATE",1.61),
+            (24,"painted","fault_cyan","WATER",2.52),(42,"dark","brass","NO SIGNAL",1.68),
             (57,"ink","paper","MIDTOWN",1.8)):
         d.block(mat,(x,front-1.6,z),(a*.95,1.14,6.5))
-        d.sign(letters,label,(x,front-2.21,z),size)
+        d.sign(letters,label,(x,front-2.25,z),size)
         d.block("rust",(x,front-2.18,z-3.1),(a,1.04,.3))
+        # Dead scan lines, exposed bezel and isolated neon sections. Keep
+        # the central text in front of the torn poster and soot patches.
+        c,e = (x-a*.47,front-2.17),(x+a*.47,front-2.17)
+        for k in range(9):
+            start = r.uniform(.03,.83)
+            low = z+r.uniform(-2.6,2.65)
+            _panel(d,r.choice(("soot","fissure","grease")),c,e,low,low+r.uniform(.04,.16),
+                   start,start+r.uniform(.04,.14),.017+.003*k)
+        for side in (-1,1):
+            p = x+side*a*.451
+            d.block("rust",(p,front-2.27,z),(.22,.23,6.42))
+            for k in range(4):
+                d.block(letters if r.random()<.55 else "grease",
+                        (p-side*.39,front-2.36,z-1.97+k*1.35),(.12,.11,1.21))
+            for k in range(3):
+                d.block("rust" if k==1 and side<0 else letters,
+                        (x+side*(1.59+3*k),front-2.33,z+2.74),(2.73,.16,.11))
+        t = r.uniform(.08,.86)
+        _scar(d,"soot",c,e,.052,[(t,t+.007,z-2.56),(t+.018,t+.052,z+1.4),
+                                 (t-.052,t+.083,z+3.25)])
     d.block("steel",(x,front-1.5,33),(a*.73,1.2,5.47),rot=(0,13,0))
-    for i in range(12):
-        d.block("warm",(x+a*(i-5.5)/13,front-2.78,3.05),(.21,.19,.18))
+    for i in range(27):
+        lamp = ("warm","fault_amber","fault_warm","soot","rust","warm")[i%6]
+        d.block(lamp,(x+a*(i-13)/28,front-2.78,3.05),(.22,.19,.19))
+    for start,end,height,slack in ((-10,2,10.1,1.57),(1.6,11,21,2.76),(-8,7,38.8,4.1)):
+        cable = [(x+start+(end-start)*k/8,front-2.81,height-slack*k*(8-k)/16) for k in range(9)]
+        for a0,b0 in zip(cable,cable[1:]):
+            d.beam("rubber",a0,b0,.073)
 
 
 def build(d, rng, district, x, y, w, h, kind):
@@ -433,12 +496,9 @@ def build(d, rng, district, x, y, w, h, kind):
             _rows(d,rng,district,x,y,w,h)
     elif kind == "tenement":
         _tenement(d,rng,x,y,w,h)
-    elif kind in ("empire","chrysler"):
-        _deco(d,rng,x,y,w-4,h-4,kind=="empire")
-    elif kind == "wtc":
-        _world_trade(d,x,y,w-4,h-4)
-    elif kind == "flatiron":
-        _flatiron(d,rng,x,y,w,h)
+    elif kind in ("empire","chrysler","wtc","flatiron"):
+        import ny_landmarks
+        ny_landmarks.build(d,rng,district,x,y,w,h,kind)
     elif kind == "times":
         _times(d,rng,x,y,w,h)
     else:

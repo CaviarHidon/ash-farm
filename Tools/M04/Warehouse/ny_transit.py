@@ -142,7 +142,7 @@ class _Stop:
         box("painted" if serial%3 else "steel",-2.61,3.05,h+3.18,12.48,2.6,.17)
         box(paint,-1,1.56,h+2.97,15.7,.11,.26)
         if serial%4:
-            box("warm",-5.55,2.65,h+2.91,1.68,.13,.07)
+            box("fault_warm" if serial%4==1 else "warm",-5.55,2.65,h+2.91,1.68,.13,.07)
 
 
 def _stops():

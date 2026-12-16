@@ -38,6 +38,22 @@
 | 街区 | 保留破损楼层、锈蚀外梯、木板封窗与断电广告牌。荒草和疏林让开公园四向步道 | [住宅](Docs/Look/CityHomes.png) · [剧院](Docs/Look/CityTheatre.png) · [时代广场](Docs/Look/CityTimes.png) · [中央公园](Docs/Look/CityPark.png) |
 | 布鲁克林桥 | 同机位检查悬索投影、撤离指示和车道净空。沙暴中近端桥塔仍可辨，夜间保留点状引导灯 | [晨光](Docs/Look/CityDawn.png) · [正午](Docs/Look/CityBridge.png) · [黄昏](Docs/Look/CityDusk.png) · [夜间](Docs/Look/CityNight.png) · [沙暴](Docs/Look/CityStorm.png) |
 
+### 地标与受损街景
+
+站在街道上先看出地标的轮廓，再看清缺窗、裂口和沉积物。楼高和街宽按游戏尺度压缩，外观以纽约建筑为原型。局部破损保留最有辨识度的轮廓。
+
+| 机位 | 检查重点 | 实机基准 |
+| --- | --- | --- |
+| 帝国大厦 | 石灰石竖肋、多级退台、系泊桅杆与天线，黄昏要能读出各级退台 | [正午](Docs/Look/CityEmpire.png) · [黄昏](Docs/Look/CityEmpireDusk.png) |
+| 克莱斯勒大厦 | 七层金属拱冠、放射状三角窗、鹰饰和尖顶，应与邻近的石质楼群拉开质感 | [塔冠](Docs/Look/CityChrysler.png) · [天际线](Docs/Look/CityTowers.png) |
+| 世贸一号 | 基座以上三角玻璃面交替收分，保留斜接缝和细长天线 | [金融区](Docs/Look/CityTrade.png) |
+| 熨斗大厦 | 两侧街墙收拢到圆角船首，保留窗带、横向线脚和挑檐 | [街角](Docs/Look/CityFlatiron.png) |
+| 布鲁克林桥 | 双尖拱、四根主缆与密集斜拉索。中央桥柱下方架空，留出角色通道 | [石塔](Docs/Look/CityArch.png) |
+| 步行 | 细裂纹、坑沿、剥落沥青、碎石和风积沙相互穿插，风沙横穿街道，不遮断行走视野 | [街面](Docs/Look/CityPavement.png) · [损毁街区](Docs/Look/CityScars.png) · [沙暴](Docs/Look/CityDust.png) |
+| 夜间 | 时代广场灯牌、零散窗灯和部分路灯间歇失电。隧道保留稳定灯列，检查光源和照亮的路面同步明暗 | [时代广场](Docs/Look/CityNeon.png) · [故障灯实录](Docs/Look/CityPower.mp4) |
+
+[街面风化](Tools/M04/Warehouse/ny_erosion.py) 与[风沙](Tools/M04/Warehouse/ny_wind.py) 单独成组，不承担路面碰撞。前者在通行带内只绘制平面痕迹，后者利用顶点密度、两层运动纹理和深度渐隐。晴天由农场进入市区后，近地雾偏向浅赭色，夜间浮尘减弱，沙暴时加强。暖白、青色、琥珀色三组灯使用不同周期，灯管材质和对应的灯光函数共用时间曲线。农场工作灯和室内灯不接故障线路。
+
 进城引道沿用 Starport 资产名。主城以 [ny_plan.py](Tools/M04/Warehouse/ny_plan.py) 的米制坐标布置，由 `world` 把农场定位到世界原点，UE 使用厘米并交换 XY。农场保留原地形中央边长 72 米的方形地块，周围由 [ny_farm.py](Tools/M04/Warehouse/ny_farm.py) 接入街道，外圈和干谷由 [ny_desert.py](Tools/M04/Warehouse/ny_desert.py) 生成。旧盆地资产和灯具、行走路径与外围栖地用 `basin_world` 统一平移。星球和环带绕农场原点等比放大四倍，保持农场视角下的大小，避免与城市高层相交。两条隧道的工作灯由 `install_site_lights` 沿洞壁布置。
 
 调整建筑或交通线后运行 [铁路检查](Tools/M04/Warehouse/ny_transit.py) 和 [源模型净空检查](Tools/M04/Warehouse/ny_clearance.py)，用 [交通图生成器](Tools/M04/Warehouse/ny_atlas.py) 更新图。用 [栖地生成器](Tools/Fauna/ranges.py) 复查引道两侧的动物与鸟群。导入后运行 [UE 碰撞检查](Tools/M04/Warehouse/verify_expedition.py)，覆盖公路桥、隧道、站台和农场出口，再用 [角色移动检查](Tools/M04/Warehouse/verify_travel.py) 抽查真实行走。
@@ -71,7 +87,7 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 1. 默认地图为 `/Game/0_/Maps/Main`。环境参数和材质节点由 [import_station.py](Tools/M04/Warehouse/import_station.py) 的 `tune_light`、`make_material` 维护。改动这些参数时同步保存地图或对应材质资产，确保重新生成后画面一致。正常打开项目无需重导。
 2. [FarmSeason.cpp](Source/AshFarm/Private/FarmSeason.cpp) 的 `InitializeLighting()` 读取地图基准值并在游戏中创建月光。`Lighting()` 按农场时钟驱动日月、天光、大气和雾。保留可移动的太阳和实时捕获天光、雾体的 `GreylineDust` 标签。天空大气分别以索引 0 和 1 绘制日月，游戏中隐藏只绘制太阳的模板天空球。沙暴时雾密度为正午的 5 倍。酸雨与辐射分别带轻微灰绿和灰紫色偏，灾害结束后按当前时刻恢复，避免累乘。
 3. 需要重建时使用独立的 UE 5.8 编辑器进程，启用 `PythonScriptPlugin` 和 `EditorScriptingUtilities`。仅调环境时，给该进程设置 `ASHFARM_LOOK_ONLY=1` 后执行 `import_station.py`。它会保存 Main、`M_alluvium`、`M_sidereal`。未设置该变量时脚本默认执行整站导入。避免在另一个编辑器有未保存改动时覆盖资产。
-4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入 45 张截图和 `main-pie.json`。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、纽约四区、逆光地面、沙暴和月亮。城市另有跨谷桥、站台、隧道、机场、天际线和街区机位。报告记录各机位的时刻、日月角度和强度，检查时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
+4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入 56 张截图和 `main-pie.json`。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、纽约四区、逆光地面、沙暴和月亮。城市另有跨谷桥、站台、隧道、机场、天际线和街区机位。报告记录各机位的时刻、日月角度和强度，检查时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
 
 ```python
 import unreal

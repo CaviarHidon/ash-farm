@@ -69,6 +69,11 @@ SERVICES = ('hospital','school','police','fire','shelter','market','water','powe
 DISTRICTS = ('Downtown','Midtown','Harlem','Bronx','Brooklyn','Queens')
 
 
+def tunnel_lamp(index):
+    # The mesh and the associated movable light must share one ballast.
+    return ("fault_warm","warm","fault_cyan","warm","fault_amber","warm","warm")[index%7]
+
+
 def metres(point):
     i,j = point
     return i*DX,j*DY

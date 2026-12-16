@@ -52,6 +52,7 @@ private:
     FLinearColor DaySkyLuminance;
     FLinearColor DayColor;
     TWeakObjectPtr<class UExponentialHeightFogComponent> BasinFog;
+    TWeakObjectPtr<class UMaterialInstanceDynamic> WindblownSand;
     float DayFogDensity=0.f;
     FLinearColor DayFogColor;
     FLinearColor DaySunScatter;
