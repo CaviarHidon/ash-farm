@@ -65,6 +65,7 @@ struct FKit
             Part->SetCollisionProfileName(Solid?TEXT("BlockAll"):TEXT("NoCollision"));
             Part->SetCanEverAffectNavigation(Solid);
             Part->SetGenerateOverlapEvents(false);
+            if (!Solid) Part->SetVisibleInRayTracing(false);
             Part->SetCastShadow(Solid && Mat!=TEXT("glass"));
             Part->RegisterComponent();
         }
@@ -190,6 +191,7 @@ static void Fields(UWorld* World)
         }
         auto* Rows=NewObject<UInstancedStaticMeshComponent>(Bed,TEXT("FieldRows"));
         Rows->SetupAttachment(Bed->GetRootComponent());
+        Rows->SetVisibleInRayTracing(false);
         Rows->SetCastShadow(false);
         Rows->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Rows->SetCanEverAffectNavigation(false);
@@ -620,6 +622,165 @@ static void Mill(UWorld* W)
     K.Light(2020,2910,1760,5100,525);
 }
 
+// Dressing only. The continuous FarmGround underneath owns all traces and navigation.
+static void Groundwork(UWorld* World)
+{
+    FKit K(Assembly(World));
+    FRandomStream R(71235);
+    auto Rand=[&](float A,float B){ return R.FRandRange(A,B); };
+    auto Patch=[&](const char* M,double E,double N,double Z,double W,double L,double H,double Yaw)
+    {
+        K.B(M,E,N,Z,W,L,H,false,FRotator(0,Yaw,0));
+    };
+    auto Verge=[&](double E,double N,double Z)
+    {
+        for (int J=0;J<6;++J)
+        {
+            const double Size=Rand(3,13);
+            Patch(J%2?"slate":"silt",E+Rand(-36,36),N+Rand(-31,31),Z,Size,Size*1.46,Size*.56,Rand(0,180));
+        }
+        for (int J=0;J<9;++J)
+        {
+            const FVector Foot=P(E+Rand(-9,9),N+Rand(-9,9),Z-1);
+            K.Beam(J%3?"straw":"olive",Foot,Foot+P(Rand(-17,17),Rand(-17,17),Rand(9,35)),Rand(1,3),1.2);
+        }
+    };
+    // Short UV spans on the yard floor avoid stretching the dirt across the block.
+    // Preserve a single walkable collision surface and keep the finish below the road.
+    for (int X=0;X<8;++X) for (int Y=0;Y<14;++Y)
+        Patch("alluvium",-3692.5+1055*X,-8890+1060*Y,-1.5,1055,1060,2.4,180*R.RandRange(0,1));
+    for (int N:{-450,-2460,-4540})
+    {
+        for (int I=0;I<10;++I)
+        {
+            Verge(2540+I*122,N-1040+Rand(-36,36),.6);
+            Verge(2550+I*126,N+542+Rand(-29,29),.6);
+        }
+        // Weathered timber edging and short sleeper returns at the thresholds.
+        for (int D:{-1,1})
+        {
+            K.B("wood",3140,N-723+D*262,3,904,13,9);
+            for (int J=0;J<5;++J)
+                K.B("rust",2730+J*201,N-723+D*268,6,14,17,16);
+        }
+    }
+    for (int I=0;I<16;++I)
+    {
+        const double E=Rand(2640,3610), N=Rand(-6690,-5740);
+        Verge(E,N,1);
+    }
+    for (int I=0;I<14;++I)
+    {
+        K.B("silt",1980,-245-I*467,1,20,460,6);
+        for (int J=0;J<3;++J) Verge(2003,-65-I*467-J*157,1);
+    }
+    for (int D:{-1,1}) for (int J=0;J<7;++J)
+        K.B("gravel",D*(453+J*224),-145,0,223,285,2);
+
+    // A recessed drainage strip with steel bars across the mouth.
+    auto Drain=[&](int E,int N,int L,double Z)
+    {
+        K.B("rubber",E,N,Z,29,L,1);
+        for (int D:{-1,1}) K.B("steel",E+D*15,N,Z+1,3,L,2);
+        for (int I=6;I<L;I+=10) K.B("tread",E,N-L/2+I,Z+1,28,4,2);
+    };
+    // Junction at the end of the concrete spine. Keep the top below the pawn's soles.
+    K.B("slate",0,1350,-2,4360,2700,5);
+    for (int I=-8;I<8;++I) for (int J=0;J<10;++J)
+    {
+        int E=I*270+135,N=J*270+135;
+        const int Shade=R.RandRange(0,12);
+        Patch(Shade==0?"slate":Shade<4?"silt":"concrete",E,N,-1,268,268,6,R.RandRange(0,3)*90);
+        if (Shade==4 || Shade==6)
+        {
+            FVector A=P(E-135,N+Rand(-70,70),2.35);
+            for (int T=0;T<5;++T)
+            {
+                FVector B=A+P(Rand(14,42),Rand(-21,21),0);
+                K.Beam("slate",A,B,1.6,.47);
+                if (T==2) K.Beam("slate",B,B+P(21,32,0),1,.4);
+                A=B;
+            }
+        }
+    }
+    for (int D:{-1,1})
+    {
+        Drain(D*532,1340,2610,2.7);
+        for (int I=0;I<13;++I) K.B("silt",D*495,100+I*200,3,33,198,3);
+        for (int I=0;I<5;++I)
+            K.B("chalk",D*274,54+I*88,3,7,60,1);
+    }
+    // Pump at E -160 / N 900. Interrupted masonry ring, inset brass band and spill.
+    K.C("concrete_dark",-160,900,2,292,3);
+    K.C("silt",-160,900,3,250,3);
+    K.C("brass",-160,900,4,207,2);
+    K.C("slate",-160,900,4,202,3);
+    K.C("wetstone",-160,900,5,112,2);
+    for (int I=0;I<32;++I)
+    {
+        double A=I*PI/16.;
+        Patch(I%4?"concrete":"silt",-160+267*FMath::Sin(A),900+267*FMath::Cos(A),4,49,46,5,I*11.25);
+        if (I%4==0) K.C("brass",-160+266*FMath::Sin(A),900+266*FMath::Cos(A),7,5,1.5);
+    }
+    for (int I=0;I<15;++I)
+        K.C("wetstone",-146+Rand(-29,35),826-I*6,5.8+I*.04,Rand(8,29),.9);
+    // Freight lane and worn diagonal bay markings.
+    for (int I=0;I<6;++I) for (int J=0;J<9;++J)
+        Patch((I+J)%4?"concrete_dark":"slate",-2300-I*280,145+J*290,0,278,288,4,R.RandRange(0,1)*180);
+    for (int I=0;I<3;++I)
+    {
+        int E=-1020-I*695;
+        K.B("chalk",E,265,3,564,9,1);
+        for (int D:{-1,1}) K.B("chalk",E+D*279,381,3,9,224,1);
+        for (int J=0;J<10;++J) Patch("chalk",E-225+J*49,302,3,19,58,1,32);
+    }
+    for (int D:{-1,1}) for (int I=0;I<54;++I)
+    {
+        const double N=-180+I*20;
+        Patch("slate",-2850+D*87+FMath::Max(0.,450-N)*.18,N,2.8,22,Rand(3,10),.8,D*13);
+    }
+    // Residential threshold and dry garden paths.
+    for (int N:{-450,-2460,-4540})
+    {
+        K.B("concrete_dark",3070,N,14,890,968,32);
+        K.B("gravel",2980,N-723,0,1170,526,3);
+        for (int J=0;J<3;++J)
+        {
+            K.B("wood",3070,N-511-49*J,3,332,47,9);
+            for (int D:{-1,1}) K.C("steel",3070+D*143,N-511-49*J,8,3,1);
+        }
+        for (int J=0;J<6;++J)
+            Patch(J%2?"silt":"concrete",3060-J*159,N-786+Rand(-14,14),1,137,112,7,Rand(-5,5));
+        for (int D:{-1,1}) for (int J=0;J<6;++J)
+            Verge(3070+D*482,N-625+J*196,1);
+    }
+    for (int J=0;J<13;++J)
+        K.B("gravel",2245,-260-J*505,0,492,505,2);
+    for (int J=0;J<12;++J)
+        Patch("wood",1200+J*65,882,3,62,237,5,0);
+    for (int J=0;J<6;++J) Verge(1120+J*152,734,3);
+    // Repeated foot traffic at the ends of every field.
+    for (int N:{-1150,-3350,-5550}) for (int D:{-1,1})
+    {
+        for (int J=0;J<3;++J)
+            K.B("gravel",D*(642+J*507),N-1090,0,506,430,3);
+        for (int J=0;J<9;++J)
+        {
+            Verge(D*(620+J*146),N-892+Rand(-19,19),2);
+            if (D==1) Verge(1938+Rand(-24,24),N-740+J*185,1);
+            else Verge(-2120+Rand(-14,14),N-740+J*185,1);
+        }
+    }
+    for (int D:{-1,1}) for (int J=0;J<57;++J)
+        Verge(D*Rand(3800,3890),-8900+J*239,0);
+    for (int E:{-2560,-3420})
+        for (int J=0;J<4;++J) K.B("concrete_dark",E,-5960-J*119,0,315,116,6);
+    for (int J=0;J<7;++J)
+        K.B("gravel",-1580,-7070-J*195,0,1350,194,2);
+    for (int J=0;J<17;++J) Verge(-2235+J*80,-8330,1);
+    for (int J=0;J<12;++J) Verge(2230+J*102,-8170,1);
+}
+
 bool Install(UWorld* World)
 {
     if (FParse::Param(FCommandLine::Get(),TEXT("ClassicFarm"))) return false;
@@ -641,6 +802,7 @@ bool Install(UWorld* World)
         }
     }
     auto* Floor=Ground->GetStaticMeshComponent();
+    Floor->SetCastShadow(false);
     Floor->SetMobility(EComponentMobility::Movable);
     Floor->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
     Floor->SetMaterial(0,Finish(TEXT("alluvium")));
@@ -658,6 +820,7 @@ bool Install(UWorld* World)
         break;
     }
     Fields(World);
+    Groundwork(World);
     Campus(World);
     Mill(World);
     return true;

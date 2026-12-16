@@ -36,3 +36,13 @@ Opening 和 Play 保持开局种植状态。其余镜头使用独立 PIE 会话�
 | Tools/Fauna/verify_main.py | 路线修正后 115 项通过，覆盖 216 个独立编号 |
 
 本次验证范围为编辑器 PIE 与自动化测试，未测试打包版本。原有大场景在部分机位会报告非 Nanite 虚拟阴影队列溢出，南门路侧仍能看到硬边暗块。未调整全局渲染配置。截图摄于最后一轮动物路线微调前，建筑和田块布局一致。
+
+## 农庄地表更新 · 2026-12-16
+
+[改造前](Ground/BeforeCourt.png) · [改造后](Ground/Court.png) · [井台](Ground/Pump.png) · [装卸区](Ground/Dock.png) · [住宅](Ground/Porch.png) · [田间](Ground/Lane.png) · [北院](Ground/Yard.png) · [夜景](Ground/Night.png)
+
+地表使用分块实例，井台、沟盖、木枕、石块和草丛不参与碰撞。原 FarmGround 负责通行、选址和导航。湿痕是静态装饰。地表材质已经提交，需要重建时可在 UE 中执行 Tools/Farmstead/ground_materials.py。
+
+编译 AshFarmEditor 后双击根目录的「启动农庄性能模式.cmd」。仅本次启动使用常规阴影贴图并关闭硬件光追，保留团队工程设置。远景细影和反射与默认模式有差异。默认模式仍可能报告虚拟阴影页队列溢出。未进行固定帧率基准测试。对照图在相同机位拍摄，改造后使用性能模式，满田为演示播种。
+
+Win64 Development 编译成功。农庄 20 项、M10 工人调度 32 项、M12 灾害与设施 78 项、AshFarm 自动化 43 项通过。另在独立游戏中实测 W 移动及 V 切换探索视角。
