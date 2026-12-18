@@ -119,6 +119,17 @@ void ASeedLab::BuildStation()
     K.Box(TEXT("amber_arc"),-14,0,138,2,59,34);
     K.Sprout(-12,0,130);
     for (int I=0;I<4;++I) K.Box(TEXT("ink"),12+I*4,0,98,3,44,2);
+    // Paired samples stay outside the central terminal trace.
+    K.Box(TEXT("steel"),0,-51,99,52,36,5);
+    for (int I=-1; I<=1; ++I)
+    {
+        int X=I*15;
+        K.Box(TEXT("bone"),X,-51,110,11,13,19);
+        K.Box(TEXT("dark"),X,-51,121,12,14,4);
+        K.Box(I ? TEXT("brass") : TEXT("oxblood"),X,-44,111,8,1,8);
+    }
+    K.Box(TEXT("dark"),3,52,112,21,23,3);
+    K.Box(TEXT("amber_arc"),6,52,114,9,14,1);
     K.Box(TEXT("bone"),-7,52,101,26,25,7);
     K.Box(TEXT("bone"),-16,52,119,7,8,39);
     K.Box(TEXT("steel"),-2,52,132,12,12,33,false,FRotator(27,0,0));

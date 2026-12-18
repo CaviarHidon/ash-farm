@@ -244,25 +244,485 @@ static void Fields(UWorld* World)
     }
 }
 
-static void House(FKit& K,int E,int N)
+// All dimensions in cm. Local origins at room centres; +N is inward from front door.
+struct FRoom : FKit
 {
-    K.B("wood",E,N,182,838,925,375,true);
-    K.B("dark",E,N,34,877,953,68);
-    for (int D:{-1,1})
+    FRoom(UWorld* W,int E,int N,int Z=0):FKit(Assembly(W,P(E,N,Z))) {}
+    void Portal(int E,int N,int Half,int H,const char* Mat,int Gap=105)
     {
-        K.B("zinc",E+D*215,N,446,491,1030,26,false,FRotator(0,0,D*21));
-        K.B("dark",E+D*420,N,180,16,940,368);
-        K.Window(E+D*267,N-470,186,195,133);
+        for(int D:{-1,1})
+        {
+            B(Mat,E+D*(Half+Gap)*.5,N,H*.5,Half-Gap,22,H,true);
+            B("steel",E+D*Gap,N,130,12,32,260,true);
+            B("brass",E+D*Gap,N-17,123,11,3,47);
+        }
+        B(Mat,E,N,(H+260)*.5,2*Gap,22,H-260,true);
+        B("steel",E,N,261,2*Gap+16,31,10);
+        B("warm",E,N-23,277,75,11,7);
+        B("tread",E,N,4,2*Gap,52,6);
     }
-    K.B("wood",E,N,402,496,921,107);
-    K.B("wood",E,N,477,260,921,76);
-    K.Door(E,N-471,0);
-    K.B("oxblood",E,N-560,311,480,240,13,false,FRotator(15,0,0));
-    for (int S:{-1,1}) K.C("dark",E+S*223,N-660,142,7,284,true);
-    K.C("steel",E+233,N+233,525,27,199);
-    K.Solar(E-215,N,474,333,650,-21);
-    K.Light(E,N-542,229,3650,536);
-    K.Crate(E-329,N-589,0);
+    void Lamp(int E,int N,int Z,int Power=14000)
+    {
+        B("dark",E,N,Z,125,26,9);
+        B("warm",E,N,Z-6,113,21,5);
+        Light(E,N,Z-30,Power,650);
+    }
+    void Desk(int E,int N,int W)
+    {
+        B("wood",E,N,88,W,82,10,true);
+        for(int S:{-1,1})
+        {
+            B("steel",E+S*(W/2-23),N,44,41,74,84,true);
+            for(int I=0;I<4;++I)
+            {
+                B("slate",E+S*(W/2-23),N-38,14+19*I,38,4,17);
+                B("brass",E+S*(W/2-23),N-41,18+19*I,14,4,3);
+            }
+        }
+        B("paper",E,N-11,94,42,32,1,false,FRotator(0,12,0));
+        C("dark",E-57,N,96,12,5);
+        Beam("steel",P(E-57,N,98),P(E-72,N,148),4);
+        Beam("steel",P(E-72,N,148),P(E-43,N-10,156),4);
+        C("rust",E-43,N-10,153,14,11);
+        C("warm",E-43,N-10,146,12,4);
+        Light(E-43,N-12,136,1850,176);
+    }
+    void Rack(int E,int N,int W,int Levels,bool Clinic=false)
+    {
+        for(int S:{-1,1}) for(int T:{-1,1}) B("steel",E+S*W/2,N+T*29,Levels*28,6,7,Levels*56,true);
+        for(int I=0;I<Levels;++I)
+        {
+            int H=10+I*56;
+            B("wood",E,N,H,W,63,6,true);
+            B("rust",E,N-32,H,W,4,8);
+            for(int J=0;J<W/54;++J)
+            {
+                int X=E-W/2+29+54*J;
+                if(Clinic || (J+I)%3==0)
+                {
+                    for(int D:{-1,1})
+                    {
+                        C(Clinic?"bone":"olive",X+D*11,N-6,H+18,10,30);
+                        C("rust",X+D*11,N-6,H+34,10,4);
+                        B("paper",X+D*11,N-16,H+19,13,2,11);
+                    }
+                }
+                else
+                {
+                    B((J+I)%2?"painted":"canvas",X,N,H+20,48,49,34);
+                    B("dark",X,N,H+34,49,51,5);
+                    B("paper",X,N-25,H+20,23,2,10);
+                }
+            }
+        }
+    }
+    void Bed(int E,int N,int Z,bool Medical)
+    {
+        B("steel",E,N,Z+34,114,214,12,true);
+        B("bone",E,N,Z+51,111,209,22,true);
+        B(Medical?"cell":"olive",E,N-29,Z+63,112,153,7);
+        B("paper",E,N+72,Z+67,77,41,14);
+        for(int D:{-1,1}) for(int T:{-1,1}) B("dark",E+D*54,N+T*102,Z+43,6,6,85,true);
+        for(int D:{-1,1}) B("brass",E,N+D*102,Z+78,108,5,5);
+    }
+    void Board(int E,int N,int Z)
+    {
+        B("rust",E,N,Z,181,9,108);
+        B("canvas",E,N-6,Z,169,4,99);
+        for(int I=0;I<5;++I)
+        {
+            int X=E-62+I*31,H=Z+(I%2?17:-16);
+            B("paper",X,N-10,H,26,2,38,false,FRotator(0,0,I*5-11));
+            B("oxblood",X,N-12,H+13,4,3,4);
+        }
+    }
+};
+
+static void Lodge(UWorld* W,int N,int Type)
+{
+    FRoom A(W,3070,N);
+    A.Portal(0,-462,420,376,"wood");
+    if(Type!=0) A.B("wood",0,460,185,840,22,380,true);
+    for(int J=-11;J<=11;++J) A.B("wood",J*36,0,1,35,910,9,true);
+    for(int D:{-1,1})
+    {
+        A.B("concrete_dark",D*419,0,32,26,934,70,true);
+        A.B("wood",D*410,0,92,20,913,64,true);
+        A.B("wood",D*410,0,305,20,913,139,true);
+        for(int S:{-1,1}) A.B("wood",D*410,S*336,180,20,246,117,true);
+        A.B("glass",D*408,0,180,6,432,115,true);
+        for(int I=-3;I<=3;++I) A.B("steel",D*409,I*72,180,26,5,117);
+        for(int H:{120,180,238}) A.B("dark",D*409,0,H,25,437,6);
+        A.B("zinc",D*215,0,446,491,1030,26,true,FRotator(0,0,D*21));
+        for(int S:{-1,1})
+        {
+            A.B("wood",0,S*460,406,590,21,86);
+            A.B("wood",0,S*460,467,304,21,52);
+            A.B("steel",D*408,S*460,188,24,29,376);
+        }
+        A.Window(D*267,-480,186,183,125);
+        A.C("dark",D*223,-660,142,7,284,true);
+    }
+    for(int I=-2;I<=2;++I) A.B("dark",0,I*201,366,820,14,19);
+    A.B("oxblood",0,-560,311,480,240,13,false,FRotator(15,0,0));
+    A.C("steel",233,233,525,27,199);
+    A.Solar(-215,0,474,333,650,-21);
+    A.Light(0,-542,229,3650,536);
+    A.Crate(-329,-589,0);
+    A.Lamp(0,22,350,22000);
+    A.Desk(0,388,258);
+    if(Type!=0) A.Board(0,436,190);
+    A.Rack(-259,404,213,4,Type==2);
+    A.B("rust",0,0,7,325,376,2);
+    for(int S:{-1,1}) A.B("canvas",S*145,0,8.4,6,345,1);
+    if(Type==0)
+    {
+        // A window above the writing desk looks out over the next porch.
+        A.B("wood",0,460,57,840,22,116,true);
+        A.B("wood",0,460,324,840,22,112,true);
+        A.B("glass",0,460,191,348,10,154,true);
+        for(int D:{-1,1})
+        {
+            A.B("wood",D*296,460,191,248,22,154,true);
+            A.B("steel",D*169,460,190,13,34,161);
+            A.B("dark",D*53,460,190,6,28,162);
+            A.B("wood",0,460,190+D*78,364,42,12);
+        }
+        A.B("steel",0,460,200,348,29,7);
+        A.B("wood",0,460,369,840,24,20);
+        A.B("brass",0,437,287,388,7,7);
+        for(int I=0;I<7;++I)
+        {
+            A.B(I%2?"bone":"rust",-159+I*10,430,194,12,8,166);
+            A.B("wood",51+I*10,403,111,9,24,35-I*2);
+        }
+        A.B("wood",0,44,9,245,291,1);
+        for(int I=-5;I<=5;++I)
+            A.B("canvas",0,44+I*25,10,113-17*FMath::Abs(I),12,1);
+        A.C("dark",316,377,289,2,185);
+        A.C("rust",316,377,195,25,29);
+        A.C("warm",316,377,179,22,5);
+        A.Light(316,377,164,4800,225);
+        for(int I=0;I<4;++I)
+        {
+            A.B("brass",388,43*I-36,194,7,38,48);
+            A.B("paper",383,43*I-36,194,4,30,40);
+        }
+        A.B("steel",-266,-238,98,80,55,7);
+        A.Beam("brass",P(-267,-238,120),P(-216,-238,142),7);
+        for(int I=0;I<3;++I)
+        {
+            A.C("bone",-214+I*16,-20,94,6,16);
+            A.C("dark",-214+I*16,-20,103,5,1);
+        }
+        A.Bed(305,301,6,false);
+        A.B("canvas",187,352,162,9,173,303);
+        A.B("brass",187,271,314,6,338,6);
+        for(int I=0;I<10;++I) A.B("silt",180,278+I*16,162,10,9,298);
+        A.Desk(-271,-245,205);
+        A.C("dark",-268,-238,110,21,31);
+        A.C("brass",-268,-238,127,23,4);
+        A.C("wood",-246,-14,80,74,10,true);
+        A.C("steel",-246,-14,41,15,76,true);
+        for(int D:{-1,1}) A.C("wood",-246,D*112-14,28,27,47,true);
+        A.C("rust",-245,-14,100,13,31);
+        for(int I=-3;I<=3;++I) A.Beam("olive",P(-245,-14,112),P(-245+I*6,-14+I*3,156-I*I*3),7);
+        A.Crate(294,122,5);
+        A.B("wood",294,122,111,74,66,31);
+        A.C("dark",293,122,129,27,3);
+        A.C("rust",293,122,132,8,3);
+        A.Rack(278,-371,180,3);
+    }
+    else if(Type==1)
+    {
+        for(int D:{-1,1})
+        {
+            for(int H:{6,146}) A.Bed(D*315,78,H,false);
+            for(int I=0;I<6;++I) A.B("brass",D*315,-31,32+I*24,61,7,6);
+            A.Rack(D*255,-360,217,4);
+        }
+    }
+    else
+    {
+        for(int D:{-1,1})
+        {
+            A.Bed(D*311,61,5,true);
+            A.C("steel",D*234,161,113,4,217);
+            A.B("glass",D*234,161,188,24,12,42);
+            A.Rack(D*277,-333,182,4,true);
+        }
+        for(int D:{0,1}) A.B("bone",284,-483,179,D?20:85,8,D?85:20);
+        A.B("rust",284,-480,179,104,6,104);
+    }
+}
+static void Salvage(UWorld* W)
+{
+    FRoom A(W,-3030,-912);
+    A.Portal(0,-927,775,523,"painted",210);
+    A.Portal(0,927,775,523,"painted",157);
+    A.B("painted",-765,0,257,22,1850,532,true);
+    A.B("concrete_dark",0,0,0,1540,1860,10,true);
+    for(int S:{-1,1})
+    {
+        A.B("painted",762,S*669,257,23,524,531,true);
+        A.B("steel",762,0,463,28,843,125,true);
+        A.B("steel",S*177,0,6,8,1840,2);
+        A.B("chalk",S*201,0,6,5,1810,2);
+        A.Rack(S*447,870,419,6);
+        for(int I=-2;I<=2;++I)
+        {
+            A.B("steel",S*749,I*434,263,26,24,532);
+            A.Beam("steel",P(S*750,I*434,455),P(S*501,I*434,526),13);
+        }
+        A.Lamp(0,S*475,424,35000);
+    }
+    // Low service bench and racked tools flank the through lane.
+    A.B("steel",-684,-482,47,116,629,87,true);
+    A.B("wood",-678,-482,96,141,645,12,true);
+    A.B("dark",-736,-482,201,20,630,191);
+    for(int I=-6;I<=6;++I)
+    {
+        int N=-482+I*44;
+        A.B("zinc",-720,N,215,9,8,68+I*4);
+        A.B("brass",-718,N,245+I*2,9,27,13);
+        A.B("rust",-717,N,183-I*2,11,12,23);
+        A.B("painted",-623,N,56,9,41,57);
+        A.B("brass",-616,N,73,6,22,6);
+        A.B("chalk",-241,N,7,54,10,2,false,FRotator(0,35,0));
+    }
+    A.B("steel",-701,-482,312,104,653,11);
+    A.B("warm",-662,-482,304,11,568,6);
+    A.Light(-604,-510,254,13500,512);
+    for(int N:{-762,-683,-330})
+    {
+        A.C("oxblood",-682,N,126,24,46);
+        A.C("zinc",-682,N,151,23,6);
+    }
+    A.B("canvas",880,0,377,317,927,9,false,FRotator(0,0,15));
+    for(int J:{-420,420}) A.C("rust",1010,J,174,7,348,true);
+    for(int I=-2;I<=2;++I) A.B("steel",0,I*434,520,1510,23,24);
+    for(int X:{-623,90})
+    {
+        A.B("chalk",X,24,209,35,48,416,true);
+        for(int I=0;I<4;++I) A.B("dark",X,24,31+I*30,37,49,15);
+    }
+    A.B("straw",-266,24,414,821,61,63,true);
+    A.B("rust",-321,24,366,120,79,48);
+    for(int D:{-1,1}) A.C("steel",-321+D*11,24,295,3,106);
+    A.C("brass",-321,24,235,25,26);
+    A.B("wood",-329,24,49,203,138,23,true);
+    for(int D:{-1,1}) for(int T:{-1,1}) A.C("rubber",-329+D*84,24+T*53,23,18,40);
+    for(int J=-6;J<=6;++J)
+        A.B(J%2?"olive":"steel",-325+J*11,24,111,12,94,97,true,FRotator(45,0,0));
+    for(int D:{-1,1}) A.B("brass",-325+D*81,24,111,25,59,59);
+    A.Desk(-470,553,422);
+    A.B("dark",-470,607,213,441,17,205,true);
+    for(int I=0;I<12;++I)
+    {
+        int X=-639+I*30;
+        A.B("zinc",X,592,210,5,6,51+I*5);
+        A.B("brass",X,592,237+I*2,15,6,17);
+    }
+    A.Lamp(-451,456,323);
+    for(int I=0;I<5;++I) A.Crate(-645,-750+I*118,6);
+    A.Rack(499,-387,367,4);
+    A.Desk(476,572,354);
+    A.Board(452,643,203);
+}
+
+static void Museum(UWorld* W)
+{
+    FRoom A(W,-620,3640);
+    A.Portal(0,-815,1080,604,"concrete",152);
+    A.B("concrete_dark",0,0,0,2160,1630,10,true);
+    A.B("concrete",0,807,296,2160,24,602,true);
+    A.B("concrete",0,0,592,2160,1630,24,true);
+    for(int S:{-1,1})
+    {
+        A.B("concrete",S*1068,0,296,24,1630,602,true);
+        A.B("oxblood",S*1054,0,271,8,1630,42);
+        A.B("rust",S*730,-836,342,540,171,17,false,FRotator(11,0,0));
+        A.Window(S*656,-834,451,604,141);
+        A.Lamp(S*621,0,397,32000);
+        for(int T:{-1,1})
+        {
+            A.B("concrete_dark",S*544,T*487,289,61,62,590,true);
+            A.B("oxblood",S*544,T*487,301,65,67,49);
+            A.B("steel",0,T*487,545,2150,42,54);
+        }
+        A.B("chalk",S*374,0,6,5,573,1);
+        A.B("chalk",0,S*287,6,749,5,1);
+    }
+    A.Light(0,-765,230,11000,520);
+    A.Lamp(0,0,400,35000);
+    A.B("wood",0,0,53,556,247,97,true);
+    A.B("cell",0,0,103,562,251,7);
+    A.B("glass",0,0,193,566,253,178,true);
+    A.B("steel",0,0,283,568,255,6);
+    for(int S:{-1,1}) for(int T:{-1,1}) A.B("brass",S*280,T*124,192,6,6,185);
+    // Brooklyn Bridge miniature, twin arch piers and suspended roadway.
+    A.B("slate",0,0,153,523,55,10);
+    for(int S:{-1,1})
+    {
+        for(int Y:{-40,0,40}) A.B("silt",S*126,Y,179,32,13,146);
+        A.B("silt",S*126,0,244,35,107,24);
+        for(int D:{-1,1})
+        {
+            A.Beam("brass",P(S*125,D*39,254),P(S*260,D*39,155),3);
+            for(int I=0;I<10;++I)
+            {
+                double X=I*12.6,Z=164+.56*I*I*1.6;
+                A.Beam("brass",P(S*X,D*39,Z),P(S*(X+12.6),D*39,164+.896*(I+1)*(I+1)),2.6);
+                A.B("zinc",S*X,D*39,(Z+153)/2,1.8,2,Z-153);
+            }
+        }
+    }
+    for(int I=-2;I<=2;++I)
+    {
+        int X=I*351;
+        A.B("wood",X,716,57,318,134,104,true);
+        A.B("glass",X,716,209,317,134,204,true);
+        A.B("steel",X,716,316,326,147,12);
+        A.Lamp(X,665,303,5500);
+        A.B("paper",X,642,91,80,3,22);
+    }
+    for(int I=0;I<6;++I) A.B("bone",0,708,124+I*24,99-I*15,87-I*14,26);
+    A.C("brass",0,708,269,3,44);
+    A.B("rust",351,703,150,120,74,80);
+    for(int S:{-1,1}) A.B("bone",351+S*41,703,150,12,78,83);
+    for(int J=-3;J<=3;++J) A.B("brass",-351+J*21,706,140-J*J*2,20,83,61-J*J*4,false,FRotator(0,0,J*11));
+    for(int D:{-1,1})
+    {
+        A.B("zinc",-1021,D*75,166,41,144,318,true);
+        A.B("cell",-998,D*75,219,9,115,138);
+        A.B("rust",-996,D*75,77,14,144,21);
+    }
+    // Recovered station clock, fixed above the west-side subway doors.
+    for(int I=0;I<2;++I)
+    {
+        double Size=I?1.38:1.56;
+        A.Batch(I?TEXT("bone"):TEXT("brass"),true)->AddInstance(
+            FTransform(FRotator(0,0,90),P(-1043+I*10,0,421),FVector(Size,Size,.12)));
+    }
+    for(int I=0;I<12;++I)
+    {
+        double Angle=I*PI/6;
+        A.B("dark",-1024,55*FMath::Sin(Angle),421+55*FMath::Cos(Angle),4,5,13,false,FRotator(-I*30,0,0));
+    }
+    A.Beam("dark",P(-1019,0,421),P(-1019,31,453),6);
+    A.Beam("dark",P(-1019,0,421),P(-1019,-24,439),8);
+    A.Light(-899,0,406,11000,355);
+    A.Desk(762,-245,317);
+    A.Board(758,-187,179);
+}
+static void Command(UWorld* W)
+{
+    FRoom A(W,2210,3635,1534);
+    A.B("oxblood",0,0,-46,1520,1040,92,true);
+    A.B("steel",0,0,430,1630,1160,47,true);
+    A.B("painted",0,509,202,1520,22,409,true);
+    for(int D:{-1,1})
+    {
+        A.B("painted",D*748,0,201,24,1030,405,true);
+        A.B("steel",D*741,0,385,33,1032,36);
+        A.Lamp(D*390,4,365,23500);
+        A.B("steel",D*390,0,390,6,6,59);
+    }
+    // Landing axis is E=2040, leaving a 224 cm clear opening.
+    for(int D:{-1,1})
+    {
+        int L=D<0?-760:-52,R=D<0?-288:760;
+        A.B("steel",(L+R)/2,-509,40,R-L,22,80,true);
+        A.B("glass",(L+R)/2,-509,225,R-L,9,291,true);
+        for(int X=L;X<R;X+=135) A.B("dark",X,-509,218,9,22,305);
+        A.B("steel",-170+D*118,-509,181,12,32,362,true);
+        A.B("steel",(L+R)/2,-509,94,R-L,27,12);
+    }
+    A.B("dark",0,-509,387,1520,31,55,true);
+    A.B("warm",-170,-527,334,120,17,8);
+    // Relief dispatch map with brass route and illuminated checkpoints.
+    A.B("wood",-730,0,188,14,547,249);
+    A.B("slate",-720,0,188,8,517,224);
+    for(int I=-5;I<=5;++I) A.B("steel",-714,I*45,188,4,3,211);
+    for(int I=-2;I<=2;++I) A.B("steel",-714,0,188+I*42,4,490,3);
+    for(int I=-3;I<=3;++I)
+    {
+        int Z=192+(I%3)*29;
+        A.B("warm",-704,I*69,Z,6,12,12);
+        if(I<3) A.Beam("brass",P(-709,I*69,Z),P(-709,I*69+69,192+((I+1)%3)*29),6);
+    }
+    A.Light(-596,0,273,9000,384);
+    A.Desk(-493,384,421);
+    A.Rack(480,441,418,5);
+    A.Board(0,477,182);
+    for(int I=-1;I<=1;++I)
+    {
+        int X=-490+I*103;
+        A.B("steel",X,389,142,91,25,81);
+        A.B("channel",X,375,146,80,6,56);
+        for(int J=-4;J<5;++J) A.B("brass",X+J*7,370,142,4,3,9+(I+J+7)*7%31);
+        A.B("tread",X,354,96,71,20,5);
+    }
+    A.B("steel",67,40,44,453,296,88,true);
+    A.B("wood",67,40,93,480,324,13,true);
+    A.B("cell",67,40,101,461,303,5);
+    for(int I=-2;I<=2;++I)
+    {
+        A.B("wood",67+I*86,-111,48,81,12,66);
+        A.B("brass",67+I*86,-119,66,29,6,5);
+        A.B("warm",67+I*86,-118,80,47,4,3);
+        A.B("wood",67+I*86,191,48,81,12,66);
+        A.B("brass",67+I*86,199,66,29,6,5);
+        A.B("warm",67+I*86,198,80,47,4,3);
+    }
+    FRandomStream City(18);
+    for(int I=-8;I<=8;++I) for(int J=-5;J<=5;++J)
+    {
+        if(I==J || J==1) continue;
+        int H=City.RandRange(3,24);
+        A.B("silt",67+I*26,40+J*26,103+H*.5,20,21,H);
+    }
+    A.B("warm",67,66,107,431,4,5);
+    for(int X:{-88,16,173}) A.C("warm",X,66,132,4,55);
+    for(int S:{-1,1})
+    {
+        A.B("brass",67+S*255,40,1,5,368,2);
+        A.B("brass",67,40+S*184,1,510,5,2);
+    }
+    A.B("dark",0,50,335,376,22,13);
+    A.B("warm",0,50,326,361,17,7);
+    A.Light(60,28,295,12000,416);
+    for(int D:{-1,1}) A.C("steel",D*157,50,367,3,74);
+}
+
+// East wing is a service room below the gallery, with a central load-bearing core.
+static void Utilities(UWorld* W)
+{
+    FRoom A(W,2570,3750);
+    A.Portal(0,-795,764,563,"concrete");
+    A.B("concrete",0,784,277,1528,22,568,true);
+    A.B("concrete",752,0,277,24,1590,568,true);
+    A.B("painted",-752,0,277,24,1590,568,true);
+    A.B("concrete",0,0,563,1528,1590,26,true);
+    A.B("tread",0,0,1,1528,1590,8,true);
+    A.Lamp(0,-250,379,33500);
+    A.Lamp(0,450,380,32100);
+    A.Desk(0,703,420);
+    A.Board(0,757,190);
+    for(int S:{-1,1})
+    {
+        A.Rack(S*471,-634,352,5);
+        for(int I=0;I<3;++I)
+        {
+            int X=S*509,Y=-261+I*343;
+            A.C(S<0?"olive":"zinc",X,Y,186,122,366,true);
+            for(int H:{37,272,348}) A.C("dark",X,Y,H,126,14);
+            A.C("rust",X,Y,426,16,154);
+            A.B("channel",X-S*123,Y,154,13,14,174);
+            A.B("warm",X-S*128,Y,124,9,8,96);
+        }
+        A.B("rust",S*509,62,500,29,1264,25);
+    }
 }
 
 static void Hothouse(FKit& K,int E)
@@ -383,11 +843,10 @@ static void Campus(UWorld* W)
     }
     Hothouse(K,-3420);
     Hothouse(K,-2560);
-    House(K,3070,-450);
-    House(K,3070,-2460);
-    House(K,3070,-4540);
-    // Solar service shed between the greenhouses and the original freight court.
-    K.B("painted",-3030,-912,257,1550,1870,528,true);
+    Lodge(W,-450,1);
+    Lodge(W,-2460,0);
+    Lodge(W,-4540,2);
+    Salvage(W);
     for (int S:{-1,1})
     {
         K.B("steel",-3030+S*396,-912,626,871,1970,33,false,FRotator(0,0,S*15));
@@ -395,8 +854,6 @@ static void Campus(UWorld* W)
     }
     K.B("painted",-3030,-912,556,1190,1862,115);
     K.B("painted",-3030,-912,654,525,1861,100);
-    K.Window(-3370,-1857,278,455,120);
-    K.Door(-2770,-1857,0);
     K.Light(-2770,-1920,296,3300,467);
     for (int N:{-7230,-7790})
     {
@@ -499,6 +956,45 @@ static void Campus(UWorld* W)
     for (int X:{-175,-60,55}) K.Crate(X,4670,0);
 }
 
+static void Archive(UWorld* W)
+{
+    // Gallery roof is the archive floor. Its north door opens onto a separate flight.
+    FRoom A(W,-392,3680,604);
+    A.Portal(0,600,765,340,"bone");
+    A.B("bone",0,0,330,1530,1220,20,true);
+    A.B("bone",0,-600,51,1530,24,102,true);
+    A.B("bone",0,-600,303,1530,24,74,true);
+    A.B("glass",0,-600,184,1490,10,164,true);
+    for(int I=-4;I<=4;++I) A.B("steel",I*184,-600,184,10,31,172,true);
+    for(int D:{-1,1})
+    {
+        A.B("bone",D*753,0,160,24,1200,320,true);
+        A.Rack(D*440,530,506,5);
+        A.Desk(D*366,-338,370);
+        A.Lamp(D*328,-30,298,20000);
+        for(int I=-2;I<=2;++I)
+        {
+            A.B("wood",D*734,I*186,171,11,162,132);
+            A.B("paper",D*726,I*186,171,6,144,116);
+            for(int J=-2;J<=2;++J)
+                A.B("slate",D*720,I*186,171+J*16,5,79+J*9,5);
+        }
+    }
+    A.B("tread",0,816,-12,262,470,24,true);
+    A.B("steel",0,1047,52,265,10,105,true);
+    A.B("steel",127,823,52,10,452,105,true);
+    A.B("steel",-127,709,52,10,190,105,true);
+    A.B("steel",-545,927,-315,1024,196,22,true,FRotator(0,0,-36.1));
+    for(int I=0;I<36;++I)
+        A.B("tread",-959+I*23,927,-604+I*16.78,25,199,10);
+    for(int D:{-1,1})
+    {
+        A.B("brass",-545,927+D*98,-213,1024,9,10,true,FRotator(0,0,-36.1));
+        for(int I=0;I<=6;++I)
+            A.B("steel",-959+I*138,927+D*98,-555+I*100.6,7,7,98,true);
+    }
+}
+
 static void Mill(UWorld* W)
 {
     // Preserve the freight court and the side exit to Brooklyn behind the mill.
@@ -530,29 +1026,32 @@ static void Mill(UWorld* W)
     for (int H:{1890,2140,2230}) K.C("zinc",-895,3600,H,192,15);
     K.C("dark",-895,3600,2260,208,45);
     // Terraced loading hall and stair tower.
-    K.B("concrete",-620,3640,301,2160,1630,608,true);
-    K.B("bone",-392,3680,769,1530,1200,350,true);
-    K.B("painted",1090,4010,1070,1430,1510,2150,true);
-    K.B("oxblood",1230,3240,1530,690,45,1120);
-    K.B("concrete",2315,3750,285,2040,1590,580,true);
-    K.B("steel",2260,3910,1000,790,820,1120,true);
-    for (int E:{-1650,-1150,-650,-150,350,1430,1920,2410,2900,3300})
-        K.B("steel",E,E<400?2820:2947,290,23,35,580);
-    for (int E:{-1310,-730,-120})
+    // A sorting trolley parked beside the existing M04 receiving lane.
+    FRoom Cart(W,-1460,695,0);
+    for(int D:{-1,1}) for(int J:{-1,1})
+        Cart.C("dark",D*40,J*57,11,10,22);
+    Cart.B("brass",0,0,24,111,159,9,true);
+    for(int D:{-1,1}) Cart.B("steel",D*43,-73,61,5,6,76);
+    Cart.B("dark",0,-73,97,94,8,9);
+    Cart.B("wood",0,24,53,96,88,51,true);
+    for(int S:{-1,1}) Cart.B("steel",S*31,24,54,8,90,53);
+    Cart.B("slate",-6,19,96,62,31,34);
+    for(int J=0;J<6;++J) Cart.B("dark",-19,3,85+4*J,26,3,2);
+    Cart.B("warm",7,3,101,17,3,6);
+    Cart.Beam("zinc",P(15,17,112),P(34,17,157),2);
+    for(int J=-1;J<=1;++J)
     {
-        K.Door(E,2808,0);
-        K.B("zinc",E,2690,355,567,310,18,false,FRotator(12,0,0));
-        K.Window(E,2808,482,390,133);
-        K.Light(E,2740,265,3100,486);
-        K.Crate(E-172,2640,0);
+        Cart.C("oxblood",J*29,-46,54,12,52);
+        Cart.C("brass",J*29,-46,82,5,6);
     }
-    for (int E:{1590,2220,2860})
-    {
-        K.Window(E,2941,192,390,218);
-        K.B("rust",E,2840,350,517,257,16,false,FRotator(15,0,0));
-        K.Crate(E+120,2770,0);
-    }
-    K.Window(-395,3070,780,1365,254);
+    Museum(W);
+    Command(W);
+    Utilities(W);
+    Archive(W);
+    K.B("painted",911,4010,1070,1072,1510,2150,true);
+    // Rear tower contains service risers. Keep its side clear of the command room.
+    K.B("oxblood",1120,3240,1530,620,45,1120);
+    K.B("steel",2260,3910,1020,790,820,912,true);
     K.Window(655,3246,1520,260,885);
     K.Rail(-626,2822,613,2100);
     K.Rail(2300,2950,588,2000);
@@ -569,13 +1068,6 @@ static void Mill(UWorld* W)
         for (int J=-8;J<=8;++J) for (int D:{-1,1})
             K.B(J%3?"leaf":"olive",X+J*79,Y+D*44,Z+61,65,65,66,false,FRotator(J*7,29,27));
     }
-    // Oversailing glazed control gallery with angled side braces.
-    K.B("oxblood",2210,3640,1555,1520,1040,109,true);
-    K.B("pane",2210,3620,1775,1440,974,370);
-    K.B("dark",2210,3580,1985,1640,1130,70,true);
-    for (int E=1460;E<=2960;E+=150)
-        K.Beam("steel",P(E,3115,1598),P(E,3010,1975),24);
-    for (int H:{1620,1810,1940}) K.B("dark",2210,2998+(1940-H)*.28,H,1510,27,20);
     for (int Y:{3190,3610,4030})
         K.Beam("dark",P(2550,Y,1190),P(2930,Y,1520),49);
     // Real stair treads with a smooth sloped collision surface.
@@ -584,25 +1076,21 @@ static void Mill(UWorld* W)
         int E=Flight*635+20,H=Flight*510;
         for (int J=0;J<30;++J)
             K.B("tread",E+J*21,2700,H+J*17,24,190,13);
-        K.B("steel",E+315,2700,H+242,817,182,23,true,FRotator(0,0,-39));
+        K.B("steel",E+315,2700,H+242,817,182,23,true,FRotator(0,0,-38.77));
         for (int D:{-92,92})
         {
-            K.Beam("brass",P(E,2700+D,H+96),P(E+635,2700+D,H+606),8);
+            K.B("brass",E+317,2700+D,H+351,814,8,8,true,FRotator(0,0,-38.77));
             for (int I=0;I<=5;++I) K.B("brass",E+127*I,2700+D,H+49+I*102,7,7,98);
         }
     }
-    K.B("steel",2040,2890,1522,362,573,23,true);
+    K.B("steel",2069,2890,1522,302,573,23,true);
+    for(int D:{-1,1}) K.B("brass",2040+D*173,2960,1581,10,310,96,true);
     K.Rail(2060,2610,1534,300);
     // Recessed window bays, utility risers and maintenance landings.
-    for (int I=0;I<10;++I)
-    {
-        K.B("steel",1535+I*150,3122,1675,93,11,124);
-        K.B("dark",1535+I*150,3114,1634,125,11,53);
-    }
-    for (int E:{430,903,1540,1740}) K.C("zinc",E,3200,1110,13,2010);
+    for (int E:{430,903,1320,1410}) K.C("zinc",E,3200,1110,13,2010);
     for (int H:{388,901,1426,2010})
     {
-        K.B("steel",1120,3222,H,1370,57,19);
+        K.B("steel",966,3222,H,1050,57,19);
         K.Window(1190,3205,H-137,390,112);
     }
     for (int I=0;I<8;++I) K.B("brass",517+I*139,3210,2072,6,6,98);
@@ -742,7 +1230,7 @@ static void Groundwork(UWorld* World)
     // Residential threshold and dry garden paths.
     for (int N:{-450,-2460,-4540})
     {
-        K.B("concrete_dark",3070,N,14,890,968,32);
+        K.B("concrete_dark",3070,N,-5,890,968,14);
         K.B("gravel",2980,N-723,0,1170,526,3);
         for (int J=0;J<3;++J)
         {
