@@ -373,8 +373,11 @@ static void Lodge(UWorld* W,int N,int Type)
     A.Desk(0,388,258);
     if(Type!=0) A.Board(0,436,190);
     A.Rack(-259,404,213,4,Type==2);
-    A.B("rust",0,0,7,325,376,2);
-    for(int S:{-1,1}) A.B("canvas",S*145,0,8.4,6,345,1);
+    if(Type!=0)
+    {
+        A.B("rust",0,0,7,325,376,2);
+        for(int S:{-1,1}) A.B("canvas",S*145,0,8.4,6,345,1);
+    }
     if(Type==0)
     {
         // A window above the writing desk looks out over the next porch.
@@ -396,9 +399,20 @@ static void Lodge(UWorld* W,int N,int Type)
             A.B(I%2?"bone":"rust",-159+I*10,430,194,12,8,166);
             A.B("wood",51+I*10,403,111,9,24,35-I*2);
         }
-        A.B("wood",0,44,9,245,291,1);
-        for(int I=-5;I<=5;++I)
-            A.B("canvas",0,44+I*25,10,113-17*FMath::Abs(I),12,1);
+        // High-detail joinery and cloth share the same room pivot as the collision furniture.
+        auto* Props=NewObject<UStaticMeshComponent>(A.Owner);
+        Props->SetupAttachment(A.Owner->GetRootComponent());
+        Props->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Game/0_/Farmstead/SM_Lodge.SM_Lodge")));
+        Props->SetCollisionProfileName(TEXT("NoCollision"));
+        Props->SetCanEverAffectNavigation(false);
+        Props->SetGenerateOverlapEvents(false);
+        Props->SetVisibleInRayTracing(false);
+        Props->RegisterComponent();
+        A.B("dark",0,299,47,52,48,7,true);
+        A.Light(-246,-14,195,7200,344);
+        A.Light(0,346,205,5400,267);
+        A.Light(295,-166,231,6200,358);
+        A.Light(-317,-260,167,2350,268);
         A.C("dark",316,377,289,2,185);
         A.C("rust",316,377,195,25,29);
         A.C("warm",316,377,179,22,5);
@@ -408,25 +422,11 @@ static void Lodge(UWorld* W,int N,int Type)
             A.B("brass",388,43*I-36,194,7,38,48);
             A.B("paper",383,43*I-36,194,4,30,40);
         }
-        A.B("steel",-266,-238,98,80,55,7);
-        A.Beam("brass",P(-267,-238,120),P(-216,-238,142),7);
-        for(int I=0;I<3;++I)
-        {
-            A.C("bone",-214+I*16,-20,94,6,16);
-            A.C("dark",-214+I*16,-20,103,5,1);
-        }
         A.Bed(305,301,6,false);
-        A.B("canvas",187,352,162,9,173,303);
-        A.B("brass",187,271,314,6,338,6);
-        for(int I=0;I<10;++I) A.B("silt",180,278+I*16,162,10,9,298);
         A.Desk(-271,-245,205);
-        A.C("dark",-268,-238,110,21,31);
-        A.C("brass",-268,-238,127,23,4);
         A.C("wood",-246,-14,80,74,10,true);
         A.C("steel",-246,-14,41,15,76,true);
         for(int D:{-1,1}) A.C("wood",-246,D*112-14,28,27,47,true);
-        A.C("rust",-245,-14,100,13,31);
-        for(int I=-3;I<=3;++I) A.Beam("olive",P(-245,-14,112),P(-245+I*6,-14+I*3,156-I*I*3),7);
         A.Crate(294,122,5);
         A.B("wood",294,122,111,74,66,31);
         A.C("dark",293,122,129,27,3);
