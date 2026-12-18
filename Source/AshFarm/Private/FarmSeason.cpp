@@ -1,7 +1,9 @@
 #include "FarmSeason.h"
 #include "BasinAnimal.h"
 #include "FarmGameMode.h"
+#include "FarmPlayerController.h"
 #include "AshFarmInventorySubsystem.h"
+#include "CombatSubsystem.h"
 #include "FarmDisaster.h"
 #include "TradeStation.h"
 #include "TradeSubsystem.h"
@@ -19,6 +21,9 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FeedbackContext.h"
+#include "HAL/PlatformMisc.h"
 
 bool AFarmLedger::PostBalanceDelta(int32 Delta)
 {
@@ -59,7 +64,14 @@ void AFarmGameMode::StartPlay()
     if (Account) Account->AddFunds(StartingCredits);
     ATradeStation::InstallAtWarehouse(GetWorld());
     if (UGameplayStatics::GetCurrentLevelName(this,true) == TEXT("Main"))
+    {
+        if (auto* Combat=GetWorld()->GetSubsystem<UCombatSubsystem>())
+        {
+            Combat->RegisterCombatResources();
+            Combat->InstallMainCaches();
+        }
         ABasinAnimal::Populate(GetWorld());
+    }
     if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>())
         Market->StartSeason(GetGameState<AFarmSeason>(),Account,Stock);
     if (auto* Hazards=GetWorld()->GetSubsystem<UFarmDisasterSubsystem>())
@@ -70,6 +82,16 @@ void AFarmGameMode::StartPlay()
     InitializeLighting();
     Lighting();
     Speed(Session ? Session->PreferredSpeed : 1);
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(),TEXT("CombatProbe")))
+    {
+        GetWorldTimerManager().SetTimerForNextTick([this]()
+        {
+            if (auto* Probe=Cast<AFarmPlayerController>(GetWorld()->GetFirstPlayerController())) Probe->CombatProbe();
+            FPlatformMisc::RequestExit(false);
+        });
+    }
+#endif
 }
 
 void AFarmGameMode::InitializeLighting()

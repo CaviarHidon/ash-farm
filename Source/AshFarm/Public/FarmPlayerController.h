@@ -11,6 +11,8 @@ class USpringArmComponent;
 class UCameraComponent;
 class UMeshComponent;
 class UCharacterMovementComponent;
+class APawn;
+class UExpeditionLoadoutComponent;
 
 /** Mouse selection and keyboard camera controls for the farm map. */
 UCLASS()
@@ -21,6 +23,7 @@ class ASHFARM_API AFarmPlayerController : public APlayerController
 public:
     AFarmPlayerController();
     virtual void BeginPlay() override;
+    virtual void OnPossess(APawn* InPawn) override;
     UPROPERTY(BlueprintReadOnly, Transient, Category="Farm|UI")
     TObjectPtr<class UFarmTerminal> Terminal;
     bool Exploring() const { return ExploreArm.IsValid(); }
@@ -65,6 +68,15 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Farm|Movement")
     bool SetFarmDestination(FVector Destination);
 
+    UFUNCTION(BlueprintCallable,Category="Expedition|Combat")
+    bool FireExpeditionRifle();
+    UFUNCTION(BlueprintCallable,Category="Expedition|Combat")
+    bool DepositExpeditionPack(FName ResourceId);
+    UFUNCTION(Exec)
+    void CombatProbe();
+    UFUNCTION(BlueprintPure,Category="Expedition|Combat")
+    UExpeditionLoadoutComponent* GetExpeditionLoadout() const;
+
     UFUNCTION(BlueprintCallable, Category = "Farm|Building")
     AFarmBuilding* BuildAt(FVector Location, FName RecipeId);
 
@@ -78,6 +90,7 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+    UExpeditionLoadoutComponent* EnsureLoadout(APawn* Pawn) const;
     void RestoreFarmView();
     void SetShoulderView(float Distance);
     void LeaveFirstPerson();
@@ -102,11 +115,13 @@ private:
     float ShoulderDistance = 325.f;
     float SavedWalkSpeed = 0.f;
     TWeakObjectPtr<UCharacterMovementComponent> WalkingMovement;
+
     TArray<TWeakObjectPtr<UMeshComponent>> WorldMeshes;
 
     TWeakObjectPtr<AActor> SelectedActor;
     FVector MoveDestination = FVector::ZeroVector;
     bool bMovingToDestination = false;
+    void HandleExpeditionInteract();
     bool bBuildMode = false;
     bool bBuildPreviewValid = false;
     FVector BuildPreviewLocation = FVector::ZeroVector;

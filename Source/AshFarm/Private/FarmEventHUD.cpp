@@ -1,5 +1,7 @@
 #include "FarmEventHUD.h"
 #include "FarmPlayerController.h"
+#include "FarmTerminal.h"
+#include "ExpeditionLoadout.h"
 
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -146,9 +148,22 @@ void AFarmEventHUD::DrawHUD()
 {
     Super::DrawHUD();
     if (!bHintsOpen || !Canvas) return;
-    if (auto* PC = Cast<AFarmPlayerController>(GetOwningPlayerController()); PC && PC->Terminal) return;
-    // Render only the cached strings. Gameplay reads happen on open or from event payloads.
-    const float Y = FMath::Max(12.0f, Canvas->ClipY - 84.0f);
-    DrawText(WaterText, FLinearColor::White, 20.0f, Y);
-    DrawText(MaturityText, FLinearColor::Yellow, 20.0f, Y + 26.0f);
+    auto* PC=Cast<AFarmPlayerController>(GetOwningPlayerController());
+    if (PC && PC->Terminal && PC->Terminal->Modal()) return;
+    const float Y=FMath::Max(12.0f,Canvas->ClipY-106.0f);
+    DrawText(WaterText,FLinearColor::White,20.0f,Y);
+    DrawText(MaturityText,FLinearColor::Yellow,20.0f,Y+24.0f);
+    if (PC && PC->Exploring())
+    {
+        const auto* Kit=PC->GetExpeditionLoadout();
+        if (Kit)
+        {
+            const FString State=FString::Printf(TEXT("灰线  %s   HP %d/100   弹药 %s   包 水%d 木%d 废料%d 战利品%d"),
+                Kit->HasRifle()?TEXT("步枪"):TEXT("无武器"),FMath::RoundToInt(Kit->GetHealth()),
+                Kit->HasRifle()?*FString::Printf(TEXT("%d"),Kit->GetAmmo()):TEXT("--"),
+                Kit->GetCarryQuantity(TEXT("Water")),Kit->GetCarryQuantity(TEXT("Wood")),
+                Kit->GetCarryQuantity(TEXT("Scrap")),Kit->GetCarryQuantity(TEXT("Maw_Trophy")));
+            DrawText(State,FLinearColor(0.91f,0.83f,0.67f),20.0f,Canvas->ClipY-32.0f);
+        }
+    }
 }

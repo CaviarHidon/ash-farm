@@ -1,14 +1,18 @@
 #include "BasinAnimal.h"
+#include "BasinPopulation.h"
+#include "CombatSubsystem.h"
 
 #include "Algo/BinarySearch.h"
 #include "Camera/CameraTypes.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FarmDisaster.h"
 #include "FarmPlayerController.h"
+#include "ExpeditionLoadout.h"
 #include "FarmSeason.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
@@ -189,6 +193,21 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
         }
     }
     if (Length < 100.f || !CreateRig()) return false;
+    if (IsMonster() && IsLeader() && Kind==TEXT("Maw"))
+    {
+        CombatHitbox=NewObject<UBoxComponent>(this,TEXT("MawCombatHitbox"));
+        CombatHitbox->SetupAttachment(GetRootComponent());
+        CombatHitbox->SetBoxExtent(FVector(215.f,145.f,165.f));
+        CombatHitbox->SetRelativeLocation(FVector(0,0,125.f));
+        CombatHitbox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        CombatHitbox->SetCollisionObjectType(ECC_WorldDynamic);
+        CombatHitbox->SetCollisionResponseToAllChannels(ECR_Ignore);
+        CombatHitbox->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+        CombatHitbox->SetGenerateOverlapEvents(false);
+        CombatHitbox->SetCanEverAffectNavigation(false);
+        CombatHitbox->RegisterComponent();
+        bCombatReady=true;
+    }
     Distance = Start*Length;
     const FVector Travel = (Path.Last()-Path[0]).GetSafeNormal2D();
     Heading = Facing = Travel.Rotation().Yaw;
@@ -223,6 +242,20 @@ void ABasinAnimal::HabitatProp(const FString& Asset, FVector Position, float Sca
     Prop->SetWorldRotation(FRotator(0,Heading,0));
     Prop->SetWorldScale3D(FVector(Scale));
     if (Asset == TEXT("Grass")) WildGrass = Prop;
+}
+
+bool ABasinAnimal::ApplyCombatHit(float Damage,AActor* Source)
+{
+    if (!IsMonster() || !IsLeader() || bYoung || bCombatDefeated || !FMath::IsFinite(Damage) || Damage<=0.f) return false;
+    CombatHealth=FMath::Max(0.f,CombatHealth-Damage);
+    if (CombatHealth>0.f) return true;
+    bCombatDefeated=true;
+    for (TActorIterator<ABasinPopulation> It(GetWorld()); It; ++It)
+    {
+        It->DefeatClan(ClanId);
+        break;
+    }
+    return true;
 }
 
 FVector ABasinAnimal::Point(float Along) const
@@ -300,6 +333,12 @@ void ABasinAnimal::Tick(float DeltaSeconds)
         USoundWave* Cue=Life.Action=="Bellow" ? Roar.Get() :
             Life.Action=="Challenge" || Life.Action=="Resonate" ? Call.Get() : nullptr;
         if (Cue && Gain>0.f) UGameplayStatics::PlaySound2D(this,Cue,Gain);
+    }
+    if (Life.Species==TEXT("Maw") && IsLeader() && Visitor && Life.Action==TEXT("Bellow") && Seen.VisitorRange<235.f && GetWorld()->GetTimeSeconds()>=NextAttackAt)
+    {
+        if (UExpeditionLoadoutComponent* Loadout=PC->GetExpeditionLoadout())
+            Loadout->TakeHit(28.f,this);
+        NextAttackAt=GetWorld()->GetTimeSeconds()+1.35f;
     }
     if (WildGrass)
     {

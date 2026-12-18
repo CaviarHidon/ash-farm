@@ -1,4 +1,5 @@
 #include "BasinPopulation.h"
+#include "CombatSubsystem.h"
 #include "BasinSelection.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -127,6 +128,38 @@ bool ABasinPopulation::Settle(int32 Id)
     return true;
 }
 
+bool ABasinPopulation::EnsureCombatProbeMaw()
+{
+    for (auto& Pair:Sites)
+    {
+        auto& Site=Pair.Value;
+        if (Site.Species!=TEXT("Maw") || Site.bCombatDefeated) continue;
+        Site.EligibleAt=0.;
+        if (Site.Residents.IsEmpty() && !Settle(Pair.Key)) return false;
+        LinkResidents();
+        return !Site.Residents.IsEmpty();
+    }
+    return false;
+}
+
+bool ABasinPopulation::DefeatClan(int32 Id)
+{
+    auto* Site=Sites.Find(Id);
+    if (!Site || Site->bCombatDefeated || Site->Species!="Maw") return false;
+    const FVector TrophySite=Site->Centre;
+    Site->bCombatDefeated=true;
+    bDefeatingClan=true;
+    for (auto Weak:Site->Residents)
+        if (ABasinAnimal* Animal=Weak.Get()) Animal->Destroy();
+    Site->Residents.Reset();
+    Site->EligibleAt=DBL_MAX;
+    bDefeatingClan=false;
+    if (auto* Combat=GetWorld()->GetSubsystem<UCombatSubsystem>())
+        Combat->RegisterMonsterTrophy(Id,TrophySite);
+    LinkResidents();
+    return true;
+}
+
 void ABasinPopulation::Dismiss(int32 Id,double Cooldown)
 {
     auto& Site=Sites[Id];
@@ -202,6 +235,7 @@ void ABasinPopulation::Refresh(bool Initial)
     for (const auto& Pair:Sites)
     {
         const auto& Site=Pair.Value;
+        if (Site.bCombatDefeated) continue;
         const double Range=FVector::Dist2D(Visitor,Site.Centre);
         const bool Live=!Site.Residents.IsEmpty();
         bool Protected=false;
