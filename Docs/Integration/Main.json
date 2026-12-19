@@ -1,0 +1,5154 @@
+{
+  "Rover": {
+    "engine": "5.8.3-58210709+++UE5+Release-5.8",
+    "result": "PASS",
+    "checks": [
+      {
+        "check": "map",
+        "actual": "/Game/0_/Maps/Main.Main",
+        "expected": "/Game/0_/Maps/Main.Main"
+      },
+      {
+        "check": "one vehicle",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "parking bay",
+        "actual": [
+          -8180,
+          135
+        ],
+        "expected": [
+          -8180,
+          135
+        ]
+      },
+      {
+        "check": "faces gate",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "no remote boarding",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "G enters",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "F view inherited",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "F chase",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "farm actions locked",
+        "actual": "None",
+        "expected": "None"
+      },
+      {
+        "check": "pack locked in vehicle",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "W passes gate",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stay seated at speed",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "space stops",
+        "actual": 0.0,
+        "expected": 0.0
+      },
+      {
+        "check": "reach public street",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "S reverses",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "D steers in reverse",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "G exits",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "restores previous camera",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "exit has floor",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "no inventory mutation",
+        "actual": 16,
+        "expected": 16
+      },
+      {
+        "check": "population cap",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "returns to farm",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "on foot on farm path",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "space jumps on foot",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "shift accelerates on foot",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "release sprint",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "J ignites",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "one attached pack",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "default gear",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "climb",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "holds altitude",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "wheel up",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "wheel down",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "F airborne",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Ctrl descends",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "walk after landing",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "powered landing",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "restore walking camera",
+        "actual": 0.0,
+        "expected": 0.0
+      },
+      {
+        "check": "J from overhead",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "clear rooftops",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight population farm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "gear 1",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "cruise 1",
+        "actual": 8.0,
+        "expected": 8.0
+      },
+      {
+        "check": "actual horizontal speed 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight population gear 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "gear 2",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "cruise 2",
+        "actual": 16.0,
+        "expected": 16.0
+      },
+      {
+        "check": "actual horizontal speed 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight population gear 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "gear 3",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "cruise 3",
+        "actual": 30.0,
+        "expected": 30.0
+      },
+      {
+        "check": "actual horizontal speed 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight population gear 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "gear 4",
+        "actual": 4,
+        "expected": 4
+      },
+      {
+        "check": "cruise 4",
+        "actual": 55.0,
+        "expected": 55.0
+      },
+      {
+        "check": "actual horizontal speed 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight population gear 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "gear 5",
+        "actual": 5,
+        "expected": 5
+      },
+      {
+        "check": "cruise 5",
+        "actual": 90.0,
+        "expected": 90.0
+      },
+      {
+        "check": "actual horizontal speed 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight population gear 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "cruise shot saved",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "shoulder view keeps up at full boost",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "boost faster than gear 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight population boost",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stops to hover",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maximum gear clamp",
+        "actual": 5,
+        "expected": 5
+      },
+      {
+        "check": "minimum gear clamp",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "flight population city",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "city families replace farm groups in flight",
+        "actual": true,
+        "expected": true
+      }
+    ],
+    "parking_cm": [
+      -8180.0,
+      135.0,
+      -1.0
+    ],
+    "layout": "Farmstead",
+    "forward_cm": 1658,
+    "gears_mps": [
+      7.94,
+      15.9,
+      29.82,
+      54.68,
+      89.39
+    ],
+    "boost_mps": 111.87,
+    "screen_count": 8
+  },
+  "Farmstead": {
+    "engine": "5.8.3-58210709+++UE5+Release-5.8",
+    "result": "PASS",
+    "checks": [
+      {
+        "check": "first person",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "original fields",
+        "actual": 6,
+        "expected": 6
+      },
+      {
+        "check": "maturity 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rows 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maturity 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rows 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "plant Corn",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maturity 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rows 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "plant Beet",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maturity 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rows 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "plant Cabbage",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maturity 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rows 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "plant Potato",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maturity 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rows 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "harvest",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "cleared field",
+        "actual": 0,
+        "expected": 0
+      }
+    ],
+    "screen_count": 13
+  },
+  "Lodge": {
+    "engine": "5.8.3-58210709+++UE5+Release-5.8",
+    "result": "PASS",
+    "checks": [
+      {
+        "check": "first person",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "walk in and return",
+        "actual": [],
+        "expected": []
+      }
+    ],
+    "routes": {
+      "Home": [
+        [
+          -2340,
+          3070,
+          104
+        ],
+        [
+          -3276,
+          3070,
+          97
+        ]
+      ],
+      "Bed": [
+        [
+          -2447,
+          3070,
+          104
+        ],
+        [
+          -2447,
+          3312,
+          104
+        ],
+        [
+          -2447,
+          3079,
+          104
+        ],
+        [
+          -3274,
+          3079,
+          97
+        ]
+      ],
+      "Table": [
+        [
+          -2466,
+          3070,
+          104
+        ],
+        [
+          -2466,
+          2990,
+          104
+        ],
+        [
+          -2466,
+          3061,
+          104
+        ],
+        [
+          -3278,
+          3061,
+          97
+        ]
+      ]
+    },
+    "screen_count": 7
+  },
+  "SeedLab": {
+    "engine": "5.8.3-58210709+++UE5+Release-5.8",
+    "result": "PASS",
+    "checks": [
+      {
+        "check": "first person",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stations",
+        "actual": 5,
+        "expected": 5
+      },
+      {
+        "check": "locked Potato",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "E selected SeedLab_2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "carried Potato",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "E selected SeedLab_1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "submitted Potato",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "E selected SeedLab_0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "no partial",
+        "actual": [
+          2,
+          0
+        ],
+        "expected": [
+          2,
+          0
+        ]
+      },
+      {
+        "check": "single award Potato",
+        "actual": [
+          3,
+          3
+        ],
+        "expected": [
+          3,
+          3
+        ]
+      },
+      {
+        "check": "locked Corn",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "E selected SeedLab_3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "carried Corn",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "E selected SeedLab_1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "submitted Corn",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "E selected SeedLab_0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "single award Corn",
+        "actual": [
+          3,
+          3
+        ],
+        "expected": [
+          3,
+          3
+        ]
+      },
+      {
+        "check": "locked Beet",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "E selected SeedLab_4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "carried Beet",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "E selected SeedLab_1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "submitted Beet",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "E selected SeedLab_0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "single award Beet",
+        "actual": [
+          3,
+          3
+        ],
+        "expected": [
+          3,
+          3
+        ]
+      },
+      {
+        "check": "sow Potato",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "mature Potato",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "sow Corn",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "mature Corn",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "sow Beet",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "mature Beet",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "yield Potato",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "yield Corn",
+        "actual": 4,
+        "expected": 4
+      },
+      {
+        "check": "yield Beet",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "sale Potato",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "sale Corn",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "sale Beet",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "E selected SeedLab_0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "research page",
+        "actual": "SeedLab",
+        "expected": "SeedLab"
+      },
+      {
+        "check": "reserve once",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "walk up ramp",
+        "actual": true,
+        "expected": true
+      }
+    ],
+    "screen_count": 10
+  },
+  "Caldera": {
+    "engine": "5.8.3-58210709+++UE5+Release-5.8",
+    "result": "PASS",
+    "checks": [
+      {
+        "check": "map",
+        "actual": "/Game/0_/Maps/Main.Main",
+        "expected": "/Game/0_/Maps/Main.Main"
+      },
+      {
+        "check": "cold",
+        "actual": 100,
+        "expected": 100
+      },
+      {
+        "check": "no idle guardian",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "preview F",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "preview portal",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "all Caldera parts present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "distinct architecture and effects",
+        "actual": 43,
+        "expected": 43
+      },
+      {
+        "check": "detail collision MasonryNave",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision MasonryRelays",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision MasonryCourts",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision RimFootings",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision RimHyphae",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision TerritoryTrails",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision LensDust",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision SiltWind",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail collision ForgeEmbers",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface EclipseHall",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface SluiceDoor",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface Valve",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface CourtLens",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface CourtForge",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface RimWest",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface RimHyphae",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface TerritorySanctum",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface TerritoryLens",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "relic surface TerritoryForge",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "migration batches",
+        "actual": 4,
+        "expected": 4
+      },
+      {
+        "check": "instanced skin supported",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "migration limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flight assets",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground stop 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground stop 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground stop 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "initial station 0",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "patrol cap 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "guard motion 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "patrol lock",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repelled 0",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "powered station 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repeat station 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "initial station 1",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "powered station 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repeat station 1",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "recall 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "initial station 2",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "patrol cap 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "guard motion 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ranged repel 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repelled 2",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "powered station 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repeat station 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "initial station 3",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "powered station 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repeat station 3",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "recall 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "initial station 4",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "patrol cap 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "guard motion 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ranged repel 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repelled 4",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "powered station 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repeat station 4",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ground 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "initial station 5",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "powered station 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "repeat station 5",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "recall 5",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "safe territories",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "power still gated",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "active North",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "isolate North",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "dormant North",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "no second isolation North",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "active East",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "isolate East",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "dormant East",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "no second isolation East",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "active South",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "isolate South",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "dormant South",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "no second isolation South",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "branch reduction",
+        "actual": 64,
+        "expected": 64
+      },
+      {
+        "check": "archive 1",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "archive 2",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "altar gated",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "solid 0",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "open 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "safety 0",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "power 0",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "closed again 0",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "solid 1",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "open 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "safety 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "power 1",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "closed again 1",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "cooling",
+        "actual": 50,
+        "expected": 50
+      },
+      {
+        "check": "weapon query core",
+        "actual": "Core",
+        "expected": "Core"
+      },
+      {
+        "check": "walk under guardian",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "lost challenge keeps power",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "no boss after defeat",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "exit resets",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "evade 3",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "no remote counter 3",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "counter 3",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "evade 2",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "no remote counter 2",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "counter 2",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "evade 1",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "no remote counter 1",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "counter 1",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "clean",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "inert SM_RimVeins",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "inert SM_CitadelBlight",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "inert SM_BlightCore",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "guardian leaves",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "all or none",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "one reward",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "herd budget",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "spawn Oracle",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "mesh attachments Oracle",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "not exposed Oracle",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "withdraw Oracle",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "dodge Oracle3",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "deflect Oracle3",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "dodge Oracle2",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "deflect Oracle2",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "dodge Oracle1",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "deflect Oracle1",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "no partial Oracle",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "single reward Oracle",
+        "actual": 5,
+        "expected": 5
+      },
+      {
+        "check": "main unaffected Oracle",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "spawn Foundry",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "mesh attachments Foundry",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "not exposed Foundry",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "withdraw Foundry",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "jump 3",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "dodge Foundry3",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "deflect Foundry3",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "jump 2",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "dodge Foundry2",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "deflect Foundry2",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "jump 1",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "dodge Foundry1",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "deflect Foundry1",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "no partial Foundry",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "single reward Foundry",
+        "actual": 15,
+        "expected": 15
+      },
+      {
+        "check": "main unaffected Foundry",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "all migrants retired",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule BasinNorth",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule BasinSouth",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule BasinWest",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule WestRoad",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule RefractionGate",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Crater",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Ark",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Starport",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Highway",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Windfarm",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Cooling",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule EastPass",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule NY_Approach",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule NY_Entrance",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule WestPass",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Reactor",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Pylon",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule WaterTower",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule GrainLift",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule GrainBin01",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule GrainBin02",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule GrainBin03",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule GrainLiftRoom",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Starport None 1 quarantine",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Starport None 2 quarantine",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule WestArcade",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule BasinEast",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Dome",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Spire",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule LensCircuit",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule ForgeCircuit",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule CheckpointNest",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule DomeNest",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule SpireNest",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule EastArcade",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule TideToAltar",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule FluxToAltar",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule CounterCircuit",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Station0",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Station1",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Station2",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Station3",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Station4",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule Station5",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule DeltaBanks_0",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule DeltaBanks_1",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule DeltaBanks_2",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule DeltaBanks_3",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule DeltaBanks_4",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule DeltaBanks_5",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule PrismRidge_0",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule PrismRidge_1",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule PrismRidge_2",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule PrismRidge_3",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule SlagFields_0",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule SlagFields_1",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule SlagFields_2",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule SlagFields_3",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule SlagFields_4",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "capsule SlagFields_5",
+        "actual": 0,
+        "expected": 0
+      }
+    ],
+    "routes": {
+      "BasinNorth": {
+        "samples": 55,
+        "sweeps": 54,
+        "step_rechecks": 0,
+        "max_rise_cm": 4.7,
+        "max_slope_deg": 2.94,
+        "length_cm": 1307.94,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_SouthSalt"
+        ],
+        "passed": true
+      },
+      "BasinSouth": {
+        "samples": 51,
+        "sweeps": 50,
+        "step_rechecks": 0,
+        "max_rise_cm": 2.5,
+        "max_slope_deg": 0.0,
+        "length_cm": 1243.85,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "BasinWest": {
+        "samples": 104,
+        "sweeps": 103,
+        "step_rechecks": 0,
+        "max_rise_cm": 2.5,
+        "max_slope_deg": 0.0,
+        "length_cm": 2570.94,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "WestRoad": {
+        "samples": 82,
+        "sweeps": 81,
+        "step_rechecks": 2,
+        "max_rise_cm": 7.91,
+        "max_slope_deg": 8.93,
+        "length_cm": 2015.07,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_01",
+          "Greyline_Road",
+          "Greyline_SouthSalt"
+        ],
+        "passed": true
+      },
+      "RefractionGate": {
+        "samples": 842,
+        "sweeps": 841,
+        "step_rechecks": 0,
+        "max_rise_cm": 8.55,
+        "max_slope_deg": 19.86,
+        "length_cm": 21074.71,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_12",
+          "Greyline_Gate",
+          "Greyline_SouthSalt"
+        ],
+        "passed": true
+      },
+      "Crater": {
+        "samples": 1053,
+        "sweeps": 1052,
+        "step_rechecks": 2,
+        "max_rise_cm": 11.5,
+        "max_slope_deg": 27.34,
+        "length_cm": 26446.38,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_10",
+          "Greyline_Basin_20",
+          "Greyline_Crater",
+          "Greyline_SouthSalt"
+        ],
+        "passed": true
+      },
+      "Ark": {
+        "samples": 481,
+        "sweeps": 480,
+        "step_rechecks": 0,
+        "max_rise_cm": 3.75,
+        "max_slope_deg": 9.95,
+        "length_cm": 12014.45,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Ark",
+          "Greyline_Basin_00"
+        ],
+        "passed": true
+      },
+      "Starport": {
+        "samples": 926,
+        "sweeps": 925,
+        "step_rechecks": 7,
+        "max_rise_cm": 13.98,
+        "max_slope_deg": 26.64,
+        "length_cm": 23232.66,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_01",
+          "Greyline_Basin_02",
+          "Greyline_Road"
+        ],
+        "passed": true
+      },
+      "Highway": {
+        "samples": 394,
+        "sweeps": 393,
+        "step_rechecks": 6,
+        "max_rise_cm": 13.7,
+        "max_slope_deg": 4.25,
+        "length_cm": 8673.79,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_00",
+          "Greyline_Basin_01",
+          "Greyline_Road"
+        ],
+        "passed": true
+      },
+      "Windfarm": {
+        "samples": 426,
+        "sweeps": 425,
+        "step_rechecks": 0,
+        "max_rise_cm": 13.47,
+        "max_slope_deg": 28.89,
+        "length_cm": 10840.44,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_20",
+          "Greyline_Basin_21"
+        ],
+        "passed": true
+      },
+      "Cooling": {
+        "samples": 356,
+        "sweeps": 355,
+        "step_rechecks": 0,
+        "max_rise_cm": 8.72,
+        "max_slope_deg": 20.76,
+        "length_cm": 8873.28,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_10"
+        ],
+        "passed": true
+      },
+      "EastPass": {
+        "samples": 996,
+        "sweeps": 995,
+        "step_rechecks": 1,
+        "max_rise_cm": 16.41,
+        "max_slope_deg": 34.72,
+        "length_cm": 25668.57,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_20",
+          "Greyline_Basin_21",
+          "Greyline_Basin_22"
+        ],
+        "passed": true
+      },
+      "NY_Approach": {
+        "samples": 1677,
+        "sweeps": 1676,
+        "step_rechecks": 31,
+        "max_rise_cm": 11.91,
+        "max_slope_deg": 20.42,
+        "length_cm": 43588.61,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_02",
+          "Greyline_NY_Streets",
+          "Greyline_Starport"
+        ],
+        "passed": true
+      },
+      "NY_Entrance": {
+        "samples": 1345,
+        "sweeps": 1344,
+        "step_rechecks": 210,
+        "max_rise_cm": 8.4,
+        "max_slope_deg": 0.0,
+        "length_cm": 33616.09,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_NY_Streets"
+        ],
+        "passed": true
+      },
+      "WestPass": {
+        "samples": 122,
+        "sweeps": 121,
+        "step_rechecks": 0,
+        "max_rise_cm": 5.96,
+        "max_slope_deg": 19.02,
+        "length_cm": 3008.87,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_02",
+          "Greyline_Causeway"
+        ],
+        "passed": true
+      },
+      "Reactor": {
+        "samples": 134,
+        "sweeps": 133,
+        "step_rechecks": 1,
+        "max_rise_cm": 9.75,
+        "max_slope_deg": 26.7,
+        "length_cm": 3356.47,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_10"
+        ],
+        "passed": true
+      },
+      "Pylon": {
+        "samples": 137,
+        "sweeps": 136,
+        "step_rechecks": 0,
+        "max_rise_cm": 3.74,
+        "max_slope_deg": 12.88,
+        "length_cm": 3398.07,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_10",
+          "Greyline_Basin_20"
+        ],
+        "passed": true
+      },
+      "WaterTower": {
+        "samples": 32,
+        "sweeps": 31,
+        "step_rechecks": 0,
+        "max_rise_cm": 4.21,
+        "max_slope_deg": 11.71,
+        "length_cm": 755.43,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_01",
+          "Greyline_Basin_02"
+        ],
+        "passed": true
+      },
+      "GrainLift": {
+        "samples": 28,
+        "sweeps": 27,
+        "step_rechecks": 0,
+        "max_rise_cm": 4.77,
+        "max_slope_deg": 10.86,
+        "length_cm": 678.28,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_01",
+          "Greyline_Basin_02"
+        ],
+        "passed": true
+      },
+      "GrainBin01": {
+        "samples": 75,
+        "sweeps": 74,
+        "step_rechecks": 0,
+        "max_rise_cm": 6.34,
+        "max_slope_deg": 14.61,
+        "length_cm": 1783.64,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Relics"
+        ],
+        "passed": true
+      },
+      "GrainBin02": {
+        "samples": 75,
+        "sweeps": 74,
+        "step_rechecks": 0,
+        "max_rise_cm": 8.05,
+        "max_slope_deg": 18.3,
+        "length_cm": 1795.21,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Relics"
+        ],
+        "passed": true
+      },
+      "GrainBin03": {
+        "samples": 75,
+        "sweeps": 74,
+        "step_rechecks": 0,
+        "max_rise_cm": 1.5,
+        "max_slope_deg": 3.12,
+        "length_cm": 1764.98,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Relics"
+        ],
+        "passed": true
+      },
+      "GrainLiftRoom": {
+        "samples": 57,
+        "sweeps": 56,
+        "step_rechecks": 0,
+        "max_rise_cm": 3.07,
+        "max_slope_deg": 7.13,
+        "length_cm": 1329.85,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Relics"
+        ],
+        "passed": true
+      },
+      "Starport None 1 quarantine": {
+        "samples": 59,
+        "sweeps": 58,
+        "step_rechecks": 0,
+        "max_rise_cm": 0.0,
+        "max_slope_deg": 0.0,
+        "length_cm": 1420.0,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Starport"
+        ],
+        "passed": true
+      },
+      "Starport None 2 quarantine": {
+        "samples": 59,
+        "sweeps": 58,
+        "step_rechecks": 0,
+        "max_rise_cm": 0.0,
+        "max_slope_deg": 0.0,
+        "length_cm": 1420.0,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Starport"
+        ],
+        "passed": true
+      },
+      "WestArcade": {
+        "samples": 85,
+        "sweeps": 84,
+        "step_rechecks": 1,
+        "max_rise_cm": 12.25,
+        "max_slope_deg": 34.72,
+        "length_cm": 2186.8,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_01"
+        ],
+        "passed": true
+      },
+      "BasinEast": {
+        "samples": 129,
+        "sweeps": 128,
+        "step_rechecks": 2,
+        "max_rise_cm": 2.9,
+        "max_slope_deg": 11.43,
+        "length_cm": 3193.73,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_SouthSalt"
+        ],
+        "passed": true
+      },
+      "Dome": {
+        "samples": 261,
+        "sweeps": 260,
+        "step_rechecks": 0,
+        "max_rise_cm": 14.59,
+        "max_slope_deg": 30.28,
+        "length_cm": 6880.02,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_22"
+        ],
+        "passed": true
+      },
+      "Spire": {
+        "samples": 293,
+        "sweeps": 292,
+        "step_rechecks": 1,
+        "max_rise_cm": 16.53,
+        "max_slope_deg": 34.72,
+        "length_cm": 8053.44,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_00"
+        ],
+        "passed": true
+      },
+      "LensCircuit": {
+        "samples": 199,
+        "sweeps": 198,
+        "step_rechecks": 0,
+        "max_rise_cm": 2.7,
+        "max_slope_deg": 0.0,
+        "length_cm": 4892.57,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "ForgeCircuit": {
+        "samples": 189,
+        "sweeps": 188,
+        "step_rechecks": 0,
+        "max_rise_cm": 1.6,
+        "max_slope_deg": 0.0,
+        "length_cm": 4661.02,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "CheckpointNest": {
+        "samples": 51,
+        "sweeps": 50,
+        "step_rechecks": 0,
+        "max_rise_cm": 0.0,
+        "max_slope_deg": 0.0,
+        "length_cm": 1234.34,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_02"
+        ],
+        "passed": true
+      },
+      "DomeNest": {
+        "samples": 15,
+        "sweeps": 14,
+        "step_rechecks": 0,
+        "max_rise_cm": 1.6,
+        "max_slope_deg": 7.85,
+        "length_cm": 340.34,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_22"
+        ],
+        "passed": true
+      },
+      "SpireNest": {
+        "samples": 15,
+        "sweeps": 14,
+        "step_rechecks": 0,
+        "max_rise_cm": 0.0,
+        "max_slope_deg": 0.0,
+        "length_cm": 340.0,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_00"
+        ],
+        "passed": true
+      },
+      "EastArcade": {
+        "samples": 100,
+        "sweeps": 99,
+        "step_rechecks": 1,
+        "max_rise_cm": 17.29,
+        "max_slope_deg": 34.72,
+        "length_cm": 2707.13,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "Greyline_Basin_20"
+        ],
+        "passed": true
+      },
+      "TideToAltar": {
+        "samples": 71,
+        "sweeps": 70,
+        "step_rechecks": 3,
+        "max_rise_cm": 4.7,
+        "max_slope_deg": 5.27,
+        "length_cm": 1726.83,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_SouthSalt"
+        ],
+        "passed": true
+      },
+      "FluxToAltar": {
+        "samples": 90,
+        "sweeps": 89,
+        "step_rechecks": 3,
+        "max_rise_cm": 4.7,
+        "max_slope_deg": 6.43,
+        "length_cm": 2206.56,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_SouthSalt"
+        ],
+        "passed": true
+      },
+      "CounterCircuit": {
+        "samples": 137,
+        "sweeps": 136,
+        "step_rechecks": 0,
+        "max_rise_cm": 2.1,
+        "max_slope_deg": 0.0,
+        "length_cm": 3363.1,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "Station0": {
+        "samples": 28,
+        "sweeps": 27,
+        "step_rechecks": 0,
+        "max_rise_cm": 8.44,
+        "max_slope_deg": 16.58,
+        "length_cm": 677.39,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_21"
+        ],
+        "passed": true
+      },
+      "Station1": {
+        "samples": 32,
+        "sweeps": 31,
+        "step_rechecks": 0,
+        "max_rise_cm": 4.05,
+        "max_slope_deg": 9.52,
+        "length_cm": 756.74,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "Station2": {
+        "samples": 30,
+        "sweeps": 29,
+        "step_rechecks": 0,
+        "max_rise_cm": 4.55,
+        "max_slope_deg": 32.6,
+        "length_cm": 715.4,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_22"
+        ],
+        "passed": true
+      },
+      "Station3": {
+        "samples": 33,
+        "sweeps": 32,
+        "step_rechecks": 0,
+        "max_rise_cm": 8.42,
+        "max_slope_deg": 17.63,
+        "length_cm": 805.3,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "Station4": {
+        "samples": 41,
+        "sweeps": 40,
+        "step_rechecks": 0,
+        "max_rise_cm": 12.22,
+        "max_slope_deg": 27.82,
+        "length_cm": 1055.92,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_00"
+        ],
+        "passed": true
+      },
+      "Station5": {
+        "samples": 47,
+        "sweeps": 46,
+        "step_rechecks": 4,
+        "max_rise_cm": 12.78,
+        "max_slope_deg": 26.17,
+        "length_cm": 1227.73,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0",
+          "Greyline_Basin_00"
+        ],
+        "passed": true
+      },
+      "DeltaBanks_0": {
+        "samples": 238,
+        "sweeps": 237,
+        "step_rechecks": 1,
+        "max_rise_cm": 8.37,
+        "max_slope_deg": 36.59,
+        "length_cm": 4321.13,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "DeltaBanks_1": {
+        "samples": 145,
+        "sweeps": 144,
+        "step_rechecks": 8,
+        "max_rise_cm": 11.01,
+        "max_slope_deg": 36.59,
+        "length_cm": 3034.36,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "DeltaBanks_2": {
+        "samples": 118,
+        "sweeps": 117,
+        "step_rechecks": 1,
+        "max_rise_cm": 11.71,
+        "max_slope_deg": 36.59,
+        "length_cm": 2526.14,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "DeltaBanks_3": {
+        "samples": 211,
+        "sweeps": 210,
+        "step_rechecks": 5,
+        "max_rise_cm": 7.67,
+        "max_slope_deg": 36.59,
+        "length_cm": 3816.88,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "DeltaBanks_4": {
+        "samples": 129,
+        "sweeps": 128,
+        "step_rechecks": 2,
+        "max_rise_cm": 10.37,
+        "max_slope_deg": 36.59,
+        "length_cm": 2696.79,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "DeltaBanks_5": {
+        "samples": 85,
+        "sweeps": 84,
+        "step_rechecks": 2,
+        "max_rise_cm": 12.6,
+        "max_slope_deg": 36.59,
+        "length_cm": 1548.23,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "PrismRidge_0": {
+        "samples": 132,
+        "sweeps": 131,
+        "step_rechecks": 2,
+        "max_rise_cm": 12.67,
+        "max_slope_deg": 36.59,
+        "length_cm": 3127.06,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "PrismRidge_1": {
+        "samples": 157,
+        "sweeps": 156,
+        "step_rechecks": 1,
+        "max_rise_cm": 13.39,
+        "max_slope_deg": 36.59,
+        "length_cm": 2871.32,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "PrismRidge_2": {
+        "samples": 313,
+        "sweeps": 312,
+        "step_rechecks": 1,
+        "max_rise_cm": 11.94,
+        "max_slope_deg": 36.59,
+        "length_cm": 6207.5,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "PrismRidge_3": {
+        "samples": 286,
+        "sweeps": 285,
+        "step_rechecks": 8,
+        "max_rise_cm": 11.71,
+        "max_slope_deg": 36.59,
+        "length_cm": 5089.37,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "SlagFields_0": {
+        "samples": 271,
+        "sweeps": 270,
+        "step_rechecks": 3,
+        "max_rise_cm": 14.17,
+        "max_slope_deg": 36.59,
+        "length_cm": 5444.24,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "SlagFields_1": {
+        "samples": 97,
+        "sweeps": 96,
+        "step_rechecks": 0,
+        "max_rise_cm": 13.04,
+        "max_slope_deg": 36.59,
+        "length_cm": 2162.4,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "SlagFields_2": {
+        "samples": 63,
+        "sweeps": 62,
+        "step_rechecks": 1,
+        "max_rise_cm": 10.52,
+        "max_slope_deg": 36.59,
+        "length_cm": 1436.79,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "SlagFields_3": {
+        "samples": 101,
+        "sweeps": 100,
+        "step_rechecks": 0,
+        "max_rise_cm": 11.32,
+        "max_slope_deg": 34.61,
+        "length_cm": 2179.0,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "SlagFields_4": {
+        "samples": 205,
+        "sweeps": 204,
+        "step_rechecks": 4,
+        "max_rise_cm": 14.32,
+        "max_slope_deg": 36.46,
+        "length_cm": 4661.23,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      },
+      "SlagFields_5": {
+        "samples": 189,
+        "sweeps": 188,
+        "step_rechecks": 0,
+        "max_rise_cm": 9.83,
+        "max_slope_deg": 36.59,
+        "length_cm": 3180.08,
+        "issue_count": 0,
+        "issues": [],
+        "floor_actors": [
+          "EclipseBasin0"
+        ],
+        "passed": true
+      }
+    },
+    "screen_count": 72
+  },
+  "City": {
+    "engine": "5.8.3-58210709+++UE5+Release-5.8",
+    "result": "PASS",
+    "checks": [
+      {
+        "check": "Main loaded",
+        "actual": "/Game/0_/Maps/Main.Main",
+        "expected": "/Game/0_/Maps/Main.Main"
+      },
+      {
+        "check": "six beds",
+        "actual": 6,
+        "expected": 6
+      },
+      {
+        "check": "detail tile count",
+        "actual": 35,
+        "expected": 35
+      },
+      {
+        "check": "detail meshes match exported tiles",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail meshes have render data",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail tiles do not block movement",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail tiles have bounded draw distance",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "detail tiles do not cast shadows",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "real seconds per day at 1x",
+        "actual": 3600.0,
+        "expected": 3600.0
+      },
+      {
+        "check": "moving shadows",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "moving shadows",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "shadows move between minutes",
+        "actual": 362,
+        "expected": 362
+      },
+      {
+        "check": "two minutes take five seconds",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "pause freezes light",
+        "actual": {
+          "elevation": 16.73348426818847,
+          "yaw": 33.999286178517586,
+          "intensity": 5.082596778869629
+        },
+        "expected": {
+          "elevation": 16.73348426818847,
+          "yaw": 33.999286178517586,
+          "intensity": 5.082596778869629
+        }
+      },
+      {
+        "check": "shoulder view",
+        "actual": 325.0,
+        "expected": 325.0
+      },
+      {
+        "check": "first person",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "shorter shadows at noon",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "brighter at noon",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "storm triggered",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "storm density",
+        "actual": 0.32499998807907104,
+        "expected": 0.32499998807907104
+      },
+      {
+        "check": "storm tint",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "density restored",
+        "actual": 0.06499999761581421,
+        "expected": 0.06499999761581421
+      },
+      {
+        "check": "colour restored",
+        "actual": [
+          0.5299999713897705,
+          0.36000001430511475,
+          0.27000001072883606
+        ],
+        "expected": [
+          0.5299999713897705,
+          0.36000001430511475,
+          0.27000001072883606
+        ]
+      },
+      {
+        "check": "long evening shadows",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "opposite morning and evening shadows",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "twilight overlap",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "night fog dims",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "sun below horizon",
+        "actual": 0.0,
+        "expected": 0.0
+      },
+      {
+        "check": "moon lights the basin",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "terminal selects 2x",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "moving moon",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "storm before midnight",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "overnight storm expires",
+        "actual": "None",
+        "expected": "None"
+      },
+      {
+        "check": "night density restored",
+        "actual": 0.06499999761581421,
+        "expected": 0.06499999761581421
+      },
+      {
+        "check": "night colour restored",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "moon still up after midnight",
+        "actual": true,
+        "expected": true
+      }
+    ],
+    "two_minutes_seconds": 4.780345007777214,
+    "architecture": {
+      "exported_triangles": 2100940,
+      "render_triangles": 2100940,
+      "lod0_by_mesh": {
+        "SM_NY_Fit_00_03": 61580,
+        "SM_NY_Fit_00_04": 78067,
+        "SM_NY_Fit_00_05": 60280,
+        "SM_NY_Fit_00_06": 65394,
+        "SM_NY_Fit_00_07": 66964,
+        "SM_NY_Fit_01_01": 18262,
+        "SM_NY_Fit_01_02": 44448,
+        "SM_NY_Fit_01_03": 42964,
+        "SM_NY_Fit_01_04": 36256,
+        "SM_NY_Fit_01_05": 41689,
+        "SM_NY_Fit_01_06": 38230,
+        "SM_NY_Fit_01_07": 65270,
+        "SM_NY_Fit_01_08": 64424,
+        "SM_NY_Fit_02_-1": 496,
+        "SM_NY_Fit_02_01": 76246,
+        "SM_NY_Fit_02_02": 88468,
+        "SM_NY_Fit_02_03": 100124,
+        "SM_NY_Fit_02_04": 101266,
+        "SM_NY_Fit_02_05": 94966,
+        "SM_NY_Fit_02_06": 26338,
+        "SM_NY_Fit_02_07": 67300,
+        "SM_NY_Fit_02_08": 110158,
+        "SM_NY_Fit_03_01": 47318,
+        "SM_NY_Fit_03_02": 90328,
+        "SM_NY_Fit_03_03": 104070,
+        "SM_NY_Fit_03_04": 81072,
+        "SM_NY_Fit_03_05": 84520,
+        "SM_NY_Fit_03_06": 30086,
+        "SM_NY_Fit_03_07": 20512,
+        "SM_NY_Fit_03_08": 38004,
+        "SM_NY_Fit_04_02": 13946,
+        "SM_NY_Fit_04_03": 77604,
+        "SM_NY_Fit_04_04": 92722,
+        "SM_NY_Fit_04_05": 70726,
+        "SM_NY_Fit_04_06": 842
+      }
+    },
+    "screen_count": 86
+  },
+  "Fauna": {
+    "engine": "5.8.3-58210709+++UE5+Release-5.8",
+    "result": "PASS",
+    "checks": [
+      {
+        "check": "Main",
+        "actual": "/Game/0_/Maps/Main.Main",
+        "expected": "/Game/0_/Maps/Main.Main"
+      },
+      {
+        "check": "opening population",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "poster targets permanent tag",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "observed population pinned",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "guide population pinned",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "distant families recycled",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "NE wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "NE apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "gate wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "gate apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "checkpoint wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "checkpoint apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ark wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ark apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "SW wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "SW apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "south wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "south apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "crater wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "crater apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "turbine wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "turbine apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "04 approach wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "04 approach city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "04 approach reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "04 approach apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Prospect Park wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Prospect Park city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Prospect Park reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Prospect Park apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Brooklyn Bridge wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Brooklyn Bridge city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Brooklyn Bridge reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Brooklyn Bridge apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Downtown wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Downtown city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Downtown reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Downtown apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Broadway wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Broadway city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Broadway reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Broadway apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Central Park wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Central Park city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Central Park reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Central Park apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Harlem wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Harlem city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Harlem reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Harlem apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Bronx Park wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Bronx Park city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Bronx Park reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Bronx Park apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "LaGuardia wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "LaGuardia city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "LaGuardia reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "LaGuardia apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "JFK wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "JFK city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "JFK reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "JFK apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens east bank wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens east bank city families active",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens east bank reached",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Queens east bank apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "farm wildlife present",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "farm apex limit",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "higher density across the route",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "room for more than 18 animals in the wild",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "turnover without walking",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "fresh world",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "original 58 families",
+        "actual": 58,
+        "expected": 58
+      },
+      {
+        "check": "original basin leaders",
+        "actual": [
+          1010,
+          1020,
+          1030,
+          1040,
+          1050,
+          1060,
+          1070,
+          1080,
+          1090,
+          1100,
+          1110,
+          1120,
+          1130,
+          1140,
+          1150,
+          1160,
+          1170,
+          1180,
+          1190,
+          1200,
+          1210,
+          1220,
+          1230,
+          1240,
+          1250,
+          1260,
+          1270,
+          1280,
+          1290,
+          1300,
+          1310,
+          1320,
+          1330,
+          1340,
+          1350,
+          1360,
+          1370,
+          1380,
+          1390,
+          1400,
+          1410,
+          1420,
+          1430,
+          1440,
+          1450,
+          1460,
+          1470,
+          1480,
+          1490,
+          1500
+        ],
+        "expected": [
+          1010,
+          1020,
+          1030,
+          1040,
+          1050,
+          1060,
+          1070,
+          1080,
+          1090,
+          1100,
+          1110,
+          1120,
+          1130,
+          1140,
+          1150,
+          1160,
+          1170,
+          1180,
+          1190,
+          1200,
+          1210,
+          1220,
+          1230,
+          1240,
+          1250,
+          1260,
+          1270,
+          1280,
+          1290,
+          1300,
+          1310,
+          1320,
+          1330,
+          1340,
+          1350,
+          1360,
+          1370,
+          1380,
+          1390,
+          1400,
+          1410,
+          1420,
+          1430,
+          1440,
+          1450,
+          1460,
+          1470,
+          1480,
+          1490,
+          1500
+        ]
+      },
+      {
+        "check": "156 city leaders",
+        "actual": [
+          2010,
+          2020,
+          2030,
+          2040,
+          2050,
+          2060,
+          2070,
+          2080,
+          2090,
+          2100,
+          2110,
+          2120,
+          2130,
+          2140,
+          2150,
+          2160,
+          2170,
+          2180,
+          2190,
+          2200,
+          2210,
+          2220,
+          2230,
+          2240,
+          2250,
+          2260,
+          2270,
+          2280,
+          2290,
+          2300,
+          2310,
+          2320,
+          2330,
+          2340,
+          2350,
+          2360,
+          2370,
+          2380,
+          2390,
+          2400,
+          2410,
+          2420,
+          2430,
+          2440,
+          2450,
+          2460,
+          2470,
+          2480,
+          2490,
+          2500,
+          2510,
+          2520,
+          2530,
+          2540,
+          2550,
+          2560,
+          2570,
+          2580,
+          2590,
+          2600,
+          2610,
+          2620,
+          2630,
+          2640,
+          2650,
+          2660,
+          2670,
+          2680,
+          2690,
+          2700,
+          2710,
+          2720,
+          2730,
+          2740,
+          2750,
+          2760,
+          2770,
+          2780,
+          2790,
+          2800,
+          2810,
+          2820,
+          2830,
+          2840,
+          2850,
+          2860,
+          2870,
+          2880,
+          2890,
+          2900,
+          2910,
+          2920,
+          2930,
+          2940,
+          2950,
+          2960,
+          2970,
+          2980,
+          2990,
+          3000,
+          3010,
+          3020,
+          3030,
+          3040,
+          3050,
+          3060,
+          3070,
+          3080,
+          3090,
+          3100,
+          3110,
+          3120,
+          3130,
+          3140,
+          3150,
+          3160,
+          3170,
+          3180,
+          3190,
+          3200,
+          3210,
+          3220,
+          3230,
+          3240,
+          3250,
+          3260,
+          3270,
+          3280,
+          3290,
+          3300,
+          3310,
+          3320,
+          3330,
+          3340,
+          3350,
+          3360,
+          3370,
+          3380,
+          3390,
+          3400,
+          3410,
+          3420,
+          3430,
+          3440,
+          3450,
+          3460,
+          3470,
+          3480,
+          3490,
+          3500,
+          3510,
+          3520,
+          3530,
+          3540,
+          3550,
+          3560
+        ],
+        "expected": [
+          2010,
+          2020,
+          2030,
+          2040,
+          2050,
+          2060,
+          2070,
+          2080,
+          2090,
+          2100,
+          2110,
+          2120,
+          2130,
+          2140,
+          2150,
+          2160,
+          2170,
+          2180,
+          2190,
+          2200,
+          2210,
+          2220,
+          2230,
+          2240,
+          2250,
+          2260,
+          2270,
+          2280,
+          2290,
+          2300,
+          2310,
+          2320,
+          2330,
+          2340,
+          2350,
+          2360,
+          2370,
+          2380,
+          2390,
+          2400,
+          2410,
+          2420,
+          2430,
+          2440,
+          2450,
+          2460,
+          2470,
+          2480,
+          2490,
+          2500,
+          2510,
+          2520,
+          2530,
+          2540,
+          2550,
+          2560,
+          2570,
+          2580,
+          2590,
+          2600,
+          2610,
+          2620,
+          2630,
+          2640,
+          2650,
+          2660,
+          2670,
+          2680,
+          2690,
+          2700,
+          2710,
+          2720,
+          2730,
+          2740,
+          2750,
+          2760,
+          2770,
+          2780,
+          2790,
+          2800,
+          2810,
+          2820,
+          2830,
+          2840,
+          2850,
+          2860,
+          2870,
+          2880,
+          2890,
+          2900,
+          2910,
+          2920,
+          2930,
+          2940,
+          2950,
+          2960,
+          2970,
+          2980,
+          2990,
+          3000,
+          3010,
+          3020,
+          3030,
+          3040,
+          3050,
+          3060,
+          3070,
+          3080,
+          3090,
+          3100,
+          3110,
+          3120,
+          3130,
+          3140,
+          3150,
+          3160,
+          3170,
+          3180,
+          3190,
+          3200,
+          3210,
+          3220,
+          3230,
+          3240,
+          3250,
+          3260,
+          3270,
+          3280,
+          3290,
+          3300,
+          3310,
+          3320,
+          3330,
+          3340,
+          3350,
+          3360,
+          3370,
+          3380,
+          3390,
+          3400,
+          3410,
+          3420,
+          3430,
+          3440,
+          3450,
+          3460,
+          3470,
+          3480,
+          3490,
+          3500,
+          3510,
+          3520,
+          3530,
+          3540,
+          3550,
+          3560
+        ]
+      },
+      {
+        "check": "all species in the city",
+        "actual": [
+          "Armadillo",
+          "Crane",
+          "Fox",
+          "Jerboa",
+          "Kite",
+          "Maw",
+          "Moth",
+          "Ram",
+          "Stag",
+          "Veil"
+        ],
+        "expected": [
+          "Armadillo",
+          "Crane",
+          "Fox",
+          "Jerboa",
+          "Kite",
+          "Maw",
+          "Moth",
+          "Ram",
+          "Stag",
+          "Veil"
+        ]
+      },
+      {
+        "check": "all routes, models and guides",
+        "actual": [],
+        "expected": []
+      },
+      {
+        "check": "22 animal preview accepted",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "complete families in preview",
+        "actual": 22,
+        "expected": 22
+      },
+      {
+        "check": "26 animal preview refused",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "rejection keeps existing families",
+        "actual": [
+          1,
+          3,
+          7,
+          9
+        ],
+        "expected": [
+          1,
+          3,
+          7,
+          9
+        ]
+      },
+      {
+        "check": "two deer families plus kites",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "obsolete tag refused",
+        "actual": "Wildlife",
+        "expected": "Wildlife"
+      },
+      {
+        "check": "stag family camera",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stag juvenile camera",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stag distinct record",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "stag leader",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stag-ark family camera",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stag-ark juvenile camera",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "stag-ark distinct record",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "stag-ark leader",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "kite family camera",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "kite juvenile camera",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "kite distinct record",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "kite leader",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "temporary light off",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "Central Park mixed population",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "central-park-fox family view",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "central-park-kite family view",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "no stale actors",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "juveniles cannot duplicate seeds",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "shared seed cache",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "journals restored by tag",
+        "actual": 3,
+        "expected": 3
+      },
+      {
+        "check": "cache retained across unloading",
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "check": "weather set [1, 3, 5, 6]",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "pause",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "weather set [7, 9, 1100]",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "pause",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "birds AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "moths AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "birds AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "birds Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "moths Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "birds Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "birds Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "moths Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "birds Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "weather set [11, 12, 1030]",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "pause",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maw AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "veil AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared AcidRain",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maw Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "veil Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared Sandstorm",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "trigger Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "at refuge Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maw Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "veil Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "hazard cleared Radiation",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "wild food isolated",
+        "actual": 16,
+        "expected": 16
+      },
+      {
+        "check": "cash isolated",
+        "actual": 500,
+        "expected": 500
+      },
+      {
+        "check": "encounter set",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "clean records",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "clear of grazing trail",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "herd ignores flyover",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "herd responds",
+        "actual": [
+          "Flee",
+          "Flee"
+        ],
+        "expected": [
+          "Flee",
+          "Flee"
+        ]
+      },
+      {
+        "check": "clear of patrol trail",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maw ignores flyover",
+        "actual": "Patrol",
+        "expected": "Patrol"
+      },
+      {
+        "check": "maw signals before rush",
+        "actual": "Challenge",
+        "expected": "Challenge"
+      },
+      {
+        "check": "maw shields young",
+        "actual": "Shield",
+        "expected": "Shield"
+      },
+      {
+        "check": "young maws evade",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maw responds after warning",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "maw roar",
+        "actual": "Bellow",
+        "expected": "Bellow"
+      },
+      {
+        "check": "maw recovery",
+        "actual": "Recover",
+        "expected": "Recover"
+      },
+      {
+        "check": "veil overhead alert",
+        "actual": "Resonate",
+        "expected": "Resonate"
+      },
+      {
+        "check": "veil swoop",
+        "actual": "Swoop",
+        "expected": "Swoop"
+      },
+      {
+        "check": "veil shields young",
+        "actual": "Shield",
+        "expected": "Shield"
+      },
+      {
+        "check": "young veils stay high",
+        "actual": [
+          "StayHigh",
+          "StayHigh"
+        ],
+        "expected": [
+          "StayHigh",
+          "StayHigh"
+        ]
+      },
+      {
+        "check": "young veils above leader",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "day two same residents",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "juvenile growth only",
+        "actual": true,
+        "expected": true
+      }
+    ],
+    "registered_families": 214,
+    "active_mean": 16.48,
+    "transect": [
+      {
+        "site": "NE",
+        "position_cm": [
+          -39500.0,
+          51500.0,
+          -5000.0
+        ],
+        "families": {
+          "1390": [
+            "Stag",
+            "东北山口",
+            4
+          ],
+          "1410": [
+            "Jerboa",
+            "东北碎石滩",
+            4
+          ]
+        },
+        "animals": 8
+      },
+      {
+        "site": "gate",
+        "position_cm": [
+          -56600.0,
+          21200.0,
+          -9550.0
+        ],
+        "families": {
+          "1010": [
+            "Ram",
+            "折光门东坡",
+            4
+          ],
+          "1020": [
+            "Moth",
+            "折光门西滩",
+            5
+          ],
+          "1040": [
+            "Jerboa",
+            "北线干沟",
+            3
+          ],
+          "1050": [
+            "Fox",
+            "北线沙洲",
+            4
+          ],
+          "1060": [
+            "Crane",
+            "门外风口",
+            3
+          ]
+        },
+        "animals": 19
+      },
+      {
+        "site": "checkpoint",
+        "position_cm": [
+          -54700.0,
+          3900.0,
+          -8890.0
+        ],
+        "families": {
+          "1010": [
+            "Ram",
+            "折光门东坡",
+            4
+          ],
+          "1020": [
+            "Moth",
+            "折光门西滩",
+            5
+          ],
+          "1180": [
+            "Fox",
+            "检查站西坡",
+            3
+          ],
+          "1190": [
+            "Jerboa",
+            "检查站东滩",
+            4
+          ],
+          "1200": [
+            "Maw",
+            "进城南路",
+            3
+          ]
+        },
+        "animals": 19
+      },
+      {
+        "site": "ark",
+        "position_cm": [
+          -78900.0,
+          7000.0,
+          -9900.0
+        ],
+        "families": {
+          "1070": [
+            "Armadillo",
+            "方舟盐床",
+            4
+          ],
+          "1080": [
+            "Stag",
+            "方舟背坡",
+            3
+          ],
+          "1090": [
+            "Jerboa",
+            "方舟浅谷",
+            4
+          ],
+          "1110": [
+            "Moth",
+            "方舟东径",
+            5
+          ],
+          "1200": [
+            "Maw",
+            "进城南路",
+            3
+          ]
+        },
+        "animals": 19
+      },
+      {
+        "site": "SW",
+        "position_cm": [
+          -105000.0,
+          -12300.0,
+          -4950.0
+        ],
+        "families": {
+          "1340": [
+            "Stag",
+            "西部台地",
+            3
+          ],
+          "1460": [
+            "Armadillo",
+            "西南盐沟",
+            3
+          ],
+          "1470": [
+            "Maw",
+            "西南岩台",
+            3
+          ]
+        },
+        "animals": 9
+      },
+      {
+        "site": "south",
+        "position_cm": [
+          -103000.0,
+          18300.0,
+          -4980.0
+        ],
+        "families": {
+          "1310": [
+            "Fox",
+            "反应堆北坡",
+            4
+          ],
+          "1330": [
+            "Veil",
+            "南部裂谷",
+            3
+          ],
+          "1440": [
+            "Moth",
+            "南部盐谷",
+            5
+          ],
+          "1450": [
+            "Kite",
+            "南部风口",
+            4
+          ],
+          "1460": [
+            "Armadillo",
+            "西南盐沟",
+            3
+          ]
+        },
+        "animals": 19
+      },
+      {
+        "site": "crater",
+        "position_cm": [
+          -83200.0,
+          35200.0,
+          -8800.0
+        ],
+        "families": {
+          "1160": [
+            "Crane",
+            "晶坑上空",
+            3
+          ],
+          "1220": [
+            "Ram",
+            "风场南丘",
+            3
+          ],
+          "1310": [
+            "Fox",
+            "反应堆北坡",
+            4
+          ],
+          "1320": [
+            "Armadillo",
+            "南线盐滩",
+            3
+          ],
+          "1440": [
+            "Moth",
+            "南部盐谷",
+            5
+          ]
+        },
+        "animals": 18
+      },
+      {
+        "site": "turbine",
+        "position_cm": [
+          -70900.0,
+          39600.0,
+          -7480.0
+        ],
+        "families": {
+          "1160": [
+            "Crane",
+            "晶坑上空",
+            3
+          ],
+          "1220": [
+            "Ram",
+            "风场南丘",
+            3
+          ],
+          "1230": [
+            "Armadillo",
+            "风场盐盘",
+            4
+          ],
+          "1240": [
+            "Moth",
+            "风场东麓",
+            5
+          ],
+          "1260": [
+            "Fox",
+            "东线干涧",
+            3
+          ]
+        },
+        "animals": 18
+      },
+      {
+        "site": "04 approach",
+        "position_cm": [
+          -24200.0,
+          4800.0,
+          200.0
+        ],
+        "families": {
+          "6": [
+            "Armadillo",
+            "南坡盐滩",
+            4
+          ],
+          "1370": [
+            "Maw",
+            "北部台地",
+            3
+          ],
+          "2650": [
+            "Stag",
+            "南门西滩",
+            4
+          ],
+          "2840": [
+            "Crane",
+            "零四引道南段",
+            3
+          ],
+          "2850": [
+            "Kite",
+            "零四引道北段",
+            4
+          ]
+        },
+        "animals": 18
+      },
+      {
+        "site": "Prospect Park",
+        "position_cm": [
+          20000.0,
+          21600.0,
+          200.0
+        ],
+        "families": {
+          "2040": [
+            "Armadillo",
+            "展望公园南坡",
+            3
+          ],
+          "2050": [
+            "Jerboa",
+            "展望公园东篱",
+            4
+          ],
+          "2060": [
+            "Moth",
+            "展望公园旧营",
+            5
+          ],
+          "2240": [
+            "Fox",
+            "展望公园北街",
+            3
+          ],
+          "2830": [
+            "Veil",
+            "展望公园上空",
+            3
+          ]
+        },
+        "animals": 18
+      },
+      {
+        "site": "Brooklyn Bridge",
+        "position_cm": [
+          50000.0,
+          -21600.0,
+          200.0
+        ],
+        "families": {
+          "2690": [
+            "Jerboa",
+            "东河下游",
+            4
+          ],
+          "3090": [
+            "Kite",
+            "布鲁克林旧仓",
+            4
+          ],
+          "3340": [
+            "Crane",
+            "下城广场",
+            3
+          ],
+          "3490": [
+            "Crane",
+            "入海口",
+            4
+          ],
+          "3560": [
+            "Kite",
+            "隧道西岸",
+            3
+          ]
+        },
+        "animals": 18
+      },
+      {
+        "site": "Downtown",
+        "position_cm": [
+          54000.0,
+          -43200.0,
+          200.0
+        ],
+        "families": {
+          "2100": [
+            "Jerboa",
+            "下城南园",
+            3
+          ],
+          "2690": [
+            "Jerboa",
+            "东河下游",
+            4
+          ],
+          "3000": [
+            "Kite",
+            "市政广场",
+            3
+          ],
+          "3340": [
+            "Crane",
+            "下城广场",
+            3
+          ],
+          "3530": [
+            "Kite",
+            "下城市场",
+            4
+          ]
+        },
+        "animals": 17
+      },
+      {
+        "site": "Broadway",
+        "position_cm": [
+          102000.0,
+          -48000.0,
+          200.0
+        ],
+        "families": {
+          "2010": [
+            "Fox",
+            "中央公园南林",
+            4
+          ],
+          "2950": [
+            "Kite",
+            "剧院街",
+            4
+          ],
+          "3450": [
+            "Kite",
+            "中城西站",
+            4
+          ]
+        },
+        "animals": 12
+      },
+      {
+        "site": "Central Park",
+        "position_cm": [
+          126000.0,
+          -40800.0,
+          200.0
+        ],
+        "families": {
+          "2010": [
+            "Fox",
+            "中央公园南林",
+            4
+          ],
+          "2020": [
+            "Jerboa",
+            "中央公园北林",
+            3
+          ],
+          "2030": [
+            "Moth",
+            "中央公园盐地",
+            5
+          ],
+          "2120": [
+            "Armadillo",
+            "中城西园",
+            3
+          ],
+          "2810": [
+            "Kite",
+            "中央公园上空",
+            4
+          ]
+        },
+        "animals": 19
+      },
+      {
+        "site": "Harlem",
+        "position_cm": [
+          154000.0,
+          -38400.0,
+          200.0
+        ],
+        "families": {
+          "2140": [
+            "Jerboa",
+            "哈莱姆花园",
+            3
+          ],
+          "2150": [
+            "Moth",
+            "哈莱姆东篱",
+            5
+          ],
+          "3030": [
+            "Crane",
+            "哈莱姆北街",
+            4
+          ],
+          "3240": [
+            "Kite",
+            "哈莱姆西街",
+            3
+          ]
+        },
+        "animals": 15
+      },
+      {
+        "site": "Bronx Park",
+        "position_cm": [
+          180000.0,
+          21600.0,
+          200.0
+        ],
+        "families": {
+          "2070": [
+            "Jerboa",
+            "布朗克斯公园西林",
+            4
+          ],
+          "2080": [
+            "Fox",
+            "布朗克斯公园东林",
+            3
+          ],
+          "2090": [
+            "Moth",
+            "布朗克斯公园北角",
+            5
+          ],
+          "2820": [
+            "Crane",
+            "布朗克斯公园上空",
+            3
+          ],
+          "3170": [
+            "Kite",
+            "布朗克斯东北街",
+            4
+          ]
+        },
+        "animals": 19
+      },
+      {
+        "site": "Queens",
+        "position_cm": [
+          94000.0,
+          33600.0,
+          200.0
+        ],
+        "families": {
+          "2310": [
+            "Fox",
+            "北机场南园",
+            4
+          ],
+          "2320": [
+            "Jerboa",
+            "皇后区中园",
+            3
+          ],
+          "2330": [
+            "Moth",
+            "球场南篱",
+            5
+          ],
+          "2930": [
+            "Kite",
+            "皇后区中街",
+            4
+          ],
+          "3200": [
+            "Crane",
+            "旧校园",
+            3
+          ]
+        },
+        "animals": 19
+      },
+      {
+        "site": "LaGuardia",
+        "position_cm": [
+          122000.0,
+          52800.0,
+          200.0
+        ],
+        "families": {
+          "2340": [
+            "Moth",
+            "北机场外园",
+            5
+          ],
+          "2540": [
+            "Ram",
+            "北机场外滩",
+            3
+          ],
+          "2800": [
+            "Crane",
+            "北机场北航线",
+            3
+          ],
+          "2980": [
+            "Kite",
+            "航站楼东侧",
+            3
+          ],
+          "3160": [
+            "Crane",
+            "北机场南站",
+            3
+          ]
+        },
+        "animals": 17
+      },
+      {
+        "site": "JFK",
+        "position_cm": [
+          38000.0,
+          67200.0,
+          200.0
+        ],
+        "families": {
+          "2600": [
+            "Stag",
+            "东机场南滩",
+            3
+          ],
+          "2790": [
+            "Kite",
+            "东机场外航线",
+            4
+          ],
+          "3040": [
+            "Kite",
+            "东机场北站",
+            3
+          ],
+          "3060": [
+            "Crane",
+            "东郊南街",
+            3
+          ],
+          "3250": [
+            "Crane",
+            "东机场西站",
+            4
+          ]
+        },
+        "animals": 17
+      },
+      {
+        "site": "Queens east bank",
+        "position_cm": [
+          66000.0,
+          81600.0,
+          200.0
+        ],
+        "families": {
+          "2580": [
+            "Ram",
+            "东机场外坡",
+            3
+          ],
+          "3040": [
+            "Kite",
+            "东机场北站",
+            3
+          ],
+          "3470": [
+            "Kite",
+            "东线斜街",
+            4
+          ]
+        },
+        "animals": 10
+      },
+      {
+        "site": "farm",
+        "position_cm": [
+          -2000.0,
+          0.0,
+          97.15001678465865
+        ],
+        "families": {
+          "1": [
+            "Ram",
+            "西侧缓坡",
+            4
+          ],
+          "5": [
+            "Fox",
+            "北门狐穴",
+            4
+          ],
+          "7": [
+            "Crane",
+            "农场上空",
+            6
+          ],
+          "11": [
+            "Maw",
+            "南线岩道",
+            4
+          ]
+        },
+        "animals": 18
+      }
+    ],
+    "opening": [
+      1,
+      3,
+      5,
+      7
+    ],
+    "screen_count": 16
+  },
+  "Automation": {
+    "succeeded": 48,
+    "failed": 0,
+    "notRun": 0,
+    "succeededWithWarnings": 0,
+    "tests": {
+      "AshFarm.Camera.FirstPersonRoundTrip": "Success",
+      "AshFarm.Fauna.ActivityWindows": "Success",
+      "AshFarm.Fauna.AlarmCooldown": "Success",
+      "AshFarm.Fauna.ArmadilloDig": "Success",
+      "AshFarm.Fauna.ArmadilloTuck": "Success",
+      "AshFarm.Fauna.CityRanges": "Success",
+      "AshFarm.Fauna.ClanAlarm": "Success",
+      "AshFarm.Fauna.ClanFoxDen": "Success",
+      "AshFarm.Fauna.ClanGrowth": "Success",
+      "AshFarm.Fauna.ClanMawDefense": "Success",
+      "AshFarm.Fauna.ClanSharing": "Success",
+      "AshFarm.Fauna.CraneAndMoth": "Success",
+      "AshFarm.Fauna.Flyover": "Success",
+      "AshFarm.Fauna.FoxTrail": "Success",
+      "AshFarm.Fauna.HazardPriority": "Success",
+      "AshFarm.Fauna.MawCommitment": "Success",
+      "AshFarm.Fauna.MawPatrol": "Success",
+      "AshFarm.Fauna.PatchRenewal": "Success",
+      "AshFarm.Fauna.RangeBudget": "Success",
+      "AshFarm.Fauna.RangeEdges": "Success",
+      "AshFarm.Fauna.SeedCache": "Success",
+      "AshFarm.Fauna.VeilFlight": "Success",
+      "AshFarm.Fauna.WildDensity": "Success",
+      "AshFarm.Homestead.ReserveBays": "Success",
+      "AshFarm.M03.BedHarvestAndReplant": "Success",
+      "AshFarm.M03.Configuration": "Success",
+      "AshFarm.M03.EnvironmentAndLifecycle": "Success",
+      "AshFarm.M03.M02WaterRegression": "Success",
+      "AshFarm.M04.GreylineStockDisplay": "Success",
+      "AshFarm.M04.InventoryCapacityAndQueries": "Success",
+      "AshFarm.M04.PlantConsumeAndWarehouseHarvest": "Success",
+      "AshFarm.M05.SelectSwitchAndDestroy": "Success",
+      "AshFarm.M06.BuildAndUpgrade": "Success",
+      "AshFarm.M06.GreylineInteractionAndBuilding": "Success",
+      "AshFarm.M07.BedSelectionTrace": "Success",
+      "AshFarm.M07.CropMaturityLifecycle": "Success",
+      "AshFarm.M07.ExactTagRouting": "Success",
+      "AshFarm.M07.InventoryConstructionEvents": "Success",
+      "AshFarm.M07.PumpStateTransitions": "Success",
+      "AshFarm.M07.SubscriberLifecycle": "Success",
+      "AshFarm.M11.DailyStock": "Success",
+      "AshFarm.M11.HarvestSellBuyReplant": "Success",
+      "AshFarm.M11.RejectedTransactions": "Success",
+      "AshFarm.M12.GreenhouseAndShelter": "Success",
+      "AshFarm.M12.PumpRepair": "Success",
+      "AshFarm.M12.ScheduleAndEvents": "Success",
+      "AshFarm.Rover.RoundTrip": "Success",
+      "AshFarm.Travel.JetpackRoundTrip": "Success"
+    }
+  }
+}

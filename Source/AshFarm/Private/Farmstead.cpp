@@ -1283,7 +1283,10 @@ bool Install(UWorld* World)
         UStaticMesh* Surface=It->GetStaticMeshComponent()->GetStaticMesh();
         if (!Surface) continue;
         const auto Name=Surface->GetFName();
-        if (Name=="SM_NY_Farm" || Name=="SM_Basin" || Name=="SM_Windbreak")
+        // The farm and Greyline_SouthSalt in the old basin share SM_Basin.
+        // Only retire scenery anchored in this block, never the distant floor.
+        if ((Name=="SM_NY_Farm" || Name=="SM_Basin" || Name=="SM_Windbreak") &&
+            FVector::DistSquared2D(It->GetActorLocation(),Ground->GetActorLocation())<FMath::Square(10000.))
         {
             It->SetActorHiddenInGame(true);
             It->SetActorEnableCollision(false);
