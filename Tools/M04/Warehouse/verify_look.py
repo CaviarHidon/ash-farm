@@ -78,12 +78,17 @@ def exercise():
         return state.get_editor_property("minute")
 
     yield from until(lambda: minute() >= 361, "opening camera settles")
+    # Streaming can finish partway through the minute. Measure two full
+    # minutes from an observed transition, even on a slow first PIE launch.
+    settled_minute = minute()
+    yield from until(lambda: minute() > settled_minute, "next minute boundary")
     start_minute, start_seconds = minute(), unreal.GameplayStatics.get_time_seconds(world)
     first_yaw = sample(sun)["yaw"]
     yield from until(lambda: sample(sun)["yaw"] != first_yaw, "sub-minute sun motion", 4)
     check("shadows move between minutes", minute(), start_minute)
     yield from until(lambda: minute() >= start_minute + 2, "clock advances two minutes")
     elapsed = unreal.GameplayStatics.get_time_seconds(world) - start_seconds
+    report["two_minutes_seconds"] = elapsed
     check("two minutes take five seconds", abs(elapsed - 5) < .35, True)
     mode.speed(0)
     paused = sample(sun)

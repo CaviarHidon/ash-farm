@@ -1,7 +1,11 @@
 #include "FarmSeason.h"
+#include "SeedLab.h"
+#include "Farmstead.h"
 #include "BasinAnimal.h"
+#include "EclipseBasin.h"
 #include "FarmGameMode.h"
 #include "FarmPlayerController.h"
+#include "GreylineRover.h"
 #include "AshFarmInventorySubsystem.h"
 #include "CombatSubsystem.h"
 #include "FarmDisaster.h"
@@ -70,7 +74,15 @@ void AFarmGameMode::StartPlay()
             Combat->RegisterCombatResources();
             Combat->InstallMainCaches();
         }
+        // ProductionField tags determine wildlife routes, sample sites and the rover bay.
+        const bool bEstate=Farmstead::Install(GetWorld());
         ABasinAnimal::Populate(GetWorld());
+        ASeedLab::Install(GetWorld(),bEstate);
+        if (auto* Local = Cast<AFarmPlayerController>(PC))
+        {
+            Local->Basin = GetWorld()->SpawnActor<AEclipseBasin>(AEclipseBasin::Origin, FRotator::ZeroRotator);
+            Local->RegisterRover(AGreylineRover::Install(GetWorld(),bEstate));
+        }
     }
     if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>())
         Market->StartSeason(GetGameState<AFarmSeason>(),Account,Stock);
@@ -225,18 +237,22 @@ void AFarmGameMode::Lighting()
         const auto Dust=FMath::Lerp(FLinearColor(.035f,.055f,.096f),FMath::Lerp(Horizon,DayFogColor,Noon),Daylight);
         const auto Amber=FMath::Lerp(FLinearColor(.095f,.047f,.022f),FLinearColor(.87f,.41f,.12f),Daylight);
         const auto Scatter=FMath::Lerp(MoonColor*.08f,SunColor,Daylight);
-        Fog->SetFogDensity(DayFogDensity*(Sandstorm ? 5.f : 1.f+.24f*Twilight));
         float City=0.f;
+        float BasinAir=0.f;
         if (const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0))
         {
             const FVector P=Pawn->GetActorLocation();
             City=FMath::SmoothStep(5600.f,17500.f,float(P.Size2D()))*
                  FMath::SmoothStep(-34000.f,-17000.f,float(P.X));
+            // The floor is 105 m below the farm. Keep a depth gradient across the three
+            // landmarks without stacking the full windblown layer over the height fog.
+            BasinAir=1.f-FMath::SmoothStep(32000.f,44900.f,float(FVector::Dist2D(P,AEclipseBasin::Origin)));
         }
+        Fog->SetFogDensity(DayFogDensity*(Sandstorm ? 5.f : (1.f+.24f*Twilight)*(1.f-.56f*BasinAir)));
         const auto Silt=FMath::Lerp(Dust,FLinearColor(.82f,.442f,.145f),City*Daylight*.68f);
         Fog->SetFogInscatteringColor(Sandstorm ? Amber : Silt*Tint);
         if (auto* Veil=WindblownSand.Get())
-            Veil->SetScalarParameterValue(TEXT("Suspension"),(Sandstorm ? 1.9f : 1.f)*(.42f+.58f*Daylight));
+            Veil->SetScalarParameterValue(TEXT("Suspension"),(Sandstorm ? 1.9f : 1.f-.62f*BasinAir)*(.42f+.58f*Daylight));
         Fog->SetDirectionalInscatteringColor(DaySunScatter*Scatter*Tint);
     }
 }
@@ -263,7 +279,9 @@ void AFarmGameMode::Tick(float Delta)
     Remainder+=Delta*1440.0/DaySeconds;
     // At 1x, 100 ms moves the disk about 0.01 degrees. Avoid invalidating
     // cached shadows every frame. Minute boundaries and hazards update immediately.
-    SecondsSinceLighting+=Delta;
+    // Four-times simulation still updates the sky at ten real-time samples per second.
+    // A minute boundary below always bypasses the throttle, including disaster changes.
+    SecondsSinceLighting+=Delta/FMath::Max(.001f,UGameplayStatics::GetGlobalTimeDilation(this));
     if (Remainder<1 && SecondsSinceLighting<.1f) return;
     const int32 Step=FMath::FloorToInt(Remainder);
     Remainder-=Step;

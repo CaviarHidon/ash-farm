@@ -52,7 +52,7 @@ def groups(world):
 def validate(world):
     active = groups(world)
     ids = [a.get_tag_number() for group in active.values() for a in group]
-    assert len(ids) == len(set(ids)) <= 18 and len(active) <= 5, ids
+    assert len(ids) == len(set(ids)) <= 24 and len(active) <= 7, ids
     for tag, group in active.items():
         adults = {a.get_tag_number() for a in group if not a.is_young()}
         assert len(adults) >= 2 and len(group) > len(adults), tag
@@ -82,12 +82,24 @@ def natural(world, pc, ui, mode):
         east, north, altitude = ny_plan.basin_world(y, x, z)
         return unreal.Vector(north, east, altitude)
 
+    def city(x, y, z=2):
+        east,north,altitude = ny_plan.world(x,y,z)
+        return unreal.Vector(north,east,altitude)
+
+    boroughs = [
+        ("04 approach", city(672,-622)), ("Prospect Park", city(840,-180)),
+        ("Brooklyn Bridge", city(408,120)), ("Downtown", city(192,160)),
+        ("Broadway", city(144,640)), ("Central Park", city(216,880)),
+        ("Harlem", city(240,1160)), ("Bronx Park", city(840,1420)),
+        ("Queens", city(960,560)), ("LaGuardia", city(1152,840)),
+        ("JFK", city(1296,0)), ("Queens east bank", city(1440,280)),
+    ]
     transect = [
         ("NE", wilderness(33500, 30500, 5500)), ("gate", wilderness(16400, 200, 950)),
         ("checkpoint", wilderness(18300, -17100, 1610)), ("ark", wilderness(-5900, -14000, 600)),
         ("SW", wilderness(-32000, -33300, 5550)), ("south", wilderness(-30000, -2700, 5520)),
         ("crater", wilderness(-10200, 14200, 1700)), ("turbine", wilderness(2100, 18600, 3020)),
-        ("farm", origin),
+        *boroughs, ("farm", origin),
     ]
     mode.speed(4)
     yield from advance(world, 6)
@@ -124,7 +136,21 @@ def natural(world, pc, ui, mode):
         report["transect"].append(dict(site=landmark, position_cm=[position.x, position.y, position.z],
                                        families=summary, animals=len(census(world))))
         check(landmark + " wildlife present", bool(current), True)
+        if (landmark,position) in boroughs:
+            check(landmark + " city families active", any(tag>=2010 for tag in current), True)
+            check(landmark + " reached", (pawn.get_actor_location()-position).length()<500, True)
         check(landmark + " apex limit", sum(v[0].is_monster() for v in current.values()) <= 1, True)
+        if len(census(world))>18 and "density_site" not in report:
+            # Capture the actual scheduler before the independent preview session.
+            report["density_site"]=landmark
+            ui.command("TestClick_Wildlife")
+            ui.command("TestClick_FieldLand")
+            yield from shot(ui, "density")
+            ui.command("Close")
+    counts=[row["animals"] for row in report["transect"]]
+    report["active_mean"]=round(sum(counts)/len(counts),2)
+    check("higher density across the route",report["active_mean"]>=12,True)
+    check("room for more than 18 animals in the wild",max(counts)>18,True)
     # Stay home for several windows. Check that the population changes without
     # needing a teleport and no new member appears within touching distance.
     mode.set_editor_property("day_seconds", 108.)
@@ -156,7 +182,13 @@ def inspect_all(world, manager):
         tag = int(n)*10
         catalog[tag] = (kind, name)
         centres[tag] = (int(x), int(y), int(z))
-    check("58 registered families", len(catalog), 58)
+    check("original 58 families", sum(tag<2010 for tag in catalog), 58)
+    check("original basin leaders", sorted(tag for tag in catalog if 100<=tag<2010),
+          list(range(1010,1501,10)))
+    city_tags = sorted(tag for tag in catalog if tag>=2010)
+    check("156 city leaders", city_tags, list(range(2010,3561,10)))
+    check("all species in the city", sorted({catalog[tag][0] for tag in city_tags}),sorted(joint_counts))
+    report["registered_families"] = len(catalog)
     report["range_centres_cm"] = centres
     # Allow the entire flight formation and weather lift, or a ground trace
     # of +/-65 cm with its 1 cm foot offset. Detect stale compiled centres.
@@ -198,7 +230,10 @@ def inspect_all(world, manager):
         report["ranges"][str(tag)] = [kind,pack[0].get_habitat_name(),len(pack)]
     check("all routes, models and guides", failures, [])
     report["unique_tags"] = len(tags)
-    check("over budget preview refused", manager.preview_families([1,3,7,9]), False)
+    check("22 animal preview accepted", manager.preview_families([1,3,7,9]), True)
+    check("complete families in preview", len(census(world)), 22)
+    check("26 animal preview refused", manager.preview_families([1,3,5,7,9]), False)
+    check("rejection keeps existing families",sorted(validate(world)),[1,3,7,9])
 
 
 def lenses(world, pc, manager, ui, mode):
@@ -238,6 +273,18 @@ def lenses(world, pc, manager, ui, mode):
     yield from frames()
     check("temporary light off", any(c.is_visible() for a in census(world) for c in
           a.get_components_by_class(unreal.PointLightComponent)), False)
+    check("Central Park mixed population", manager.preview_families([2010,2020,2810]), True)
+    yield from frames()
+    ui.command("TestClick_Wildlife")
+    for tag,tab,photo in [(2010,"FieldLand","central-park-fox"), (2810,"FieldAir","central-park-kite")]:
+        ui.command("TestClick_"+tab)
+        ui.command("TestClick_Clan_%d" % tag)
+        yield from frames()
+        check(photo+" family view", pc.get_view_target()==groups(world)[tag][0],True)
+        yield from shot(ui,photo)
+        ui.command("TestClick_Wildlife")
+    ui.command("Close")
+    yield from frames()
     manager.preview_families([3,5,1])
     yield from frames()
     check("no stale actors", set(groups(world)).isdisjoint({1030,1080,1100}), True)
@@ -272,7 +319,7 @@ def exercise():
     yield from inspect_all(world, manager)
     yield from lenses(world, pc, manager, ui, mode)
     hazard = next(s for s in unreal.ObjectIterator(unreal.FarmDisasterSubsystem) if s.get_outer() == world)
-    # Test ground and airborne reactions in batches within the actual 18-animal ceiling.
+    # Test ground and airborne reactions in batches within the population limit.
     for selection in ([1,3,5,6],[7,9,1100],[11,12,1030]):
         check("weather set "+str(selection),manager.preview_families(selection),True)
         yield from frames()
@@ -319,11 +366,21 @@ def exercise():
     origin = pawn.get_actor_location()
     spot = ram.get_actor_location()
     unreal.SystemLibrary.execute_console_command(world, "FarmExplore", pc)
+    # Use the real exploration pawn above the same trails before testing
+    # footsteps. Avoid depending on a particular jetpack input binding.
+    pawn.set_actor_location(spot + unreal.Vector(0,125,1800), False, True)
+    yield from advance(world,.25)
+    check("clear of grazing trail", pawn.get_actor_location().z-spot.z>400, True)
+    check("herd ignores flyover", all(str(a.get_behaviour())!="Flee" for a in (ram,other)),True)
     pawn.set_actor_location(spot + unreal.Vector(0,125,100), False, True)
     yield from until(lambda: all(str(a.get_behaviour()) in ("Flee","Watch") for a in (ram,other)),
                      "group alarm", 5)
     check("herd responds", [str(a.get_behaviour()) for a in group[:2]], ["Flee","Flee"])
     maw = current[11][0]
+    pawn.set_actor_location(maw.get_actor_location()+unreal.Vector(0,0,1800), False, True)
+    yield from advance(world,.25)
+    check("clear of patrol trail", pawn.get_actor_location().z-maw.get_actor_location().z>400,True)
+    check("maw ignores flyover", str(maw.get_behaviour()),"Patrol")
     ahead = maw.get_actor_forward_vector()
     pawn.set_actor_location(maw.get_actor_location() + unreal.Vector(650*ahead.x, 650*ahead.y, 140), False, True)
     yield from until(lambda: str(maw.get_behaviour()) == "Challenge", "maw warns visitor", 5)

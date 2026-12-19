@@ -70,6 +70,7 @@ private:
     bool bDefeatingClan=false;
     TMap<int32,Basin::FRangePlan> Sites;
     TMap<int32,Basin::FTrack> Tracks;
+    TSharedPtr<struct FStreamableHandle> RigCache;
 #if WITH_EDITOR
     bool bPreview=false;
 #endif

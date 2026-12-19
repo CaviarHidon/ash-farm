@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧盆地 · 同机位实拍</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f1e7d3;background:#151618;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1160px;width:94vw;margin:auto;padding:clamp(12px,3vh,36px) 0}
+header,.row,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}header{border-top:1px solid #6c5e53;padding-top:12px}
+code{color:#eaca96;letter-spacing:2px;font-size:12px}h1{font-size:clamp(20px,3vw,31px);margin:4px 0}
+nav{margin:16px 0;gap:7px}button,a{background:transparent;color:#daceba;border:1px solid #524d46;padding:6px 14px;font:inherit;text-decoration:none;cursor:pointer;border-radius:3px}
+button[aria-pressed=true],button:hover,a:hover{color:#171719;background:#e9c183;border-color:#e9c183}
+figure{--pos:48%;position:relative;overflow:hidden;background:#201e1b;margin:0;aspect-ratio:1014 / 550}
+img,input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure span{position:absolute;top:3%;padding:4px 10px;background:#101418e6;color:white;font-size:14px}
+.left{left:2%}.right{right:2%}
+#bar{position:absolute;top:0;bottom:0;left:var(--pos);border-left:2px solid #ffe8bb;filter:drop-shadow(0 0 4px #100)}
+#bar::after{content:"◀　▶";position:absolute;top:50%;transform:translate(-50%,-50%);padding:10px 6px;white-space:nowrap;border-radius:50%;color:#2c2116;background:#ffe8bb;font-size:12px}
+input{opacity:0;cursor:ew-resize;touch-action:pan-y}figure:focus-within{outline:2px solid #e8ba6e}
+.row{margin:13px 0}footer{margin-top:15px;padding-top:10px;border-top:1px solid #3e3935;color:#afa696;font-size:13px}small{color:#c3b495}
+</style>
+<main>
+<header><div><code>GREYLINE　/　CALDERA　·　UE 5.8.3</code><h1>旧盆地　同机位对比</h1></div><a href="Plan.svg">查看建筑布局 ↗</a></header>
+<nav aria-label="选择机位"></nav>
+<figure>
+<img id="now" alt="升级后"><img id="old" alt="升级前">
+<span class="left">升级前</span><span class="right">升级后</span><div id="bar"></div>
+<input type="range" min="0" max="100" value="48" aria-label="拖动比较，左边为升级前">
+</figure>
+<div class="row"><strong id="desc"></strong><small>拖动分界线，或选中后按 ← → 对比</small></div>
+<footer><span>Main 实机截屏 · 两次独立游玩，光照时刻和生物姿态略有差异。</span><code id="index"></code></footer>
+</main>
+<script>
+const views=[
+ ["Closed0","净水闸","看门框的铆接件、铜锁表面和凹槽内的暗部。"],
+ ["Room0","阀室","看手轮周围的压力表、管线和不同金属的反光。"],
+ ["ThreeCourts","盆地全景","从观测宫到星轮再到高炉，沿山脊分辨前、中、后景。"],
+ ["West","西拱廊","看拱脚的残石、菌体根部和后排街屋。"],
+ ["Dome","观测宫","看铜穹的环廊与支撑，沿望远镜向下找三层拱架。"],
+ ["Bridge","04 引道","看桥拱与城区之间的空气层次和向北攀附的菌脉。"],
+ ["Warden","守望者","看翅膜厚度、眼斑、细脉和铠甲反光。"],
+ ["Oracle","窥星母鳐","看下冠焦镜、双环和垂须的分节。"],
+ ["Foundry","熔脊铸王","看重螯、炉壳的锈斑和足部着地。"]
+];
+const $=q=>document.querySelector(q);
+function pick(i){
+ const [name,label,desc]=views[i];
+ $("#now").src=name+".png";$("#old").src="Before/"+name+".png";
+ $("#desc").textContent=desc;$("#index").textContent="0"+(i+1)+" / 09";
+ [...$("nav").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+}
+views.forEach(([,label],i)=>{let b=document.createElement("button");b.textContent=label;b.onclick=()=>pick(i);$("nav").append(b)});
+$("input").oninput=e=>$("figure").style.setProperty("--pos",e.target.value+"%");
+pick(0);
+</script>
+</html>

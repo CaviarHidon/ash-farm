@@ -1,0 +1,79 @@
+"""Run Main integration checks in one dedicated rendered editor. Each suite owns a fresh PIE world."""
+from pathlib import Path
+import json
+import os
+import traceback
+import unreal
+
+project_dir = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+destination = Path(os.environ.get("ASHFARM_INTEGRATION_OUTPUT", project_dir / "Saved/Integration"))
+destination.mkdir(parents=True, exist_ok=True)
+suites = {
+    "Rover": "Rover/verify_main.py",
+    "Farmstead": "Farmstead/verify.py",
+    "Lodge": "Farmstead/verify_lodge.py",
+    "SeedLab": "SeedLab/verify.py",
+    "Caldera": "Caldera/verify_main.py",
+    "Fauna": "Fauna/verify_main.py",
+    "City": "M04/Warehouse/verify_look.py",
+}
+selected = os.environ.get("ASHFARM_INTEGRATION_SUITES", ",".join(suites)).split(",")
+level_editor = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+if level_editor.is_in_play_in_editor() or not all(key in suites for key in selected):
+    raise RuntimeError("Open Main with PIE stopped and check ASHFARM_INTEGRATION_SUITES")
+if any(os.environ.get("ASHFARM_"+key+"_QUIT")=="1" for key in ("LOOK","FAUNA","ROVER","CALDERA")):
+    raise RuntimeError("Set ASHFARM_INTEGRATION_QUIT only, not the individual suite quit flags")
+
+results = {}
+
+
+def run_checks():
+    for key in selected:
+        script = project_dir / "Tools" / suites[key]
+        target = destination / key
+        target.mkdir(exist_ok=True)
+        unreal.log("INTEGRATION start " + key)
+        # Reuse the standalone script and its real Slate callback without sharing
+        # its globals or overwriting another test's images.
+        context = {"__name__":"__main__", "__file__":str(script)}
+        try:
+            exec(compile(script.read_text(encoding="utf-8-sig"), str(script), "exec"), context)
+            context["output"] = target
+            while "result" not in context["report"]:
+                yield
+            data = context["report"]
+            results[key] = dict(result=data["result"],checks=len(data["checks"]),
+                                screenshots=len(data.get("screenshots",[])))
+            if data.get("error"):
+                results[key]["error"] = data["error"]
+        except Exception:
+            results[key] = dict(result="FAIL",error=traceback.format_exc())
+            unreal.log_error(results[key]["error"])
+            if level_editor.is_in_play_in_editor():
+                level_editor.editor_request_end_play()
+        (destination / "checks.json").write_text(json.dumps(results,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        unreal.log("INTEGRATION " + key + " " + results[key]["result"])
+        while level_editor.is_in_play_in_editor():
+            yield
+        del context
+        for _ in range(18):
+            yield
+
+
+def advance_integration(_dt):
+    if integration_flow.gi_running:
+        return
+    try:
+        next(integration_flow)
+        return
+    except StopIteration:
+        unreal.log("INTEGRATION " + ("PASS" if all(t["result"]=="PASS" for t in results.values()) else "FAIL"))
+    except Exception:
+        unreal.log_error(traceback.format_exc())
+    unreal.unregister_slate_post_tick_callback(integration_handle)
+    if os.environ.get("ASHFARM_INTEGRATION_QUIT") == "1":
+        unreal.SystemLibrary.quit_editor()
+
+
+integration_flow = run_checks()
+integration_handle = unreal.register_slate_post_tick_callback(advance_integration)

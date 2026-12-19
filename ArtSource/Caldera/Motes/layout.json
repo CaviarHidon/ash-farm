@@ -1,0 +1,29 @@
+[
+  {
+    "name": "SiltWind",
+    "file": "SiltWind.fbx",
+    "materials": [
+      "SiltWind"
+    ],
+    "motion": true,
+    "triangles": 2496
+  },
+  {
+    "name": "LensDust",
+    "file": "LensDust.fbx",
+    "materials": [
+      "LensDust"
+    ],
+    "motion": true,
+    "triangles": 2496
+  },
+  {
+    "name": "ForgeEmbers",
+    "file": "ForgeEmbers.fbx",
+    "materials": [
+      "ForgeEmbers"
+    ],
+    "motion": true,
+    "triangles": 2496
+  }
+]

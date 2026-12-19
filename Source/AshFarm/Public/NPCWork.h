@@ -83,6 +83,7 @@ private:
     float Cycle=0;
     float Lean=0;
     float Walking=0;
+    bool bAtRestPose=false;
     TMap<FName,FTransform> Rest;
 };
 

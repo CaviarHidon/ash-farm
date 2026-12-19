@@ -1,4 +1,6 @@
 #include "BasinAnimal.h"
+#include "PlantBed.h"
+#include "EngineUtils.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 
@@ -10,8 +12,22 @@ void ABasinPopulation::AddFarmRanges()
     using FRoute=TArray<FVector>;
     const TMap<int32,FString> Names={{1,TEXT("西侧缓坡")},{3,TEXT("北门干沟")},{5,TEXT("北门狐穴")},
         {6,TEXT("南坡盐滩")},{7,TEXT("农场上空")},{9,TEXT("南门外")},{11,TEXT("南线岩道")},{12,TEXT("盆地上空")}};
-    auto Spawn=[&](FName Kind,int32 Id,int32 Clan,int32 Parent,bool Young,const FRoute& Route,float Start,float Scale)
+    bool Estate=false;
+    for (TActorIterator<APlantBed> It(GetWorld()); It; ++It)
+        if (It->ActorHasTag("ProductionField")) { Estate=true; break; }
+    auto Spawn=[&](FName Kind,int32 Id,int32 Clan,int32 Parent,bool Young,FRoute Route,float Start,float Scale)
     {
+        // Keep the family formations on clear lanes of the levelled block.
+        if (Estate && (Clan==1 || Clan==6 || Clan==11))
+        {
+            for (auto& P : Route)
+            {
+                if (Clan==1) P.X-=5800; // apron south of the propagation houses
+                if (Clan==6) P=FVector(P.X-2380,2130+(P.Y+680)*.38,0); // east service lane
+                if (Clan==11) P=FVector(-8920+(P.Y-420)*.30,590+(-P.X-4900)*.98,0);
+                P.Z=0;
+            }
+        }
         auto& Site=Sites.FindOrAdd(Clan);
         Site.Name=Names[Clan];
         Site.Species=Kind;
@@ -106,9 +122,14 @@ void ABasinAnimal::SenseClan(Basin::FSenses& Seen,const APawn* Visitor)
     }
     const auto NearFamily=[&](const AActor* Target,float Radius)
     {
+        const FVector Location=Target->GetActorLocation();
         for (auto Member : Family)
-            if (Member.IsValid() && FVector::DistSquared2D(Member->GetActorLocation(),Target->GetActorLocation())
-                < Radius*Radius) return true;
+        {
+            if (!Member.IsValid()) continue;
+            const FVector Animal=Member->GetActorLocation();
+            if (Target==Visitor ? Basin::VisitorDistance(Animal,Location)<Radius :
+                FVector::DistSquared2D(Animal,Location)<Radius*Radius) return true;
+        }
         return false;
     };
     if (Visitor && !Life.Monster())

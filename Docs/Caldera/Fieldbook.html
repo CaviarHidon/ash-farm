@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧盆地 · 领地踏勘</title>
+<style>
+*{box-sizing:border-box}body{--ink:#f2ecdc;--line:#393834;margin:0;background:#141517;color:var(--ink);font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1200px,94%);margin:2.7vh auto}.row,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row,footer{justify-content:space-between}a{color:inherit;text-underline-offset:5px;text-decoration-color:#776c59}a:hover{color:var(--accent)}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:3px;font-weight:600}small,footer,nav a{font-size:13px;color:#b9b3a5}
+nav{gap:20px}code{color:var(--accent);font:13px/1.7 Consolas,monospace;letter-spacing:1.6px}
+button{color:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0}
+#places{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0;gap:10px}
+#places button{text-align:left;padding:10px 12px;border:1px solid var(--line);font-size:17px}#places code{margin-right:15px}
+#places button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#ffffff08}
+#places button:hover{border-color:#b9b3a5}
+section{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:22px}
+figure{margin:0}#pic{display:block;width:100%;aspect-ratio:1014/550;background:#202021}
+aside{display:flex;flex-direction:column;border-top:2px solid var(--accent)}
+aside>code{margin:18px 0 3px}h2{font-size:25px}p{margin-top:11px;color:#d4cebf;line-height:1.9}
+#hint{margin-top:auto;padding-top:20px;border-bottom:1px solid var(--line);padding-bottom:15px;color:#beb6a7}
+#hint b{font:17px/2 Consolas,monospace;color:var(--accent);display:block}
+#strip{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:17px 0}
+#strip button{font-size:14px;text-align:left;color:#c3bfb9}
+#strip img{display:block;width:100%;aspect-ratio:1014/550;margin-bottom:5px;border-bottom:3px solid transparent;opacity:.63}
+#strip button:is(:hover,[aria-pressed=true]) img{opacity:1;border-color:var(--accent)}
+#strip button[aria-pressed=true]{color:var(--accent)}
+footer{border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:850px){section{display:block}aside{margin-top:10px}#strip{grid-template-columns:repeat(4,1fr)}#places code{display:block}#places button{font-size:14px;padding:5px}#hint{padding:9px 0}#hint b{display:inline;margin-left:10px}aside>code{margin:7px 0}}
+</style>
+<main>
+<header class="row"><div><code>ASH FARM　 /　 MAIN　 ·　 UE 5.8.3</code><h1>旧盆地　领地踏勘</h1></div>
+<nav><a href="Territories.svg">工坊与巡线 ↗</a><a href="Plan.svg">盆地全图 ↗</a><a href="Compare.html">同机位对比 ↗</a></nav></header>
+<div id="places" role="group" aria-label="领地"></div>
+<section>
+<figure><a id="raw" title="查看原图"><img id="pic" alt=""></a></figure>
+<aside aria-live="polite"><code id="step"></code><h2 id="title"></h2><p id="desc"></p><div id="hint">Main 开发预览 · 领地入口<b id="entry"></b><small>下车、关闭喷气背包，退出建造和菜单后输入命令。入口与拍摄点有距离。</small></div></aside>
+</section>
+<div id="strip" role="group" aria-label="实机机位"></div>
+<footer><span>全部画面取自 Main 实机。点击大图查看原始截图。</span><span>← → 切换机位　　 1 / 2 / 3 切换领地</span></footer>
+</main>
+<script>
+const sites=[
+ ["蚀日圣所","#ecc487","Dusk","冠蚀守望者","DeltaBanks","冲积台地","从净水院往西偏南约 168 米，到干渠底部，面向北侧水塔。两侧留有退水后的砂砾滩、冲沟和零散的枯苇。","巡灯蛾","潮汐净水院","净水院延长反击窗口 3 秒。主殿的净水与供能手轮仍要分别开启。","回声钟楼","Warden","避开橙圈，等守望者露出破绽。跑到亮起的反击点按 E，三次后返回祭台领取净水。","FarmBasin"],
+ ["铜穹观测宫","#98d8df","Horizon","窥星母鳐","PrismRidge","矿晶脊","从折光仪室往东约 51 米，登高后向西看铜穹与晶簇。侧坡上的矿晶和悬浮尘粒标记了两处镜场。","棱镜水母","折光仪室","校准折光仪后，观测盘的发光时间增加 2 秒。提前辨认三处盘面，再去挑战母鳐。","星潮哨台","Oracle","在母鳐蓄能时找到青色观测盘，站进亮圈让能量折返。在护盾耗尽前累计反射三次即可封存它。","FarmTide 4"],
+ ["螺旋高炉","#f39d71","Stack","熔脊铸王","SlagFields","冷却熔岩堤","从锻坊向东约 119 米，回望西北的玄武岩脊。视线越过余烬和入侵花冠，可以同时找到炉塔与风箱塔。","焰翼蝠","淬火锻坊","启动淬火装置会让热浪降速 25%。注意地面波前，等起跳提示出现再跳。","灰烬风箱塔","Foundry","看到举螯预警后保持距离，等热浪逼近时按空格跳过。从铸王破防起 6 秒内按 E 反击，共三轮。","FarmTide 5"]
+];
+const $=id=>document.getElementById(id);
+let area=0,frame=0;
+function select(i,j){
+ area=i;frame=j;
+ const [name,color,sky,boss,ground,land,trail,guard,shop,perk,tower,portrait,tactic,gate]=sites[i];
+ const n=i*2,work='FarmTide '+(6+n),bell='FarmTide '+(7+n);
+ const views=[
+  [sky,"地标",name,"从远处辨认"+name+"的轮廓。沿地形进入外围，先找出工坊和哨塔，再决定是否直接挑战"+boss+"。",gate],
+  [ground,"地貌",land,trail,work],
+  ["Guard"+i,"巡哨",guard,"离开工位，沿巡线步行。发现橙圈后可在 2.15 秒内按 E 击退巡哨，争取 65 秒通行时间。也可以跑出圈，避开对装置的干扰。",work],
+  ["Outpost"+n,"工坊",shop,perk,work],
+  ["Desk"+n,"工坊仪器",shop, "走上坡道，靠近仪器按 E。绿灯和转动的光环表示已生效，本季内重复操作不会叠加。",work],
+  ["Outpost"+(n+1),"哨塔",tower,"塔内有一处独立的召回开关。可以暂时撤走这片领地的两只"+guard+"，其他领地照常巡逻。",bell],
+  ["Desk"+(n+1),"召回开关",tower,"按 E 切换本区巡哨。首领战期间外围袭击暂停，完成封存后本地巡哨停止。",bell],
+  [portrait,"首领",boss,tactic,gate]
+ ];
+ const [src,kind,title,desc,entry]=views[j];
+ document.body.style.setProperty('--accent',color);
+ $('pic').src=$('raw').href=src+'.png';$('pic').alt=title;
+ $('step').textContent='0'+(j+1)+' / 08　'+kind;$('title').textContent=title;
+ $('desc').textContent=desc;$('entry').textContent=entry;
+ for(const [k,v] of sites.entries()){
+  if(!$('places').children[k]){
+   const b=document.createElement('button');b.innerHTML='<code>0'+(k+1)+'</code>'+v[0];b.onclick=()=>select(k,frame);$('places').append(b);
+  }
+  $('places').children[k].setAttribute('aria-pressed',k===i);
+ }
+ for(const [k,v] of views.entries()){
+  if(!$('strip').children[k]){
+   const b=document.createElement('button'); b.onclick=()=>select(area,k);$('strip').append(b);
+  }
+  const b=$('strip').children[k];
+  if(b.dataset.file!==v[0]){b.innerHTML='<img alt="" src="'+v[0]+'.png">'+v[1];b.dataset.file=v[0]}
+  b.setAttribute('aria-pressed',k===j);
+ }
+ history.replaceState(null,'','#'+(i+1)+'-'+(j+1));
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(area,(frame+(e.key==='ArrowRight'?1:7))%8)}
+ if(/^[123]$/.test(e.key))select(+e.key-1,frame);
+});
+const m=location.hash.match(/^#([1-3])-([1-8])$/);select(m?+m[1]-1:0,m?+m[2]-1:0);
+</script>
+</html>

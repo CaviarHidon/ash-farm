@@ -7,6 +7,8 @@
 class UInputAction;
 class UInputMappingContext;
 class AFarmBuilding;
+class AGreylineJetpack;
+class AGreylineRover;
 class USpringArmComponent;
 class UCameraComponent;
 class UMeshComponent;
@@ -26,8 +28,8 @@ public:
     virtual void OnPossess(APawn* InPawn) override;
     UPROPERTY(BlueprintReadOnly, Transient, Category="Farm|UI")
     TObjectPtr<class UFarmTerminal> Terminal;
-    bool Exploring() const { return ExploreArm.IsValid(); }
-    void BeginPlacement(bool Delegate=false) { if (!bBuildMode) HandleBuild(); bDelegateBuild=Delegate; }
+    bool Exploring() const { return ExploreArm.IsValid() || IsDriving(); }
+    void BeginPlacement(bool Delegate=false) { if (!bBuildMode) HandleBuild(); bDelegateBuild=bBuildMode && Delegate; }
     bool bDelegateBuild=false;
     void OpenInventory();
 
@@ -42,9 +44,43 @@ public:
     UFUNCTION(Exec)
     void FarmFirstPerson();
 
+    UFUNCTION(Exec)
+    void FarmBasin();
+
+    UFUNCTION(Exec)
+    void FarmTide(int32 Stop=1);
+
+    UPROPERTY(Transient)
+    TObjectPtr<class AEclipseBasin> Basin;
+
     UFUNCTION(BlueprintPure, Category = "Farm|Camera")
-    bool IsFirstPerson() const { return bFirstPerson; }
+    bool IsFirstPerson() const;
     FName InteractionHint() const { return AimHint; }
+
+    void RegisterRover(AGreylineRover* Vehicle);
+    UFUNCTION(BlueprintPure, Category = "Farm|Rover")
+    AGreylineRover* GetRover() const;
+    UFUNCTION(BlueprintPure, Category = "Farm|Rover")
+    bool CanEnterRover() const;
+    UFUNCTION(BlueprintPure, Category = "Farm|Rover")
+    bool IsDriving() const;
+    UFUNCTION(BlueprintPure, Category = "Farm|Rover")
+    float GetRoverSpeedKmh() const;
+    UFUNCTION(BlueprintCallable, Category = "Farm|Rover")
+    void ToggleRover();
+
+    UFUNCTION(BlueprintPure, Category = "Farm|Movement")
+    bool IsJetpackActive() const { return bJetpackActive; }
+    UFUNCTION(BlueprintPure, Category = "Farm|Movement")
+    bool IsSprinting() const { return bSprinting; }
+    UFUNCTION(BlueprintPure, Category = "Farm|Movement")
+    float GetJetpackAltitudeMeters() const { return HeightAboveGround * .01f; }
+    UFUNCTION(BlueprintPure, Category = "Farm|Movement")
+    int32 GetJetpackGear() const { return Gear; }
+    UFUNCTION(BlueprintPure, Category = "Farm|Movement")
+    float GetJetpackCruiseMps() const;
+    UFUNCTION(BlueprintCallable, Category = "Farm|Movement")
+    void ToggleJetpack();
 
     /** Called at page transitions so paused season dialogs can release the cursor immediately. */
     void SyncFirstPersonInput();
@@ -93,6 +129,43 @@ protected:
 
 private:
     UExpeditionLoadoutComponent* EnsureLoadout(APawn* Pawn) const;
+    TWeakObjectPtr<AGreylineRover> Rover;
+    FVector2D DriveInput = FVector2D::ZeroVector;
+    double NextRoverCheck = 0.;
+    bool bNearRover = false;
+    bool bBrakeRequested = false;
+    void HandleSpace();
+    void UpdateRover(float DeltaSeconds);
+
+    TWeakObjectPtr<AGreylineJetpack> Jetpack;
+    TWeakObjectPtr<UCharacterMovementComponent> PendingPlaneRestore;
+    FVector FlightInput = FVector::ZeroVector;
+    float HeightAboveGround = 0.f;
+    float TakeoffTime = 0.f;
+    float SavedFlySpeed = 0.f;
+    float SavedAirBrake = 0.f;
+    float SavedFlightCameraLagLimit = 0.f;
+    bool bSavedConstrainToPlane = false;
+    bool bJetpackActive = false;
+    bool bSprinting = false;
+    bool bSprintRequested = false;
+    bool bAscendRequested = false;
+    bool bDescendRequested = false;
+    int32 Gear = 2;
+    bool CanTravel() const;
+    void HandleJump();
+    void StopJump();
+    void HandleSprint();
+    void HandleDescend();
+    void SelectGear(int32 Number);
+    void BeginTravel();
+    void EndTravel();
+    void ApplyTravelView();
+    void UpdateTravel(float DeltaSeconds);
+    void Fly(float DeltaSeconds, float Vertical);
+    void StopFlight(bool bLanded);
+    void RemoveJetpack();
+
     void RestoreFarmView();
     void SetShoulderView(float Distance);
     void LeaveFirstPerson();

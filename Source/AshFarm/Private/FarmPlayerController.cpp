@@ -3,11 +3,16 @@
 #include "CharacterAppearanceComponent.h"
 #include "ExpeditionCache.h"
 #include "ExpeditionLoadout.h"
+#include "SeedLab.h"
 #include "FarmTerminal.h"
+#include "EclipseBasin.h"
 #include "AshFarmInventorySubsystem.h"
 #include "AshFarmWarehouse.h"
 #include "Engine/GameInstance.h"
 #include "FarmDisaster.h"
+#include "GreylineRover.h"
+#include "GameFramework/Character.h"
+#include "Kismet/GameplayStatics.h"
 
 void AFarmPlayerController::FarmCharacter(FName Look)
 {
@@ -70,7 +75,7 @@ void AFarmPlayerController::OnPossess(APawn* InPawn)
 
 void AFarmPlayerController::OpenInventory()
 {
-    if (Terminal && !bBuildMode) Terminal->Command("Stock");
+    if (Terminal && !bBuildMode && !IsDriving() && !bJetpackActive) Terminal->Command("Stock");
 }
 
 #include "DrawDebugHelpers.h"
@@ -168,6 +173,22 @@ void AFarmPlayerController::SetupInputComponent()
     Input->BindAction(ExploreAction, ETriggerEvent::Started, this, &AFarmPlayerController::FarmExplore);
     Input->BindAction(AddAction(TEXT("FarmFirstPersonView"), EKeys::F), ETriggerEvent::Started, this, &AFarmPlayerController::FarmFirstPerson);
     Input->BindAction(AddAction(TEXT("FarmInventory"), EKeys::I), ETriggerEvent::Started, this, &AFarmPlayerController::OpenInventory);
+    Input->BindAction(AddAction(TEXT("FarmRover"), EKeys::G), ETriggerEvent::Started, this, &AFarmPlayerController::ToggleRover);
+    auto* Space = AddAction(TEXT("FarmBrake"), EKeys::SpaceBar);
+    Input->BindAction(Space, ETriggerEvent::Started, this, &AFarmPlayerController::HandleJump);
+    Input->BindAction(Space, ETriggerEvent::Triggered, this, &AFarmPlayerController::HandleSpace);
+    Input->BindAction(Space, ETriggerEvent::Completed, this, &AFarmPlayerController::StopJump);
+    Input->BindAction(Space, ETriggerEvent::Canceled, this, &AFarmPlayerController::StopJump);
+    Input->BindAction(AddAction(TEXT("FarmSprint"), EKeys::LeftShift), ETriggerEvent::Triggered, this, &AFarmPlayerController::HandleSprint);
+    Input->BindAction(AddAction(TEXT("FarmJetpack"), EKeys::J), ETriggerEvent::Started, this, &AFarmPlayerController::ToggleJetpack);
+    Input->BindAction(AddAction(TEXT("FarmDescend"), EKeys::LeftControl), ETriggerEvent::Triggered, this, &AFarmPlayerController::HandleDescend);
+    int32 Number = 1;
+    for (const FKey& Key : {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five})
+    {
+        auto* GearAction = AddAction(*FString::Printf(TEXT("FarmGear%d"),Number), Key);
+        Input->BindAction(GearAction, ETriggerEvent::Started, this, &AFarmPlayerController::SelectGear, Number);
+        ++Number;
+    }
     Subsystem->AddMappingContext(FarmMapping, 0);
 }
 
@@ -175,7 +196,7 @@ bool AFarmPlayerController::TraceFarmActor(FHitResult& Hit) const
 {
     FVector Origin;
     FVector Direction;
-    if (!GetWorld()) return false;
+    if (!GetWorld() || IsDriving() || bJetpackActive) return false;
     if (bFirstPerson)
     {
         if (GetViewTarget() != GetPawn()) return false;
@@ -217,6 +238,7 @@ void AFarmPlayerController::ClearSelection()
 
 bool AFarmPlayerController::SelectFarmActor(AActor* Actor)
 {
+    if (IsDriving() || bJetpackActive) return false;
     if (!IsValid(Actor) || Actor->IsActorBeingDestroyed()
         || Actor->GetWorld() != GetWorld()
         || !Actor->GetClass()->ImplementsInterface(UFarmInteractable::StaticClass()))
@@ -238,6 +260,7 @@ bool AFarmPlayerController::SelectFarmActor(AActor* Actor)
 
 bool AFarmPlayerController::InteractWithSelected()
 {
+    if (IsDriving() || bJetpackActive) return false;
     if (AActor* Actor = GetSelectedFarmActor())
     {
         IFarmInteractable::Execute_OnFarmInteracted(Actor, this);
@@ -250,6 +273,7 @@ bool AFarmPlayerController::InteractWithSelected()
 
 void AFarmPlayerController::HandleSelect()
 {
+    if (IsDriving() || bJetpackActive) return;
     const auto* Loadout=GetExpeditionLoadout();
     if (Exploring() && (!Terminal || Terminal->GetPage().IsNone()) && !bBuildMode && Loadout && Loadout->HasRifle())
     {
@@ -363,6 +387,7 @@ void AFarmPlayerController::HandleExpeditionInteract()
 
 void AFarmPlayerController::HandleContext()
 {
+    if (IsDriving() || bJetpackActive) return;
     if (Exploring() && (!Terminal || Terminal->GetPage().IsNone()) && !bBuildMode)
     {
         FHitResult FocusHit;
@@ -410,7 +435,7 @@ void AFarmPlayerController::HandleContext()
 
 bool AFarmPlayerController::SetFarmDestination(FVector Destination)
 {
-    if (!IsValid(GetPawn()) || Destination.ContainsNaN())
+    if (IsDriving() || bJetpackActive || !IsValid(GetPawn()) || Destination.ContainsNaN())
     {
         bMovingToDestination = false;
         return false;
@@ -422,6 +447,9 @@ bool AFarmPlayerController::SetFarmDestination(FVector Destination)
 
 void AFarmPlayerController::HandleInteract()
 {
+    if (IsDriving() || bJetpackActive) return;
+    if (!bBuildMode && Exploring() && (!Terminal || Terminal->GetPage().IsNone())
+        && IsValid(Basin) && Basin->Interact(this)) return;
     if (Exploring() && (!Terminal || Terminal->GetPage().IsNone()) && !bBuildMode)
     {
         HandleExpeditionInteract();
@@ -441,12 +469,14 @@ void AFarmPlayerController::HandleInteract()
 
 AFarmBuilding* AFarmPlayerController::BuildAt(FVector Location, FName RecipeId)
 {
+    if (IsDriving() || bJetpackActive) return nullptr;
     UFarmBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UFarmBuildingSubsystem>() : nullptr;
     return Buildings ? Buildings->Build(RecipeId, Location) : nullptr;
 }
 
 bool AFarmPlayerController::UpgradeSelectedBed()
 {
+    if (IsDriving() || bJetpackActive) return false;
     UFarmBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UFarmBuildingSubsystem>() : nullptr;
     APlantBed* Bed = Cast<APlantBed>(GetSelectedFarmActor());
     return Buildings && Bed && Buildings->InstallGreenhouse(Bed);
@@ -454,6 +484,7 @@ bool AFarmPlayerController::UpgradeSelectedBed()
 
 void AFarmPlayerController::HandleBuild()
 {
+    if (IsDriving() || bJetpackActive) return;
     if (bBuildMode)
     {
         CancelBuildMode();
@@ -501,6 +532,11 @@ void AFarmPlayerController::HandleUpgrade()
 
 void AFarmPlayerController::Pan(const FVector& Direction)
 {
+    if (IsDriving())
+    {
+        DriveInput += FVector2D(Direction.X, Direction.Y);
+        return;
+    }
     if (bFirstPerson && Terminal && !Terminal->GetPage().IsNone()) return;
     bMovingToDestination = false;
     if (APawn* ControlledPawn = GetPawn())
@@ -509,7 +545,8 @@ void AFarmPlayerController::Pan(const FVector& Direction)
         const FVector Travel = Boom
             ? FRotator(0., Boom->GetComponentRotation().Yaw, 0.).RotateVector(Direction)
             : Direction;
-        ControlledPawn->AddMovementInput(Travel, 1.0f);
+        if (bJetpackActive) FlightInput += Travel;
+        else ControlledPawn->AddMovementInput(Travel, 1.0f);
     }
 }
 
@@ -520,6 +557,16 @@ void AFarmPlayerController::PanRight() { Pan(FVector::RightVector); }
 
 void AFarmPlayerController::Zoom(float Delta)
 {
+    if (bJetpackActive)
+    {
+        SelectGear(Gear + (Delta < 0.f ? 1 : -1));
+        return;
+    }
+    if (IsDriving())
+    {
+        Rover->ChangeDistance(Delta);
+        return;
+    }
     if (bFirstPerson) return;
     if (APawn* ControlledPawn = GetPawn())
     {
@@ -527,7 +574,7 @@ void AFarmPlayerController::Zoom(float Delta)
         {
             Boom->TargetArmLength = Boom == ExploreArm.Get()
                 ? FMath::Clamp(Boom->TargetArmLength + Delta, 130.0f, 600.0f)
-                : FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 2000.0f);
+                : FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 5500.0f);
         }
     }
 }
@@ -535,9 +582,99 @@ void AFarmPlayerController::Zoom(float Delta)
 void AFarmPlayerController::ZoomIn() { Zoom(-100.0f); }
 void AFarmPlayerController::ZoomOut() { Zoom(100.0f); }
 
+void AFarmPlayerController::RegisterRover(AGreylineRover* Vehicle)
+{
+    Rover = Vehicle;
+}
+
+AGreylineRover* AFarmPlayerController::GetRover() const
+{
+    return Rover.Get();
+}
+
+bool AFarmPlayerController::IsDriving() const
+{
+    return Rover.IsValid() && Rover->Occupied();
+}
+
+bool AFarmPlayerController::IsFirstPerson() const
+{
+    return IsDriving() ? Rover->InCabin() : bFirstPerson;
+}
+
+float AFarmPlayerController::GetRoverSpeedKmh() const
+{
+    return Rover.IsValid() ? Rover->SpeedKmh() : 0.f;
+}
+
+bool AFarmPlayerController::CanEnterRover() const
+{
+    return Rover.IsValid() && !bJetpackActive && !bBuildMode && (!Terminal || !Terminal->Modal())
+        && Rover->CanBoard(Cast<ACharacter>(GetPawn()));
+}
+
+void AFarmPlayerController::ToggleRover()
+{
+    if (!Rover.IsValid() || bJetpackActive || bBuildMode || (Terminal && Terminal->Modal())) return;
+    if (IsDriving())
+    {
+        if (!Rover->Dismount())
+        {
+            if (Terminal) Terminal->Notify(FMath::Abs(GetRoverSpeedKmh())>.972f
+                ? TEXT("按住空格，停车后再下车") : TEXT("车旁没有落脚处，请挪动车辆"));
+            return;
+        }
+        SetViewTarget(GetPawn());
+        NextAimCheck = 0.;
+        if (Terminal) Terminal->Notify(TEXT("06 号运输车已停放"));
+    }
+    else
+    {
+        if (!Rover->Board(Cast<ACharacter>(GetPawn()), bFirstPerson))
+        {
+            if (Terminal) Terminal->Notify(TEXT("靠近 06 号运输车后按 G 上车"));
+            return;
+        }
+        bMovingToDestination = false;
+        RemoveJetpack();
+        bSprinting = bSprintRequested = false;
+        ApplyTravelView();
+        AimHint = NAME_None;
+        ClearSelection();
+        SetViewTarget(Rover.Get());
+        if (Terminal) Terminal->Notify(TEXT("拖动鼠标中键环视    /    滚轮调整跟车距离"));
+    }
+    DriveInput = FVector2D::ZeroVector;
+    bBrakeRequested = false;
+    bNearRover = CanEnterRover();
+    SyncFirstPersonInput();
+    if (Terminal) Terminal->Refresh();
+}
+
+void AFarmPlayerController::UpdateRover(float DeltaSeconds)
+{
+    SyncFirstPersonInput();
+    // The season clock supports 2x and 4x. Preserve real-time handling and stopping distance.
+    const float Dt = DeltaSeconds / FMath::Max(.01f, UGameplayStatics::GetGlobalTimeDilation(GetWorld()));
+    const bool bMenu = Terminal && !Terminal->GetPage().IsNone();
+    if (!bMenu)
+    {
+        if (GetViewTarget()!=Rover.Get()) SetViewTarget(Rover.Get());
+        float DX = 0.f, DY = 0.f;
+        if (IsInputKeyDown(EKeys::MiddleMouseButton)) GetInputMouseDelta(DX,DY);
+        const int32 Yaw = IsInputKeyDown(EKeys::Right) - IsInputKeyDown(EKeys::Left);
+        const int32 Pitch = IsInputKeyDown(EKeys::Up) - IsInputKeyDown(EKeys::Down);
+        Rover->LookAround(Yaw*105.f*Dt + DX*.6f, Pitch*65.f*Dt + DY*.6f);
+    }
+    Rover->Drive(Dt, float(DriveInput.X), bMenu ? 0.f : float(DriveInput.Y), bBrakeRequested || bMenu);
+    DriveInput = FVector2D::ZeroVector;
+    bBrakeRequested = false;
+}
+
 void AFarmPlayerController::RestoreFarmView()
 {
     LeaveFirstPerson();
+    EndTravel();
     if (UCameraComponent* Camera = ExploreCamera.Get())
     {
         Camera->SetFieldOfView(SavedFov);
@@ -559,6 +696,12 @@ void AFarmPlayerController::RestoreFarmView()
 
 void AFarmPlayerController::FarmExplore()
 {
+    if (IsDriving())
+    {
+        Rover->SetCabin(false);
+        if (Terminal) Terminal->Refresh();
+        return;
+    }
     if (bFirstPerson)
     {
         LeaveFirstPerson();
@@ -574,6 +717,7 @@ void AFarmPlayerController::FarmExplore()
     USpringArmComponent* Boom = GetPawn() ? GetPawn()->FindComponentByClass<USpringArmComponent>() : nullptr;
     if (!Boom) return;
     ExploreArm = Boom;
+    BeginTravel();
     if (Terminal) Terminal->Refresh();
     SavedArmRotation = Boom->GetRelativeRotation();
     SavedArmLength = Boom->TargetArmLength;
@@ -609,11 +753,51 @@ void AFarmPlayerController::SetShoulderView(float Distance)
     }
 }
 
+void AFarmPlayerController::FarmBasin()
+{
+    FarmTide(0);
+}
+
+void AFarmPlayerController::FarmTide(int32 Stop)
+{
+#if !UE_BUILD_SHIPPING
+    if (!IsValid(Basin) || !GetPawn() || IsDriving() || bJetpackActive || bBuildMode
+        || (Terminal && !Terminal->GetPage().IsNone())) return;
+    if (!bFirstPerson) FarmFirstPerson();
+    if (USpringArmComponent* Boom = ExploreArm.Get())
+    {
+        bMovingToDestination = false;
+        // Walkable approaches to the sanctuary, checkpoint, observatory and spiral furnace.
+        const FVector Stops[]={{12650,1200,640},{14900,-16200,1300},{7500,7200,278},{-8500,-13400,220},
+                               {16810,9268,1290},{-11665,-14670,2080}};
+        const FRotator Views[]={{19.,-174.6,0.},{11.,4.,0.},{16.,11.,0.},{18.,-165.,0.},
+                                {29.,-9.6,0.},{9.,168.5,0.}};
+        FVector At;
+        FRotator Facing;
+        if (AEclipseBasin::StationView(Stop-6,At,Facing))
+        {
+            GetPawn()->SetActorLocation(AEclipseBasin::Origin + At,false,nullptr,ETeleportType::TeleportPhysics);
+            Boom->SetWorldRotation(Facing);
+            return;
+        }
+        const int32 I=FMath::Clamp(Stop,0,5);
+        GetPawn()->SetActorLocation(AEclipseBasin::Origin + Stops[I],false,nullptr,ETeleportType::TeleportPhysics);
+        Boom->SetWorldRotation(Views[I]);
+    }
+#endif
+}
+
 void AFarmPlayerController::FarmFirstPerson()
 {
+    if (IsDriving())
+    {
+        Rover->SetCabin(!Rover->InCabin());
+        if (Terminal) Terminal->Refresh();
+        return;
+    }
     if (bFirstPerson)
     {
-        if (bReturnToShoulder) FarmExplore();
+        if (bReturnToShoulder || bJetpackActive) FarmExplore();
         else RestoreFarmView();
         return;
     }
@@ -648,12 +832,7 @@ void AFarmPlayerController::FarmFirstPerson()
         Mesh->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
         WorldMeshes.Add(Mesh);
     }
-    if (auto* Movement = Visitor->FindComponentByClass<UCharacterMovementComponent>())
-    {
-        WalkingMovement = Movement;
-        SavedWalkSpeed = Movement->MaxWalkSpeed;
-        Movement->MaxWalkSpeed = FMath::Min(SavedWalkSpeed, 320.f);
-    }
+    ApplyTravelView();
     SyncFirstPersonInput();
     if (Terminal) Terminal->Refresh();
 }
@@ -672,15 +851,14 @@ void AFarmPlayerController::LeaveFirstPerson()
     for (auto& Mesh : WorldMeshes)
         if (Mesh.IsValid()) Mesh->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::None);
     WorldMeshes.Reset();
-    if (WalkingMovement.IsValid()) WalkingMovement->MaxWalkSpeed = SavedWalkSpeed;
-    WalkingMovement.Reset();
+    ApplyTravelView();
     SyncFirstPersonInput();
 }
 
 void AFarmPlayerController::SyncFirstPersonInput()
 {
     // Inspect is non-modal but its plant and pump controls still need a pointer.
-    const bool bCapture = bFirstPerson && (!Terminal || Terminal->GetPage().IsNone());
+    const bool bCapture = (bFirstPerson || IsDriving()) && (!Terminal || Terminal->GetPage().IsNone());
     if (bLookingWithMouse == bCapture) return;
     bLookingWithMouse = bCapture;
     SetShowMouseCursor(!bCapture);
@@ -715,6 +893,30 @@ void AFarmPlayerController::UpdateExploreView(float DeltaSeconds)
 void AFarmPlayerController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (PendingPlaneRestore.IsValid() && !PendingPlaneRestore->IsFalling())
+    {
+        PendingPlaneRestore->SetPlaneConstraintEnabled(true);
+        PendingPlaneRestore.Reset();
+    }
+    if (IsDriving())
+    {
+        UpdateRover(DeltaSeconds);
+        return;
+    }
+    if ((bJetpackActive || WalkingMovement.IsValid()) &&
+        (!WalkingMovement.IsValid() || !ExploreArm.IsValid() || ExploreArm->GetOwner()!=GetPawn()))
+        RestoreFarmView();
+    if (WalkingMovement.IsValid()) UpdateTravel(DeltaSeconds);
+    if (Terminal && Rover.IsValid() && GetWorld()->GetRealTimeSeconds()>=NextRoverCheck)
+    {
+        NextRoverCheck = GetWorld()->GetRealTimeSeconds() + .15;
+        const bool bCanBoard = CanEnterRover();
+        if (bNearRover!=bCanBoard)
+        {
+            bNearRover = bCanBoard;
+            Terminal->Refresh();
+        }
+    }
     if (bFirstPerson)
     {
         if (!ExploreArm.IsValid() || ExploreArm->GetOwner() != GetPawn()) RestoreFarmView();
@@ -725,13 +927,17 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
     UpdateExploreView(DeltaSeconds);
     // Only redraw the prompt when the target changes. Interaction itself
     // always uses a fresh trace at the instant E is pressed.
-    if (bFirstPerson && Terminal && GetWorld()->GetRealTimeSeconds()>=NextAimCheck)
+    if (bFirstPerson && !bJetpackActive && Terminal && GetWorld()->GetRealTimeSeconds()>=NextAimCheck)
     {
         NextAimCheck=GetWorld()->GetRealTimeSeconds()+.10;
         FHitResult Hit;
         AActor* Focus = !bBuildMode && TraceFarmActor(Hit) ? Hit.GetActor() : nullptr;
         FName Hint;
-        if (const auto* Panel=Cast<AGreylineConsole>(Focus))
+        if (const auto* Lab=Cast<ASeedLab>(Focus))
+        {
+            if (Lab->CanUse(this)) Hint=Lab->SiteIndex>=0?"Sample":Lab->bHatch?"Hatch":"Lab";
+        }
+        else if (const auto* Panel=Cast<AGreylineConsole>(Focus))
         {
             if (Panel->CanUse(this)) Hint=Panel->bResidence ? "Dwelling" : "Annex";
         }
@@ -786,8 +992,10 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
 
 void AFarmPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    if (IsDriving()) Rover->Dismount(true);
     if (Terminal) { Terminal->DeactivateWidget(); Terminal->RemoveFromParent(); Terminal = nullptr; }
     RestoreFarmView();
+    if (PendingPlaneRestore.IsValid()) PendingPlaneRestore->SetPlaneConstraintEnabled(true);
     ClearSelection();
     Super::EndPlay(EndPlayReason);
 }

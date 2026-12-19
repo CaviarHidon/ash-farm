@@ -1,0 +1,98 @@
+{
+  "groups": [
+    {
+      "name": "CitadelDome",
+      "materials": [
+        "basalt",
+        "ceramic",
+        "brass",
+        "dark",
+        "fault_cyan",
+        "rust",
+        "fault_warm",
+        "fault_amber",
+        "patina"
+      ],
+      "triangles": 58868,
+      "file": "CitadelDome.fbx",
+      "bounds": [
+        [
+          6273.186,
+          -20250.0,
+          -200.667
+        ],
+        [
+          11926.814,
+          -14754.283,
+          10440
+        ]
+      ]
+    },
+    {
+      "name": "CitadelBlight",
+      "materials": [
+        "geode",
+        "eclipse",
+        "signal",
+        "fault_amber",
+        "bone"
+      ],
+      "triangles": 84300,
+      "file": "CitadelBlight.fbx",
+      "bounds": [
+        [
+          -17230.421,
+          -20406.481,
+          314.786
+        ],
+        [
+          12169.058,
+          15185.354,
+          15243.713
+        ]
+      ],
+      "motion": {
+        "visibility": "polluted"
+      }
+    },
+    {
+      "name": "CitadelSpire",
+      "materials": [
+        "basalt",
+        "ceramic",
+        "brass",
+        "dark",
+        "fault_cyan",
+        "rust",
+        "fault_warm",
+        "fault_amber"
+      ],
+      "triangles": 47700,
+      "file": "CitadelSpire.fbx",
+      "bounds": [
+        [
+          -16820.0,
+          10122.648,
+          120.647
+        ],
+        [
+          -12180.0,
+          14877.352,
+          15943.24
+        ]
+      ]
+    }
+  ],
+  "units": "cm",
+  "centres": {
+    "CitadelDome": [
+      9100,
+      17800
+    ],
+    "CitadelSpire": [
+      -14500,
+      -12500
+    ]
+  },
+  "axes": "bounds in FBX, centres in basin E/N"
+}

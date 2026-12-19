@@ -100,6 +100,45 @@
 
 Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局。晴天正午主光俯角 58°、偏航 114°、强度 6.8、色温 5200 K，天光强度 1.15。18:00 主光降回 16°，偏航转到 195°。午夜月亮仰角 42°。正午高度雾密度 0.065，起始距离 1450 cm。后处理固定曝光范围为 0 EV100，补偿 +0.18，全局饱和度 0.82，泛光强度 0.14。
 
+## 旧盆地 · 蚀日圣所
+
+![沿北侧踏勘径看蚀日圣所](Docs/Caldera/Corona.png)
+
+旧盆地沿用灰线的工业材质和日夜变化。用尖拱和飞扶壁承托巨型净化装置，远看是一轮碎裂的日冕。让西廊和东殿的输水拱道断在可以看见断管和悬缆的地方。原有纽约街区和农场维持原来的建筑风格。
+
+| 检查位置 | 需要看清的内容 | Main 实机 |
+|---|---|---|
+| 北侧踏勘径 | 星轮与四塔保留天空负形，地面能找到通往两闸的岔口 | [清晨](Docs/Caldera/Approach.png) · [黄昏](Docs/Caldera/Dusk.png) |
+| 外围废都 | 视线顺着拱道延伸到断跨。残卷装置应落在可走的坡面上 | [西廊](Docs/Caldera/West.png) · [东殿](Docs/Caldera/East.png) |
+| 净水与供能 | 关闭时能认出圆锁，门内两侧有设备，手轮前保持站位 | [升降闸](Docs/Caldera/Closed0.png) · [净水间](Docs/Caldera/Room0.png) |
+| 圣所内部 | 守望者的眼与翼有清楚的轮廓。橙圈提示闪避，青圈提示反击，同步显示文字和时间 | [守望者](Docs/Caldera/Warden.png) · [反击](Docs/Caldera/Ward.png) |
+
+建筑由 [Caldera 生成脚本](Tools/Caldera/) 维护，在 Main 开始游玩后生成。更新后按[远征说明](Docs/Caldera/README.md)运行实机测试，保留四个方向的步行通路、原勘测线和野生聚落。不要在关卡里额外放置同一组建筑。
+
+### 生态入侵
+
+站在盆底，日冕、东北的铜穹观测宫和西南的螺旋高炉应当有三种清晰的剪影。地表菌脉以深靛色、暗青色为主，珊瑚色流光向城移动。越靠近布鲁克林，寄生体越小。保留旧道路和裸露的岩面，以便从地面辨认方向。压制孢巢后，该区的流光熄灭，石造物与枯死外壳保留碰撞。
+
+| 观察点 | Main 实机检查 |
+|---|---|
+| 盆地两翼 | [观测宫](Docs/Caldera/Dome.png) · [螺旋高炉](Docs/Caldera/Spire.png) · [南碑巨花](Docs/Caldera/South.png) |
+| 迁飞走廊 | [成幼混群](Docs/Caldera/Migration.png) · [04 桥拱](Docs/Caldera/Bridge.png) · [布鲁克林桥头](Docs/Caldera/Fingers.png) |
+| 环境响应 | [孢巢](Docs/Caldera/Nest.png) · [收缩后](Docs/Caldera/Husk.png) · [回迁后](Docs/Caldera/Retreat.png) |
+
+### 三座祭台与街区
+
+按[实测布局](Docs/Caldera/Plan.svg)核对中心与两翼的视线。西、东、南三段水道保持七跨，中央断开，后排五栋街屋入口对准拱洞。[高处俯看](Docs/Caldera/ThreeCourts.png)应能找到三座地标，[外环](Docs/Caldera/Crescent.png)应能看出拱道的走向。保留两侧南北通坡和可供跑跳的圆台。
+
+在 Main 开发控制台中用 `FarmTide 4` 查验[窥星母鳐](Docs/Caldera/Oracle.png)和三处[观测盘](Docs/Caldera/Refraction.png)，用 `FarmTide 5` 查验[熔脊铸王](Docs/Caldera/Foundry.png)的[举螯预警](Docs/Caldera/Hammer.png)。离开圆台只重置当前战斗。检查领奖与孢巢的状态，确保两翼独立且不阻塞主殿。
+
+检查材质与照明时打开[实机对比](Docs/Caldera/Compare.html)。在水闸前检查铆件、压力表、手轮和门框磨损，在[外环水道](Docs/Caldera/Waterway.png)检查房屋入口与拱脚，俯瞰时检查地标在扬沙中能否分开。Caldera 独立材质只应用在该目录内。重导局部模型后要运行 `import_surfaces.py` 恢复材质槽。
+
+### 领地地表和巡哨
+
+参考[局部平面图](Docs/Caldera/Territories.svg)核对六座建筑和巡线。每次移动工位后核对 `TerritoryStations.inl` 与 `ArtSource/Caldera/Territories/layout.json`。以原地形采样为基准，检查[圣所干渠](Docs/Caldera/DeltaBanks.png)、[矿晶脊](Docs/Caldera/PrismRidge.png)、[熔岩堤](Docs/Caldera/SlagFields.png)与道路、旧有动物栖地的过渡。确认[巡灯蛾](Docs/Caldera/Guard0.png)、[棱镜水母](Docs/Caldera/Guard1.png)、[焰翼蝠](Docs/Caldera/Guard2.png)的巡线与附属建筑错开。工坊增益、巡哨召回与首领封存状态应分别验证。
+
+[实机踏勘](Docs/Caldera/Fieldbook.html)按 1、2、3 切换领地，用方向键逐一查看八类机位。变更资源加载、远距离动作更新或天气后，可按[帧时间对照](Docs/Caldera/FrameTimes.md)重跑农场、城区、04 引道与旧盆地两圈。保留原始帧间隔，检查重复经过引道时是否还有长帧。
+
 ## 终端与交互
 
 复用 [FarmTerminal.cpp](Source/AshFarm/Private/FarmTerminal.cpp) 中的 `Greyline` 色板。面板 `Ink #221F1CF5`，普通按钮 `Umber #4A3E36`，凹入行 `Recess #322C27`，正文 `Cream #F6ECD8`，次级信息 `Mist #CBC1AE`。琥珀选中态配深字，危险保留红色。状态同时使用文字、图标或进度长度表达。
@@ -107,6 +146,10 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 保持标牌和交互反馈在强光与夜景里都能读清。新增模型避开种植床、道路、视线射线和第一人称入口。保留仓库编号、灯具开关、角色净空及动物识别色。
 
 ## 修改和复查
+
+进入 Main 后先核对[农庄总图](Docs/Planning/Main.svg)。默认农庄的六块田在主路两侧，运输车朝南停在南门内。[住所](Docs/Farmstead/Lodge/README.md)和研究室入口要留出步行空间。带 `-ClassicFarm` 启动时保留北门车位。地图静态视口只显示开局前的场景。改变建筑覆盖范围后，同时复查动物路径、研究室样本点和运输车上下车空间。
+
+跨分支联调可在独立渲染编辑器打开 Main，停止 Play，再执行 [Tools/Integration/verify_main.py](Tools/Integration/verify_main.py)。脚本为各模块单独启动临时游戏，默认输出到 `Saved/Integration`。用 `ASHFARM_INTEGRATION_SUITES=Rover,Farmstead,Lodge,SeedLab,Caldera,Fauna,City` 按需选择模块。查看 `checks.json` 和各模块的 `main-pie.json` 判断是否通过。
 
 1. 默认地图为 `/Game/0_/Maps/Main`。环境参数和材质节点由 [import_station.py](Tools/M04/Warehouse/import_station.py) 的 `tune_light`、`make_material` 维护。改动这些参数时同步保存地图或对应材质资产，确保重新生成后画面一致。正常打开项目无需重导。
 2. [FarmSeason.cpp](Source/AshFarm/Private/FarmSeason.cpp) 的 `InitializeLighting()` 读取地图基准值并在游戏中创建月光。`Lighting()` 按农场时钟驱动日月、天光、大气和雾。保留可移动的太阳和实时捕获天光、雾体的 `GreylineDust` 标签。天空大气分别以索引 0 和 1 绘制日月，游戏中隐藏只绘制太阳的模板天空球。沙暴时雾密度为正午的 5 倍。酸雨与辐射分别带轻微灰绿和灰紫色偏，灾害结束后按当前时刻恢复，避免累乘。

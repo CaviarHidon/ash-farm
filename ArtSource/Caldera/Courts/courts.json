@@ -1,0 +1,63 @@
+{
+  "groups": [
+    {
+      "name": "CourtLens",
+      "materials": [
+        "basalt",
+        "shop_floor",
+        "brass",
+        "painted",
+        "eclipse",
+        "aether",
+        "dark",
+        "patina",
+        "concrete_dark",
+        "tread"
+      ],
+      "triangles": 11596,
+      "file": "CourtLens.fbx",
+      "bounds": [
+        [
+          7685.0,
+          -20620,
+          -350.0
+        ],
+        [
+          10515.0,
+          -14550,
+          1194.0
+        ]
+      ]
+    },
+    {
+      "name": "CourtForge",
+      "materials": [
+        "basalt",
+        "steel",
+        "brass",
+        "rust",
+        "eclipse",
+        "amber_arc",
+        "dark",
+        "concrete_dark",
+        "tread"
+      ],
+      "triangles": 18172,
+      "file": "CourtForge.fbx",
+      "bounds": [
+        [
+          -15685.0,
+          8480,
+          -350.0
+        ],
+        [
+          -13315.0,
+          15470,
+          1975
+        ]
+      ]
+    }
+  ],
+  "units": "cm",
+  "axes": "FBX import before yaw"
+}

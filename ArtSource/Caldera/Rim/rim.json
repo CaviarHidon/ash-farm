@@ -1,0 +1,93 @@
+{
+  "groups": [
+    {
+      "name": "RimWest",
+      "materials": [
+        "basalt",
+        "ceramic",
+        "rust",
+        "brass",
+        "dark",
+        "fault_warm",
+        "concrete_dark",
+        "jade",
+        "patina",
+        "fault_cyan"
+      ],
+      "triangles": 32572,
+      "file": "RimWest.fbx",
+      "bounds": [
+        [
+          -30133.539,
+          -2071.903,
+          -207.669
+        ],
+        [
+          -20874.0,
+          13927.658,
+          4205.82
+        ]
+      ]
+    },
+    {
+      "name": "RimEast",
+      "materials": [
+        "basalt",
+        "ceramic",
+        "rust",
+        "brass",
+        "dark",
+        "fault_warm",
+        "concrete_dark",
+        "jade",
+        "patina",
+        "fault_cyan"
+      ],
+      "triangles": 31932,
+      "file": "RimEast.fbx",
+      "bounds": [
+        [
+          20374.0,
+          -10513.023,
+          221.678
+        ],
+        [
+          29327.835,
+          7467.71,
+          6346.869
+        ]
+      ]
+    },
+    {
+      "name": "RimSouth",
+      "materials": [
+        "basalt",
+        "concrete_dark",
+        "ceramic",
+        "brass",
+        "rust",
+        "fault_cyan",
+        "patina",
+        "dark",
+        "fault_warm",
+        "jade"
+      ],
+      "triangles": 27416,
+      "file": "RimSouth.fbx",
+      "bounds": [
+        [
+          -8375.145,
+          25780.322,
+          240.575
+        ],
+        [
+          9257.607,
+          30528.44,
+          12366.385
+        ]
+      ]
+    }
+  ],
+  "units": "cm",
+  "axes": "FBX import before yaw"
+}

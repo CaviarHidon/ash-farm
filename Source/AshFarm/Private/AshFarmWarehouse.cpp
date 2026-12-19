@@ -184,6 +184,17 @@ void AAshFarmWarehouse::RebuildStationLayout()
 void AAshFarmWarehouse::BeginPlay()
 {
     Super::BeginPlay();
+    // Hide small interior fittings at long range, preserving the visual state used by
+    // inventory callbacks and the independent collision/interaction components.
+    TInlineComponentArray<UStaticMeshComponent*> Fittings(this);
+    for (auto* Fitting:Fittings)
+    {
+        if (Fitting->ComponentTags.IsEmpty()) continue;
+        const FString Id=Fitting->ComponentTags[0].ToString();
+        if (Id.StartsWith(TEXT("Stock_")) || Id.Contains(TEXT("SeedDrawer")) ||
+            Id==TEXT("DispatchFiles") || Id==TEXT("MaintenanceBench") || Id==TEXT("DockReadout") ||
+            Id==TEXT("SortingBench")) Fitting->SetCullDistance(10500.f);
+    }
     if (UAshFarmInventorySubsystem* Inventory = GetInventory())
     {
         BoundInventory = Inventory;

@@ -1,0 +1,123 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "boss 1",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "boss 2",
+      "actual": 1,
+      "expected": 1
+    }
+  ],
+  "segments": {
+    "farm1": {
+      "frames": 140,
+      "mean_ms": 23.09,
+      "p50_ms": 22.59,
+      "p95_ms": 30.25,
+      "p99_ms": 44.14,
+      "max_ms": 60.47,
+      "over_33ms": 3,
+      "over_50ms": 1
+    },
+    "city1": {
+      "frames": 210,
+      "mean_ms": 17.56,
+      "p50_ms": 16.87,
+      "p95_ms": 22.34,
+      "p99_ms": 40.18,
+      "max_ms": 44.46,
+      "over_33ms": 3,
+      "over_50ms": 0
+    },
+    "road1": {
+      "frames": 240,
+      "mean_ms": 20.18,
+      "p50_ms": 19.16,
+      "p95_ms": 27.36,
+      "p99_ms": 46.89,
+      "max_ms": 70.11,
+      "over_33ms": 7,
+      "over_50ms": 1
+    },
+    "basin1": {
+      "frames": 150,
+      "mean_ms": 19.73,
+      "p50_ms": 18.28,
+      "p95_ms": 27.57,
+      "p99_ms": 51.09,
+      "max_ms": 79.55,
+      "over_33ms": 4,
+      "over_50ms": 2
+    },
+    "boss1": {
+      "frames": 91,
+      "mean_ms": 17.86,
+      "p50_ms": 17.1,
+      "p95_ms": 22.1,
+      "p99_ms": 52.78,
+      "max_ms": 52.78,
+      "over_33ms": 1,
+      "over_50ms": 1
+    },
+    "farm2": {
+      "frames": 140,
+      "mean_ms": 21.58,
+      "p50_ms": 21.32,
+      "p95_ms": 27.52,
+      "p99_ms": 31.18,
+      "max_ms": 37.71,
+      "over_33ms": 1,
+      "over_50ms": 0
+    },
+    "city2": {
+      "frames": 210,
+      "mean_ms": 17.21,
+      "p50_ms": 16.87,
+      "p95_ms": 22.62,
+      "p99_ms": 29.9,
+      "max_ms": 42.52,
+      "over_33ms": 2,
+      "over_50ms": 0
+    },
+    "road2": {
+      "frames": 240,
+      "mean_ms": 19.28,
+      "p50_ms": 17.86,
+      "p95_ms": 23.52,
+      "p99_ms": 101.09,
+      "max_ms": 130.83,
+      "over_33ms": 4,
+      "over_50ms": 3
+    },
+    "basin2": {
+      "frames": 150,
+      "mean_ms": 19.88,
+      "p50_ms": 19.29,
+      "p95_ms": 30.54,
+      "p99_ms": 35.58,
+      "max_ms": 35.98,
+      "over_33ms": 5,
+      "over_50ms": 0
+    },
+    "boss2": {
+      "frames": 91,
+      "mean_ms": 17.69,
+      "p50_ms": 16.85,
+      "p95_ms": 23.63,
+      "p99_ms": 52.52,
+      "max_ms": 52.52,
+      "over_33ms": 1,
+      "over_50ms": 1
+    }
+  },
+  "result": "PASS"
+}

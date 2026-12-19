@@ -1,4 +1,5 @@
 #include "FarmDisaster.h"
+#include "Farmstead.h"
 
 #include "AshFarmInventorySubsystem.h"
 #include "Engine/GameInstance.h"
@@ -70,7 +71,10 @@ namespace FarmDisasters
         const bool bCovered = !Target->IsA<AFarmBuilding>() && Radius > 0.f &&
             Shelters.ContainsByPredicate([Target, Radius](const FVector& Location)
             {
-                return FVector::DistSquared2D(Location, Target->GetActorLocation()) <= FMath::Square(Radius);
+                FVector Delta=(Location-Target->GetActorLocation()).GetAbs();
+                if (Target->ActorHasTag("ProductionField"))
+                    Delta=(Delta-Farmstead::WorkingExtent(Target)).ComponentMax(FVector::ZeroVector);
+                return Delta.SizeSquared2D() <= FMath::Square(Radius);
             });
         return Protection->Multiplier(Type, bCovered);
     }

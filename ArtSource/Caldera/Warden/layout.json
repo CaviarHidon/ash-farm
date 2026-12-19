@@ -1,0 +1,267 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "groups": [
+    {
+      "name": "Warden_Body",
+      "file": "Warden_Body.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -334.1999,
+          -208.3031,
+          -175.1271
+        ],
+        [
+          150.8711,
+          208.3031,
+          240.2122
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "jade",
+        "dark",
+        "brass",
+        "bone",
+        "aether",
+        "amber_arc"
+      ],
+      "triangles": 16732
+    },
+    {
+      "name": "Warden_Eye",
+      "file": "Warden_Eye.fbx",
+      "pivot": [
+        130.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -20.9846,
+          -38.0,
+          -38.0
+        ],
+        [
+          26.9928,
+          38.0,
+          38.0
+        ]
+      ],
+      "materials": [
+        "amber_arc",
+        "fault_warm",
+        "eclipse",
+        "bolide",
+        "brass"
+      ],
+      "triangles": 2908
+    },
+    {
+      "name": "Warden_ForeL",
+      "file": "Warden_ForeL.fbx",
+      "pivot": [
+        26.0,
+        -65.0,
+        18.0
+      ],
+      "bounds": [
+        [
+          -140.3373,
+          -462.4655,
+          -137.9809
+        ],
+        [
+          110.2722,
+          11.856,
+          153.1718
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "dark",
+        "brass",
+        "aether",
+        "jade",
+        "bone"
+      ],
+      "triangles": 7150
+    },
+    {
+      "name": "Warden_HindL",
+      "file": "Warden_HindL.fbx",
+      "pivot": [
+        -42.0,
+        -65.0,
+        -7.0
+      ],
+      "bounds": [
+        [
+          -352.246,
+          -293.8855,
+          -179.8189
+        ],
+        [
+          18.7962,
+          9.3793,
+          73.0898
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "dark",
+        "brass",
+        "aether",
+        "jade",
+        "bone"
+      ],
+      "triangles": 5464
+    },
+    {
+      "name": "Warden_ClawL",
+      "file": "Warden_ClawL.fbx",
+      "pivot": [
+        64.0,
+        -56.0,
+        -30.0
+      ],
+      "bounds": [
+        [
+          -22.2649,
+          -134.5669,
+          -156.9911
+        ],
+        [
+          161.6414,
+          19.3138,
+          22.5339
+        ]
+      ],
+      "materials": [
+        "dark",
+        "brass",
+        "aether",
+        "bone"
+      ],
+      "triangles": 1006
+    },
+    {
+      "name": "Warden_ForeR",
+      "file": "Warden_ForeR.fbx",
+      "pivot": [
+        26.0,
+        65.0,
+        18.0
+      ],
+      "bounds": [
+        [
+          -118.5761,
+          -11.856,
+          -118.0635
+        ],
+        [
+          110.2722,
+          462.4655,
+          153.1718
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "dark",
+        "brass",
+        "aether",
+        "jade",
+        "bone"
+      ],
+      "triangles": 7150
+    },
+    {
+      "name": "Warden_HindR",
+      "file": "Warden_HindR.fbx",
+      "pivot": [
+        -42.0,
+        65.0,
+        -7.0
+      ],
+      "bounds": [
+        [
+          -352.246,
+          -9.3793,
+          -179.8189
+        ],
+        [
+          18.7962,
+          293.8855,
+          73.0898
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "dark",
+        "brass",
+        "aether",
+        "jade",
+        "bone"
+      ],
+      "triangles": 5464
+    },
+    {
+      "name": "Warden_ClawR",
+      "file": "Warden_ClawR.fbx",
+      "pivot": [
+        64.0,
+        56.0,
+        -30.0
+      ],
+      "bounds": [
+        [
+          -22.2649,
+          -19.3138,
+          -156.9911
+        ],
+        [
+          161.6414,
+          134.5669,
+          22.5339
+        ]
+      ],
+      "materials": [
+        "dark",
+        "brass",
+        "aether",
+        "bone"
+      ],
+      "triangles": 1006
+    },
+    {
+      "name": "Warden_Ray",
+      "file": "Warden_Ray.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          0.0,
+          -1.8,
+          -1.7549
+        ],
+        [
+          100.0,
+          1.6217,
+          1.7549
+        ]
+      ],
+      "materials": [
+        "amber_arc"
+      ],
+      "triangles": 52
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "groups": [
+    {
+      "name": "RimGrowth",
+      "materials": [
+        "jade",
+        "oxblood",
+        "eclipse",
+        "bone",
+        "geode",
+        "orange"
+      ],
+      "triangles": 62784,
+      "file": "RimGrowth.fbx",
+      "bounds": [
+        [
+          -29624.584,
+          -10194.354,
+          227.8
+        ],
+        [
+          28669.582,
+          29923.665,
+          13324.566
+        ]
+      ]
+    },
+    {
+      "name": "RimVeins",
+      "materials": [
+        "sunset",
+        "lilac",
+        "fault_amber"
+      ],
+      "triangles": 14668,
+      "file": "RimVeins.fbx",
+      "bounds": [
+        [
+          -27211.552,
+          -4549.643,
+          643.098
+        ],
+        [
+          26806.009,
+          28095.873,
+          13126.967
+        ]
+      ]
+    }
+  ],
+  "units": "cm",
+  "axes": "FBX import before yaw"
+}

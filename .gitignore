@@ -27,4 +27,5 @@
 # Local Blender/Python authoring cache
 /Tools/M04/Warehouse/__pycache__/
 /Tools/Homestead/__pycache__/
+/Tools/Caldera/__pycache__/
 /ArtSource/Homestead/*.blend1

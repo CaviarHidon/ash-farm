@@ -2,6 +2,8 @@
 #include "CombatSubsystem.h"
 #include "BasinSelection.h"
 #include "Engine/World.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "EngineUtils.h"
 #include "FarmPlayerController.h"
 #include "FarmSeason.h"
@@ -18,17 +20,24 @@ void ABasinAnimal::Populate(UWorld* World)
 ABasinPopulation::ABasinPopulation()
 {
     PrimaryActorTick.bCanEverTick=true;
-    PrimaryActorTick.TickInterval=1.25f;
+    // At full jetpack boost this is about 84 m per check. Keep additions
+    // staggered so even a district crossing never spawns an entire roster.
+    PrimaryActorTick.TickInterval=.75f;
 }
 
 void ABasinPopulation::BeginPlay()
 {
     Super::BeginPlay();
     AddFarmRanges();
-#define RANGE(Id,Kind,Label,X,Y,Z,Yaw) AddRange(Id*10,TEXT(#Kind),TEXT(Label),FVector(X,Y,Z),Yaw);
-#include "WildRanges.inl"
-#undef RANGE
+    Sites.Reserve(Sites.Num()+UE_ARRAY_COUNT(Basin::SurveyedRanges));
+    for (const auto& Row:Basin::SurveyedRanges)
+        AddRange(Row.Leader,Row.Kind,Row.Label,FVector(Row.North,Row.East,Row.Altitude),Row.Yaw);
     Refresh(true);
+    // Keep the small shared part library alive for this season. Moving into another
+    // district no longer needs to load a dozen joint meshes in one settlement frame.
+    TArray<FSoftObjectPath> Library;
+    ABasinAnimal::GatherRigPaths(Library);
+    RigCache=UAssetManager::GetStreamableManager().RequestAsyncLoad(MoveTemp(Library));
 }
 
 void ABasinPopulation::AddRange(int32 Id,FName Species,const FString& Name,FVector Centre,double Yaw)
@@ -40,7 +49,7 @@ void ABasinPopulation::AddRange(int32 Id,FName Species,const FString& Name,FVect
     const bool Moth=Species=="Moth", Veil=Species=="Veil", Maw=Species=="Maw";
     const bool Bird=Species=="Crane" || Species=="Kite";
     const bool Small=Species=="Jerboa" || Species=="Armadillo" || Species=="Fox";
-    const int32 Count=Moth?5:Veil || Maw?3:3+(Id/10)%2;
+    const int32 Count=Basin::FamilySize(Species,Id);
     const FVector Forward=FRotator(0,Yaw,0).Vector();
     const FVector Side(-Forward.Y,Forward.X,0.);
     for (int32 I=0;I<Count;++I)
@@ -231,7 +240,8 @@ void ABasinPopulation::Refresh(bool Initial)
     };
 
     TArray<Basin::FCandidate> Pool;
-    TArray<int32> Active;
+    Pool.Reserve(24);
+    TArray<int32,TInlineAllocator<12>> Active;
     for (const auto& Pair:Sites)
     {
         const auto& Site=Pair.Value;
