@@ -62,8 +62,8 @@ def practicals():
             # Light the two opposing work bays from above the central aisle.
             # The dimmer lamp falls on the bedding behind their partitions.
             tint = cool if style in (0,2,8,9) else warm
-            lights = [lamp(0,min(4.15,mid*.55),2.53,805,980,tint),
-                      lamp(0,mid*1.57,2.36,750,540,warm)]
+            lights = [lamp(0,min(4.15,mid*.55),2.53,1010,995,tint),
+                      lamp(0,mid*1.57,2.36,920,585,warm)]
         elif kind in ("empire","chrysler","flatiron","wtc","times"):
             lights = [lamp(0,3.3,3.24,890,510,cool),
                       lamp(0,inside[1]-y+5.8,3.1,790,690,warm if kind!="wtc" else cool)]

@@ -84,6 +84,7 @@ def _fascia(d, r, x, front, w, shade, style, house, special):
         d.block("ink",(u,front-1.46,3.12),(4.36,.15,.9))
         d.sign(r.choice(("paper","fault_amber","fault_warm","old_paint")),label,(u,front-1.56,3.1),.54)
         d.block("rust",(u,front-1.58,2.64),(4.5,.1,.09))
+        return u
 
 
 def _shutter(d, r, x, front, z, side, span):
@@ -187,8 +188,11 @@ def ground_floor(d, rng, kind, wall, x, y, w, h, z, style=None):
     if kind=="times":
         _radio(d,x,y,w,h)
     else:
-        _fascia(d,r,x,front,w,shade,style,house,kind=="tenement")
-        ny_rooms.furnish(d,style,x,y,w,h)
+        old_sign = _fascia(d,r,x,front,w,shade,style,house,kind=="tenement")
+        detail = None
+        if hasattr(d,"shopfront"):
+            detail = d.shopfront(kind,style,x,y,w,h,z,blown,old_sign,wall)
+        ny_rooms.furnish(d,style,x,y,w,h,detail)
         _shutter(d,r,x+blown*(gap+.29),front,2.67,blown,min(span-.25,5.68))
         if r.random()<.71:
             _panel_box(d,x-blown*(a-pier*.47),front,r)

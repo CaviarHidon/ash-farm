@@ -81,6 +81,8 @@ def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
     extra = wear.choice((1,2,3))
     for side, a in enumerate(corners):
         b = corners[(side+1) % len(corners)]
+        if hasattr(d,"masonry"):
+            d.masonry(a,b,base,roof,wall,pitch,side)
         for i in range(floors):
             if r.random() < .09:
                 continue
@@ -91,6 +93,8 @@ def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
                     r.randrange(bays)
                 continue
             _panel(d, glass, a, b, z+.21*pitch, z+.79*pitch, .065, .935)
+            if hasattr(d,"window_row"):
+                d.window_row(a,b,z,pitch,bays,base!=0)
             if r.random() < .032:
                 u = r.randrange(bays)
                 lamp = wear.choice(("warm","fault_warm","fault_warm","fault_amber"))

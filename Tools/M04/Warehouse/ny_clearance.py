@@ -277,6 +277,10 @@ def main():
     scene = Survey()
     layouts = routes(scene)
     lost_city.build(scene,None)
+    # Inspect the render-only tiles too. Wires and signs can visibly cut
+    # across a passage even when their UE collision is intentionally off.
+    import ny_architecture
+    ny_architecture.build(scene)
     result = scene.report()
     result["room_layouts"] = dict(sorted(layouts.items()))
     args.out.parent.mkdir(parents=True,exist_ok=True)

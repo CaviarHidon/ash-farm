@@ -24,6 +24,23 @@ def exercise():
     fog_actor, = [a for a in actors(world, unreal.ExponentialHeightFog) if a.actor_has_tag("GreylineDust")]
     fog = fog_actor.root_component
     check("six beds", len(actors(world, unreal.PlantBed)), 6)
+    manifest = root / "ArtSource/Greyline/Architecture/architecture.json"
+    groups = json.loads(manifest.read_text(encoding="utf-8"))["groups"]
+    tiles = [a.static_mesh_component for a in actors(world, unreal.StaticMeshActor)
+             if a.actor_has_tag("GreylineArchitecture")]
+    check("detail tile count", len(tiles), len(groups))
+    check("detail meshes match exported tiles",
+          sorted(c.static_mesh.get_name() for c in tiles) == sorted("SM_"+g["name"] for g in groups), True)
+    triangle_counts = {c.static_mesh.get_name(): c.static_mesh.get_num_triangles(0) for c in tiles}
+    report["architecture"] = {"exported_triangles": sum(g["triangles"] for g in groups),
+                              "render_triangles": sum(triangle_counts.values()),
+                              "lod0_by_mesh": dict(sorted(triangle_counts.items()))}
+    check("detail meshes have render data", all(n > 0 for n in triangle_counts.values()), True)
+    check("detail tiles do not block movement", all(
+        c.get_collision_enabled() == unreal.CollisionEnabled.NO_COLLISION for c in tiles), True)
+    check("detail tiles have bounded draw distance", all(
+        0 < c.get_editor_property("ld_max_draw_distance") <= 38500 for c in tiles), True)
+    check("detail tiles do not cast shadows", any(c.get_editor_property("cast_shadow") for c in tiles), False)
     check("real seconds per day at 1x", mode.get_editor_property("day_seconds"), 3600.0)
     lights = {a.root_component.get_editor_property("atmosphere_sun_light_index"): a.root_component
               for a in actors(world, unreal.DirectionalLight)}
@@ -215,6 +232,8 @@ def exercise():
     yield from shot("Night")
     yield from city("CityNight", *bridge)
     yield from city("CityHallNight", *INTERIORS["CityEmpireHall"])
+    yield from city("CityShopNight", *INTERIORS["CityShopRow"])
+    yield from city("CityHomeNight", *INTERIORS["CityDorm"])
     yield from city("CityNeon", (69,636,1.9), (72,650,7.1))
     if os.environ.get("ASHFARM_CITY_CAPTURE")=="1":
         # Same camera and exposure throughout. Keep a timestamp for every

@@ -64,7 +64,9 @@ Windows 下双击 [查看建筑内饰.cmd](查看建筑内饰.cmd) 会打开 Mai
 | 6–10 | [剧院观众席](Docs/Look/CityAuditorium.png)、[医院急诊分流区](Docs/Look/CityTriage.png)、[车站大厅](Docs/Look/CityConcourse.png)、[市政厅](Docs/Look/CityCouncil.png)、[机场航站楼](Docs/Look/CityTerminal.png) |
 | 11–20 | [洗衣铺](Docs/Look/CityLaundry.png)、[杂货铺](Docs/Look/CityMarket.png)、[药房](Docs/Look/CityPharmacy.png)、[无线电工坊](Docs/Look/CityRadio.png)、[家庭食堂](Docs/Look/CityKitchen.png)、[旧书室](Docs/Look/CityLibrary.png)、[宿舍](Docs/Look/CityDorm.png)、[休息厅](Docs/Look/CityLounge.png)、[育苗间](Docs/Look/CitySeedlings.png)、[净水站](Docs/Look/CityPurifier.png) |
 
-四区共有 **1,277 栋普通建筑**开放首层。沿[街边入口](Docs/Look/CityEntrance.png)走进去，能看到破损卷帘、补过的墙板和后间的铺位。生成街区时按地块坐标从十套内饰中随机选取，带固定招牌的店铺按用途布置。重新开局，同一栋房子的布局保持不变。
+四区共有 **1,277 栋普通建筑**开放首层。站在[街对面](Docs/Look/CityShopRow.png)能从褪色的店招认出杂货铺和宿舍，抬头可以看到[碎裂的窗格和封窗木板](Docs/Look/CityUpperWindows.png)。走近[街边入口](Docs/Look/CityEntrance.png)，门框旁留着[旧门牌与对讲机](Docs/Look/CityDoorbell.png)。进门后可以查看货架上的配给箱、工作台上的仪表和后间的铺位。
+
+生成街区时按地块坐标从十套内饰中随机选取，带固定招牌的店铺按用途布置。重新开局，同一栋房子的布局保持不变。
 
 离开巡览路线后，可以沿[营地的折返坡道](Docs/Look/CityCamp.png)上到[观察岗亭](Docs/Look/CityLookout.png)，也可以去旧盆地，从粮仓南侧沿装货坡道进入[料斗下方的检修间](Docs/Look/GrainRefuge.png)。
 

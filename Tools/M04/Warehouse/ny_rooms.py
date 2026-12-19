@@ -311,7 +311,7 @@ def _breach(p, rng):
     p.box("floor", 0,-1.32,.62, 2.73,1.1,.27, (-32,9,13))
 
 
-def furnish(d, style, x, y, w, h):
+def furnish(d, style, x, y, w, h, detail=None):
     """Fit a numbered layout to the inside of a south-facing street shell."""
     rng = Random(round(823*x+389*y))
     edge, back = w/2-.25, h/2-.24
@@ -365,3 +365,6 @@ def furnish(d, style, x, y, w, h):
     for i in range(3):
         home.panel("patina" if i==0 else "rust", -.51+.39*i,-.032,1.02+.058*i, .29,.39)
     _breach(_Bay(d, x+handed*seat,y+back), rng)
+    if detail is not None:
+        import ny_room_detail
+        ny_room_detail.decorate(detail,style,x,y,w,h,*bays,home)

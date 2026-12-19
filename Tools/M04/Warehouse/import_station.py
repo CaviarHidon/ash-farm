@@ -415,7 +415,8 @@ def import_meshes(groups, materials, scenery=False, source=None, folder=None, sm
         for i,slot in enumerate(slots):
             if mesh.get_material(i) != slot.material_interface:
                 raise RuntimeError(f"Material assignment failed on {group['name']} slot {i}")
-        if scenery and "motion" not in group and group["name"] not in ("Scrub", "Meridian", "NY_Dust", "NY_Erosion"):
+        if (scenery and "motion" not in group and not group["name"].startswith("NY_Fit_")
+                and group["name"] not in ("Scrub", "Meridian", "NY_Dust", "NY_Erosion")):
             body = mesh.get_editor_property("body_setup")
             body.set_editor_property("collision_trace_flag",ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         save(mesh)

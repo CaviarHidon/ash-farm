@@ -163,7 +163,15 @@ def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False):
     # end of the Bronx half precision otherwise collapses narrow UV islands.
     local_tiles = name in {"NY_Brooklyn","NY_Queens","NY_Midtown","NY_Downtown",
                            "NY_Bronx","NY_Harlem","Starport","Relics"}
+    face_uvs = getattr(geo,"face_uvs",{})
+    local_tiles = local_tiles or name.startswith("NY_Fit_")
     for poly in mesh.polygons:
+        if poly.index in face_uvs:
+            coords = face_uvs[poly.index]
+            assert len(poly.loop_indices)==len(coords)
+            for loop,coord in zip(poly.loop_indices,coords):
+                uv.data[loop].uv = coord
+            continue
         # The continuous height field needs shared XY UVs even on steep ridges.
         axis = 2 if name.startswith("Basin") else max(range(3),key=lambda i:abs(poly.normal[i]))
         first,second = ((1,2),(0,2),(0,1))[axis]
