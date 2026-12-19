@@ -83,7 +83,7 @@ Windows 下双击 [查看建筑内饰.cmd](查看建筑内饰.cmd) 会打开 Mai
 | 6–10 | [剧院观众席](Docs/Look/CityAuditorium.png)、[医院急诊分流区](Docs/Look/CityTriage.png)、[车站大厅](Docs/Look/CityConcourse.png)、[市政厅](Docs/Look/CityCouncil.png)、[机场航站楼](Docs/Look/CityTerminal.png) |
 | 11–20 | [洗衣铺](Docs/Look/CityLaundry.png)、[杂货铺](Docs/Look/CityMarket.png)、[药房](Docs/Look/CityPharmacy.png)、[无线电工坊](Docs/Look/CityRadio.png)、[家庭食堂](Docs/Look/CityKitchen.png)、[旧书室](Docs/Look/CityLibrary.png)、[宿舍](Docs/Look/CityDorm.png)、[休息厅](Docs/Look/CityLounge.png)、[育苗间](Docs/Look/CitySeedlings.png)、[净水站](Docs/Look/CityPurifier.png) |
 
-四区共有 **1,277 栋普通建筑**开放首层。站在[街对面](Docs/Look/CityShopRow.png)能从褪色的店招认出杂货铺和宿舍，抬头可以看到[碎裂的窗格和封窗木板](Docs/Look/CityUpperWindows.png)。走近[街边入口](Docs/Look/CityEntrance.png)，门框旁留着[旧门牌与对讲机](Docs/Look/CityDoorbell.png)。进门后可以查看货架上的配给箱、工作台上的仪表和后间的铺位。
+四区共有 **1,044 栋普通建筑**开放首层，其中住宅 933 栋、办公塔楼 111 栋。站在[街对面](Docs/Look/CityShopRow.png)能从褪色的店招认出杂货铺和宿舍，抬头可以看到[碎裂的窗格和封窗木板](Docs/Look/CityUpperWindows.png)。走近[街边入口](Docs/Look/CityEntrance.png)，门框旁留着[旧门牌与对讲机](Docs/Look/CityDoorbell.png)。进门后可以查看货架上的配给箱、工作台上的仪表和后间的铺位。
 
 生成街区时按地块坐标从十套内饰中随机选取，带固定招牌的店铺按用途布置。重新开局，同一栋房子的布局保持不变。
 
@@ -91,9 +91,11 @@ Windows 下双击 [查看建筑内饰.cmd](查看建筑内饰.cmd) 会打开 Mai
 
 ## 纽约废城与南部旱谷
 
+[查看居民区.cmd](查看居民区.cmd) 可以俯瞰[布鲁克林的连续弯道](Docs/Look/CityBrooklynBends.png)。街巷在院落前分岔，楼门朝向不同街面。沿街能看到[错落的楼群](Docs/Look/CityBrooklynRoofs.png)和[皇后区的折返支路](Docs/Look/CityQueensLanes.png)。向北可见[皇后区的低层坡屋](Docs/Look/CityQueensRoofs.png)、[哈莱姆的阁楼](Docs/Look/CityHarlemRoofs.png)和[布朗克斯的内院住宅](Docs/Look/CityBronxCourts.png)。1,166 栋住宅中有 233 栋已[完全坍塌](Docs/Look/CityRuin.png)，在[交通图](Docs/Look/NYC.svg)上以赭色标出。
+
 [查看纽约地标.cmd](查看纽约地标.cmd) 从中城高处打开。沿途可查看[帝国大厦](Docs/Look/CityEmpire.png)、[克莱斯勒大厦](Docs/Look/CityChrysler.png)、[世贸一号](Docs/Look/CityTrade.png)、[熨斗大厦](Docs/Look/CityFlatiron.png)与[布鲁克林桥](Docs/Look/CityArch.png)。[夜间实录](Docs/Look/CityPower.mp4)展示时代广场的故障灯牌和街面投光。
 
-灰线农场占据布鲁克林南部的八个网格单元。出北门右转，沿街走到 [Q 线国王公路站西侧坡道](Docs/Look/NYC.svg)。沿高架下的道路向北走，在[布鲁克林桥](Docs/Look/CityBridge.png)所在的横街左转，向西过桥进入曼哈顿。继续向北可经[中央公园](Docs/Look/CityPark.png)前往[布朗克斯](Docs/Look/CityBronx.png)。东侧的皇后区有拉瓜迪亚和[肯尼迪机场](Docs/Look/CityJFK.png)。
+灰线农场占据布鲁克林南部的八个网格单元。从南门出发，沿西侧货运路向北，到北街后右转。经典农庄可直接出北门右转。沿街向东走到 [Q 线国王公路站西侧坡道](Docs/Look/NYC.svg)。沿高架下的道路向北走，在[布鲁克林桥](Docs/Look/CityBridge.png)所在的横街左转，向西过桥进入曼哈顿。继续向北可经[中央公园](Docs/Look/CityPark.png)前往[布朗克斯](Docs/Look/CityBronx.png)。东侧的皇后区有拉瓜迪亚和[肯尼迪机场](Docs/Look/CityJFK.png)。
 
 ![布鲁克林农场与相邻街区](Docs/Look/FarmBlock.png)
 
@@ -101,7 +103,7 @@ Windows 下双击 [查看建筑内饰.cmd](查看建筑内饰.cmd) 会打开 Mai
 
 [农场街口](Docs/Look/FarmStreet.png) · [全城俯视](Docs/Look/CityPlan.png) · [曼哈顿天际线](Docs/Look/City.png) · [中城](Docs/Look/CityMidtown.png) · [干谷](Docs/Look/CityDryValley.png) · [峡谷](Docs/Look/CityGorge.png)
 
-城市按游戏步行尺度改编自[纽约行政区](https://data.nyc.gov/City-Government/Borough-Boundaries/gthc-hcne)和 [MTA 线网](https://www.mta.info/maps)。[源模型净空检查](ArtSource/Greyline/Checks/ny_clearance.json)覆盖 91.464 公里网格道路、百老汇斜街、10 座公路桥、2 条隧道和 68 个站台通道。地铁 1、4、Q、7、A、L 线、两条通勤铁路和机场联络线共 9 条，均以废弃高架表现。站台可步行到达，列车为静态模型。
+城市按游戏步行尺度改编自[纽约行政区](https://data.nyc.gov/City-Government/Borough-Boundaries/gthc-hcne)和 [MTA 线网](https://www.mta.info/maps)。[源模型净空检查](ArtSource/Greyline/Checks/ny_clearance.json)覆盖 72.570 公里街道、百老汇斜街、10 座公路桥、2 条隧道和 68 个站台通道。地铁 1、4、Q、7、A、L 线、两条通勤铁路和机场联络线共 9 条，均以废弃高架表现。站台可步行到达，列车为静态模型。
 
 工程已打开时，启动器只切回原窗口。要更换机位，在 Main 停止游玩，按 [M04 机位说明](M04_仓库接入.md#旱城农场与南部旧盆地)运行 [open_nyc.py](Tools/M04/Warehouse/open_nyc.py)。按 G 显示或隐藏编辑器图标。
 

@@ -4,9 +4,10 @@ NY_Erosion is visual only. The roadway supplies the walking surface. Marks sit
 under the existing paint, while the three-dimensional debris starts outside
 the two-metre strip on each side of the street centreline.
 """
-from math import cos, hypot, sin, tau
+from math import copysign, cos, hypot, sin, tau
 from random import Random
 
+import ny_curve
 import ny_plan as plan
 
 
@@ -15,9 +16,33 @@ class _Road:
     def __init__(self,d,x,y,horizontal,length,rng):
         self.d,self.x,self.y = d,x,y
         self.horizontal,self.length,self.r = horizontal,length,rng
+        self.line,self.half = None,5.
+
+    @classmethod
+    def along(cls,d,line,half,rng):
+        road=cls(d,*line[0],True,ny_curve.length(line),rng)
+        road.line,road.half=line,half
+        return road
+
+    def pavement(self,u,v,z):
+        x,y,tx,ty=ny_curve.frame(self.line,u)
+        # Only squeeze the shoulder of the 10 m template. Even on a lane
+        # the broken asphalt and high drifts stay out of the central 4 m.
+        if abs(v)>2:
+            edge=abs(v)
+            if edge>4.75:
+                # Taper wide brush strokes into the curb without pinching
+                # both sides of a ribbon to the same vertex.
+                edge=5-.25/(1+4*(edge-4.75))
+            v=copysign(2+(edge-2)*(self.half-2)/3,v)
+        if z>.018:
+            z=.018+(z-.018)*(self.half-2)/3
+        return x-v*ty,y+v*tx,z
 
     def surface(self,mat,points,faces):
-        if self.horizontal:
+        if self.line is not None:
+            pts=[self.pavement(*point) for point in points]
+        elif self.horizontal:
             pts=[(self.x+u,self.y+v,z) for u,v,z in points]
         else:
             pts=[(self.x-v,self.y+u,z) for u,v,z in points]
@@ -184,8 +209,13 @@ class _Road:
 
 class _RoomWear(_Road):
     """Non-blocking wear. Positive u points into the doorway, v to the left."""
-    def __init__(self,d,door,length):
+    def __init__(self,d,door,yaw,length):
         x,y,self.floor = door
+        if yaw:
+            # A separate frame turns both floor marks and overhead drop leads
+            # without changing the shared road district for the next doorway.
+            d = type(d)(d.s,d.group)
+            d.orient(x,y,yaw)
         super().__init__(d,x,y,False,length,Random(round(x*100)*90001+round(y*100)))
 
     def surface(self,mat,points,faces):
@@ -269,10 +299,16 @@ class _RoomWear(_Road):
 
 def build(d,cells,parcels,edges,stations):
     """Stable per-block erosion. Exposed banks collect more sand than downtown."""
+    import ny_lanes
     fx,fy,fw,fh=plan.FARM
+    junctions={}
     for (i,j),(k,l) in edges:
         horizontal=i!=k
-        x,y=plan.metres((i,j))
+        a,b=(i,j),(k,l)
+        line=ny_lanes.line(a,b)
+        half=ny_lanes.width(a,b)
+        junctions.setdefault(a,[]).append((line[1],half))
+        junctions.setdefault(b,[]).append((line[-2],half))
         adjacent=((i,j),(i,j-1) if horizontal else (i-1,j))
         district=next(cells[key] for key in adjacent if key in cells)
         outer=any(key not in cells for key in adjacent)
@@ -290,21 +326,22 @@ def build(d,cells,parcels,edges,stations):
         dust=(.84 if outer else .48 if district in ("Queens","Brooklyn") else .34)+wind
         wear=(.82 if district in ("Bronx","Harlem","Downtown") else .63)-wind
         r=Random(84153+i*7919+j*43+int(horizontal))
-        road=_Road(d,x,y,horizontal,plan.DX if horizontal else plan.DY,r)
+        road=_Road.along(d,line,half,r)
         road.weather(dust,wear,main,quiet,focus)
     # Turning traffic broke up a subset of the junctions. Draw each only once,
     # in plan, with a fresh seed so the adjoining blocks remain independent.
-    for i,j in sorted({point for edge in edges for point in edge}):
+    for i,j in sorted(junctions):
         r=Random(18311+i*8191+j*103)
         if r.random()>.15 and not (11<=i<=15 and -14<=j<=-8):
             continue
-        x,y=plan.metres((i,j))
-        corner=_Road(d,x,y,r.random()<.5,10,r)
-        corner.fracture((r.uniform(-3,3),-3.1),(r.uniform(-3,3),3.1),
+        tangent,half=r.choice(junctions[i,j])
+        corner=_Road.along(d,[ny_lanes.node((i,j)),tangent],half,r)
+        reach=half*.6
+        corner.fracture((r.uniform(-reach,reach),-3.1),(r.uniform(-reach,reach),3.1),
                         r.uniform(.054,.113),8,2)
     # The final, level stretch of the 04 causeway is still part of the city
     # arrival. Stay inside the guardrails and stop before the first junction.
-    x,y=plan.metres(plan.ENTRY)
+    x,y=ny_lanes.node(plan.ENTRY)
     for n in range(3):
         _Road(d,x,y-126+40*n,False,40,Random(772+n)).weather(.96,1,True,False,True)
     # Reuse the actual floor heights, including the scaled civic foundations.
@@ -314,4 +351,4 @@ def build(d,cells,parcels,edges,stations):
         kind = name.split()[-1]
         if kind not in ("airport","camp","stadium","lookout"):
             door,inside = points[-2:]
-            _RoomWear(d,door,inside[1]-door[1]).scatter(kind)
+            _RoomWear(d,door,*ny_access.door_frame(kind,door,inside)).scatter(kind)

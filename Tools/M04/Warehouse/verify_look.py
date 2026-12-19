@@ -117,7 +117,7 @@ def exercise():
     sys.path.insert(0, str(root / "Tools/M04/Warehouse"))
     try:
         import ny_plan
-        from ny_views import INTERIORS
+        from ny_views import INTERIORS, RESIDENTIAL
     finally:
         sys.path.pop(0)
 
@@ -148,6 +148,8 @@ def exercise():
     midday = sample(sun)
     check("shorter shadows at noon", midday["elevation"] > dawn["elevation"] + 30, True)
     check("brighter at noon", midday["intensity"] > dawn["intensity"], True)
+    for name,(eye,aim) in RESIDENTIAL.items():
+        yield from city(name,eye,aim)
     for name,(eye,aim) in INTERIORS.items():
         yield from city(name,eye,aim)
     view(south((4890,-7660,390)),south((5490,-7660,345)))
@@ -236,6 +238,8 @@ def exercise():
     check("moon lights the basin", sample(moon)["intensity"] > 0, True)
     yield from shot("Night")
     yield from city("CityNight", *bridge)
+    yield from city("CityRuinNight", *RESIDENTIAL["CityRuin"])
+    yield from city("CityLaneNight", *RESIDENTIAL["CityBendStreet"])
     yield from city("CityHallNight", *INTERIORS["CityEmpireHall"])
     yield from city("CityShopNight", *INTERIORS["CityShopRow"])
     yield from city("CityHomeNight", *INTERIORS["CityDorm"])

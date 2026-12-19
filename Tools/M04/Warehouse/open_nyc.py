@@ -9,7 +9,7 @@ root = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
 sys.path.insert(0, str(root / "Tools/M04/Warehouse"))
 try:
     import ny_plan
-    from ny_views import INTERIORS
+    from ny_views import INTERIORS, RESIDENTIAL
 finally:
     sys.path.pop(0)
 
@@ -27,6 +27,7 @@ def show():
         return
     views = {
         **INTERIORS,
+        **RESIDENTIAL,
         "empire": ((152,428,148),(216,500,134)),
         "chrysler": ((363,567,117),(312,620,123)),
         "trade": ((-88,57,103),(72,140,97)),

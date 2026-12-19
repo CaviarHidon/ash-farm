@@ -1,4 +1,20 @@
 """First-person viewpoints shared by open_nyc and the rendered PIE check."""
+
+RESIDENTIAL = {
+    "CityBrooklynBends": ((922,-326,116),(963,-241,0)),
+    "CityQueensLanes": ((735,402,115),(758,435,0)),
+    "CityHarlemTurn": ((213,1218,88),(213,1173,3)),
+    "CityBronxLane": ((795,1480,108),(839,1541,1)),
+    "CityBendStreet": ((926,-238.88,1.85),(950,-241.5,2.91)),
+    "CityYards": ((513,-256,76),(594,-169,3)),
+    "CityBrooklynRoofs": ((716,-411,37),(769,-361,7)),
+    "CityQueensRoofs": ((1097,356,17),(1143,383,3.8)),
+    "CityHarlemRoofs": ((140,1178,32),(192,1222,14)),
+    "CityBronxCourts": ((520,1397,39),(568,1438,10)),
+    "CityRuin": ((723.1,-389.2,2.18),(735.34,-379.7,2.5)),
+    "CityRuinBlock": ((516,1398,14),(497,1423,1.6)),
+}
+
 INTERIORS = {
     "CityEntrance": ((594.9,-315.7,1.74),(591.1,-308.3,1.88)),
     "CityShopRow": ((599.2,-325.1,1.77),(600.4,-309.1,4.73)),

@@ -1,4 +1,5 @@
 """Play a first-person architectural tour in Main. Never change PlayerStart or the map."""
+from math import atan2, degrees
 from pathlib import Path
 import sys
 import time
@@ -10,6 +11,7 @@ sys.path.insert(0,str(root/"Tools/M04/Warehouse"))
 try:
     import ny_access
     import ny_plan
+    from ny_views import INTERIORS
     doors, _ = ny_access.entrances()
 finally:
     sys.path.pop(0)
@@ -19,8 +21,18 @@ stops = [("empire","帝国大厦 · 飞艇撤离厅"),("chrysler","克莱斯勒�
          ("wtc","世贸一号 · 通信中继"),("flatiron","熨斗大厦 · 末版印刷"),
          ("times","时代广场 · 42 台演播室"),("theatre","剧院"),("hospital","急诊分流"),
          ("station","车站"),("cityhall","市政厅"),("airport","机场航站楼")]
-stops.extend(("row_"+str(i),name) for i,name in enumerate(
-    ("洗衣铺","杂货铺","药房","无线电工坊","家庭食堂","旧书室","宿舍","休息厅","育苗间","净水站")))
+# Anchor each street stop to its photographed room. An angled row on another
+# street may now be nearer to the farm even though it has the same shop sign.
+anchors = {}
+for i,(view,title) in enumerate((
+    ("CityLaundry","洗衣铺"),("CityMarket","杂货铺"),("CityPharmacy","药房"),
+    ("CityRadio","无线电工坊"),("CityKitchen","家庭食堂"),("CityLibrary","旧书室"),
+    ("CityDorm","宿舍"),("CityLounge","休息厅"),("CitySeedlings","育苗间"),
+    ("CityPurifier","净水站"),
+)):
+    kind = f"row_{i}"
+    stops.append((kind,title))
+    anchors[kind] = INTERIORS[view][0][:2]
 
 
 def key(name):
@@ -31,9 +43,10 @@ def key(name):
 
 def show(game, pc, pawn, index):
     kind,label = stops[index]
+    east,north = anchors.get(kind,(624,-380))
     def distance(item):
         x,y,z = item[0]
-        return (x-624)**2+(y+380)**2
+        return (x-east)**2+(y-north)**2
     start,door,_ = min((p for name,p in doors.items() if name.endswith(" "+kind)),key=distance)
     x,y,z = ny_plan.world(*start)
     u,v,w = ny_plan.world(*door)
@@ -42,7 +55,8 @@ def show(game, pc, pawn, index):
     if not pc.is_first_person():
         ue.SystemLibrary.execute_console_command(game,"FarmFirstPerson",pc)
     boom = pawn.get_component_by_class(ue.SpringArmComponent)
-    boom.set_world_rotation(ue.Rotator(pitch=-3,yaw=0 if v>y else 180),False,True)
+    # City east/north are mapped onto UE Y/X respectively.
+    boom.set_world_rotation(ue.Rotator(pitch=-3,yaw=degrees(atan2(u-x,v-y))),False,True)
     ue.SystemLibrary.print_string(game,f"{index+1} / {len(stops)}   {label}    PgUp / PgDn 切换   WASD 行走",
                                   True,True,ue.LinearColor(1,.7,.32,1),5.)
     ue.log(f"ASHFARM_ROOM_VISIT {kind} {x} {y}")

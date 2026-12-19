@@ -65,7 +65,7 @@ def main():
             continue
         obj = make_part(name,g,(0,0,0),coll,mats,{'alluvium':2250, 'dune_sand':1180, 'sandstone':500,
                         'shale':3460 if name=='Caldera' else 500,'basalt':500})
-        if name.startswith('Basin') or name in ('Meridian','NY_Farm','NY_Desert'):
+        if name.startswith('Basin') or name in ('Meridian','NY_Farm','NY_Desert','NY_Streets'):
             # FBX takes linear vertex data. UE reads it with VertexColorImportOption.REPLACE.
             mesh = obj.data
             if name.startswith('NY_'):
@@ -76,7 +76,14 @@ def main():
                 mesh.polygons.foreach_set("use_smooth", [True]*len(g.faces))
             color = mesh.color_attributes.new(name="Soil", type="FLOAT_COLOR", domain="POINT")
             paint = firmament.band_color if name=='Meridian' else lambda p: basin.paint(*p[:2])
-            if name=='NY_Desert':
+            if name=='NY_Streets':
+                from math import sin, cos
+                def paint(p):
+                    x,y=p[0]/100,p[1]/100
+                    drift=sin(.106*y+.21*x+1.35*cos(.19*y))
+                    dust=cos(.06*x-.14*y+1.8*sin(.23*x))
+                    return (.26+.115*drift+.105*dust,.78+.14*dust-.092*drift,0,1)
+            elif name=='NY_Desert':
                 from math import sin, cos
                 def paint(p):
                     x,y,z = (v/100 for v in p)

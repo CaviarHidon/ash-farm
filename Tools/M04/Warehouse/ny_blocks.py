@@ -71,7 +71,7 @@ def _drift(d, x, front, w, side):
     d.surface("dune_sand",verts,faces if side>0 else [f[::-1] for f in faces])
 
 
-def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
+def _windows(d, r, corners, base, roof, wall, floors, bays=None, glass="ink"):
     # Separate glazing strips from the applied masonry piers. Missing strips
     # expose larger areas of weathered, boarded-up wall.
     pitch = (roof-base)/floors
@@ -79,10 +79,16 @@ def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
     # house, modifies a roofline or alters a collapse on the same parcel.
     wear = Random(round(917*corners[0][0]+531*corners[0][1]+13*base))
     extra = wear.choice((1,2,3))
+    # Short returns on the new residential wings need fewer bays than the
+    # street face. Historic rows and office towers have fixed framing.
+    adaptive = bays is None
     for side, a in enumerate(corners):
         b = corners[(side+1) % len(corners)]
+        if adaptive:
+            length = ((b[0]-a[0])**2+(b[1]-a[1])**2)**.5
+            bays = max(1,round(length/4.6))
         if hasattr(d,"masonry"):
-            d.masonry(a,b,base,roof,wall,pitch,side)
+            d.masonry(a,b,base,roof,wall,pitch,side,adaptive)
         for i in range(floors):
             if r.random() < .09:
                 continue
@@ -247,58 +253,138 @@ def _collapse(d,r,x,y,w,h,z,levels,wall,tall):
                   faces if sx*sy>0 else [f[::-1] for f in faces])
 
 
-def _rows(d, r, district, x, y, w, h):
-    floors = {"Harlem":(4,8), "Bronx":(3,7), "Queens":(2,5),
-              "Brooklyn":(3,6)}
-    bricks = ("shale","rust","concrete_dark","sandstone","concrete","oxblood")
-    # Double lots have staggered courtyards. A few apartment houses fill the
-    # entire frontage, especially in the Bronx and along the Harlem grid.
-    count = 1 if r.random() < .37 else 2
-    split = r.uniform(.41,.59)
-    spans = [(0,1)] if count == 1 else [(0,split),(split,1)]
-    for i, (start,end) in enumerate(spans):
-        u = x + w*(start+end-1)*.5
-        width, depth = w*(end-start)-1.2, h*r.uniform(.55,.79)
-        v = y-h/2+depth/2+r.uniform(1.7, h-depth-.6)
-        n = r.randint(*floors[district])
-        broken = r.random()<.46 and not i
-        lost = r.randint(1,min(3,n-1)) if broken else 0
-        n -= lost
-        z = 3.6+3.1*n
-        wall = r.choice(bricks)
-        _windows(d,r,_walls(u,v,width,depth),3.6,z,wall,n,4 if count==1 else 3)
-        d.block("concrete_dark", (u,v,z+.18), (width+.55,depth+.55,.38))
-        ground_floor(d,r,"row",wall,u,v,width,depth,z)
-        if broken:
-            _scorch(d,r,u,v,width,depth,z)
-            _collapse(d,r,u,v,width,depth,z+.37,lost,wall,False)
-        elif not i:
-            _roof(d,r,u,v,width,depth,z+.37)
+def _storeys(d, r, wall, plan, base, levels, trim):
+    """One continuous outline for structure, window reveals and coping."""
+    roof = base+levels*3.1
+    def prism(mat, bottom, top):
+        _loft(d,mat,[(x,y,bottom) for x,y in plan],[(x,y,top) for x,y in plan])
+    prism(wall,base,roof)
+    _windows(d,r,plan,base,roof,wall,levels)
+    prism(trim,roof,roof+.22)
+    for a,b in zip(plan, plan[1:]+plan[:1]):
+        d.beam(trim,(*a,roof+.041),(*b,roof+.041),.34,.35)
+    return roof+.22
 
 
-def _houses(d, r, x, y, w, h):
-    # Pitched roofs, chimneys and porches along the outer boroughs.
-    for side in (-1,1):
-        u, v = x+side*w*.245, y+r.uniform(-.02,.07)*h
-        a, b = .18*w, r.uniform(.23,.31)*h
-        z = r.choice((3.5,6.5))
-        wall = r.choice(("concrete", "sandstone", "canvas", "rust", "wood"))
-        ground_floor(d,r,"house",wall,u,v,2*a,2*b,z)
-        _windows(d,r,_walls(u,v,2*a,2*b),0,z,wall,round(z/3),2)
-        outline = [(u+a*t,height) for t,height in ((-1.09,z-.09),(1.09,z-.09),(0,z+3.2))]
-        broken = r.random()<.31
-        _loft(d, "shale", [(i,v+b+.55,k) for i,k in outline],
-              [(i,v+(.22 if broken else -1)*b-.55,k) for i,k in outline])
-        if broken:
-            for t in (-.91,-.38):
-                d.beam("rust",(u-a,v+b*t,z),(u,v+b*t,z+3.15),.23)
-                d.beam("steel",(u,v+b*t,z+3.15),(u+a,v+b*t,z),.24)
-            d.block("shale",(u+a*.3,v-b*.6,z+1.89),(a*.91,b*.67,.45),rot=(11,32,4))
-            _scorch(d,r,u,v,2*a,2*b,z)
-        d.block("rust", (u+a*.49,v,z+1.53), (.86,1.2,3.65))
-        _drift(d,u,v-b,2*a,side)
-        if r.random() < .56:
-            d.block("brush", (u-a*.69,v-b-2,.62), (.85,3.8,1.3), rot=(0,8,0))
+def _crown(d,r,style,wall,x,y,w,h,base,levels,damage):
+    """Fit an asymmetric upper silhouette to the top of a walk-in podium."""
+    trim = r.choice(("concrete","concrete_dark","steel","sandstone"))
+    sign = r.choice((-1,1))
+    def band(u,v,width,depth,z,count):
+        return _storeys(d,r,wall,_walls(u,v,width,depth),z,count,trim)
+    def terrace(u,v,width,depth,z):
+        # Cap the edge overlooking the street. Weathering has opened some gaps.
+        for s in (-1,1):
+            length = width*r.uniform(.24,.48)
+            d.block(trim,(u+s*(width-length)/2,v-depth/2+.15,z+.31),(length,.28,.63))
+    def cap(u,v,width,depth,z):
+        if damage:
+            _collapse(d,r,u,v,width,depth,z,damage,wall,False)
+        elif min(width,depth)>6 and r.random()<.68:
+            _roof(d,r,u,v,width,depth,z)
+        else:
+            d.block("steel",(u,v,z+.56),(.43*width,.29*depth,1.12))
+            d.block("zinc",(u,v,z+1.14),(.45*width,.31*depth,.12))
+
+    if style=="terrace":
+        # Several occupied setbacks with broken parapets, not rooftop boxes.
+        while levels:
+            terrace(x,y,w,h,base)
+            a,b = w*r.uniform(.74,.90),h*r.uniform(.69,.82)
+            x,y = x+sign*(w-a)*.41,y+(h-b)*.44
+            count = max(1,(levels+1)//2)
+            base = band(x,y,a,b,base,count)
+            w,h,levels = a,b,levels-count
+        cap(x,y,w,h,base)
+    elif style=="split":
+        # Two unequal towers on a common base, joined by a recessed landing.
+        slot = w*r.uniform(.12,.21)
+        width = (w-slot)*.5
+        for s in (-1,1):
+            u = x+s*(slot+width)/2
+            depth = h*r.uniform(.72,.96)
+            k = levels if s==sign else max(1,levels-r.randint(1,3))
+            z = band(u,y, width,depth,base,k)
+            if s==sign:
+                cap(u,y,width,depth,z)
+            else:
+                terrace(u,y,width,depth,z)
+        d.block(trim,(x,y+.19*h,base+1.52),(slot,.35*h,3.04))
+    elif style=="mansard":
+        # Lead mansard, inset attic and dormers above a continuous belt course.
+        z = band(x,y,w-.48,h-.48,base,levels)
+        rise = r.uniform(2.45,3.8)
+        _loft(d,"steel",[(i,j,z) for i,j in _walls(x,y,w,h)],
+              [(i,j,z+rise) for i,j in _walls(x,y,w-3.4,h-3.4)])
+        d.block("concrete_dark",(x,y,z+rise+.09),(w-3.17,h-3.17,.18))
+        bays = max(2,round(w/4.4))
+        for i in range(bays):
+            u = x+w*((i+.5)/bays-.5)
+            front = y-h/2
+            d.block(trim,(u,front+.79,z+.96),(1.63,1.46,1.93))
+            d.block("ink",(u,front+.03,z+1.04),(1.21,.12,1.38))
+            d.block("zinc",(u,front+.66,z+2),(1.89,1.69,.15))
+            d.block("steel",(u,front-.046,z+1.04),(.081,.09,1.45))
+        if damage:
+            cap(x,y,w-3.4,h-3.4,z+rise+.18)
+        else:
+            d.block("rust",(x+sign*w*.28,y,z+rise+1.22),(.86,1.18,2.46))
+    else:
+        # Walk the exterior counter-clockwise, including light wells and returns.
+        a,b = w*.49,h*.49
+        cut = r.uniform(.19,.36)*min(w,h)
+        if style=="court":
+            half,back = w*r.uniform(.13,.22),h*r.uniform(-.02,.14)
+            ring = [(-a,-b),(-half,-b),(-half,back),(half,back),(half,-b),
+                    (a,-b),(a,b),(-a,b)]
+            ridge = (0,(b+back)/2,w*.9,b-back)
+        elif style=="corner":
+            ring = [(-a,-b),(a-cut,-b),(a,-b+cut),(a,b-cut*.72),
+                    (a-cut*.72,b),(-a,b)]
+            ridge = (-cut*.5,0,w-cut-.6,h*.91)
+        else:
+            elbow = w*r.uniform(-.12,.15)
+            back = h*r.uniform(-.08,.17)
+            ring = [(-a,-b),(elbow,-b),(elbow,back),(a,back),(a,b),(-a,b)]
+            ridge = ((elbow-a)*.5,0,a+elbow,h*.94)
+        outline = [(x+sign*u,y+v) for u,v in ring[::sign]]
+        z = _storeys(d,r,wall,outline,base,levels,trim)
+        u,v,width,depth = ridge
+        cap(x+sign*u,y+v,width,depth,z)
+
+
+def _residences(d):
+    import ny_housing
+    import ny_roofs
+    import ny_ruins
+    for home in ny_housing.inventory()[0][d.lot]:
+        d.orient(home.x,home.y,home.yaw)
+        x,y,w,h = home.x,home.y,home.w,home.h
+        r = Random(home.seed*257)
+        wall,style = home.wall,home.style
+        if home.ruined:
+            ny_ruins.build(d,x,y,w,h,wall)
+            continue
+        pitched = style in ny_housing.DETACHED
+        damage = 0
+        if not pitched and home.floors>=4 and r.random()<.36:
+            damage = r.randint(1,min(2,home.floors-2))
+        levels = home.floors-damage
+        count = levels if pitched else r.randint(1,max(1,levels//2))
+        z = 3.6+3.1*count
+        kind = "house" if home.detached else "row"
+        ground_floor(d,r,kind,wall,x,y,w,h,z)
+        if count:
+            _windows(d,r,_walls(x,y,w,h),3.6,z,wall,count)
+        if damage or r.random()<.19:
+            _scorch(d,r,x,y,w,h,z)
+        d.block("concrete_dark",(x,y,z+.13),(w+.41,h+.41,.28))
+        if pitched:
+            ny_roofs.build(d,r,x,y,w,h,z+.27,style,wall)
+            if home.detached:
+                _drift(d,x,y-h/2,w,r.choice((-1,1)))
+        else:
+            _crown(d,r,style,wall,x,y,w,h,z+.27,levels-count,damage)
 
 
 def _tower(d, r, x, y, w, h, district):
@@ -336,7 +422,9 @@ def _tenement(d, r, x, y, w, h):
         u, a, b = x+(j-1)*w/3, w/3-.33, h*(.72 if j==1 else .66)
         front = y-h/2+2.6
         v = front+b/2
-        n = (5,6,4)[j]
+        # Historic shopping streets retain the iron stairs and original signs.
+        # Let each stair land on its own setback or attic.
+        n = (3,4,2)[j]
         z = 3.85+3.2*n
         _windows(d,r,_walls(u,v,a,b),3.85,z,brick,n,4)
         ground_floor(d,r,"tenement",brick,u,v,a,b,z,j)
@@ -372,10 +460,9 @@ def _tenement(d, r, x, y, w, h):
             if i%2:
                 d.block("olive",(u+1.22,front-1.64,t-.21),(1.54,.08,2.38),rot=(4,0,0))
         d.block("concrete",(u,v,z+.14),(a+.16,b+.71,.38))
-        if j==0:
-            _tank(d,u,v-.19*b,z+.33,True)
-        else:
-            _wreck(d,r,u,v,a,b,z+.33)
+        styles = ("corner","mansard","terrace","wing","split")
+        style = styles[(d.lot[0]+2*d.lot[1]+j)%len(styles)]
+        _crown(d,r,style,brick,u,v,a,b,z+.33,2,int(j==2 and style!="mansard"))
 
 
 def _times(d, r, x, y, w, h):
@@ -462,10 +549,8 @@ def build(d, rng, district, x, y, w, h, kind):
     if kind == "block":
         if district in ("Downtown","Midtown"):
             _tower(d,rng,x,y,w-4,h-4,district)
-        elif (district=="Queens" and rng.random()<.32):
-            _houses(d,rng,x,y,w,h)
         else:
-            _rows(d,rng,district,x,y,w,h)
+            _residences(d)
     elif kind == "tenement":
         _tenement(d,rng,x,y,w,h)
     elif kind in ("empire","chrysler","wtc","flatiron"):

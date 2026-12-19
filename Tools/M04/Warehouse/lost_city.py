@@ -3,37 +3,70 @@
 Coordinates are local metres, y north, with a single transform for Blender and UE.
 Build distinct meshes so districts can be culled and edited independently.
 """
-from math import cos, hypot, sin, tau
+from math import cos, hypot, radians, sin, tau
 from random import Random
 
 import ny_plan as plan
+from station_geometry import Station
 
 
 class District:
+    class _Turned(Station):
+        """Rotate finished primitives, including vertical beams' cross sections.
+
+        Box, beam and cylinder tessellation all end in prism. Forwarding the
+        rotated vertices there also covers the clearance and habitat surveys.
+        """
+        def __init__(self, target, x, y, yaw):
+            self.target = target
+            self.origin = plan.world(x,y)[:2]
+            self.c,self.s = cos(radians(yaw)),sin(radians(yaw))
+
+        def turn(self, p, origin):
+            x,y = origin
+            u,v = p[0]-x,p[1]-y
+            return x+self.c*u-self.s*v, y+self.s*u+self.c*v, p[2]
+
+        def prism(self,group,mat,verts,faces):
+            self.target.prism(group,mat,[self.turn(p,self.origin) for p in verts],faces)
+
     def __init__(self,s,name):
         self.s,self.group = s,name
         self.lot = None
+        self.center = None
+        self.yaw = 0
+        self.mesh = s
+
+    def orient(self,x,y,yaw):
+        """Use the building's absolute counterclockwise yaw about its centre."""
+        self.center = x,y
+        self.yaw = yaw
+        self.mesh = self._Turned(self.s,x,y,yaw) if yaw else self.s
+
+    def point(self,p):
+        """Return an oriented survey point in local city metres."""
+        return self.mesh.turn(p,self.center) if self.yaw else p
 
     def entry(self, kind, *points):
         """Record the actual doorway and route in the same frame as its mesh."""
         if hasattr(self.s, "doorways"):
-            self.s.doorways.append((self.group, self.lot, kind, points))
+            self.s.doorways.append((self.group, self.lot, kind, tuple(map(self.point,points))))
 
     def block(self,mat,p,size,rot=(0,0,0),bevel=0):
-        self.s.box(self.group,mat,plan.world(*p),tuple(v*100 for v in size),bevel*100,rot)
+        self.mesh.box(self.group,mat,plan.world(*p),tuple(v*100 for v in size),bevel*100,rot)
 
     def beam(self,mat,a,b,width,depth=None):
-        self.s.beam(self.group,mat,plan.world(*a),plan.world(*b),width*100,
-                    depth*100 if depth is not None else None)
+        self.mesh.beam(self.group,mat,plan.world(*a),plan.world(*b),width*100,
+                       depth*100 if depth is not None else None)
 
     def tube(self,mat,a,b,radius,sides=8):
-        self.s.cyl(self.group,mat,plan.world(*a),plan.world(*b),radius*100,sides)
+        self.mesh.cyl(self.group,mat,plan.world(*a),plan.world(*b),radius*100,sides)
 
     def surface(self,mat,verts,faces):
-        self.s.prism(self.group,mat,[plan.world(*p) for p in verts],faces)
+        self.mesh.prism(self.group,mat,[plan.world(*p) for p in verts],faces)
 
     def sign(self,mat,text,p,height,face="front"):
-        self.s.text(self.group,mat,text,plan.world(*p),height*100,face)
+        self.s.text(self.group,mat,text,plan.world(*self.point(p)),height*100,face,self.yaw)
 
     def strip(self,mat,a,b,w):
         """Flush pavement or paint. The tops follow the exact gradient at both ends."""
@@ -266,6 +299,12 @@ def _furniture(d,r,a,b,stations):
 
 
 def _streets(d,cells,parcels,edges,stations):
+    import ny_access
+    import ny_courtyards
+    import ny_housing
+    import ny_lanes
+    import ny_paving
+    import ny_verges
     # Adjacent road plates extend six metres into the farm on all four sides.
     fx,fy,fw,fh=plan.FARM
     cells = {p for p in cells if not (fx<=p[0]<fx+fw and fy<=p[1]<fy+fh)}
@@ -293,10 +332,24 @@ def _streets(d,cells,parcels,edges,stations):
                 y=(j+max(0,side))*plan.DY+side*3
                 d.block("tarmac",((x0+x1)/2,y,-.51),(x1-x0,6,1.02))
     r=Random(536)
-    for a,b in edges:
-        _furniture(d,r,a,b,stations)
+    # Keep all unchanged roads on their original random stream.
+    retained=set(edges)
+    discard=ny_access._Surveyor(d.s,d.group)
+    for a,b in plan.roads(parcels):
+        if (a,b) in retained and len(ny_lanes.line(a,b))==2:
+            _furniture(d,r,a,b,stations)
+        else:
+            _furniture(discard,r,a,b,stations)
+            if (a,b) in retained:
+                ny_verges.furnish(d,a,b)
+    houses=ny_housing.inventory()[0]
     for (i,j),(w,h,kind) in sorted(parcels.items()):
         if kind in ("plaza","farm"):
+            continue
+        if (i,j) in houses:
+            ny_paving.build(d,(i,j))
+            ny_verges.courts(d,(i,j),houses[i,j])
+            ny_courtyards.build(d,(i,j),houses[i,j])
             continue
         x,y=plan.metres((i+w/2,j+h/2))
         d.block("floor" if kind!="park" else "gravel",(x,y,.046),

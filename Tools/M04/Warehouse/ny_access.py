@@ -1,8 +1,9 @@
 """Inventory walk-in rooms independently of FBX. Reuse actual parcel seeds and door positions."""
 from collections import Counter
-from math import dist
+from math import atan2, cos, degrees, dist, hypot, radians, sin
 
 import lost_city
+import ny_housing
 import ny_plan
 from station_geometry import Station
 
@@ -15,6 +16,16 @@ class _Surveyor(lost_city.District):
     beam = tube = surface = sign = strip = block
 
 
+def door_frame(kind,door,inside):
+    """Recover a home's yaw and aisle depth from the traced entry line."""
+    dy = inside[1]-door[1]
+    if not kind.startswith(("row_", "house_")):
+        # Civic and landmark plans have their own offsets and facing rules.
+        return 0.,dy
+    dx = inside[0]-door[0]
+    return degrees(atan2(-dx,dy)),hypot(dx,dy)
+
+
 def entrances():
     scene = Station()
     scene.doorways = []
@@ -24,6 +35,15 @@ def entrances():
     doors = {}
     counts = Counter()
     layouts = Counter()
+    homes,_ = ny_housing.inventory()
+    expected = set()
+    for lot,units in homes.items():
+        for home in units:
+            if not home.ruined:
+                angle = radians(home.yaw)
+                x = home.x+home.h/2*sin(angle)
+                y = home.y-home.h/2*cos(angle)
+                expected.add((lot,round(x,7),round(y,7)))
     for group, lot, kind, points in scene.doorways:
         outside, threshold, inside = points[-3:]
         assert dist(outside,threshold)>1 and dist(threshold,inside)>2, (lot,kind,points)
@@ -31,13 +51,18 @@ def entrances():
         name = f"{group} {lot} {counts[lot]} {kind}"
         doors[name] = points
         category,_,style = kind.rpartition("_")
+        if category in ("row","house"):
+            # A count alone would miss swapping the two halves of a ruined lot.
+            expected.remove((lot,round(threshold[0],7),round(threshold[1],7)))
         if category in ("row","tower","house","tenement"):
             layouts[int(style)] += 1
     assert set(layouts)==set(range(10)), layouts
+    assert not expected, expected
     for lot,(_,_,kind) in parcels.items():
         if kind in ("farm","plaza","park"):
             continue
-        assert counts[lot] >= (3 if kind=="tenement" else 1), (lot,kind)
+        if lot not in homes:
+            assert counts[lot] >= (3 if kind=="tenement" else 1), (lot,kind)
     return doors, layouts
 
 
@@ -52,12 +77,14 @@ def practicals():
         outside,door,inside = points[-3:]
         kind = name.split()[-1]
         x,y,z = door
+        yaw,depth = door_frame(kind,door,inside)
+        c,s = cos(radians(yaw)),sin(radians(yaw))
         group = name.split()[0].removeprefix("NY_")
         ident = f"{group}_{round(x*10)}_{round(y*10)}"
         def lamp(dx,dy,h,radius,lumens,color):
-            return (ny_plan.world(x+dx,y+dy,z+h),radius,lumens,color)
+            return (ny_plan.world(x+c*dx-s*dy,y+s*dx+c*dy,z+h),radius,lumens,color)
         if kind.startswith(("row_","house_","tower_","tenement_")):
-            mid = inside[1]-y-.63
+            mid = depth-.63
             style = int(kind.rsplit("_",1)[1])
             # Light the two opposing work bays from above the central aisle.
             # The dimmer lamp falls on the bedding behind their partitions.

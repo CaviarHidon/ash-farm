@@ -28,6 +28,35 @@ def frames(n):
         yield
 
 
+def farm_walks(paths):
+    q = paths["Station_Q_KINGS_HWY"]
+    assert paths["NY_FarmToQ"][-1][:2] == q[0][:2]
+    if ue.SystemLibrary.parse_param(ue.SystemLibrary.get_command_line(), "ClassicFarm"):
+        report["layout"] = "ClassicFarm"
+        for key in ("NY_FarmSouth","NY_FarmNorth","NY_FarmWest"):
+            yield key, paths[key]
+        yield "NY_FarmToQ", paths["NY_FarmToQ"]+q[1:]
+        return
+
+    # Farmstead.Install levels the yard. Follow its central lane, passing the
+    # parked rover on the west before going through the open south gate.
+    report["layout"] = "Farmstead"
+    south = [(0,0,0), (0,-2250,0), (0,-6550,0), (-170,-7720,0),
+             (-170,-8580,0), (0,-9110,0), paths["NY_FarmSouth"][-1]]
+    yield "NY_FarmSouth", south
+
+    # The west wall is continuous and the mill occupies the old north lane.
+    # Walk the public streets to the original destinations. Every trial starts
+    # inside the yard, including the uninterrupted walk up the station ramp.
+    west_end = paths["NY_FarmWest"][-1]
+    north_end = paths["NY_FarmNorth"][-1]
+    west = south + [(west_end[0],south[-1][1],0), west_end]
+    north = west + [(west_end[0],north_end[1],0), north_end]
+    yield "NY_FarmWestViaSouth", west
+    yield "NY_FarmNorthViaSouth", north
+    yield "NY_FarmToQViaSouth", north + paths["NY_FarmToQ"][-2:] + q[1:]
+
+
 def walks():
     sys.path.insert(0, str(Path(ue.Paths.project_dir())/"Tools/M04/Warehouse"))
     try:
@@ -38,12 +67,10 @@ def walks():
         sys.path.pop(0)
     # The player walks the first route directly from the level's PlayerStart.
     # Subsequent trials reset to the first world-space waypoint of each route.
-    for key in ("NY_FarmSouth","NY_FarmNorth","NY_FarmWest"):
-        yield key, paths[key]
-    # Follow the local street right up to the train platform in a single walk.
-    q = paths["Station_Q_KINGS_HWY"]
-    assert paths["NY_FarmToQ"][-1][:2] == q[0][:2]
-    yield "NY_FarmToQ", paths["NY_FarmToQ"]+q[1:]
+    yield from farm_walks(paths)
+    for name,path in paths.items():
+        if name.startswith("NY_Lanes_"):
+            yield name,path
     road = paths["Highway"]
     fork = road.index(paths["WestRoad"][-1])
     west = paths["BasinWest"][:-1] + paths["WestRoad"]

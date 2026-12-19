@@ -118,15 +118,28 @@ def _balcony(d,e,x,z,r):
 
 class Survey(ny_access._Surveyor):
     """Replay parcel choices without baking any duplicate district surfaces."""
-    def masonry(self,a,b,base,roof,wall,pitch,side):
+    def _detail(self,x,y):
+        # Choose the tile from the actual facade position. The fitting itself
+        # is still authored in the original frame and rotates about the home.
+        if not self.yaw:
+            return district(self.s,x,y)
+        u,v,_ = self.point((x,y,0))
+        d = district(self.s,u,v)
+        d.orient(*self.center,self.yaw)
+        return d
+
+    def ruin_tile(self,x,y):
+        return self._detail(x,y)
+
+    def masonry(self,a,b,base,roof,wall,pitch,side,residential):
         e = _Elevation(a,b)
         low=max(base,3.18)
         if roof-low<.25:
             return
-        d = district(self.s,*a)
+        d = self._detail(*a)
         # The replacement skin lies between the wall and the window strips.
         # Preserve raw structural concrete on office towers and their spines.
-        if base in (0,3.6,3.85) and pitch<3.55:
+        if residential or (base in (0,3.6,3.85) and pitch<3.55):
             _brick(d,wall,e.rect(.002,e.w-.002,low,roof,.014),e.w,roof-low)
         if base>4.1 or e.w<7:
             return
@@ -144,7 +157,7 @@ class Survey(ny_access._Surveyor):
 
     def window_row(self,a,b,z,pitch,bays,piers):
         e = _Elevation(a,b)
-        d = district(self.s,*a)
+        d = self._detail(*a)
         r=Random(round(z*138+a[0]*19+a[1]*313))
         lo,hi=z+pitch*.206,z+pitch*.794
         # Match the existing masonry piers. A jamb hides the 1 cm overlap
@@ -167,7 +180,7 @@ class Survey(ny_access._Surveyor):
             d.surface("zinc",pts,[(0,1,2,3),(3,2,1,0)])
 
     def shopfront(self,kind,style,x,y,w,h,z,blown,old_sign,wall):
-        d = district(self.s,x,y)
+        d = self._detail(x,y)
         _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall)
         return d
 

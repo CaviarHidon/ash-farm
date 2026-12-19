@@ -1,6 +1,7 @@
 """Blender background entry point. Run with -- [--no-export] [--render]."""
 import argparse
 import json
+from math import cos, radians, sin
 from pathlib import Path
 import sys
 
@@ -121,7 +122,8 @@ def build_material(name, spec):
 
 def bake_labels(station):
     # Bake letter contours into the delivery meshes. No system font needed at runtime.
-    for group,mat,caption,centre,height,face in station.labels:
+    for group,mat,caption,centre,height,face,yaw in station.labels:
+        c,s = cos(radians(yaw)),sin(radians(yaw))
         curve = bpy.data.curves.new("Sign", type="FONT")
         curve.body, curve.align_x, curve.align_y = caption,"CENTER","CENTER"
         curve.size = height/73
@@ -135,6 +137,9 @@ def bake_labels(station):
             x,y,z = vertex.co * 100
             coords = {"front":(x,-z,y),"back":(-x,z,y),"left":(-z,-x,y),
                       "right":(z,x,y),"top":(x,y,z),"floor":(x,y,z)}[face]
+            if yaw:
+                u,v,h = coords
+                coords = c*u-s*v,s*u+c*v,h
             verts.append(tuple(a+b for a,b in zip(centre,coords)))
         # The font tessellator emits collinear triangles on some straight strokes.
         # Discard those before FBX calculates tangent bases for the lettering.

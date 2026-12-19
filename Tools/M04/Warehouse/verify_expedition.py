@@ -26,6 +26,8 @@ def routes():
         import expedition
         import ny_plan
         import ny_transit
+        import ny_lanes
+        residential = dict(ny_lanes.walks())
         import relics
         import refraction_gate
         from station_geometry import Station
@@ -70,6 +72,7 @@ def routes():
     for name,path in relics.grain_paths(ground).items():
         paths[name] = [ny_plan.basin_world(*point) for point in path]
     paths.update(ny_plan.paths(ground))
+    paths.update(residential)
     for code,name,path in ny_transit.ramps():
         key = f"Station_{code}_{name.replace(' ', '_')}"
         paths[key] = [ny_plan.world(*point) for point in path]
