@@ -1,0 +1,253 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "groups": [
+    {
+      "name": "Sentry_Lantern",
+      "file": "Sentry_Lantern.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -53.6746,
+          -40.1203,
+          -32.2245
+        ],
+        [
+          62.2363,
+          40.1203,
+          36.1824
+        ]
+      ],
+      "materials": [
+        "jade",
+        "eclipse",
+        "fault_warm",
+        "bone"
+      ],
+      "triangles": 1438
+    },
+    {
+      "name": "Sentry_LanternL",
+      "file": "Sentry_LanternL.fbx",
+      "pivot": [
+        12.0,
+        -14.0,
+        5.0
+      ],
+      "bounds": [
+        [
+          -158.2396,
+          -119.4201,
+          -50.477
+        ],
+        [
+          44.3343,
+          9.0,
+          45.1303
+        ]
+      ],
+      "materials": [
+        "jade",
+        "eclipse",
+        "bone",
+        "fault_warm"
+      ],
+      "triangles": 1928
+    },
+    {
+      "name": "Sentry_LanternR",
+      "file": "Sentry_LanternR.fbx",
+      "pivot": [
+        12.0,
+        14.0,
+        5.0
+      ],
+      "bounds": [
+        [
+          -158.2396,
+          -9.0,
+          -50.477
+        ],
+        [
+          44.3343,
+          119.4201,
+          45.1303
+        ]
+      ],
+      "materials": [
+        "jade",
+        "eclipse",
+        "bone",
+        "fault_warm"
+      ],
+      "triangles": 1928
+    },
+    {
+      "name": "Sentry_Prism",
+      "file": "Sentry_Prism.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -80.3914,
+          -79.1025,
+          -49.2371
+        ],
+        [
+          80.3914,
+          79.1025,
+          87.4218
+        ]
+      ],
+      "materials": [
+        "geode",
+        "aether",
+        "jade",
+        "brass"
+      ],
+      "triangles": 1228
+    },
+    {
+      "name": "Sentry_PrismRing",
+      "file": "Sentry_PrismRing.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "bounds": [
+        [
+          -110.9319,
+          -118.0002,
+          -19.0
+        ],
+        [
+          110.9319,
+          118.0001,
+          19.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "lilac",
+        "geode"
+      ],
+      "triangles": 2580
+    },
+    {
+      "name": "Sentry_PrismFringe",
+      "file": "Sentry_PrismFringe.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        -12.0
+      ],
+      "bounds": [
+        [
+          -73.7547,
+          -70.3247,
+          -103.3182
+        ],
+        [
+          73.7547,
+          70.3247,
+          18.8479
+        ]
+      ],
+      "materials": [
+        "geode",
+        "jade",
+        "lilac"
+      ],
+      "triangles": 1212
+    },
+    {
+      "name": "Sentry_Ember",
+      "file": "Sentry_Ember.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -69.6373,
+          -31.0,
+          -25.3037
+        ],
+        [
+          61.2808,
+          31.0,
+          45.4404
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rust",
+        "signal"
+      ],
+      "triangles": 1406
+    },
+    {
+      "name": "Sentry_EmberL",
+      "file": "Sentry_EmberL.fbx",
+      "pivot": [
+        19.0,
+        -15.0,
+        9.0
+      ],
+      "bounds": [
+        [
+          -95.5405,
+          -132.6397,
+          -23.5516
+        ],
+        [
+          49.8987,
+          5.5255,
+          43.4357
+        ]
+      ],
+      "materials": [
+        "rust",
+        "dark",
+        "signal"
+      ],
+      "triangles": 1312
+    },
+    {
+      "name": "Sentry_EmberR",
+      "file": "Sentry_EmberR.fbx",
+      "pivot": [
+        19.0,
+        15.0,
+        9.0
+      ],
+      "bounds": [
+        [
+          -95.5405,
+          -5.5255,
+          -23.5516
+        ],
+        [
+          49.8987,
+          132.6397,
+          43.4357
+        ]
+      ],
+      "materials": [
+        "rust",
+        "dark",
+        "signal"
+      ],
+      "triangles": 1312
+    }
+  ]
+}

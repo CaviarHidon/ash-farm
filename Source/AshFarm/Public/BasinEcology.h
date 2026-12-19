@@ -8,6 +8,15 @@ namespace Basin
     // The seven-day scenario shows gradual growth within the juvenile stage.
     inline float YoungScale(int32 Day) { return 1.f+.015f*FMath::Clamp(Day-1,0,6); }
 
+    // A pawn's centre is already 96 cm above its feet. Allow ordinary jumps
+    // and uneven trails, but ignore a flyover or a different level of a bridge.
+    // The airborne predator keeps its original horizontal warning radius.
+    inline float VisitorDistance(const FVector& Animal,const FVector& Visitor,bool AirbornePredator=false)
+    {
+        if (!AirbornePredator && FMath::Abs(Visitor.Z-Animal.Z)>400.) return MAX_flt;
+        return static_cast<float>(FVector::Dist2D(Animal,Visitor));
+    }
+
     struct FSenses
     {
         int32 Minute = 360;

@@ -1,0 +1,121 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "groups": [
+    {
+      "name": "Drifter_Mantle",
+      "file": "Drifter_Mantle.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -92.2841,
+          -59.236,
+          -45.1543
+        ],
+        [
+          137.2247,
+          59.236,
+          38.3826
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "geode",
+        "bone",
+        "amber_arc",
+        "sunset"
+      ],
+      "triangles": 3872
+    },
+    {
+      "name": "Drifter_Tail",
+      "file": "Drifter_Tail.fbx",
+      "pivot": [
+        -77.0,
+        0.0,
+        -6.0
+      ],
+      "bounds": [
+        [
+          -193.9186,
+          -37.504,
+          -9.9864
+        ],
+        [
+          6.854,
+          37.504,
+          19.8333
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "geode",
+        "bone",
+        "amber_arc"
+      ],
+      "triangles": 428
+    },
+    {
+      "name": "Drifter_FinR",
+      "file": "Drifter_FinR.fbx",
+      "pivot": [
+        10.0,
+        36.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -111.2038,
+          -5.0903,
+          -29.4361
+        ],
+        [
+          70.576,
+          185.5975,
+          40.2038
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "glass",
+        "geode",
+        "bone",
+        "amber_arc"
+      ],
+      "triangles": 3040
+    },
+    {
+      "name": "Drifter_FinL",
+      "file": "Drifter_FinL.fbx",
+      "pivot": [
+        10.0,
+        -36.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -111.2131,
+          -185.5975,
+          -29.435
+        ],
+        [
+          70.576,
+          5.0903,
+          40.2038
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "glass",
+        "geode",
+        "bone",
+        "amber_arc"
+      ],
+      "triangles": 3040
+    }
+  ]
+}

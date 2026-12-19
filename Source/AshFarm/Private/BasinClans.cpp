@@ -106,9 +106,14 @@ void ABasinAnimal::SenseClan(Basin::FSenses& Seen,const APawn* Visitor)
     }
     const auto NearFamily=[&](const AActor* Target,float Radius)
     {
+        const FVector Location=Target->GetActorLocation();
         for (auto Member : Family)
-            if (Member.IsValid() && FVector::DistSquared2D(Member->GetActorLocation(),Target->GetActorLocation())
-                < Radius*Radius) return true;
+        {
+            if (!Member.IsValid()) continue;
+            const FVector Animal=Member->GetActorLocation();
+            if (Target==Visitor ? Basin::VisitorDistance(Animal,Location)<Radius :
+                FVector::DistSquared2D(Animal,Location)<Radius*Radius) return true;
+        }
         return false;
     };
     if (Visitor && !Life.Monster())

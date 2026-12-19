@@ -70,7 +70,7 @@ def exercise():
     cam=pawn.get_component_by_class(unreal.CameraComponent)
     consoles=actors(world,unreal.GreylineConsole)
     check("two stations",len(consoles),2)
-    check("active herds within budget",0 < len(actors(world,unreal.BasinAnimal)) <= 18,True)
+    check("active herds within budget",0 < len(actors(world,unreal.BasinAnimal)) <= 24,True)
     stock=actors(world,unreal.AshFarmWarehouse)[0].get_inventory()
     beds=sorted(actors(world,unreal.PlantBed),key=lambda b:b.get_editor_property("bed_id"))
     check("original beds",len(beds),6)

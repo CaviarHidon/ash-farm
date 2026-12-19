@@ -1,7 +1,7 @@
 """Generate WildRanges.inl from the same meshes and triangle heights as Main.
 
-Run 'python -B Tools/Fauna/ranges.py' from AshFarm after changing basin geometry.
-Anchors stay in basin-local metres. Only the exported UE centres use world cm.
+Run 'python -B Tools/Fauna/ranges.py' from AshFarm after changing basin or city geometry.
+Each survey uses its own local frame. Only the exported UE centres use world cm.
 """
 from collections import defaultdict
 from math import cos, hypot, radians, sin, sqrt
@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools/M04/Warehouse"))
 import basin
+import city_ranges
 import ny_plan
 from station_geometry import Station
 
@@ -171,8 +172,8 @@ def locate(survey, kind, a, b, occupied):
 
 
 def verify_coverage(sites):
-    # Sample every two metres up to the inner caldera. Match ArrivalRadius
-    # in BasinSelection.h. A candidate can be present without being active.
+    # Sample every two metres up to the inner caldera. Keep the original
+    # 130 m coverage guarantee even with the larger runtime arrival radius.
     axis = range(-42000, 42001, 200)
     for y in axis:
         spans = [(x, 13000**2 - (y-v)**2) for x, v in sites if abs(y-v) <= 13000]
@@ -191,11 +192,17 @@ def main():
         east, north, alt = map(round, ny_plan.basin_world(x, y, z))
         lines.append(f'RANGE({ident}, {kind}, "{name}", {north}, {east}, {alt}, {yaw})')
     verify_coverage(sites)
+    city = city_ranges.city_sites(city_ranges.CitySurvey(survey.ground))
+    city_ranges.verify_city(city,sites)
+    lines.append("// New York, dry channels and the 04 approach.")
+    for ident,(kind,name,x,y,z,yaw) in sorted(city.items()):
+        east,north,alt = map(round,ny_plan.world(x,y,z))
+        lines.append(f'RANGE({ident}, {kind}, "{name}", {north}, {east}, {alt}, {yaw})')
     path = ROOT / "Source/AshFarm/Private/WildRanges.inl"
     content = "\n".join(lines) + "\n"
     if not path.exists() or path.read_text(encoding="utf-8") != content:
         path.write_text(content, encoding="utf-8")
-    print(f"Verified {len(sites)} habitats in {path.name}")
+    print(f"Verified {len(sites)} basin and {len(city)} city habitats in {path.name}")
 
 
 if __name__ == "__main__":

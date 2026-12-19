@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="738" viewBox="0 0 1320 738" xml:lang="zh-CN" role="img" aria-labelledby="title desc">
+<title id="title">旧盆地远征与蚀日圣所步行图</title>
+<desc id="desc">西东外殿记录点可选。两座闸室从南侧入内，再前往圣所北门内祭台。反击光环按东、西、东的顺序出现。</desc>
+<defs>
+  <pattern id="grid" width="51" height="51" patternUnits="userSpaceOnUse" x="337" y="354"><path d="M0 51V0H51" fill="none" stroke="#675849" stroke-width="1.3"/></pattern>
+  <pattern id="deck" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" fill="none" stroke="#b39e82" stroke-width="1" opacity=".32"/></pattern>
+  <symbol id="point" viewBox="-10 -10 20 20"><path fill="#202020" stroke="#98e7ee" stroke-width="2" d="M0-9L8 0 0 9-8 0Z"/><circle r="2.4" fill="#98e7ee"/></symbol>
+  <symbol id="tower" viewBox="-9 -13 18 26"><path d="M0-13L7 11H-7Z" fill="#ceb696"/><path d="M0-10V10" stroke="#805e46" stroke-width="2"/></symbol>
+  <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#f7b959"/></marker>
+  <g id="room"><path d="M-17 47H-52V-47H52V47H17" fill="#45372c" stroke="#cfbca2" stroke-width="6"/><path d="M-16 47H16" stroke="#ffb75f" stroke-width="6"/><path d="M-40-28V27M40-28V27" fill="none" stroke="#9e7754" stroke-width="12" stroke-dasharray="15 4"/><circle cy="-18" r="12" fill="none" stroke="#98e7ee" stroke-width="3"/><path d="M-9-18H9M0-27V-9" stroke="#98e7ee" stroke-width="2"/></g>
+  <style>text{fill:#fbf1da;font:17px "Microsoft YaHei",sans-serif} .large{font-size:33px;font-weight:700}.med{font-size:22px;font-weight:700}.note{fill:#dbc5a8;font-size:15px}.gold{fill:#ffbe6c}.cyan{fill:#98e7ee}.caps{font:600 14px Consolas,monospace;letter-spacing:2px}.road{fill:none;stroke:#c2ad92;stroke-width:4;stroke-linejoin:round}.trail{fill:none;stroke:#f7b959;stroke-width:3;stroke-dasharray:7 6;stroke-linecap:round;marker-end:url(#arrow)}.thin{stroke:#8b7864;stroke-width:1;fill:none}</style>
+</defs>
+<rect width="1320" height="738" fill="#211f1e"/>
+<text x="40" y="57" class="large">旧盆地  /  蚀日圣所</text><text x="1280" y="54" class="caps gold" text-anchor="end">GREYLINE     +     CALDERA   /   FIELD NOTES</text>
+<path d="M40 86H1280M659 116V664" class="thin"/>
+<text x="40" y="133" class="med">01　外围踏勘</text><text x="625" y="131" class="note" text-anchor="end">以圣所为原点　每格 50 m</text>
+<rect x="40" y="153" width="585" height="495" fill="#302a26"/><rect x="40" y="153" width="585" height="495" fill="url(#grid)"/>
+<g transform="translate(337 354) scale(.85)">
+  <g opacity=".7" class="road">
+    <path d="M-232-180L-217-147-227-130-225-109-194-95-173-61-144-40-68-41-46-41M-46-41L-49 6-49 60-140 60M-49 6H-24"/>
+    <path d="M-5 51L-19 94-29 124-33 150M0 50L25 93 38 149H97L153 149V96M152 96L162 83 162 40 194 10 218 12" stroke-width="2.5"/>
+    <path stroke-dasharray="7 5" stroke-width="2" d="M-32-28L-67 3-103 44-150 56-228 3-263-14M41 8L89 43 162 40 257 79"/>
+  </g>
+  <path class="trail" d="M15-162L14-152-17-112-17-74 8-39-2-25 1-14"/>
+  <path d="M-194-233L-184-192 Q-149-103-89-91 T0 0 Q54-41 90-96L109-214M0 0 Q-92 66-164 108L-174 150" fill="none" stroke="#fa7e7c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <g fill="#e56c64" stroke="#ffd7a7" stroke-width="2">
+    <circle cx="-184" cy="-192" r="8"/><circle cx="90" cy="-96" r="8"/><circle cx="-164" cy="108" r="8"/>
+  </g>
+  <g class="note">
+    <text x="-168" y="-201">往布鲁克林 ↑</text>
+    <text x="-200" y="-179" text-anchor="end" class="gold">检疫站孢巢</text>
+    <text x="128" y="-207" class="gold">观测宫</text>
+    <text x="107" y="-91">东部孢巢</text>
+    <text x="-180" y="119" text-anchor="end">南部孢巢</text>
+    <text x="-196" y="157" text-anchor="end" class="gold">螺旋高炉</text>
+  </g>
+  <use href="#tower" x="99" y="-228" width="20" height="28"/>
+  <use href="#tower" x="-184" y="136" width="20" height="28"/>
+  <circle r="24" stroke="#f8c177" fill="#543f29" stroke-width="2"/><circle r="13" stroke="#f8c177" fill="none" stroke-width="3"/><path d="M0-20V20M-20 0H20" stroke="#f8c177" stroke-width="3"/>
+  <use href="#point" x="-273" y="-24" width="20" height="20"/><use href="#point" x="247" y="69" width="20" height="20"/>
+  <use href="#tower" x="89" y="300" width="20" height="28"/>
+  <g class="note"><text x="-276" y="-118">04 检疫站</text><text x="37" y="-146">折光门方向</text><text x="37" y="-120" class="gold">北径起点</text>
+    <text x="-282" y="-40" class="cyan">守望廊</text><text x="-261" y="32" class="note">残卷 Ⅰ</text><text x="-194" y="89">方舟残骸</text>
+    <text x="33" y="-20" class="gold">蚀日圣所</text><text x="143" y="-8">风场</text><text x="180" y="83" class="cyan">引水殿</text>
+    <text x="179" y="106" class="note">残卷 Ⅱ</text><text x="-126" y="151">冷却塔</text><text x="132" y="180">晶坑</text>
+    <text x="-193" y="252" class="note">南部裂谷 · 蚀月浮魇</text><text x="119" y="307">南侧圣碑</text>
+  </g>
+</g>
+<path d="M570 229L579 195 588 229 579 223Z" fill="#f7b959"/><text x="579" y="187" text-anchor="middle" class="caps">N</text>
+<path d="M61 613V622H163V613" fill="none" stroke="#ecd9be" stroke-width="2"/><text x="112" y="607" text-anchor="middle" class="note">100 m</text>
+<text x="692" y="133" class="med">02　接通水电与挑战</text><text x="1277" y="131" class="note" text-anchor="end">朝北查看　步行至机关旁按 E</text>
+<g transform="translate(987 500)">
+  <path d="M-261-122H-79M79-122H261V-50M261 50V122H79M-79 122H-261V50M-261-50V-122" stroke="#796552" stroke-width="9" fill="none"/>
+  <rect x="-213" y="-115" width="426" height="230" fill="url(#deck)"/>
+  <circle r="112" fill="#342c24" stroke="#836a53" stroke-width="2"/><circle r="102" fill="none" stroke="#836a53" stroke-dasharray="3 10" stroke-width="5"/>
+  <use href="#room" x="-154" y="-224"/><use href="#room" x="154" y="-224"/>
+  <text x="-154" y="-293" text-anchor="middle" class="med">01 净水</text><text x="154" y="-293" text-anchor="middle" class="med">02 供能</text>
+  <path d="M0-322V-134" class="trail"/><text x="15" y="-302" class="gold">北径</text>
+  <path d="M-12-151H-154V-207M12-151H154V-207" class="trail"/>
+  <path d="M0-119L-41-80" class="trail"/>
+  <use href="#point" x="-57" y="-82" width="24" height="24"/>
+  <text x="-70" y="-65" text-anchor="end" class="cyan">祭台</text>
+  <text y="-9" text-anchor="middle" class="med gold">守望者</text>
+  <g fill="#163236" stroke="#98e7ee" stroke-width="3"><circle cx="-73" cy="31" r="16"/><circle cx="73" cy="31" r="16"/></g>
+  <text x="-73" y="37" text-anchor="middle" class="cyan">2</text><text x="73" y="36" text-anchor="middle" class="cyan">1/3</text>
+  <text x="-170" y="26" text-anchor="end" class="note">西口</text><text x="170" y="26" class="note">东口</text>
+  <text y="134" class="note" text-anchor="middle">南口</text>
+</g>
+<path d="M40 673H1280" class="thin"/>
+<text x="40" y="710" class="note">两份残卷均可选　·　每份延长反击时间 2 秒</text>
+<text x="692" y="710"><tspan class="gold">躲开橙圈</tspan>　→　<tspan class="cyan">青圈反击　东、西、东</tspan>　→　祭台取水 × 3</text>
+</svg>

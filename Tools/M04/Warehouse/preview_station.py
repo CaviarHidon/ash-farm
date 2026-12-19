@@ -12,6 +12,7 @@ STATION = "M04_Greyline_Warehouse"
 SIMULATION_TIMEOUT = 60.0
 EXPEDITION = os.environ.get("ASHFARM_EXPEDITION") == "1"
 QUARTER = os.environ.get("ASHFARM_HOMESTEAD") == "1"
+CALDERA = os.environ.get("ASHFARM_CALDERA") == "1"
 
 
 def frame_entrance(editor, station):
@@ -72,7 +73,11 @@ def open_preview():
                 pawn = ue.GameplayStatics.get_player_pawn(game, 0)
                 arm = pawn.get_component_by_class(ue.SpringArmComponent) if pawn else None
                 if pc and arm:
-                    if QUARTER:
+                    if CALDERA:
+                        stop = os.environ.get("ASHFARM_TIDE")
+                        command = "FarmTide "+stop if stop in tuple(map(str,range(1,12))) else "FarmBasin"
+                        ue.SystemLibrary.execute_console_command(game, command, pc)
+                    elif QUARTER:
                         ue.SystemLibrary.execute_console_command(game, "FarmFirstPerson", pc)
                         arm.set_world_rotation(ue.Rotator(pitch=2, yaw=44), False, False)
                     else:

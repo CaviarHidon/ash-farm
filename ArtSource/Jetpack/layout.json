@@ -1,0 +1,34 @@
+{
+  "groups": [
+    {
+      "name": "Jetpack_Frame",
+      "file": "Jetpack_Frame.fbx",
+      "materials": [
+        "rubber",
+        "steel",
+        "dark",
+        "orange",
+        "ink",
+        "cyan",
+        "zinc",
+        "frost",
+        "enamel"
+      ],
+      "triangles": 8326
+    },
+    {
+      "name": "Jetpack_Plume",
+      "file": "Jetpack_Plume.fbx",
+      "materials": [
+        "cyan",
+        "frost"
+      ],
+      "triangles": 524
+    }
+  ],
+  "exit_cm": [
+    -13.5,
+    13.5,
+    -22.0
+  ]
+}

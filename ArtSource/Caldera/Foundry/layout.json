@@ -1,0 +1,375 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "groups": [
+    {
+      "name": "Foundry_Body",
+      "file": "Foundry_Body.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        245.0
+      ],
+      "bounds": [
+        [
+          -262.5973,
+          -271.1328,
+          -134.0
+        ],
+        [
+          258.6817,
+          271.1328,
+          439.2413
+        ]
+      ],
+      "materials": [
+        "dark",
+        "basalt",
+        "brass",
+        "signal",
+        "rust",
+        "fault_warm"
+      ],
+      "triangles": 19048
+    },
+    {
+      "name": "Foundry_Heart",
+      "file": "Foundry_Heart.fbx",
+      "pivot": [
+        204.0,
+        0.0,
+        245.0
+      ],
+      "bounds": [
+        [
+          -28.9628,
+          -64.0,
+          -65.0
+        ],
+        [
+          43.9553,
+          64.0,
+          65.0
+        ]
+      ],
+      "materials": [
+        "signal",
+        "fault_amber",
+        "fault_warm"
+      ],
+      "triangles": 1428
+    },
+    {
+      "name": "Foundry_Plume",
+      "file": "Foundry_Plume.fbx",
+      "pivot": [
+        -97.0,
+        0.0,
+        636.0
+      ],
+      "bounds": [
+        [
+          -62.8423,
+          -61.5036,
+          -10.7206
+        ],
+        [
+          61.7715,
+          61.2637,
+          94.1035
+        ]
+      ],
+      "materials": [
+        "fault_warm",
+        "fault_amber",
+        "signal"
+      ],
+      "triangles": 1130
+    },
+    {
+      "name": "Foundry_ForeL",
+      "file": "Foundry_ForeL.fbx",
+      "pivot": [
+        59.0,
+        -152.0,
+        203.0
+      ],
+      "bounds": [
+        [
+          -49.6126,
+          -260.7894,
+          -207.7749
+        ],
+        [
+          182.1765,
+          22.9691,
+          182.6169
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rust",
+        "brass",
+        "signal",
+        "basalt"
+      ],
+      "triangles": 1308
+    },
+    {
+      "name": "Foundry_MidL",
+      "file": "Foundry_MidL.fbx",
+      "pivot": [
+        -46.0,
+        -154.0,
+        196.0
+      ],
+      "bounds": [
+        [
+          -82.7692,
+          -317.7894,
+          -200.7749
+        ],
+        [
+          55.3391,
+          23.6069,
+          225.6169
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rust",
+        "brass",
+        "signal",
+        "basalt"
+      ],
+      "triangles": 1308
+    },
+    {
+      "name": "Foundry_RearL",
+      "file": "Foundry_RearL.fbx",
+      "pivot": [
+        -139.0,
+        -124.0,
+        191.0
+      ],
+      "bounds": [
+        [
+          -281.7692,
+          -256.7894,
+          -195.7749
+        ],
+        [
+          36.5011,
+          32.9335,
+          206.6169
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rust",
+        "brass",
+        "signal",
+        "basalt"
+      ],
+      "triangles": 1308
+    },
+    {
+      "name": "Foundry_GripL",
+      "file": "Foundry_GripL.fbx",
+      "pivot": [
+        94.0,
+        -141.0,
+        230.0
+      ],
+      "bounds": [
+        [
+          -42.4379,
+          -238.66,
+          -99.6455
+        ],
+        [
+          320.409,
+          29.5583,
+          47.4191
+        ]
+      ],
+      "materials": [
+        "dark",
+        "brass",
+        "rust",
+        "signal"
+      ],
+      "triangles": 1692
+    },
+    {
+      "name": "Foundry_JawL",
+      "file": "Foundry_JawL.fbx",
+      "pivot": [
+        278.0,
+        -304.0,
+        239.0
+      ],
+      "bounds": [
+        [
+          -25.7153,
+          -53.6855,
+          -11.7235
+        ],
+        [
+          138.9516,
+          51.5017,
+          114.9516
+        ]
+      ],
+      "materials": [
+        "rust",
+        "brass",
+        "signal"
+      ],
+      "triangles": 904
+    },
+    {
+      "name": "Foundry_ForeR",
+      "file": "Foundry_ForeR.fbx",
+      "pivot": [
+        59.0,
+        152.0,
+        203.0
+      ],
+      "bounds": [
+        [
+          -49.6126,
+          -22.9691,
+          -207.7749
+        ],
+        [
+          182.1765,
+          260.7894,
+          182.6169
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rust",
+        "brass",
+        "signal",
+        "basalt"
+      ],
+      "triangles": 1308
+    },
+    {
+      "name": "Foundry_MidR",
+      "file": "Foundry_MidR.fbx",
+      "pivot": [
+        -46.0,
+        154.0,
+        196.0
+      ],
+      "bounds": [
+        [
+          -82.7692,
+          -23.6069,
+          -200.7749
+        ],
+        [
+          55.3391,
+          317.7894,
+          225.6169
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rust",
+        "brass",
+        "signal",
+        "basalt"
+      ],
+      "triangles": 1308
+    },
+    {
+      "name": "Foundry_RearR",
+      "file": "Foundry_RearR.fbx",
+      "pivot": [
+        -139.0,
+        124.0,
+        191.0
+      ],
+      "bounds": [
+        [
+          -281.7692,
+          -32.9335,
+          -195.7749
+        ],
+        [
+          36.5011,
+          256.7894,
+          206.6169
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rust",
+        "brass",
+        "signal",
+        "basalt"
+      ],
+      "triangles": 1308
+    },
+    {
+      "name": "Foundry_GripR",
+      "file": "Foundry_GripR.fbx",
+      "pivot": [
+        94.0,
+        141.0,
+        230.0
+      ],
+      "bounds": [
+        [
+          -42.4379,
+          -29.5583,
+          -133.05
+        ],
+        [
+          385.1158,
+          274.55,
+          65.6436
+        ]
+      ],
+      "materials": [
+        "dark",
+        "brass",
+        "rust",
+        "signal"
+      ],
+      "triangles": 2132
+    },
+    {
+      "name": "Foundry_JawR",
+      "file": "Foundry_JawR.fbx",
+      "pivot": [
+        278.0,
+        304.0,
+        239.0
+      ],
+      "bounds": [
+        [
+          -37.9136,
+          -74.4305,
+          -17.2846
+        ],
+        [
+          204.0716,
+          79.1517,
+          169.3416
+        ]
+      ],
+      "materials": [
+        "basalt",
+        "brass",
+        "rust",
+        "signal"
+      ],
+      "triangles": 904
+    }
+  ]
+}

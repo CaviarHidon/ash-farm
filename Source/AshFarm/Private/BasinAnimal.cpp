@@ -2,6 +2,7 @@
 
 #include "Algo/BinarySearch.h"
 #include "Camera/CameraTypes.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
@@ -98,6 +99,19 @@ TArray<ABasinAnimal*> ABasinAnimal::Census(UWorld* World)
     return Herd;
 }
 
+
+void ABasinAnimal::GatherRigPaths(TArray<FSoftObjectPath>& Assets)
+{
+    Assets.Reserve(UE_ARRAY_COUNT(Basin::Rig)+5);
+    auto Add=[&](const FString& Name)
+    {
+        Assets.Emplace(TEXT("/Game/0_/Fauna/")+Name+TEXT(".")+Name);
+    };
+    for (const auto& Joint:Basin::Rig)
+        Add(TEXT("SM_")+Joint.Species.ToString()+TEXT("_")+Joint.Key.ToString());
+    for (const TCHAR* Name:{TEXT("SM_Den"),TEXT("SM_Grass"),TEXT("S_MawWarn"),TEXT("S_MawRoar"),TEXT("S_VeilHum")})
+        Add(Name);
+}
 
 UStaticMeshComponent* ABasinAnimal::Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset)
 {
@@ -259,7 +273,7 @@ void ABasinAnimal::Tick(float DeltaSeconds)
     if (Visitor && Life.Monster() && IsLeader())
     {
         const FVector Place=Visitor->GetActorLocation();
-        Seen.VisitorRange=FVector::Dist2D(Place,GetActorLocation());
+        Seen.VisitorRange=Basin::VisitorDistance(GetActorLocation(),Place,Life.Flying());
         if (!Life.Flying() && Seen.VisitorRange<=2080.f && Life.PhaseLeft<=DeltaSeconds)
         {
             // Commit to the closest point on the sampled trail. Never cut through farm buildings.
@@ -301,6 +315,16 @@ void ABasinAnimal::Tick(float DeltaSeconds)
             Life.Action=="Challenge" || Life.Action=="Resonate" ? Call.Get() : nullptr;
         if (Cue && Gain>0.f) UGameplayStatics::PlaySound2D(this,Cue,Gain);
     }
+    // Keep behaviour, travel, age and sound at full frequency. Only the costly visual
+    // joint writes run less often at distance. Observing a family opts out.
+    PoseAge+=DeltaSeconds;
+    const auto* Camera=PC?PC->PlayerCameraManager.Get():nullptr;
+    if (Camera && !Cast<ABasinAnimal>(PC->GetViewTarget()))
+    {
+        const double D2=FVector::DistSquared(Camera->GetCameraLocation(),GetActorLocation());
+        const float Interval=D2>FMath::Square(10600.)?.09f:D2>FMath::Square(4900.)?.04f:0.f;
+        if (PoseAge<Interval) return;
+    }
     if (WildGrass)
     {
         const float Growth = (bRam ? 1.55f : .80f)*SizeFactor*(.32f+.17f*Life.Forage);
@@ -311,7 +335,8 @@ void ABasinAnimal::Tick(float DeltaSeconds)
         Sprout->SetVisibility(true);
         Sprout->SetWorldScale3D(FVector(FMath::Min(.85f,.24f*Life.Cached)));
     }
-    Pose(DeltaSeconds);
+    Pose(PoseAge);
+    PoseAge=0.f;
 }
 
 void ABasinAnimal::MoveAlong(float Dt, float Speed)
@@ -440,7 +465,7 @@ FString ABasinAnimal::StatusText() const
 
 FString ABasinAnimal::WarningText(const FVector& Visitor) const
 {
-    const float Range=FVector::Dist2D(Visitor,GetActorLocation());
+    const float Range=Basin::VisitorDistance(GetActorLocation(),Visitor,Life.Flying());
     if (!IsLeader() || !Life.Monster() || Range>2450.f) return {};
     const TCHAR* Advice=Life.Flying() ? TEXT("留意头顶") :
         Life.Action=="Challenge" ? TEXT("后退脱离警戒圈") : TEXT("避开岩道中线");

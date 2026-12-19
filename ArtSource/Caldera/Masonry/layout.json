@@ -1,0 +1,83 @@
+{
+  "units": "cm",
+  "axes": "FBX before yaw",
+  "groups": [
+    {
+      "name": "MasonryRelays",
+      "file": "MasonryRelays.fbx",
+      "materials": [
+        "rust",
+        "dark",
+        "brass",
+        "patina",
+        "ceramic",
+        "steel",
+        "fault_amber"
+      ],
+      "bounds": [
+        [
+          -1695.0,
+          -2156.0,
+          -1.0
+        ],
+        [
+          1695.0,
+          -1437.692,
+          447.0
+        ]
+      ],
+      "triangles": 18728
+    },
+    {
+      "name": "MasonryNave",
+      "file": "MasonryNave.fbx",
+      "materials": [
+        "brass",
+        "fault_cyan",
+        "dark",
+        "rust",
+        "concrete_dark",
+        "ceramic",
+        "basalt"
+      ],
+      "bounds": [
+        [
+          -2798.486,
+          -1025.341,
+          -11
+        ],
+        [
+          2798.486,
+          1025.341,
+          4637.202
+        ]
+      ],
+      "triangles": 19160
+    },
+    {
+      "name": "MasonryCourts",
+      "file": "MasonryCourts.fbx",
+      "materials": [
+        "rust",
+        "brass",
+        "dark",
+        "steel",
+        "ceramic",
+        "basalt"
+      ],
+      "bounds": [
+        [
+          -16571.934,
+          -20627.145,
+          -163.508
+        ],
+        [
+          11495.676,
+          15481.306,
+          15954.11
+        ]
+      ],
+      "triangles": 42440
+    }
+  ]
+}
