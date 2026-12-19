@@ -49,18 +49,19 @@ class CitySurvey(Station):
             # The park's gravel cross, footpath and turf are support surfaces.
             return
         ox, oy, _ = plan.ORIGIN
-        box = min(u)/100-ox, max(u)/100-ox, min(v)/100-oy, max(v)/100-oy
-        for key in tiles(*box):
+        box = min(u)/100-ox, max(u)/100-ox, min(v)/100-oy, max(v)/100-oy, min(z)/100
+        for key in tiles(*box[:4]):
             self.peaks[key] = max(top, self.peaks.get(key, -1000))
             self.boxes[key].append(box)
 
     def peak(self, x, y, radius):
         return max(self.peaks.get(k, 0) for k in tiles(x-radius,x+radius,y-radius,y+radius))
 
-    def blocked(self, x, y, radius):
-        for key in tiles(x-radius,x+radius,y-radius,y+radius):
-            for a,b,c,d in self.boxes.get(key, ()):
-                if a <= x+radius and b >= x-radius and c <= y+radius and d >= y-radius:
+    def blocked(self, x, y, rx, ry=None, ceiling=float("inf")):
+        ry = rx if ry is None else ry
+        for key in tiles(x-rx,x+rx,y-ry,y+ry):
+            for a,b,c,d,base in self.boxes.get(key, ()):
+                if base<=ceiling and a<=x+rx and b>=x-rx and c<=y+ry and d>=y-ry:
                     return True
         return False
 
@@ -69,15 +70,15 @@ class CitySurvey(Station):
 # mammals stay on turf flanking the paths. Even at full extension no family uses
 # a through street, flight deck or elevated station as its support surface.
 PARKS = (
-    (201, "Fox", "中央公园南林", (3,19), (-59,-70)),
-    (202, "Jerboa", "中央公园北林", (3,19), (-59,58)),
+    (201, "Fox", "中央公园南林", (3,19), (-59,-76)),
+    (202, "Jerboa", "中央公园北林", (3,19), (-62,73)),
     (203, "Moth", "中央公园盐地", (3,19), (36,109)),
-    (204, "Armadillo", "展望公园南坡", (16,-6), (-9,-47)),
+    (204, "Armadillo", "展望公园南坡", (16,-6), (-5,-47)),
     (205, "Jerboa", "展望公园东篱", (16,-6), (59,-47)),
-    (206, "Moth", "展望公园旧营", (16,-6), (-42,45)),
-    (207, "Jerboa", "布朗克斯公园西林", (16,34), (-59,-12)),
-    (208, "Fox", "布朗克斯公园东林", (16,34), (58,9)),
-    (209, "Moth", "布朗克斯公园北角", (16,34), (34,43)),
+    (206, "Moth", "展望公园旧营", (16,-6), (-60,48)),
+    (207, "Jerboa", "布朗克斯公园西林", (16,34), (-60,-20)),
+    (208, "Fox", "布朗克斯公园东林", (16,34), (58,-9)),
+    (209, "Moth", "布朗克斯公园北角", (16,34), (-6,28)),
     (210, "Jerboa", "下城南园", (1,1), (-9,6)),
     (211, "Fox", "下城北园", (1,7), (-9,6)),
     (212, "Armadillo", "中城西园", (1,24), (-9,6)),
@@ -238,19 +239,29 @@ FLIGHTS = (
 )
 
 
-def park_site(survey, lots, kind, lot, offset):
+def park_site(survey, lots, ident, kind, lot, offset):
     w,h,role = lots[lot]
     i,j = lot
     cx,cy = plan.metres((i+w/2,j+h/2))
     u,v = offset
     x,y = cx+u,cy+v
     width,height = w*plan.DX-14,h*plan.DY-14
-    # 318 cm run and 195 cm side lane. Keep over 1 m for turning and tails.
+    yaw = 90 if abs(u)>abs(v) else 0
     radius = 3.3 if kind == "Moth" else 4.85
     clear = min(width/2-abs(u),height/2-abs(v))
-    if w>1:
-        clear = min(clear, abs(abs(u)-width*.382)-1.5, abs(abs(v)-height*.36)-1.5,
-                    min(abs(u),abs(v))-2.3)
+    if w>1 and role=="park":
+        # Match AddRange: 3.18 m to the turning point plus den and tail,
+        # outer lane at 1.30/1.95 m for three/four animals plus 1.30 m.
+        # Check the whole oriented lane below overhanging high branches.
+        lateral = 3.3 if kind=="Moth" else 2.60+.65*(ident%2)
+        ceiling = 4.5 if kind=="Moth" else 1.75
+        east = min(width/2-abs(u),abs(abs(u)-width*.382)-1.5,abs(u)-2.3)
+        north = min(height/2-abs(v),abs(abs(v)-height*.36)-1.5,abs(v)-2.3)
+        for angle in (yaw,90-yaw):
+            rx,ry = (radius,lateral) if angle==90 else (lateral,radius)
+            if east>=rx and north>=ry and not survey.blocked(x,y,rx,ry,ceiling):
+                return x,y,1.81 if kind=="Moth" else .16,angle
+        raise ValueError(f"Obstructed park at {lot}/{offset}")
     else:
         # The small park scales its 2.58 m path with the lot. The animals
         # keep to their own side, including 105 cm of body after each turn.
@@ -260,7 +271,7 @@ def park_site(survey, lots, kind, lot, offset):
             raise ValueError(f"Crosses park path at {lot}/{offset}")
     if role != "park" or clear < radius or survey.blocked(x,y,radius):
         raise ValueError(f"Obstructed park at {lot}/{offset}")
-    return x,y,1.81 if kind=="Moth" else .16,90 if abs(u)>abs(v) else 0
+    return x,y,1.81 if kind=="Moth" else .16,yaw
 
 
 def gentle(ground, x, y, z, a, b):
@@ -304,7 +315,7 @@ def city_sites(survey):
     sites = {}
     occupied = []
     for ident,kind,name,lot,offset in PARKS:
-        x,y,z,yaw = park_site(survey,lots,kind,lot,offset)
+        x,y,z,yaw = park_site(survey,lots,ident,kind,lot,offset)
         occupied.append((x,y))
         sites[ident] = kind,name,x,y,z,yaw
     for ident,kind,name,x,y in WASHES:

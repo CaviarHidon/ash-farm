@@ -50,7 +50,10 @@ def shelter_site(buildings, beds):
     covered = beds[1].get_actor_location()
     for bed in [beds[0], *beds[2:]]:
         center = bed.get_actor_location()
-        for dx, dy in ((-640, 0), (640, 0), (0, -690), (0, 690), (-480, -480), (-480, 480)):
+        offsets = ((-640, 0), (640, 0), (0, -690), (0, 690), (-480, -480), (-480, 480))
+        if bed.actor_has_tag("ProductionField"):
+            offsets = ((-1100, 0), (1100, 0), (0, -940), (0, 940))
+        for dx, dy in offsets:
             site = unreal.Vector(center.x + dx, center.y + dy, 0)
             if (math.hypot(site.x - covered.x, site.y - covered.y) > 900
                     and buildings.can_build("Shelter", site)):
@@ -74,9 +77,9 @@ def exercise():
     mode.speed(1)
     check("opening balance", ledger.get_balance(), 500)
     initial = quotes(market)
-    check("six configured offers", initial,
+    check("nine configured offers", initial,
           {"Seed_Carrot": 8, "Seed_Cabbage": 6, "Wood": 12, "Water": 20,
-           "Crop_Carrot": 0, "Crop_Cabbage": 0})
+           "Crop_Carrot": 0, "Crop_Cabbage": 0, "Crop_Potato": 0, "Crop_Corn": 0, "Crop_Beet": 0})
 
     # Use the actual terminal commands. Only one bed is harvested, so installing
     # a greenhouse afterwards must not end the session under M09's default rules.

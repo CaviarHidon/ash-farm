@@ -16,9 +16,11 @@ def flight_checks(world,pc,pawn,ui,hold):
 
     yield from input_action(pc,"FarmExploreView")
     movement.stop_movement_immediately()
-    pawn.set_actor_location(unreal.Vector(2950,850,240),False,True)
+    estate=report["layout"]=="Farmstead"
+    pawn.set_actor_location(unreal.Vector(-5300,0,240) if estate else unreal.Vector(2950,850,240),False,True)
+    boom.set_world_rotation(unreal.Rotator(roll=0.,pitch=-12.,yaw=0.),False,True)
     yield from hold(.85)
-    check("on foot at north path",grounded(),True)
+    check("on foot on farm path",grounded(),True)
     start=loc().z
     yield from input_action(pc,"FarmBrake")
     yield from hold(.18)

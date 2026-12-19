@@ -45,7 +45,7 @@ namespace M11Tests
                 return false;
 
             Trade->StartSeason(Season, Ledger, Stock);
-            if (!Test.TestEqual(TEXT("Real trade table loaded"), Trade->GetOffers().Num(), 6)) return false;
+            if (!Test.TestEqual(TEXT("Real trade table loaded"), Trade->GetOffers().Num(), 9)) return false;
 
             auto Listen = [Bus](FGameplayTag Tag) -> UFarmEventTestListener*
             {

@@ -24,6 +24,11 @@ public:
     bool Modal() const { return !Page.IsNone() && Page != "Inspect"; }
     void SelectionChanged();
     void Refresh();
+    // The permanent HUD must leave movement and camera keys available to the pawn.
+    virtual TOptional<FUIInputConfig> GetDesiredInputConfig() const override
+    {
+        return FUIInputConfig(ECommonInputMode::All, EMouseCaptureMode::CaptureDuringMouseDown, false);
+    }
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
     virtual FReply NativeOnPreviewKeyDown(const FGeometry&, const FKeyEvent&) override;

@@ -23,6 +23,7 @@ svg:active{cursor:grabbing}svg.mark{cursor:crosshair}#meta,#scale,#zoom,#hint,.l
 <main><aside>
 <small>ASH FARM　 /　 MAIN　 01</small><h1>旱城全域规划台</h1>
 <div id="presets"></div>
+<p id="guide"></p>
 <h2>01　地图图层</h2>
 <div class="pair" id="layers"></div>
 <select id="species" aria-label="按物种筛选"><option value="">全部物种</option></select>
@@ -75,9 +76,12 @@ function draw(){
  svg.setAttribute('viewBox',[611+e*.68-w/2,1680-n*.68-h/2,w,h].join(' '));
  [...$('presets').children].forEach((b,i)=>b.classList.toggle('on',i===focus));
  for(let [id,b] of Object.entries(toggles))$(id).style.display=b.checked?'':'none';
- $('farm').style.display=k>1.55?'':'none';
- if(k>1.55)$('labels').style.display='none';
- $('farm').querySelectorAll('text').forEach(t=>t.style.display=toggles.labels.checked?'':'none');
+ const close=k>1.55||focus===3||focus===5;
+ $('farm').style.display=close?'':'none';
+ $('courts').style.display=close?'':'none';
+ if(close)$('labels').style.display='none';
+ svg.querySelectorAll('#farm text,#courts text').forEach(t=>t.style.display=toggles.labels.checked?'':'none');
+ $('guide').textContent=focus===3?'南门内的 06 号车朝南停放。蓝色 A、B、C 为遗种采集点。':focus===5?'圆点为三座首领地标，方块为工坊与哨塔，彩色虚线为巡哨路线。':'';
  $('hint').style.display='none';
  const bar=[.5,1,2,5,10,20,50,100,200,500,1000,2000].filter(x=>x*k<=112).pop()||.5;
  $('ruler').style.width=bar*k+'px';$('scale').firstChild.textContent=bar+' m';

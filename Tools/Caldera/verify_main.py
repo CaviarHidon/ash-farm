@@ -32,6 +32,14 @@ def clearance(world):
     paths = {name:routes[name] for name in ("BasinNorth","BasinSouth","BasinWest","WestRoad",
              "RefractionGate","Crater","Ark","Starport","Highway","Windfarm","Cooling","EastPass",
              "NY_Approach","NY_Entrance","WestPass","Reactor","Pylon","WaterTower","GrainLift")}
+    # Check both directions through the grain ramps and Route 04 cabins with
+    # the runtime district present. Use their deck heights, not the valley floor.
+    rooms = {name:routes[name] for name in ("GrainBin01","GrainBin02","GrainBin03","GrainLiftRoom")}
+    cabins = {name:path for name,path in survey.doorways().items() if name.endswith(" quarantine")}
+    if len(cabins)<2:
+        raise AssertionError("Missing Route 04 quarantine entrances")
+    rooms.update(cabins)
+    paths.update({name:path+path[-2::-1] for name,path in rooms.items()})
     for name, coords in {
             "WestArcade":[(-22300,1200),(-24400,1200)],
             "BasinEast":[(0,0),(3190,0)],
@@ -57,7 +65,7 @@ def clearance(world):
         for i,walk in enumerate(walks):
             paths[key+"_"+str(i)]=[ny_plan.basin_world(*v) for v in walk]
     def floor(name,x,y,z):
-        if name.startswith("Station") or name.split("_")[0] in terrain["walks"]:
+        if name in rooms or name.startswith("Station") or name.split("_")[0] in terrain["walks"]:
             return z
         base = nominal(name if name in routes else "BasinNorth",x,y,z)
         if name in ("Dome","Spire","LensCircuit","ForgeCircuit"):

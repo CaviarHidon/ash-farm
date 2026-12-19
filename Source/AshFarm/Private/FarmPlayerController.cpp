@@ -1,4 +1,5 @@
 #include "FarmPlayerController.h"
+#include "SeedLab.h"
 #include "FarmTerminal.h"
 #include "EclipseBasin.h"
 #include "FarmDisaster.h"
@@ -400,7 +401,7 @@ void AFarmPlayerController::Zoom(float Delta)
         {
             Boom->TargetArmLength = Boom == ExploreArm.Get()
                 ? FMath::Clamp(Boom->TargetArmLength + Delta, 130.0f, 600.0f)
-                : FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 2000.0f);
+                : FMath::Clamp(Boom->TargetArmLength + Delta, 400.0f, 5500.0f);
         }
     }
 }
@@ -759,7 +760,11 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
         FHitResult Hit;
         AActor* Focus = !bBuildMode && TraceFarmActor(Hit) ? Hit.GetActor() : nullptr;
         FName Hint;
-        if (const auto* Panel=Cast<AGreylineConsole>(Focus))
+        if (const auto* Lab=Cast<ASeedLab>(Focus))
+        {
+            if (Lab->CanUse(this)) Hint=Lab->SiteIndex>=0?"Sample":Lab->bHatch?"Hatch":"Lab";
+        }
+        else if (const auto* Panel=Cast<AGreylineConsole>(Focus))
         {
             if (Panel->CanUse(this)) Hint=Panel->bResidence ? "Dwelling" : "Annex";
         }

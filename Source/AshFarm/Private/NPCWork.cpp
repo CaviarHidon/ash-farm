@@ -1,4 +1,6 @@
 #include "NPCWork.h"
+#include "Farmstead.h"
+#include "SeedLab.h"
 #include "Camera/CameraTypes.h"
 #include "PlantBed.h"
 #include "PlantBase.h"
@@ -24,7 +26,7 @@ bool APlantBed::AcceptsWork(FName K) const
     if (K=="Irrigate") return GetRemainingMoistureCapacity()>KINDA_SMALL_NUMBER;
     if (K=="Upgrade") return !FindComponentByClass<UGreenhouseCoverComponent>();
     if (K=="Collect") return CurrentPlant && CurrentPlant->IsMature();
-    return !CurrentPlant && (K=="Carrot" || K=="Cabbage");
+    return !CurrentPlant && (K=="Carrot" || K=="Cabbage" || ASeedLab::Unlocked(GetWorld(),K));
 }
 
 AFieldWorker::AFieldWorker()
@@ -182,7 +184,7 @@ void UFieldWork::Step(float Delta)
     const bool Stopped=!AI || AI->GetMoveStatus()==EPathFollowingStatus::Idle;
     if (Phase=="Return")
     {
-        if (Stopped || Elapsed>25)
+        if (Stopped || Elapsed>55)
         {
             if (AI) AI->StopMovement();
             Phase="Idle";
@@ -214,7 +216,7 @@ void UFieldWork::Step(float Delta)
             Duration=Fetch?1.1f:Construction?5.f:2.f;
             D->Signal();
         }
-        else if ((Stopped && Elapsed>.7f) || Elapsed>35) D->Finish(Job,TEXT("路径中断"));
+        else if ((Stopped && Elapsed>.7f) || Elapsed>65) D->Finish(Job,TEXT("路径中断"));
         return;
     }
     if (Elapsed<Duration)
@@ -240,7 +242,7 @@ void UFieldWork::Step(float Delta)
         if (!Order) return;
         Order->bSettling=false;
         if (Carried<=0) { D->Finish(Job,TEXT("取水失败")); return; }
-        if (!Move(Destination,FVector(220,394,0),"ToSite")) D->Finish(Job,TEXT("无法到达农田"));
+        if (!Move(Destination,Farmstead::WorkingExtent(Bed),"ToSite")) D->Finish(Job,TEXT("无法到达农田"));
         D->Signal();
         return;
     }
@@ -277,6 +279,8 @@ FString UFarmDispatch::Title(FName K)
     if (K=="Repair") return TEXT("维修");
     if (K=="Irrigate") return TEXT("浇水");
     if (K=="Collect") return TEXT("收获");
+    for (const auto& Crop:ASeedLab::Crops)
+        if (K==Crop.Row) return FString(TEXT("播种"))+Crop.Name;
     if (K=="Carrot") return TEXT("播种胡萝卜");
     if (K=="Cabbage") return TEXT("播种卷心菜");
     if (K=="Upgrade") return TEXT("安装温室");
@@ -418,7 +422,7 @@ void UFarmDispatch::Schedule()
                 if (It->GetDurability()>0) { Task->Pump=*It; break; }
             Started=Task->Pump.IsValid() && Task->Move(Task->Pump->GetActorLocation(),FVector(70,70,0),"ToPump");
         }
-        else Started=Task->Move(O->Site,O->Kind=="Shelter"?FVector(170,170,0):FVector(220,394,0),"ToSite");
+        else Started=Task->Move(O->Site,O->Kind=="Shelter"?FVector(170,170,0):Farmstead::WorkingExtent(O->Bed.Get()),"ToSite");
         if (!Started) Finish(Task->Job,TEXT("无可达路径或水源"));
         else
         {

@@ -17,7 +17,7 @@ class ASHFARM_API AGreylineRover : public AActor
 
 public:
     AGreylineRover();
-    static AGreylineRover* Install(UWorld* World);
+    static AGreylineRover* Install(UWorld* World, bool bEstate = false);
 
     bool CanBoard(const ACharacter* Visitor) const;
     bool Board(ACharacter* Visitor, bool bFirstPerson);

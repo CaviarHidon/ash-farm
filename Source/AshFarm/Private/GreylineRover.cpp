@@ -74,13 +74,14 @@ bool AGreylineRover::BindMeshes()
     return true;
 }
 
-AGreylineRover* AGreylineRover::Install(UWorld* World)
+AGreylineRover* AGreylineRover::Install(UWorld* World, bool bEstate)
 {
     if (!World) return nullptr;
     for (TActorIterator<AGreylineRover> It(World); It; ++It) return *It;
-    // Face the north gate from the west shoulder of the farm footpath.
-    FVector Point(4200,450,0);
-    FRotator Pose = FRotator::ZeroRotator;
+    // The farmstead mill occupies the old north bay. Leave the centre path open
+    // and face out through the south gate, retaining the original bay in ClassicFarm.
+    FVector Point = bEstate ? FVector(-8180,135,0) : FVector(4200,450,0);
+    FRotator Pose(0,bEstate ? 180. : 0.,0);
     auto* Vehicle = World->SpawnActor<AGreylineRover>(Point, Pose);
     if (!Vehicle) return nullptr;
     if (!Vehicle->BindMeshes() || !Vehicle->FitTerrain(Point, Pose, true))

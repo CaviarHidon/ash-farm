@@ -1,5 +1,6 @@
 #include "FarmTerminal.h"
 #include "EclipseBasin.h"
+#include "SeedLab.h"
 #include "GreylineConsole.h"
 #include "BasinAnimal.h"
 #include "GameFramework/Pawn.h"
@@ -224,6 +225,12 @@ void UFarmTerminal::SelectionChanged()
         }
         else Show(Console->bResidence?"Dwelling":"Annex");
     }
+    else if (auto* Lab=Cast<ASeedLab>(Target.Get()))
+    {
+        Message.Reset();
+        if (Lab->CanUse(GetOwningPlayer())) Show("SeedLab");
+        else { Show(NAME_None); Notify(TEXT("请走近遗种设备再操作")); }
+    }
     else if (Target->IsA<ATradeStation>()) Show("Trade");
     else if (Target->IsA<APlantBed>() || Target->IsA<AHandPump>() || Target->IsA<AFarmBuilding>()) Show("Inspect");
     else Show("Stock");
@@ -352,6 +359,11 @@ void UFarmTerminal::Command(FName A)
             return;
         }
         if (Page=="Pause") { Rules->Speed(1); return; }
+    }
+    if (Page=="SeedLab" && A!="Close")
+    {
+        if (auto* Lab=Cast<ASeedLab>(Target.Get())) Notify(Lab->Act(PC,A));
+        return;
     }
     if (Page=="Annex" || Page=="Dwelling")
     {
@@ -527,7 +539,7 @@ void UFarmTerminal::Command(FName A)
         Notify(Added>0?FString::Printf(TEXT("储水增加    +%.0f"),Added):FString(Pump->GetDurability()<=0?TEXT("水井损坏"):TEXT("储水已满")));
     }
     else if (A=="Collect" && Bed) Notify(Bed->HarvestToWarehouse()?TEXT("收获已入库"):TEXT("未成熟或仓库空间不足"));
-    else if ((A=="Carrot" || A=="Cabbage") && Bed) Notify(Bed->PlantSeed(A)?TEXT("已播种"):TEXT("请检查种子与床位"));
+    else if ((A=="Carrot" || A=="Cabbage" || ASeedLab::Unlocked(GetWorld(),A)) && Bed) Notify(Bed->PlantSeed(A)?TEXT("已播种"):TEXT("请检查种子与床位"));
     else if (A=="StoredWater" && Bed)
     {
         auto* Stock=GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>();
@@ -826,7 +838,8 @@ void UFarmTerminal::Refresh()
         const FName Hint=PC->InteractionHint();
         if (!Hint.IsNone())
         {
-            const auto* Tip=Hint=="Dwelling"?TEXT("E    床头控制台"):Hint=="Annex"?TEXT("E    周转仓调度台"):TEXT("E    操作");
+            const auto* Tip=Hint=="Lab"?TEXT("E    遗种鉴定台"):Hint=="Hatch"?TEXT("E    样本投递窗"):
+                Hint=="Sample"?TEXT("E    野外样本箱"):Hint=="Dwelling"?TEXT("E    床头控制台"):Hint=="Annex"?TEXT("E    周转仓调度台"):TEXT("E    操作");
             Put(HAlign_Center,VAlign_Center,FMargin(0,112,0,0),Plate(Label(Tip,15,Amber),Ink,9));
         }
     }
@@ -857,6 +870,32 @@ void UFarmTerminal::Refresh()
         Add(SNew(SBox).HeightOverride(7)[SNew(SProgressBar).Style(&Gauge()).Percent(Max>0?FMath::Clamp(N/Max,0.f,1.f):0.f).FillColorAndOpacity(C)]);
     };
     FString Caption;
+    if (Page=="SeedLab")
+    {
+        auto* Lab=Cast<ASeedLab>(Target.Get());
+        if (!Lab) return;
+        const bool Field=Lab->SiteIndex>=0;
+        Caption=Field?TEXT("野外采集    /    密封样本箱"):Lab->bHatch?TEXT("遗种研究室    /    投递窗"):TEXT("遗种研究室    /    鉴定与保种");
+        int32 Count=0;
+        for (int32 I=0;I<3;++I) Count+=Lab->Stage(I)==ERecoveryStage::Archived;
+        if (!Field) Meter(TEXT("本季品种档案"),Count,3,Leaf);
+        for (int32 I=0;I<3;++I)
+        {
+            if (Field && Lab->SiteIndex!=I) continue;
+            const auto& Crop=ASeedLab::Crops[I];
+            const auto State=Lab->Stage(I);
+            const bool Done=State==ERecoveryStage::Archived;
+            const FString Status=Done?FString::Printf(TEXT("%s   ·   库存 %d"),Crop.Name,Stock->GetQuantity(Crop.Seed())):
+                State==ERecoveryStage::Field?TEXT("待采集"):State==ERecoveryStage::Carried?TEXT("已装袋"):TEXT("待鉴定");
+            Add(Pair(Label(Crop.Site,15),Label(Status,15,Done?Leaf:Amber)));
+            const FName Key=Lab->ActionFor(I);
+            if (!Key.IsNone() && (!Done || Stock->GetQuantity(Crop.Seed())==0))
+                Add(Button(Field?TEXT("取出样本"):Done?TEXT("补领保种苗    +1"):State==ERecoveryStage::Carried?
+                    TEXT("登记样本"):TEXT("鉴定并入库    +3 种子"),Key,true));
+        }
+        Add(Label(Field?TEXT("返回农田南侧，寻找红色横带的研究室"):Lab->bHatch?
+            TEXT("进门后在左侧鉴定台继续研究"):TEXT("种子用完后，可从本季档案补领"),14,Mist));
+    }
     if (Page=="Annex")
     {
         Caption=TEXT("03    /    周转仓调度台");
@@ -1013,6 +1052,9 @@ void UFarmTerminal::Refresh()
                 if (Bed->AcceptsWork(K))
                     Row(Options,Button(UFarmDispatch::Title(K),FName(*(TEXT("Job")+K.ToString()))));
             Add(Options);
+            for (const auto& Crop:ASeedLab::Crops)
+                if (Bed->AcceptsWork(Crop.Row))
+                    Add(Button(UFarmDispatch::Title(Crop.Row),FName(*(TEXT("Job")+Crop.Row.ToString()))));
         }
         else Add(Label(TEXT("选中种植床后可派工。施工请在设施菜单中选址。"),14,Mist));
         if (!Dispatch->Last.IsEmpty()) Add(Label(Dispatch->Last,14,Amber));
@@ -1027,6 +1069,8 @@ void UFarmTerminal::Refresh()
     if (Page=="Help")
     {
         Caption=TEXT("01    /    值班指南");
+        Add(Label(TEXT("遗种研究室在农田南侧，玻璃棚旁有红色投递窗。"),14,Leaf));
+        Add(Label(TEXT("在蓄水罐、北门和高架旁找样本箱，按 E 采集。"),14));
         Add(Label(TEXT("左键   选择设施        E  /  右键   操作")));
         Add(Label(TEXT("先给井压水，再选中种植床浇水。")));
         Add(Label(TEXT("交易站收购作物，零点补货。缺水时可购买仓储水。"),14));
@@ -1037,7 +1081,7 @@ void UFarmTerminal::Refresh()
         Add(Label(TEXT("步行    空格跳跃    按住左 Shift 奔跑    J 启动喷气背包"),14,Amber));
         Add(Label(TEXT("飞行    空格上升    左 Ctrl 下降    左 Shift 加速    J 关闭"),14,Mist));
         Add(Label(TEXT("1–5 或滚轮换挡    水平巡航 8 / 16 / 30 / 55 / 90 m/s"),14,Mist));
-        Add(Label(TEXT("06 号车停在北门内。靠近按 G 上车，停稳后按 G 下车。"),14,Amber));
+        Add(Label(TEXT("06 号车停在南门内，经典布局在北门。靠近按 G 上车，停稳后按 G 下车。"),14,Amber));
         Add(Label(TEXT("W / S 前进倒车    A / D 转向    空格刹车    F 切换视角"),14,Mist));
         Add(Label(TEXT("面朝仓库，左侧周转仓可扩容，右侧住宅床头可休息。"),14,Mist));
         Add(Label(TEXT("沿 04 引道向南去旧盆地。步行到闸门、手轮或祭台旁按 E。"),14,Amber));
@@ -1188,6 +1232,9 @@ void UFarmTerminal::Refresh()
             {
                 Add(Button(TEXT("播种    /    胡萝卜"),"Carrot"));
                 Add(Button(TEXT("播种    /    卷心菜"),"Cabbage"));
+                for (const auto& Crop:ASeedLab::Crops)
+                    if (ASeedLab::Unlocked(GetWorld(),Crop.Row))
+                        Add(Button(FString(TEXT("播种    /    "))+Crop.Name,Crop.Row));
             }
             Meter(TEXT("土壤湿度"),B->GetMoisture(),B->MaxMoisture,Blue);
             Meter(TEXT("肥力   ·   ")+B->GetSoilQualityText().ToString(),B->GetSoilFertility(),100,Leaf);

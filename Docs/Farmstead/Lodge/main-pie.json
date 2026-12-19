@@ -1,0 +1,84 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "walk in and return",
+      "actual": [],
+      "expected": []
+    }
+  ],
+  "screenshots": [
+    "Home",
+    "Desk",
+    "Bed",
+    "Kitchen",
+    "Window",
+    "Entrance",
+    "Night"
+  ],
+  "lighting": {},
+  "routes": {
+    "Home": [
+      [
+        -2339,
+        3070,
+        104
+      ],
+      [
+        -3274,
+        3070,
+        97
+      ]
+    ],
+    "Bed": [
+      [
+        -2446,
+        3070,
+        104
+      ],
+      [
+        -2446,
+        3312,
+        104
+      ],
+      [
+        -2446,
+        3081,
+        104
+      ],
+      [
+        -3274,
+        3081,
+        97
+      ]
+    ],
+    "Table": [
+      [
+        -2467,
+        3070,
+        104
+      ],
+      [
+        -2467,
+        2988,
+        104
+      ],
+      [
+        -2467,
+        3059,
+        104
+      ],
+      [
+        -3274,
+        3059,
+        97
+      ]
+    ]
+  },
+  "result": "PASS"
+}

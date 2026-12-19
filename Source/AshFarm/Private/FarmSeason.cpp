@@ -1,4 +1,6 @@
 #include "FarmSeason.h"
+#include "SeedLab.h"
+#include "Farmstead.h"
 #include "BasinAnimal.h"
 #include "EclipseBasin.h"
 #include "FarmGameMode.h"
@@ -63,11 +65,14 @@ void AFarmGameMode::StartPlay()
     ATradeStation::InstallAtWarehouse(GetWorld());
     if (UGameplayStatics::GetCurrentLevelName(this,true) == TEXT("Main"))
     {
+        // ProductionField tags determine wildlife routes, sample sites and the rover bay.
+        const bool bEstate=Farmstead::Install(GetWorld());
         ABasinAnimal::Populate(GetWorld());
+        ASeedLab::Install(GetWorld(),bEstate);
         if (auto* Local = Cast<AFarmPlayerController>(PC))
         {
             Local->Basin = GetWorld()->SpawnActor<AEclipseBasin>(AEclipseBasin::Origin, FRotator::ZeroRotator);
-            Local->RegisterRover(AGreylineRover::Install(GetWorld()));
+            Local->RegisterRover(AGreylineRover::Install(GetWorld(),bEstate));
         }
     }
     if (auto* Market=GetWorld()->GetSubsystem<UTradeSubsystem>())

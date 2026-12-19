@@ -1,4 +1,5 @@
 #include "PlantBed.h"
+#include "Farmstead.h"
 #include "FarmGameMode.h"
 #include "FarmDisaster.h"
 
@@ -422,6 +423,7 @@ void APlantBed::UpdateCropVisual()
     if (!IsValid(CurrentPlant))
     {
         CropMesh->SetStaticMesh(nullptr);
+        Farmstead::Refresh(this,nullptr);
         DisplayedCropStage = INDEX_NONE;
         return;
     }
@@ -432,7 +434,8 @@ void APlantBed::UpdateCropVisual()
         CropMesh->SetStaticMesh(CurrentPlant->GetStageMesh().LoadSynchronous());
         CropMesh->SetRelativeScale3D(Config.MeshScale);
         CropMesh->SetRelativeLocation(Config.MeshOffset);
-        CropMesh->SetVisibility(true);
+        CropMesh->SetVisibility(!ActorHasTag("ProductionField"));
+        Farmstead::Refresh(this,CropMesh->GetStaticMesh());
         DisplayedCropStage = Stage;
     }
 }
