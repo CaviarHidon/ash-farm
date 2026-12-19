@@ -1,5 +1,6 @@
 #include "FarmPlayerController.h"
 #include "CombatSubsystem.h"
+#include "CharacterAppearanceComponent.h"
 #include "ExpeditionCache.h"
 #include "ExpeditionLoadout.h"
 #include "FarmTerminal.h"
@@ -7,6 +8,18 @@
 #include "AshFarmWarehouse.h"
 #include "Engine/GameInstance.h"
 #include "FarmDisaster.h"
+
+void AFarmPlayerController::FarmCharacter(FName Look)
+{
+#if !UE_BUILD_SHIPPING
+    auto* Appearance=GetPawn()?GetPawn()->FindComponentByClass<UCharacterAppearanceComponent>():nullptr;
+    if (!Appearance) return;
+    if (Look.ToString().Equals(TEXT("SWAT"),ESearchCase::IgnoreCase))
+        Appearance->SetLook(EGreylineCharacterLook::SWAT);
+    else if (Look.ToString().Equals(TEXT("Astronaut"),ESearchCase::IgnoreCase))
+        Appearance->SetLook(EGreylineCharacterLook::Astronaut);
+#endif
+}
 
 void AFarmPlayerController::FarmDisaster(FName Type, int32 Minutes)
 {
@@ -22,6 +35,11 @@ void AFarmPlayerController::FarmDisaster(FName Type, int32 Minutes)
 UExpeditionLoadoutComponent* AFarmPlayerController::EnsureLoadout(APawn* InPawn) const
 {
     if (!IsValid(InPawn)) return nullptr;
+    if (!InPawn->FindComponentByClass<UCharacterAppearanceComponent>())
+    {
+        auto* Appearance=NewObject<UCharacterAppearanceComponent>(InPawn,TEXT("CharacterAppearance"));
+        if (Appearance) Appearance->RegisterComponent();
+    }
     if (auto* Existing=InPawn->FindComponentByClass<UExpeditionLoadoutComponent>()) return Existing;
     auto* Loadout=NewObject<UExpeditionLoadoutComponent>(InPawn,TEXT("ExpeditionLoadout"));
     if (Loadout) Loadout->RegisterComponent();
@@ -88,6 +106,7 @@ void AFarmPlayerController::OpenInventory()
 #include "BasinPopulation.h"
 #include "BasinAnimal.h"
 #include "CombatTypes.h"
+#include "CharacterAppearanceComponent.h"
 
 AFarmPlayerController::AFarmPlayerController()
 {

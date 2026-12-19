@@ -1,4 +1,5 @@
 #include "ExpeditionLoadout.h"
+#include "CharacterAppearanceComponent.h"
 
 #include "AshFarmInventorySubsystem.h"
 #include "BasinAnimal.h"
@@ -31,13 +32,16 @@ void UExpeditionLoadoutComponent::AttachWeapon()
     APawn* OwnerPawn=Cast<APawn>(GetOwner());
     ACharacter* Character=OwnerPawn ? Cast<ACharacter>(OwnerPawn) : nullptr;
     if (!Character || !Character->GetMesh()) return;
+    USkeletalMeshComponent* AttachMesh=Character->GetMesh();
+    if (auto* Appearance=GetOwner()->FindComponentByClass<UCharacterAppearanceComponent>(); Appearance && Appearance->GetAppearanceMesh())
+        AttachMesh=Appearance->GetAppearanceMesh();
     WeaponMesh=NewObject<UStaticMeshComponent>(GetOwner(),TEXT("ExpeditionRifle"));
     WeaponMesh->SetStaticMesh(Rifle);
     WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     WeaponMesh->SetGenerateOverlapEvents(false);
     WeaponMesh->SetCanEverAffectNavigation(false);
     WeaponMesh->SetCastShadow(true);
-    WeaponMesh->SetupAttachment(Character->GetMesh(),TEXT("hand_r"));
+    WeaponMesh->SetupAttachment(AttachMesh,TEXT("Wrist.R"));
     WeaponMesh->SetRelativeLocation(FVector(9.f,5.f,1.f));
     WeaponMesh->SetRelativeRotation(FRotator(2.f,2.f,0.f));
     WeaponMesh->SetRelativeScale3D(FVector(.55f));

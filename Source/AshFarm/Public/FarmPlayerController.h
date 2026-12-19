@@ -74,6 +74,8 @@ public:
     bool DepositExpeditionPack(FName ResourceId);
     UFUNCTION(Exec)
     void CombatProbe();
+    UFUNCTION(Exec)
+    void FarmCharacter(FName Look);
     UFUNCTION(BlueprintPure,Category="Expedition|Combat")
     UExpeditionLoadoutComponent* GetExpeditionLoadout() const;
 
