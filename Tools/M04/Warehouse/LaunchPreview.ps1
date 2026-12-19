@@ -3,6 +3,7 @@ $projectDir = (Get-Item -LiteralPath $PSScriptRoot).Parent.Parent.Parent.FullNam
 $project = Join-Path $projectDir 'AshFarm.uproject'
 $previewScript = Join-Path $PSScriptRoot 'preview_station.py'
 if ($env:ASHFARM_NYC_VIEW) { $previewScript = Join-Path $PSScriptRoot 'open_nyc.py' }
+if ($env:ASHFARM_ROOM_TOUR) { $previewScript = Join-Path $PSScriptRoot 'preview_rooms.py' }
 
 function Find-Editor([string]$association) {
     $buildsKey = Get-Item -LiteralPath 'HKCU:\Software\Epic Games\Unreal Engine\Builds' -ErrorAction SilentlyContinue
@@ -62,7 +63,7 @@ public static extern bool ShowWindowAsync(System.IntPtr window, int command);
             $editor = Find-Editor $association
             (Get-Item -LiteralPath $previewScript) | Out-Null
             $editorArgs = '"{0}" /Game/0_/Maps/Main -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -ExecutePythonScript="{1}"' -f $project, $previewScript
-            if ($env:ASHFARM_NYC_VIEW) {
+            if ($env:ASHFARM_NYC_VIEW -or $env:ASHFARM_ROOM_TOUR) {
                 # Leave the editor running after positioning the camera.
                 $editorArgs = '"{0}" /Game/0_/Maps/Main -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -ExecCmds="py {1}"' -f $project, $previewScript.Replace('\','/')
             }

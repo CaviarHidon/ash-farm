@@ -193,6 +193,165 @@ def _power(s, ground):
                     _cable(s, g, hook, (x+1210*side, y+397, ground(x+1210*side, y+397)), 265)
 
 
+_BINS = (-11100, -9930, -7660)
+_LIFT, _ROW = -8905, 5330
+
+
+def grain_paths(ground):
+    """Local cm. The foundation, ramp and walk test share the sampled grade."""
+    paths = {}
+    for i, x in enumerate((*_BINS, _LIFT)):
+        tower = x == _LIFT
+        a, b = (205,250) if tower else (546,546)
+        # Keep the ramp toe north of the jerboa habitat around (-8592,3909).
+        start = 4700 if tower else 4480
+        front = _ROW-b
+        floor = 17 + max(ground(x+dx,_ROW+dy)
+                         for dx in range(-a,a+1,40) for dy in range(-b,b+1,40)
+                         if tower or dx*dx+dy*dy <= a*a)
+        name = "GrainLiftRoom" if tower else f"GrainBin{i+1:02d}"
+        paths[name] = [(x,start,ground(x,start)+5),(x,front-12,floor+1.5),
+                       (x,front+45,floor+1.5),(x,_ROW+32,floor)]
+    return paths
+
+
+def _grain_door(s, path, front, title):
+    """Load ramp, skids and a distorted overhead shutter, facing south."""
+    g = "Relics"
+    x,_,floor = path[-1]
+    for a,b in zip(path[:2],path[1:3]):
+        verts = [(x+u,y,z+dz) for dz in (0,-26)
+                 for u,(_,y,z) in ((-142,a),(142,a),(142,b),(-142,b))]
+        s.prism(g,"tread",verts,[(0,1,2,3),(7,6,5,4)]+
+                [(i,i+4,(i+1)%4+4,(i+1)%4) for i in range(4)])
+    for side in (-1,1):
+        u = x+side*139
+        for a,b in zip(path[:2],path[1:3]):
+            s.beam(g,"old_paint",(u,a[1],a[2]+5),(u,b[1],b[2]+5),12,12)
+        s.box(g,"steel",(u,front,floor+162),(20,45,324),2)
+        s.box(g,"old_paint",(u,front-25,floor+108),(19,6,146))
+        for k in range(4):
+            s.box(g,"dark",(u,front-30,floor+54+k*34),(20,5,16),rot=(0,side*24,0))
+        s.box(g,"rust",(u+side*20,front-10,floor+257),(19,42,106),rot=(0,side*8,0))
+    s.box(g,"rust",(x,front-8,floor+322),(345,68,52),6,rot=(0,-3,0))
+    s.box(g,"ink",(x,front-45,floor+328),(271,8,48))
+    s.text(g,"paper",title,(x,front-50,floor+329),29)
+    s.box(g,"warm",(x-44,front-25,floor+290),(78,21,6))
+    _cable(s,g,(x-139,front-49,floor+306),(x+139,front-49,floor+302),34,4,7)
+
+
+def _grain_bin(s, i, h, path):
+    """An accessible maintenance deck beneath each surviving grain hopper."""
+    g = "Relics"
+    x,y,z = path[-1][0],_ROW,path[-1][2]
+    finish = ("painted","concrete_dark","rust")[i]
+    def ring(k, radius, height):
+        a = tau*k/20
+        return x+radius*cos(a), y+radius*sin(a), z+height
+
+    _lathe(s,g,(x,y),[(z-337,546,None),(z-13,546,"concrete_dark"),
+                       (z,546,"steel")],20)
+    # Both sides of the corrugated shell and the reveals at the gaps are real
+    # geometry. Sectors 14/15 face south. Two lost side panels admit daylight.
+    for j in range(20):
+        bands = [(0,498,finish)]
+        if j in (14,15):
+            bands = [(317,498,finish)]
+        elif j in (0,1,8,9):
+            bands = [(0,106,"concrete_dark"),(367,498,finish)]
+            if j != (0 if i==1 else 8):
+                s.beam(g,"rust",ring(j,470,97),ring(j+1,470,379),13)
+            else:
+                s.beam(g,"steel",ring(j,472,371),ring(j+.64,415,266),12)
+                s.beam(g,"rust",ring(j+.64,415,266),ring(j+.67,431,204),9)
+        for lo,hi,material in bands:
+            verts = [ring(k,r,t) for t in (lo,hi)
+                     for k,r in ((j,491),(j+1,491),(j+1,458),(j,458))]
+            s.prism(g,material,verts,[(3,2,1,0),(4,5,6,7)]+
+                    [(k,(k+1)%4,(k+1)%4+4,k+4) for k in range(4)])
+        if j%2==0:
+            s.cyl(g,"steel",ring(j,491,0),ring(j,491,h-z),13,6)
+        if j not in (14,15):
+            s.beam(g,"rust",ring(j,494,51),ring(j+1,494,51),13,15)
+        s.beam(g,"dark",ring(j,496,432),ring(j+1,496,432),17,17)
+    _lathe(s,g,(x,y),[(z+498,491,None),(h-146,491,finish),(h-54,491,"white"),
+                       (h,491,finish),(h+10,528,"dark"),(h+258,71,"rust"),
+                       (h+321,71,"steel")],20)
+    for level in range(667,int(h-z),250):
+        s.cyl(g,"dark",(x,y,z+level),(x,y,z+level+14),501,20)
+    _grain_door(s,path,y-473,f"BIN   /   0{i+1}")
+    # Truss, dented funnel, inspection lamp and an off-centre discharge tube.
+    for u in (-213,213):
+        s.beam(g,"steel",(x+u,y-397,z+468),(x+u,y+397,z+468),22,34)
+        s.box(g,"warm",(x+u,y-161,z+446),(22,91,9))
+    _lathe(s,g,(x,y+148),[(z+305,49,None),(z+341,49,"steel"),
+                           (z+452,183,"rust"),(z+498,183,"dark")],12)
+    s.beam(g,"steel",(x,y+148,z+336),(x-196,y+173,z+226),55)
+    s.cyl(g,"rust",(x-196,y+173,z+227),(x-196,y+173,z+151),36)
+    _cable(s,g,(x-213,y-305,z+465),(x+213,y-237,z+464),98,5)
+    # A different fate for each compartment. Leave the central aisle open.
+    if i==0:
+        for u,v in ((-208,176),(-304,53),(241,126)):
+            _lathe(s,g,(x+u,y+v),[(z,58,None),(z+12,61,"dark"),
+                   (z+101,61,"painted"),(z+110,65,"steel"),(z+118,58,"ochre")],12)
+        for k in range(4):
+            s.box(g,"canvas",(x+236,y-171,z+18+k*34),(118,78,35),12,(0,0,k*9))
+    elif i==1:
+        for j in range(3):
+            u = x+241 if j==0 else x-241
+            v = y-128 if j==2 else y+122
+            s.box(g,"wood",(u,v,z+71),(131,127,141),5)
+            for a in (-41,41):
+                s.box(g,"rust",(u+a,v,z+71),(11,131,144))
+            s.beam(g,"wood",(u-56,v-69,z+12),(u+56,v-69,z+132),14)
+        s.box(g,"rust",(x+241,y-105,z+21),(144,198,37),8)
+        s.beam(g,"steel",(x+241,y-178,z+26),(x+241,y-249,z+128),13)
+        s.box(g,"rubber",(x+241,y-249,z+128),(81,14,14))
+    else:
+        for side in (-1,1):
+            u = x+side*269
+            s.box(g,"wood",(u,y,z+25),(109,244,52),6)
+            s.box(g,"canvas",(u,y,z+59),(104,238,18),7)
+            s.box(g,"olive",(u,y-31,z+73),(113,169,17),6)
+            s.box(g,"paper",(u,y+83,z+80),(77,42,23),9,rot=(0,0,8*side))
+        s.box(g,"dark",(x,y+362,z+172),(324,13,131),3)
+        s.text(g,"old_paint","RATIONS",(x,y+354,z+189),39)
+        s.text(g,"paper","LAST   04",(x,y+354,z+143),28)
+
+
+def _grain_lift(s, datum, path):
+    """Machine room in the square elevator shaft, with the lift jammed above."""
+    g = "Relics"
+    x,y,z = _LIFT,_ROW,path[-1][2]
+    roof = datum+2212
+    s.box(g,"concrete_dark",(x,y,(z+409+roof)/2),(401,494,roof-z-409),12)
+    s.box(g,"shop_floor",(x,y,z-114),(400,494,228))
+    s.box(g,"concrete_dark",(x,y+230,z+208),(400,35,416))
+    for side in (-1,1):
+        u = x+side*186
+        s.box(g,"concrete_dark",(u,y,z+52),(31,494,104))
+        s.box(g,"concrete_dark",(u,y,z+360),(31,494,106))
+        for v in (-175,175):
+            s.box(g,"concrete_dark",(u,y+v,z+201),(31,144,215))
+        s.box(g,"concrete",(x+side*169,y-228,z+207),(62,37,414))
+        s.box(g,"steel",(x+side*119,y+144,z+206),(13,31,414))
+        s.cyl(g,"rust",(x+side*81,y+146,z+83),(x+side*81,y+146,z+416),6)
+        s.beam(g,"zinc",(u,y-102,z+97),(u,y+83,z+292),7)
+        s.box(g,"warm",(x+side*93,y-52,z+404),(21,132,14))
+    s.box(g,"concrete_dark",(x,y-228,z+365),(282,37,97))
+    _grain_door(s,path,y-247,"LIFT   /   04")
+    # Broken belt and bucket chain behind the old control stand.
+    s.box(g,"rubber",(x,y+173,z+207),(109,17,414))
+    for k in range(6):
+        s.box(g,"rust",(x,y+138,z+62*k+32),(96,64,35),3,(-16,0,0))
+    s.box(g,"painted",(x-137,y-106,z+62),(55,86,124),4)
+    s.box(g,"ink",(x-134,y-106,z+129),(62,87,18),3,rot=(0,14,0))
+    for k,mat in enumerate(("warm","oxblood","old_paint")):
+        s.box(g,mat,(x-134,y-128+22*k,z+139),(16,14,8),1,rot=(0,14,0))
+    for v in (-250,250):
+        _cable(s,g,(x-299,y+v,z+618),(x+313,y+v,z+688),179,8)
+
+
 def _cooperative(s, ground):
     """Tile-red water tank, disused grain bins and their conveyor gallery."""
     g = "Relics"
@@ -217,20 +376,11 @@ def _cooperative(s, ground):
         s.beam(g, "dark", leg(i, 466, 1342), leg(i, 466, 1446), 10)
         s.beam(g, "rust", leg(i, 466, 1446), leg(i+1, 466, 1446), 10)
 
-    y = 5330
+    y = _ROW
     datum = max(ground(x, y) for x in (-11100, -8910, -7660))
-    for i, x in enumerate((-11100, -9930, -7660)):
-        base, h = ground(x, y), datum+(1570 if i < 2 else 1130)
-        finish = ("painted", "concrete_dark", "rust")[i]
-        _lathe(s, g, (x, y), [(base-290, 546, None), (base+160, 546, "concrete_dark"),
-            (base+160, 491, "steel"), (h-146, 491, finish), (h-54, 491, "white"),
-            (h, 491, finish), (h+10, 528, "dark"), (h+258, 71, "rust"),
-            (h+321, 71, "steel")], 20)
-        for j in range(10):
-            dx, dy = 491*cos(tau*j/10), 491*sin(tau*j/10)
-            s.cyl(g, "steel", (x+dx, y+dy, base+160), (x+dx, y+dy, h), 13, 6)
-        for step in range(360, int(h-base), 250):
-            s.cyl(g, "dark", (x, y, base+step), (x, y, base+step+14), 501, 20)
+    routes = grain_paths(ground)
+    for i in range(len(_BINS)):
+        _grain_bin(s,i,datum+(1570 if i<2 else 1130),routes[f"GrainBin{i+1:02d}"])
     for x in (-9210, -8600):
         for v in (-1, 1):
             yy = y+v*310
@@ -238,7 +388,7 @@ def _cooperative(s, ground):
             for k in range(5):
                 bottom = datum+450*k
                 s.beam(g, "rust", (x, yy, bottom), (x, y-v*310, bottom+450), 27)
-    s.box(g, "concrete_dark", (-8905, y, datum+972), (401, 494, 2480), 22)
+    _grain_lift(s,datum,routes["GrainLiftRoom"])
     s.box(g, "painted", (-8905, y, datum+2400), (839, 795, 339), 10)
     for x in range(-9210, -8580, 122):
         s.box(g, "ink", (x, y-401, datum+2438), (103, 16, 129))

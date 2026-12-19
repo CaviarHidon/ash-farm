@@ -182,6 +182,91 @@ class _Road:
                             (start+2.28,side*(4.87-span),.013)],.008+.003*k)
 
 
+class _RoomWear(_Road):
+    """Non-blocking wear. Positive u points into the doorway, v to the left."""
+    def __init__(self,d,door,length):
+        x,y,self.floor = door
+        super().__init__(d,x,y,False,length,Random(round(x*100)*90001+round(y*100)))
+
+    def surface(self,mat,points,faces):
+        super().surface(mat,[(u,v,self.floor+z) for u,v,z in points],faces)
+
+    def ration_sheet(self,u,v):
+        # One dog-eared corner is lifted, the ink remains on the flat section.
+        a = self.r.uniform(0,tau)
+        def p(x,y,z=.008):
+            return (u+x*cos(a)-y*sin(a),v+y*cos(a)+x*sin(a),z)
+        self.surface("paper",[p(-.13,-.18),p(.13,-.18),p(.13,.06),p(.02,.18),
+                              p(-.13,.18),p(.105,.155,.066)],[(0,1,2,3,4),(2,5,3)])
+        for i in range(3):
+            y = .063-.053*i
+            w = .034 if not i else .012
+            x = self.r.uniform(.013,.103)
+            self.surface("rust" if not i else "grease",
+                         [p(-.098,y-w,.011),p(x,y-w,.011),p(x,y,.011),p(-.098,y,.011)],
+                         [(0,1,2,3)])
+
+    def impact(self,u,v):
+        r = self.r
+        # A shrapnel strike has an exposed centre, a chipped edge and a
+        # directional spray of grit. Leave gaps between the fractured tiles.
+        size = r.uniform(.25,.54)
+        rim = []
+        for i in range(12):
+            a = (i+r.uniform(-.3,.3))*tau/12
+            k = size*r.uniform(.59,1.32)
+            rim.append((k*cos(a),k*.76*sin(a)))
+        for m,s,z in (("soot",1.59,.004),("concrete_dark",1,.009),("fissure",.67,.012)):
+            self.surface(m,[(u+s*x,v+s*y,z) for x,y in rim]+[(u,v,z)],
+                         [(12,i,(i+1)%12) for i in range(12)])
+        for _ in range(12):
+            du = r.uniform(-1,1)
+            self.grit(u+du,v+r.uniform(-.84,.84),r.uniform(.04,.15)*(1-.43*abs(du)))
+        self.fracture((u,v),(u+r.uniform(-1.3,1.75),-v*.92),.053,9,2)
+        self.fracture((u,v),(u+1.73,v*1.27),.037,6,0)
+
+    def drop_lead(self,side,u):
+        # Twin feeds tied at one end. The sheared one curls away from the
+        # conduit. Both remain well above a standing first-person camera.
+        def p(v,z):
+            return self.x+side*v,self.y+u-v*.23,z
+        for n in range(7):
+            v = -3.4+n*1.09
+            a,b = p(v,3.21-.052*n*(7-n)),p(v+1.09,3.21-.052*(n+1)*(6-n))
+            self.d.beam("rubber",a,b,.039)
+        points = [p(v,z) for v,z in ((-3.4,3.2),(-2.74,2.84),(-2.55,2.41),(-2.25,2.32))]
+        for a,b in zip(points,points[1:]):
+            self.d.beam("rubber",a,b,.054)
+        for i in (-1,1):
+            self.d.beam("brass",points[-1],p(-2.12,2.29+.039*i),.018)
+
+    def scatter(self,kind):
+        r = self.r
+        side = r.choice((-1,1))
+        # Sand fingers taper from the jamb and curl back into the room.
+        for j in range(3):
+            v = side*(1.09-.32*j)
+            u = r.uniform(2.3,4.1)-.42*j
+            self.ribbon("dune_sand",[(.02,v,.35-j*.07),(.49,v*1.05,.28),
+                        (u*.59,v*1.29,.16),(u*.84,v*1.37,.072),(u,v*1.28,.012)],.004+j*.002)
+        short = kind in ("market","control_tower","quarantine")
+        if short:
+            self.fracture((1,-1.8),(2.51,1.8),.038,8,0)
+            return
+        ordinary = kind.startswith(("row_","tower_","tenement_","house_"))
+        u = self.length*r.uniform(.59,.86) if ordinary else self.length+.48
+        v = side*r.uniform(1.24,2.42)
+        self.impact(u,v if kind!="empire" else 3.48)
+        if ordinary:
+            self.fracture((self.length,3),(self.length*1.51,-2.7),.045,11,2)
+            for i in range(r.randrange(2,5)):
+                self.ration_sheet(u+r.uniform(-1.2,1.73),-v*.74+r.uniform(-.86,.86))
+            if r.random()<.76:
+                self.drop_lead(side,self.length*r.uniform(.57,1.17))
+        elif kind not in ("repairs","empire"):
+            self.impact(u+3.45,-side*3.16)
+
+
 def build(d,cells,parcels,edges,stations):
     """Stable per-block erosion. Exposed banks collect more sand than downtown."""
     fx,fy,fw,fh=plan.FARM
@@ -222,3 +307,11 @@ def build(d,cells,parcels,edges,stations):
     x,y=plan.metres(plan.ENTRY)
     for n in range(3):
         _Road(d,x,y-126+40*n,False,40,Random(772+n)).weather(.96,1,True,False,True)
+    # Reuse the actual floor heights, including the scaled civic foundations.
+    # The airport's two entrances share one floor, so only use the south door.
+    import ny_access
+    for name,points in ny_access.entrances()[0].items():
+        kind = name.split()[-1]
+        if kind not in ("airport","camp","stadium","lookout"):
+            door,inside = points[-2:]
+            _RoomWear(d,door,inside[1]-door[1]).scatter(kind)

@@ -95,6 +95,7 @@ def exercise():
     sys.path.insert(0, str(root / "Tools/M04/Warehouse"))
     try:
         import ny_plan
+        from ny_views import INTERIORS
     finally:
         sys.path.pop(0)
 
@@ -125,6 +126,10 @@ def exercise():
     midday = sample(sun)
     check("shorter shadows at noon", midday["elevation"] > dawn["elevation"] + 30, True)
     check("brighter at noon", midday["intensity"] > dawn["intensity"], True)
+    for name,(eye,aim) in INTERIORS.items():
+        yield from city(name,eye,aim)
+    view(south((4890,-7660,390)),south((5490,-7660,345)))
+    yield from shot("GrainRefuge")
     for name, eye, aim in [
         ("Gate", (1160, 440, 179), (9650, 0, 2360)),
         ("Court", (-300, -1100, 184), (1460, -1090, 240)),
@@ -209,6 +214,7 @@ def exercise():
     check("moon lights the basin", sample(moon)["intensity"] > 0, True)
     yield from shot("Night")
     yield from city("CityNight", *bridge)
+    yield from city("CityHallNight", *INTERIORS["CityEmpireHall"])
     yield from city("CityNeon", (69,636,1.9), (72,650,7.1))
     if os.environ.get("ASHFARM_CITY_CAPTURE")=="1":
         # Same camera and exposure throughout. Keep a timestamp for every

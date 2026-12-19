@@ -26,6 +26,7 @@ def routes():
         import expedition
         import ny_plan
         import ny_transit
+        import relics
         import refraction_gate
         from station_geometry import Station
     finally:
@@ -66,6 +67,8 @@ def routes():
              for name,path in trails.items()}
     for name,path in causeway.routes(ground).items():
         paths[name] = [ny_plan.basin_world(*point) for point in path]
+    for name,path in relics.grain_paths(ground).items():
+        paths[name] = [ny_plan.basin_world(*point) for point in path]
     paths.update(ny_plan.paths(ground))
     for code,name,path in ny_transit.ramps():
         key = f"Station_{code}_{name.replace(' ', '_')}"
@@ -85,6 +88,18 @@ def routes():
         return z
 
     return paths, nominal
+
+
+def doorways():
+    """Translate each locally generated entrance into the map's author cm."""
+    sys.path.insert(0,str(Path(ue.Paths.project_dir())/"Tools/M04/Warehouse"))
+    try:
+        import ny_access
+        import ny_plan
+        entries,_ = ny_access.entrances()
+        return {name:[ny_plan.world(*p) for p in route] for name,route in entries.items()}
+    finally:
+        sys.path.pop(0)
 
 
 def samples(name, path, nominal):
@@ -189,6 +204,19 @@ def run():
                 failed.append(name)
                 ue.log_warning(f"ASHFARM_EXPEDITION_BLOCKED {name} {result['issues'][:3]}")
         report["sweeps"] = sum(r["sweeps"] for r in report["routes"].values())
+        # Include outward traversal. A one-sided triangle may only block one
+        # direction. Keep summary counts compact even for a city-wide check.
+        doors = doorways()
+        totals = report["doorways"] = dict(total=len(doors),passed=0,sweeps=0,issues={})
+        for name,route in doors.items():
+            result = walk(world,name,route+route[-2::-1],nominal)
+            totals["sweeps"] += result["sweeps"]
+            if result["passed"]:
+                totals["passed"] += 1
+            else:
+                totals["issues"][name] = result["issues"]
+                failed.append(name)
+        ue.log(f"ASHFARM_DOORS passed={totals['passed']}/{totals['total']} sweeps={totals['sweeps']}")
         if failed:
             raise RuntimeError("Expedition route failures: " + ", ".join(failed))
         report["passed"] = True

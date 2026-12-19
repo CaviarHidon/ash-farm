@@ -5,6 +5,8 @@ from -Y. Uniform scaling preserves the circular sections on narrow lots.
 """
 from math import cos, sin, tau
 
+import ny_civic_rooms as rooms
+
 
 class _Lot:
     def __init__(self, d, rng, district, x, y, scale):
@@ -30,6 +32,9 @@ class _Lot:
 
     def sign(self, mat, text, x, y, z, height):
         self.d.sign(mat, text, self.at((x, y, z)), height*self.s)
+
+    def entry(self, kind, outside, door, inside):
+        self.d.entry(kind, self.at(outside), self.at(door), self.at(inside))
 
     def taper(self, mat, rings, sides=12):
         """Stack offset elliptical sections for roofs and chimneys."""
@@ -57,11 +62,13 @@ def _ruin(p, x, y):
 
 
 def _entry(p, title, trim, x=0, y=-7, width=10):
-    p.box("floor", x, y-1.6, .11, width-.7, 3.9, .22)
-    p.box("ink", x, y-.2, 1.94, 5.6, .5, 3.88)
+    # The leaves have been torn off their tracks and propped against the wall.
+    p.box("floor", x, y-1.6, .018, width-.7, 3.9, .036)
     for side in (-1, 1):
-        p.box(trim, x+side*1.12, y-.48, 1.77, 2.14, .15, 3.1)
-        p.box("dark", x+side*1.12, y-.58, 2.08, 1.74, .1, 1.72)
+        u = x + side*2.39
+        p.box(trim, u, y-.36, 1.54, 1.28, .16, 3, (0,side*3,0))
+        p.box("dark", u+side*.03, y-.46, 2.12, 1, .07, 1.43, (0,side*3,0))
+        p.box("brass", u-side*.42, y-.52, 1.12, .11, .16, .55)
         p.beam("rust", (x+side*width*.42, y, 5.35), (x+side*width*.42, y-2.7, 3.82), .12)
     p.box("concrete_dark", x, y-1.42, 3.75, width+.2, 3, .32)
     p.box(trim, x, y-2.92, 4.24, width, .36, 1.13)
@@ -78,17 +85,20 @@ def _public(p, kind):
         "shelter": (2, "concrete", "olive", "RELIEF  POST"),
     }[kind]
     height = 3.8*levels
-    p.box("ink", 0, 2.5, height/2, 26, 17.7, height)
+    rooms.shell(p,kind,wall,trim,0,-7,12,27.6,3.56)
+    rooms.public(p,kind,trim)
+    p.box("ink", 0, 2.5, height/2+1.9, 26, 17.7, height-3.8)
     for i in range(levels):
         z = 3.8*i
-        p.box(wall, 0, 2.5, z+.87, 27.6, 19, 1.74)
         p.box("floor", 0, 2.5, z+3.71, 28, 19.5, .3)
         if i > 0:
+            p.box(wall, 0, 2.5, z+.87, 27.6, 19, 1.74)
             p.box(trim, 0, -7.05, z+1.36, 27.4, .2, .24)
             x = p.rng.choice((-10.5, -6.3, 6.3, 10.5))
             p.beam("wood", (x-1.7, -6.65, z+1.6), (x+1.7, -6.65, z+3.6), .21)
     for x in range(-13, 14, 4):
-        p.box(wall, x, -6.66, height/2, .55, 1.23, height+.3)
+        bottom = 3.52 if abs(x)<2 else 0
+        p.box(wall, x, -6.66, (height+bottom)/2, .55, 1.23, height-bottom+.3)
         p.box("concrete_dark", x, 11.57, height/2, .65, .93, height)
     for side in (-1, 1):
         for y in (-5, .3, 5.6, 10.9):
@@ -142,13 +152,16 @@ def _public(p, kind):
 
 
 def _fire(p):
-    p.box("oxblood", 0, 2.5, 5.4, 27, 19, 10.8)
-    for z in (.45, 6.3, 10.85):
+    rooms.shell(p,"fire","oxblood","steel",2,-7,12,23,6.12,5.4,4.65)
+    rooms.fire(p)
+    p.box("oxblood", 0, 2.5, 8.55, 27, 19, 4.5)
+    for z in (6.3, 10.85):
         p.box("concrete", 0, 2.5, z, 27.7, 19.6, .45)
     for x in (-5, 2, 9):
-        p.box("ink", x, -7.2, 2.9, 6, .62, 5.8)
-        p.box("rust", x, -7.6, 3.33, 5.45, .31, 4.89)
-        for i in range(5):
+        low = 4.75 if x==2 else 0
+        p.box("ink", x, -7.2, (5.8+low)/2, 6, .62, 5.8-low)
+        p.box("rust", x, -7.6, (5.78+low)/2, 5.45, .31, 5.78-low)
+        for i in range(4 if x==2 else 0,5):
             p.box("dark" if i == 3 else "steel", x, -7.8, 1.3+i*.96,
                   5.43, .1, .65 if i == 3 else .11)
         p.box("ink", x, -7.12, 8.55, 4.97, .33, 2.72)
@@ -156,7 +169,12 @@ def _fire(p):
         p.box("warm", x, -7.75, 6.04, 1.2, .17, .16)
     p.box("dark", 2, -7.6, 11.4, 13, .83, 1.85)
     p.sign("paper", "ENGINE  CO.  42", 2, -8.05, 11.4, 1.06)
-    p.box("rust", -11.6, -.4, 9.25, 6, 15, 18.5)
+    p.box("rust", -11.6, -.4, 12.25, 6, 15, 12.5)
+    # Open the hose tower into a drying alcove inside the engine bay.
+    p.box("rust", -11.6, -7.46, 3, 6, .88, 6)
+    p.box("rust", -14.34, 2.5, 3, .52, 19.3, 6)
+    p.box("concrete", -11.83, 11.8, 3, 5.54, .4, 6)
+    p.box("concrete", -11.83, 9.49, 6.06, 5.54, 4.9, .42)
     for z in (7, 13.6, 18.59):
         p.box("concrete", -11.6, -.4, z, 6.5, 15.4, .54)
     for z in (3.4, 10.1, 16.13):
@@ -170,7 +188,8 @@ def _fire(p):
 def _utility(p, kind):
     trim, title = {"power": ("ochre", "SUBSTATION"), "water": ("patina", "PUMP HOUSE"),
                    "waste": ("olive", "SANITATION")}[kind]
-    p.box("concrete_dark", -9.65, 1.55, 3.53, 12.2, 18.1, 7.06)
+    rooms.shell(p,kind,"concrete_dark",trim,-9.65,-7.5,10.6,12.2,7.06)
+    rooms.utility(p,kind,trim)
     p.box("rust", -9.65, 1.55, 7.15, 12.7, 18.64, .41)
     for y in (-5.7, .4, 6.5):
         p.box("ink", -9.65, y, 7.97, 10, 3, 1.41)
@@ -238,7 +257,8 @@ def _utility(p, kind):
 
 def _market(p):
     # Two rows of repaired awnings, with the aisle left clear for the player.
-    p.box("concrete_dark", 0, 9.7, 2.47, 30, 5.1, 4.94)
+    rooms.shell(p,"market","concrete_dark","rust",0,7.15,12.25,30,4.94,4.3)
+    rooms.market(p)
     p.box("rust", 0, 9.7, 5, 30.8, 5.7, .56)
     p.box("ink", 0, 7, 4.85, 14, .37, 1.52)
     p.sign("paper", "FARM  MARKET", 0, 6.77, 4.85, .98)
@@ -271,20 +291,25 @@ def _clock(p, y, z, r):
 def _civic(p, kind):
     station = kind == "station"
     # Side galleries flank a recessed portico.
-    p.box("concrete", 0, 3.3, 5.2, 30, 17, 10.4)
-    for z in (.66, 5.5, 10.45):
+    rooms.shell(p,kind,"concrete","brass",0,-5.2,11.8,30,5.22,4.75,3.8)
+    p.box("concrete", 0, 3.3, 7.95, 30, 17, 4.9)
+    for z in (5.5, 10.45):
         p.box("concrete_dark", 0, 3.3, z, 30.8, 17.8, .56)
     for side in (-1,1):
         for z in (3, 8):
             p.box("ink", side*11.8, -5.31, z, 5.2, .4, 3.23)
             p.box("concrete", side*11.8, -5.61, z, .49, .31, 3.4)
-            p.box("dark", side*15.06, 3.3, z, .22, 14.7, 2.96)
+            if z>3:
+                p.box("dark", side*15.06, 3.3, z, .22, 14.7, 2.96)
         for y in (-1, 3.3, 7.6):
             p.box("concrete", side*15.23, y, 5.31, .32, .55, 10.2)
-    p.box("ink", 0, -5.4, 5.06, 16.8, .63, 10.12)
-    for i in range(5):
-        p.box("floor", 0, -8.8+i*.44, .09+.18*i, 17.8, 8.06-.88*i, .18)
-    for x in (-7.5, -4.5, -1.5, 1.5, 4.5, 7.5):
+    p.box("ink", 0, -5.4, 7.1, 16.8, .63, 6.04)
+    # Central portico slabs have subsided to sidewalk level. Keep the side steps.
+    for side in (-1,1):
+        for i in range(5):
+            p.box("floor", side*5.2, -8.8+i*.44, .09+.18*i, 7.4, 8.06-.88*i, .18)
+    p.box("floor", 0, -8.8, .018, 3, 8.06, .036)
+    for x in (-7.5, -4.5, -2.15, 2.15, 4.5, 7.5):
         if x == 4.5:
             p.tube("concrete", (x,-8,.9), (x,-8,2.4), .68)
             continue
@@ -323,14 +348,17 @@ def _civic(p, kind):
         p.tube("brass", (0,1,22.2), (0,1,25.7), .22)
         _clock(p, -9.86, 13.38, 1.03)
     p.sign("ink", title, 0, -9.91, 11.32, 1.1)
+    rooms.assembly(p,title,station)
     _ruin(p, 12.5, -9.51)
 
 
 def _theatre(p):
-    p.box("rust", 0, 1.9, 7, 27, 18.8, 14)
+    rooms.shell(p,"theatre","rust","brass",0,-7.5,11.3,27,5.76)
+    rooms.theatre(p)
+    p.box("rust", 0, 1.9, 9.88, 27, 18.8, 8.24)
     p.box("concrete_dark", 0, 6, 11.5, 21, 11, 11.5)
     for side in (-1, 1):
-        for z in (3, 8, 12):
+        for z in (8, 12):
             p.box("dark", 13.57*side, 2, z, .22, 15, 1.84)
         for i in range(3):
             x = side*(5.5+3*i)
@@ -362,12 +390,13 @@ def _theatre(p):
 def _depot(p):
     """Relief supplies under a sawtooth shed with a partially stripped repair bay."""
     trim = p.rng.choice(("rust","olive","oxblood","ochre"))
-    # Shuttered stores to the west. A continuous apron leads to the loading door.
-    p.box("concrete_dark", -6.6, 4, 3.86, 18.8, 15.8, 7.72)
-    p.box("concrete", -6.6, 4, .57, 19.1, 16.14, 1.14)
-    p.box("ink", -6.6, -4.08, 3.07, 6.87, .57, 6.14)
-    p.box(trim, -6.6, -4.42, 3.55, 6.34, .24, 5.08)
-    for i in range(5):
+    # One jammed shutter above the western store, clear of the loading apron.
+    rooms.shell(p,"depot","concrete_dark",trim,-6.6,-3.9,11.9,18.8,7.72,6,4.4)
+    rooms.depot(p)
+    p.box("floor", -6.6, 4, 7.62, 18.8, 15.8, .22)
+    p.box("ink", -6.6, -4.08, 5.32, 6.87, .57, 1.64)
+    p.box(trim, -6.6, -4.42, 5.23, 6.34, .24, 1.72)
+    for i in range(4,6):
         p.box("dark", -6.6, -4.58, 1.53+i*.9, 6.29, .11, .085)
     for x in (-15.6,-10.24,-2.96,2.37):
         p.box("steel", x, -4.15, 3.97, .35, .61, 7.94)
@@ -399,6 +428,7 @@ def _depot(p):
     p.box("rust", 12.78, 6, 6.91, 7.04, 9.46, .29, (0,24,0))
     p.box("dark", 9.6, -6.23, 5.47, 10.63, .41, 1.06)
     p.sign("old_paint", "REPAIRS", 9.6, -6.49, 5.47, .72)
+    p.entry("repairs",(5.7,-9,0),(5.7,-6,0),(5.7,4,0))
     # Wheel ramps, a stranded chassis, and dusty tyres stacked by the workbench.
     for x in (8.33,10.91):
         p.box("steel", x, 1.39, .28, .76, 6.77, .56)
@@ -431,7 +461,7 @@ def _airport(p):
         if i != 4:
             p.box("white", i*11, -32, .13, 6.2, .81, .04)
     # Broken concrete ribs above a concourse and passenger boarding bridges.
-    p.box("concrete", -7, 29, 2.4, 104, 27, 4.8)
+    rooms.airport(p,code)
     p.box("dark", -7, 29, 7, 103, 26.4, 4.42)
     for i in range(10):
         x = -54+10.4*i
@@ -444,7 +474,7 @@ def _airport(p):
         p.box("rust", x, 1.5, 4, 4.21, 4, 6.4)
     p.box("ink", -7, 10.3, 13, 24, 1.35, 5.11)
     p.sign("paper", code, -7, 9.59, 13, 4)
-    p.tube("concrete", (60,27,0), (60,27,28), 3.7, 12)
+    p.tube("concrete", (60,27,4.5), (60,27,28), 3.7, 12)
     p.taper("concrete_dark", [(60,27,26,4,4),(60,27,30,8,8)])
     p.taper("ink", [(60,27,30,7.1,7.1),(60,27,34,8.9,8.9)])
     p.tube("ceramic", (60,27,34), (60,27,35), 9.13, 12)
@@ -465,6 +495,7 @@ def _airport(p):
 def _stadium(p):
     # Open bowl, two missing sections and a pair of tunnels behind home plate.
     p.box("brush", 0, 0, .042, 49, 35, .1)
+    rooms.stadium(p)
     for i in range(4):
         a, b = tau*i/4, tau*(i+1)/4
         v = (11*cos(a), 11*sin(a)-3, .15)
@@ -571,6 +602,9 @@ def _wild_park(p, w, h):
             continue
         a = min(r.uniform(2.2,8.7),abs(x)-2.5,abs(abs(x)-w*.382)-1.5,w*.49-abs(x))
         b = min(r.uniform(3,11),abs(y)-2.5,abs(abs(y)-h*.36)-1.5,h*.49-abs(y))
+        # Long crests may start outside the camp and still cover a tent.
+        if abs(x-cx)<16+1.2*a and abs(y-cy)<7.5+1.2*b:
+            continue
         mound(r.choice(("brush","bark","straw","ochre","olive","brush","olive")),
               x,y,.047,a,b,r.uniform(.24,1.84))
         if r.random()<.39:
@@ -598,34 +632,36 @@ def _wild_park(p, w, h):
                 if not j:
                     crown(u+1.66,v-.8,z*.72,2.18)
 
-    # Evacuation camp. One torn tent has only its steel ribs left. A broken
-    # observation scaffold surveys a line of discarded supply crates.
+    # Evacuation camp. One torn tent has only its steel ribs left.
     for a,b in (((cx,cy),(0,cy-1)),((cx,cy),(-.382*w,cy+2)),
                 ((cx,cy),(cx+4,-.36*h)),((cx,cy),(-.18*w,-2))):
         p.beam("bone",(*a,.094),(*b,.094),2.45,.077)
     for i in (-1,0,1):
         for side in (-1,1):
-            x,y = cx+i*8,cy+side*4.55
+            x,y = cx+i*9.5,cy+side*4.75
             mat = r.choice(("canvas","olive","oxblood","ochre"))
             for j in (-1,1):
-                p.beam("steel",(x-3,y+2.33*j,.12),(x-3,y,3.8),.17)
+                for u in (-3,3):
+                    p.beam("steel",(x+u,y+2.44*j,.12),(x+u,y,4.71),.15)
                 if i!=1 or side!=1:
-                    p.box(mat,x,y+1.12*j,2.04,6.56,4.31,.15,(-j*56,0,0))
-            p.box("rust",x,y,3.8,6.54,.16,.16)
+                    p.box(mat,x,y+1.22*j,2.42,6.56,5.23,.15,(-j*62,0,0))
+            p.box("rust",x,y,4.71,6.54,.16,.16)
+            p.entry("camp",(x-4.8,y,.05),(x-3.24,y,.05),(x+1.2,y,.05))
             if i!=1 or side!=1:
-                p.box("dark",x,y,1.05,5.84,2.16,2.06)
+                p.box("olive",x,y,.086,6.4,4.57,.065)
+                for j in (-1,1):
+                    p.box("wood",x,y+j*1.45,.23,2.68,.87,.25)
+                    p.box("canvas",x,y+j*1.45,.44,2.62,.84,.18)
+                    p.box("paper",x+.96,y+j*1.45,.58,.59,.68,.13)
+                p.box("warm",x,y,4.53,.38,.31,.25)
     for dx in (-2,2):
         for dy in (-2,2):
             p.beam("rust",(cx+dx,cy+dy,0),(cx+.74*dx,cy+.74*dy,11),.36)
         p.beam("rust",(cx+dx,cy-2,1),(cx-dx,cy-1.5,10),.23)
     p.box("wood",cx,cy,11,5.7,5.7,.44)
-    p.box("ink",cx,cy,12.46,4.8,4.8,2.47)
-    p.box("rust",cx,cy,13.95,6.7,6.5,.43,(4,13,0))
-    p.box("old_paint",cx,cy-2.46,12.46,4.24,.15,.83)
-    p.tube("steel",(cx,cy,13),(cx-1,cy,21),.15)
-    p.box("signal",cx-1,cy,21,.46,.46,.43)
+    rooms.lookout(p,cx,cy)
     for i in range(7):
-        p.box("wood",cx+13,cy-5+i*1.5,.63,2.4,1.24,1.26,(0,0,r.randrange(-7,7)))
+        p.box("wood",cx+14.66,cy-5+i*1.5,.63,2.4,1.24,1.26,(0,0,r.randrange(-7,7)))
 
 
 def _park(p, w, h):

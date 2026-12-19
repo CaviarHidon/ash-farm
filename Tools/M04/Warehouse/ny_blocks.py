@@ -7,6 +7,8 @@ of blocks can share the same FBX budget as a handful of detailed hero buildings.
 from math import cos, sin, tau
 from random import Random
 
+from ny_streetfront import ground_floor
+
 
 def _loft(d, mat, lower, upper):
     """Join two counterclockwise outlines with identical vertex counts."""
@@ -83,12 +85,19 @@ def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
             if r.random() < .09:
                 continue
             z = base+i*pitch
+            if z<3:
+                # Preserve the old house RNG without glazing over the new windows.
+                if r.random() < .032:
+                    r.randrange(bays)
+                continue
             _panel(d, glass, a, b, z+.21*pitch, z+.79*pitch, .065, .935)
             if r.random() < .032:
                 u = r.randrange(bays)
                 lamp = wear.choice(("warm","fault_warm","fault_warm","fault_amber"))
                 _panel(d, lamp, a, b, z+.29*pitch, z+.57*pitch,
                        (u+.38)/bays, (u+.64)/bays, .085)
+        if base==0:
+            continue
         for i in range(1, bays):
             _panel(d, wall, a, b, base, roof, (i-.14)/bays, (i+.14)/bays, .105)
         if side==0 or (side==extra and wear.random()<.35):
@@ -100,40 +109,6 @@ def _windows(d, r, corners, base, roof, wall, floors, bays, glass="ink"):
             z = base+pitch*wear.randrange(floors)
             _scar(d,"fissure",a,b,.119,[(u,u+.012,z),(u+.046,u+.055,z+.34*pitch),
                                          (u+.024,u+.033,z+.38*pitch),(u+.08,u+.081,z+.94*pitch)])
-
-
-def _store(d, r, x, front, w, detailed=False):
-    a, b = (x-w/2,front), (x+w/2,front)
-    _panel(d, "dark", a, b, .1, 2.88, .09, .91)
-    _panel(d, "rust", a, b, .05, 2.6, .18, .44, .09)
-    shade = r.choice(("oxblood", "brass", "olive", "painted", "rust", "canvas"))
-    d.block(shade, (x,front-.63,3.08), (w*.86,1.35,.28),
-            rot=(r.choice((0,0,0,12)), r.choice((0,0,0,-4)), 0))
-    wear = Random(round(751*x-133*front))
-    side = wear.choice((-1,1))
-    _drift(d,x,front,w,side)
-    # Buckled roller shutter, a splintered door light and a tipped jamb.
-    for i in range(3):
-        z = .69+.68*i
-        _panel(d,"soot",a,b,z,z+.056,.18,.44,.118)
-    _scar(d,"fissure",a,b,.121,[(.27,.283,.08),(.26,.39,.32),
-                                (.31,.37,.68),(.33,.338,wear.uniform(.84,2.23))])
-    _scar(d,"rust",a,b,.115,[(.64,.65,.08),(.60,.61,2.87)])
-    _panel(d,"steel",a,b,1.86,1.95,.44,.91,.132)
-    # Ragged underside of the cloth awning, set back from the kerb.
-    c,e = (a[0],front-1.32),(b[0],front-1.32)
-    u = wear.uniform(.13,.62)
-    _scar(d,shade,c,e,.01,[(u+.045,u+.11,2.27),(u,u+.15,2.76),(u,u+.22,3.1)])
-    _scar(d,"rust",c,e,.012,[(u+.25,u+.26,2.68),(u+.19,u+.28,3.08)])
-    if not detailed and wear.random()<.065:
-        # Only scatter baked text on a few shopfronts. Leave most signs dark.
-        lamp = wear.choice(("fault_cyan","fault_amber","fault_warm","paper","old_paint"))
-        label = wear.choice(("DELI","REPAIR","FOOD","HOTEL","OPEN","SUPPLY","DINER"))
-        p = x-side*w*.22
-        _panel(d,"soot",c,e,2.655,3.545,.5-side*.22-2.08/w,.5-side*.22+2.08/w,.096)
-        d.sign(lamp,label,(p,front-1.43,3.10),.56)
-        _panel(d,"rust",c,e,2.57,2.66,.5-side*.22-2.16/w,.5-side*.22+2.16/w,.099)
-        _panel(d,lamp,c,e,3.44,3.48,.5-side*.22-1.9/w,.5-side*.22+.75/w,.112)
 
 
 def _tank(d, x, y, z, detail=False):
@@ -180,14 +155,16 @@ def _scorch(d,r,x,y,w,h,z):
     for side,a in enumerate(corners):
         b = corners[(side+1)%4]
         u = r.uniform(.19,.65)
-        low = r.uniform(.33,.74)*z
-        _scar(d,"soot",a,b,.14,[(u+.04,u+.12,low*.86),(u-.04,u+.21,low),
-                                  (u+.025,u+.18,low+.35*(z-low)),(u+.12,u+.22,z+.04)])
+        low = max(3.84,r.uniform(.33,.74)*z)
+        if z>4:
+            _scar(d,"soot",a,b,.14,[(u+.04,u+.12,low*.86),(u-.04,u+.21,low),
+                                      (u+.025,u+.18,low+.35*(z-low)),(u+.12,u+.22,z+.04)])
         for k in range(3):
             t = u+.065*k
             mat = r.choice(("basalt","fissure","rubber"))
-            heel, span = low*r.uniform(.42,.95),r.uniform(.016,.04)
-            _scar(d,mat,a,b,.175,[(t-.024,t-.021,heel),(t,t+span,low+.13)])
+            heel, span = max(3.26,low*r.uniform(.42,.95)),r.uniform(.016,.04)
+            if z>4:
+                _scar(d,mat,a,b,.175,[(t-.024,t-.021,heel),(t,t+span,low+.13)])
 
 
 def _collapse(d,r,x,y,w,h,z,levels,wall,tall):
@@ -285,10 +262,9 @@ def _rows(d, r, district, x, y, w, h):
         n -= lost
         z = 3.6+3.1*n
         wall = r.choice(bricks)
-        d.block(wall, (u,v,z*.5), (width,depth,z))
         _windows(d,r,_walls(u,v,width,depth),3.6,z,wall,n,4 if count==1 else 3)
         d.block("concrete_dark", (u,v,z+.18), (width+.55,depth+.55,.38))
-        _store(d,r,u,v-depth/2,width)
+        ground_floor(d,r,"row",wall,u,v,width,depth,z)
         if broken:
             _scorch(d,r,u,v,width,depth,z)
             _collapse(d,r,u,v,width,depth,z+.37,lost,wall,False)
@@ -303,7 +279,7 @@ def _houses(d, r, x, y, w, h):
         a, b = .18*w, r.uniform(.23,.31)*h
         z = r.choice((3.5,6.5))
         wall = r.choice(("concrete", "sandstone", "canvas", "rust", "wood"))
-        d.block(wall, (u,v,z/2), (2*a,2*b,z))
+        ground_floor(d,r,"house",wall,u,v,2*a,2*b,z)
         _windows(d,r,_walls(u,v,2*a,2*b),0,z,wall,round(z/3),2)
         outline = [(u+a*t,height) for t,height in ((-1.09,z-.09),(1.09,z-.09),(0,z+3.2))]
         broken = r.random()<.31
@@ -313,11 +289,9 @@ def _houses(d, r, x, y, w, h):
             for t in (-.91,-.38):
                 d.beam("rust",(u-a,v+b*t,z),(u,v+b*t,z+3.15),.23)
                 d.beam("steel",(u,v+b*t,z+3.15),(u+a,v+b*t,z),.24)
-            d.block("shale",(u+a*.3,v-b*.6,z+.9),(a*.91,b*.67,.45),rot=(11,32,4))
+            d.block("shale",(u+a*.3,v-b*.6,z+1.89),(a*.91,b*.67,.45),rot=(11,32,4))
             _scorch(d,r,u,v,2*a,2*b,z)
-        d.block("rust", (u+a*.49,v,z+1.47), (.86,1.2,3.65))
-        d.block("wood", (u,v-b-.32,1.25), (1.6,.75,2.5))
-        d.block("dark", (u,v-b-.88,2.65), (a*1.3,1.85,.26), rot=(7,0,0))
+        d.block("rust", (u+a*.49,v,z+1.53), (.86,1.2,3.65))
         _drift(d,u,v-b,2*a,side)
         if r.random() < .56:
             d.block("brush", (u-a*.69,v-b-2,.62), (.85,3.8,1.3), rot=(0,8,0))
@@ -328,8 +302,7 @@ def _tower(d, r, x, y, w, h, district):
     crown = r.choice(("steel","concrete_dark","ceramic"))
     glass = r.choice(("dark","ink","ink","steel"))
     base = r.choice((7.6,11.2,14.8))
-    d.block(wall,(x,y,base/2),(w,h,base))
-    _store(d,r,x,y-h/2,w)
+    ground_floor(d,r,"tower",wall,x,y,w,h,base)
     _windows(d,r,_walls(x,y,w,h),3.6,base,wall,round((base-3.6)/3.6),5)
     d.block(crown,(x,y,base), (w+.68,h+.68,.65))
     z = r.triangular(31,128,82) if district=="Midtown" else r.triangular(30,118,61)
@@ -361,9 +334,8 @@ def _tenement(d, r, x, y, w, h):
         v = front+b/2
         n = (5,6,4)[j]
         z = 3.85+3.2*n
-        d.block(brick,(u,v,z/2),(a,b,z))
         _windows(d,r,_walls(u,v,a,b),3.85,z,brick,n,4)
-        _store(d,r,u,front,a,True)
+        ground_floor(d,r,"tenement",brick,u,v,a,b,z,j)
         lamp = ("fault_cyan","fault_amber","fault_warm")[j]
         d.block("ink",(u,front-1.31,3.54),(a*.92,.26,1.02))
         d.sign(lamp,("LAUNDRY", "MARKET", "PHARMACY")[j],(u,front-1.46,3.54),.62)
@@ -374,9 +346,6 @@ def _tenement(d, r, x, y, w, h):
         for k in range(3):
             d.block(lamp if k!=j else "soot",(u-a*.42+.08*k,front-1.66,4.4+.69*k),
                     (.20,.04,.46),rot=(0,-5,0))
-        for k in (-1,1):
-            d.beam("wood",(u+.01*a,front-.15,1.45+k*.8),
-                   (u+.38*a,front-.15,1.45-k*.8),.21,.17)
         # Fire escape zigzags past a row of plywood shutters. Lowest flight
         # has torn loose, leaving the boardwalk clear.
         for i in range(n):
@@ -409,10 +378,9 @@ def _times(d, r, x, y, w, h):
     a, b = .64*w,.66*h
     v = y+.055*h
     front = v-b/2
-    d.block("shale",(x,v,29),(a,b,58))
     _windows(d,r,_walls(x,v,a,b),4,58,"concrete_dark",15,6)
     _wreck(d,r,x,v,a,b,58)
-    _store(d,r,x,front,a,True)
+    ground_floor(d,r,"times","shale",x,v,a,b,58)
     _scorch(d,r,x,v,a,b,58)
     for i in (-1,1):
         u = x+i*a*.41

@@ -12,6 +12,12 @@ import ny_plan as plan
 class District:
     def __init__(self,s,name):
         self.s,self.group = s,name
+        self.lot = None
+
+    def entry(self, kind, *points):
+        """Record the actual doorway and route in the same frame as its mesh."""
+        if hasattr(self.s, "doorways"):
+            self.s.doorways.append((self.group, self.lot, kind, points))
 
     def block(self,mat,p,size,rot=(0,0,0),bevel=0):
         self.s.box(self.group,mat,plan.world(*p),tuple(v*100 for v in size),bevel*100,rot)
@@ -77,17 +83,37 @@ def approach(s):
         d.sign("old_paint","04   /   BASIN",(x,y+.28,z+7.43),.52,"back")
         for a in (-3.9,0,3.9):
             d.block("warm",(x+a,y-.34,z+8.55),(1.03,.2,.12))
-    # Abandoned toll and quarantine checkpoint in the former city footprint.
+    # Abandoned quarantine cabins on the graded basin floor. A reception
+    # counter separates the sampling line from the old shortwave sets.
     for side in (-1,1):
         u,y,z = x+side*10,-936,-93.2
-        d.block("concrete_dark",(u,y,z+1.45),(6.7,9,3.15))
-        d.block("ink",(u,y,z+2.3),(6.82,9.12,.85))
+        d.block("floor",(u,y-.98,z+.025),(6.7,11,.10))
+        d.block("concrete_dark",(u,y,z+3),(6.7,9,.32))
+        d.block("concrete_dark",(u,y+4.36,z+1.43),(6.7,.28,2.94))
+        for k in (-1,1):
+            d.block("concrete_dark",(u+k*3.22,y,z+.73),(.26,9,1.5))
+            for off in (-4.33,-1.7,1.7,4.33):
+                d.block("steel",(u+k*3.22,y+off,z+2.14),(.25,.2,1.48))
+            d.beam("wood",(u+k*3.24,y+1.6,z+1.5),(u+k*3.24,y+4.25,z+2.52),.18,.18)
+        for dx,w in ((-1.43,3.84),(2.96,.78)):
+            d.block("concrete_dark",(u+dx,y-4.37,z+1.43),(w,.26,2.94))
+            d.block("yellow",(u+dx,y-4.55,z+1.34),(w,.12,.21))
+        d.block("rust",(u+1.53,y-4.38,z+2.74),(2.1,.32,.34))
+        d.block("warm",(u+1.53,y-4.57,z+2.71),(1.45,.09,.075))
+        d.block("painted",(u-1.05,y-.67,z+.62),(3.43,.91,1.11))
+        d.block("steel",(u-1.05,y-.67,z+1.22),(3.67,1.02,.10))
+        for i in range(3):
+            d.block("paper",(u-2+i*.6,y-.86,z+1.29),(.39,.3,.026),rot=(0,0,17*i))
+            d.block("dark",(u-1.68+i*1.06,y+3.47,z+.96),(.94,1.16,1.78))
+            for j in range(5):
+                d.block("steel",(u-1.68+i*1.06,y+2.88,z+.36+j*.3),(.87,.045,.245))
+                d.block("amber_arc" if i==j else "ink",(u-1.91+i*1.06,y+2.84,z+.36+j*.3),(.22,.04,.05))
+        d.sign("paper","ISOLATION  /  04",(u-.63,y+4.19,z+2.25),.32)
         d.block("rust",(u,y,z+3.3),(7.65,10,.45),rot=(0,side*2,0))
-        d.block("yellow",(u,y-4.57,z+1.34),(5.5,.12,.21))
-        d.block("dark",(u+2,y-4.62,z+1.05),(1.34,.25,2.2))
-        d.sign("paper","QUARANTINE",(u-.5,y-4.59,z+.81),.42)
+        d.sign("paper","QUARANTINE",(u-1.4,y-4.59,z+.81),.39)
         d.tube("steel",(u,y,z+3.3),(u,y,z+10),.12)
         d.block("signal",(u,y,z+10.1),(.27,.27,.35))
+        d.entry("quarantine",*((u+1.53,y+dy,z+.075) for dy in (-6.1,-4.5,1)))
 
 
 def _span(d,name,a,b,style):
@@ -293,8 +319,6 @@ def _streets(d,cells,parcels,edges,stations):
 
 
 def build(s,ground):
-    import ny_blocks
-    import ny_services
     import ny_transit
     cells,parcels,edges = plan.network()
     approach(s)
@@ -315,11 +339,18 @@ def build(s,ground):
     for name,(a,b) in plan.TUNNELS.items():
         _tunnel(District(s,"NY_Bridges"),name.upper(),a,b)
     ny_transit.build(District(s,"NY_Transit"))
+    buildings(s, cells, parcels)
+
+
+def buildings(s, cells, parcels, district_type=District):
+    import ny_blocks
+    import ny_services
     for (i,j),(w,h,kind) in sorted(parcels.items()):
         if kind in ("plaza","farm"):
             continue
         district = cells[i,j]
-        d = District(s,"NY_"+district)
+        d = district_type(s,"NY_"+district)
+        d.lot = (i,j)
         r = Random(7761+453*i+j)
         module = ny_blocks if kind in ("block","tenement","wtc","empire","chrysler","flatiron","times") else ny_services
         module.build(d,r,district,*plan.metres((i+w/2,j+h/2)),plan.DX*w-14,plan.DY*h-14,kind)

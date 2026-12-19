@@ -2,6 +2,8 @@
 from math import cos, hypot, pi, sin, sqrt, tau
 from random import Random
 
+import ny_grand_halls
+
 
 def _wall(a,b):
     dx,dy = b[0]-a[0],b[1]-a[1]
@@ -85,30 +87,13 @@ def _shell(d,r,ring,lo,hi,rows,skin,style,breach=False):
                                           p(a+2.8,hi,.41)],[(0,1,2)])
 
 
-def _door(d,x,y,name,width=6.4):
-    d.block("ink",(x,y-.19,2.35),(width,.38,4.7))
-    for i in range(-3,4):
-        d.block("brass",(x+i*width/6,y-.43,1.65),(.092,.15,3.3))
-    for z in (2.45,3.25,4.41):
-        d.block("zinc",(x,y-.45,z),(width,.16,.105))
-    d.block("steel",(x,y-.86,3.28),(width+.42,1.76,.17))
-    d.sign("paper",name,(x,y-.43,3.86),min(.61,width/(len(name)*.8)))
-    for s in (-1,1):
-        d.block("fault_amber",(x+s*width*.41,y-.52,2.98),(.52,.11,.13))
-
-
 def _tiers(d,r,x,y,kind,tiers):
     skin = "concrete" if kind=="empire" else "white"
     lo = 0
     for w,h,hi,rows in tiers:
         start = lo
         if not lo:
-            d.block("concrete_dark",(x,y,2.5),(w,h,5))
-            for i in (-1,1):
-                for j in range(4,round(w/2),2):
-                    d.block("dark",(x+i*(j+.68),y-h/2-.09,2.34),(1.48,.18,4.12))
-                    d.block(skin,(x+i*j,y-h/2-.25,2.5),(.44,.46,5))
-            _door(d,x,y-h/2,kind.upper()+" BUILDING" if kind=="chrysler" else "EMPIRE STATE")
+            ny_grand_halls.build(d,kind,x,y,_rect(x,y,w,h))
             start = 5
         _shell(d,r,_rect(x,y,w,h),start,hi,rows,skin,kind,rows>=12)
         for z,over,t,m in ((hi-.38,.41,.21,"steel"),(hi-.125,.54,.24,skin),
@@ -204,14 +189,13 @@ def _wtc(d,r,x,y):
     a = 9.65
     base = _rect(x,y,a*2,a*2)
     top = [(x,y-a),(x+a,y),(x,y+a),(x-a,y)]
-    d.block("dark",(x,y,9),(2*a,2*a,18))
-    _door(d,x,y-a,"ONE WORLD TRADE",7.7)
+    d.block("dark",(x,y,11.5),(2*a,2*a,13))
+    ny_grand_halls.build(d,"wtc",x,y,base)
     for j in range(4):
         p,length = _wall(base[j],base[(j+1)%4])
         for i in range(41):
             u = length*i/40
-            z = 5 if not j and abs(u-a)<4.2 else .1
-            d.beam("steel" if i%3 else "zinc",p(u,z,.19),p(u,18,.19),.16,.28)
+            d.beam("steel" if i%3 else "zinc",p(u,5,.19),p(u,18,.19),.16,.28)
         for z in range(6,19,3):
             d.beam("zinc",p(0,z,.28),p(length,z,.28),.14)
         for inverted in (False,True):
@@ -272,15 +256,7 @@ def _flatiron(d,r,x,y):
                 for i in range(-4,5)]+[(x+11.68+extra,y+10.82+extra),
                                        (x-11.68-extra,y+10.82+extra)]
     ring = plan(0)
-    _solid(d,"concrete_dark",ring,0,5)
-    for a,b in ((ring[8],ring[9]),(ring[9],ring[10]),(ring[10],ring[0])):
-        p,n = _wall(a,b)
-        for i in range(9):
-            u,v = i*n/9,(i+1)*n/9
-            _sheet(d,"ink",p,u+.21,v-.21,.27,4.54,.05)
-            d.beam("concrete",p(u,0,.13),p(u,5,.13),.39)
-            d.beam("brass",p(u,3.4,.16),p(v,3.4,.16),.13)
-    _door(d,x,y-9.27,"FLATIRON",3.55)
+    ny_grand_halls.build(d,"flatiron",x,y,ring)
     for lo,hi,n in ((5,12,3),(12,39,12),(39,44,2),(44,49,2)):
         _shell(d,r,ring,lo,hi,n,"concrete","flatiron",n>6)
         for z,t,off,mat in ((hi-.5,.34,.4,"concrete_dark"),(hi-.16,.21,.61,"paper"),

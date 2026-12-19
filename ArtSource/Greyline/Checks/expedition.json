@@ -296,6 +296,62 @@
       ],
       "passed": true
     },
+    "GrainBin01": {
+      "samples": 38,
+      "sweeps": 37,
+      "step_rechecks": 0,
+      "max_rise_cm": 6.34,
+      "max_slope_deg": 14.61,
+      "length_cm": 891.82,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Relics"
+      ],
+      "passed": true
+    },
+    "GrainBin02": {
+      "samples": 38,
+      "sweeps": 37,
+      "step_rechecks": 0,
+      "max_rise_cm": 8.05,
+      "max_slope_deg": 18.3,
+      "length_cm": 897.61,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Relics"
+      ],
+      "passed": true
+    },
+    "GrainBin03": {
+      "samples": 38,
+      "sweeps": 37,
+      "step_rechecks": 0,
+      "max_rise_cm": 1.5,
+      "max_slope_deg": 3.12,
+      "length_cm": 882.49,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Relics"
+      ],
+      "passed": true
+    },
+    "GrainLiftRoom": {
+      "samples": 29,
+      "sweeps": 28,
+      "step_rechecks": 0,
+      "max_rise_cm": 3.07,
+      "max_slope_deg": 7.13,
+      "length_cm": 664.92,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_Relics"
+      ],
+      "passed": true
+    },
     "NY_Approach": {
       "samples": 1677,
       "sweeps": 1676,
@@ -1694,5 +1750,11 @@
     }
   },
   "passed": true,
-  "sweeps": 55826
+  "sweeps": 55965,
+  "doorways": {
+    "total": 1430,
+    "passed": 1430,
+    "sweeps": 130410,
+    "issues": {}
+  }
 }

@@ -1,0 +1,137 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main loaded",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "PIE initially stopped",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "controller built Shelter",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wood spent",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "spawned class",
+      "actual": "/Game/0_/Warehouse/Greyline/BP_FieldShelter.BP_FieldShelter_C",
+      "expected": "/Game/0_/Warehouse/Greyline/BP_FieldShelter.BP_FieldShelter_C"
+    },
+    {
+      "check": "recipe mesh",
+      "actual": "/Game/0_/Warehouse/Greyline/Meshes/SM_FieldShelter.SM_FieldShelter",
+      "expected": "/Game/0_/Warehouse/Greyline/Meshes/SM_FieldShelter.SM_FieldShelter"
+    },
+    {
+      "check": "mesh base on tagged ground",
+      "actual": [
+        -600.0,
+        -600.0,
+        -0.5
+      ],
+      "expected": [
+        -600.0,
+        -600.0,
+        -0.5
+      ]
+    },
+    {
+      "check": "occupied footprint rejects a second build",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "four unobstructed through sweeps",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "walkable thresholds and raised floor",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "four corner lockers block Pawn",
+      "actual": 4,
+      "expected": 4
+    }
+  ],
+  "pawn_capsule_cm": {
+    "radius": 42.0,
+    "half_height": 96.0
+  },
+  "site_ue_cm": [
+    -600.0,
+    -600.0,
+    -0.5
+  ],
+  "doors": {
+    "north": {
+      "clear": true,
+      "support_cm": [
+        0.0,
+        7.6,
+        8.0,
+        8.64
+      ],
+      "obstruction": null
+    },
+    "south": {
+      "clear": true,
+      "support_cm": [
+        0.0,
+        7.6,
+        8.0,
+        8.64
+      ],
+      "obstruction": null
+    },
+    "east": {
+      "clear": true,
+      "support_cm": [
+        0.0,
+        7.6,
+        8.0,
+        8.64
+      ],
+      "obstruction": null
+    },
+    "west": {
+      "clear": true,
+      "support_cm": [
+        0.0,
+        7.6,
+        8.0,
+        8.64
+      ],
+      "obstruction": null
+    }
+  },
+  "corners": {
+    "-117,-117": true,
+    "-117,117": true,
+    "117,-117": true,
+    "117,117": true
+  },
+  "screenshot": "Saved/Look/FieldShelter.png",
+  "eye_ue_cm": [
+    -1164.0,
+    -783.0,
+    165.5
+  ],
+  "result": "PASS"
+}

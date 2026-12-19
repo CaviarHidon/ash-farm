@@ -11,6 +11,7 @@ from math import floor, hypot
 from pathlib import Path
 
 import lost_city
+import ny_access
 import ny_plan as plan
 import ny_transit
 from station_geometry import Station
@@ -182,7 +183,7 @@ class Survey(Station):
             groups[category] = dict(total=len(entries), passed=passed, clear_length_xy_m=round(length,2))
         return dict(passed=not failures, frame="ny_plan local XYZ in metres", faces=self.faces,
                     method="Continuous upright rectangular clearance and projected centreline floor intervals",
-                    limits="Source geometry before FBX and text baking. Exterior access only. See UE Pawn sweeps separately.",
+                    limits="Source geometry before FBX and text baking. Exterior and ground-floor routes. See UE Pawn sweeps separately.",
                     width_m=2*RADIUS, height_m=HEIGHT, floor_tolerance_m=STEP,
                     groups=groups,
                     confirmed={key:list(self.routes[key]) for key in ("bridges","platforms","tunnels")
@@ -192,6 +193,21 @@ class Survey(Station):
 
 def routes(scene):
     cells,parcels,edges = plan.network()
+    doors,layouts = ny_access.entrances()
+    for name,points in doors.items():
+        scene.route("entrances",name,points)
+        kind = name.split()[-1].split("_")[0]
+        if kind in ("row","tower","tenement","house"):
+            # Approach from the nearest south street. A wreck or a platform
+            # ramp may require crossing the curb to one side of the doorway.
+            x,y,z = points[0]
+            street = floor(y/plan.DY)*plan.DY
+            for offset in (0,-4,4,-8,8):
+                path = [(x+offset,street,0)]
+                if offset:
+                    curb = min(y-.1,street+7.18)
+                    path += [(x+offset,curb,z),(x,curb,z)]
+                scene.route("residential_approaches",name,path+[points[0]])
 
     def ground(point):
         return (*plan.metres(point),0.)
@@ -251,6 +267,7 @@ def routes(scene):
                     if off:
                         path.append((curb[0]+off*dy,curb[1]+off*dx,.106))
                     scene.route("park_walks",name+" "+side,path+[curb,(cx,cy,.106)])
+    return layouts
 
 
 def main():
@@ -258,9 +275,10 @@ def main():
     parser.add_argument("--out",type=Path,default=REPORT)
     args = parser.parse_args()
     scene = Survey()
-    routes(scene)
+    layouts = routes(scene)
     lost_city.build(scene,None)
     result = scene.report()
+    result["room_layouts"] = dict(sorted(layouts.items()))
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("NY_CLEARANCE", result["groups"])

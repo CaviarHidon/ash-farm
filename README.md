@@ -33,11 +33,12 @@
 首次拉取整合分支后，使用 Unreal Engine 5.8 构建 `AshFarmEditor` C++ 模块。工程、地图、蓝图和全部仓库网格均已入库，无需安装 Blender 或重新导入 FBX。
 
 - **旱城农场**　双击 [查看旱城农场.cmd](查看旱城农场.cmd)，在编辑器里俯瞰农场街区。点击 Play 从种植床旁开始。先看[城区交通图与农场放大图](Docs/Look/NYC.svg)，再沿 Q 线向北探索市区或向南去[旧盆地](ArtSource/Greyline/Preview/ExpeditionMap.svg)。
+- **建筑内饰**　双击 [查看建筑内饰.cmd](查看建筑内饰.cmd)，从帝国大厦门前开始[第一人称巡览](#建筑内饰巡览)。按 Page Down 去下一站，按 Page Up 返回上一站。
 - **生活区**　双击 [查看生活区.cmd](查看生活区.cmd)，或在 Main 游玩时按 F 进入第一人称。鼠标控制朝向，WASD 行走，瞄准后按 E。面向灰线仓库，左边 03 号周转仓可扩容和收获，右边 01 号住宅床头能控制室内灯和休息。再按 F 回到原视角。
 
 - **徒步探索**　Windows 下双击 [查看星环废土.cmd](查看星环废土.cmd) 从农场开始游玩。点一下游戏画面，WASD 行走，方向键或按住中键拖动转向，滚轮调远近，V 切换探索和农场视角。工程已打开时，启动器只切回原窗口，在 Main 的 Play 中按 V 即可。路边的琥珀灯标出岔道。
 - **查看模型**　Windows 下双击项目根目录的 [查看仓库内部.cmd](查看仓库内部.cmd) 可以从干燥间前的主通道开始模拟。双击 [查看灰线仓库.cmd](查看灰线仓库.cmd) 会从室外入口开始。按住鼠标右键配合 WASD 移动，左侧门内的登记台会显示本局库存。工程已经打开时，再次双击会切回原窗口。
-- **试玩交互**　打开 `AshFarm.uproject`，在默认地图 `/Game/0_/Maps/Main` 中选择 Play。左键选中仓库后按 E 或直接右键查询，结果显示在 Output Log。按 B 在空地建造，选中床位后按 U 升级温室。两项操作都会同步扣除仓库木材。
+- **试玩交互**　打开 `AshFarm.uproject`，在默认地图 `/Game/0_/Maps/Main` 中选择 Play。左键选中仓库后按 E 或直接右键查询，结果显示在 Output Log。按 B 预览[避难屋](Docs/Look/FieldShelter.png)，在绿色占地框处左键确认，消耗 4 木材。建好后可从四面穿行。选中床位后按 U 升级温室，消耗 3 木材。
 - **昼夜交替**　每天从午夜计时，第一天从 06:00 开局。1 倍速下，一昼夜对应现实 60 分钟。开局后约 15 分钟到正午，30 分钟到黄昏，45 分钟到午夜。可在农场视角顶部切换 2 倍或 4 倍速，暂停时日月和阴影也会停下。
 - **交易与补货**　在农场视角点击底部「交易站」，选择 ×1、×3 或 ×5，按本批总价出售收成或购入种子、木材和水。站内每日零点补货，仓库和余额跨日保留。
 - **防灾与维修**　第 2 天中午开始轮换酸雨、沙暴和辐射。点击「灾害防护」查看耐久与减伤，或选中受损床位安排工人维修。开发版控制台可用 `FarmDisaster AcidRain 120` 立即触发酸雨，`FarmDisaster End` 结束灾害。
@@ -51,6 +52,22 @@
 
 [山谷月色](Docs/Look/Moon.png) · [逆光山谷](Docs/Look/Valley.png) · [沙暴](Docs/Look/Storm.png) · [种植床与终端](Docs/Look/Farm.png) · [晴天折光门](Docs/Look/Gate.png)
 
+## 建筑内饰巡览
+
+Windows 下双击 [查看建筑内饰.cmd](查看建筑内饰.cmd) 会打开 Main 并启动游玩。工程已打开时，启动器只切回原窗口。请在 Main 停止游玩，启用 Python Editor Script Plugin，从 **工具 → 执行 Python 脚本** 运行 [preview_rooms.py](Tools/M04/Warehouse/preview_rooms.py)。
+
+巡览共 **20 站**。点一下游戏画面，用鼠标转向，按 WASD 从街边走进建筑。**Page Down** 和 **Page Up** 在各站门前循环切换。点击编辑器的停止按钮可结束巡览。平时游玩也能按 F 切到第一人称，自行从街上进门。高楼开放首层，上层保留外景。
+
+| 站次 | 可以看到什么 |
+| --- | --- |
+| 1–5 | [帝国大厦的飞艇撤离厅](Docs/Look/CityEmpireHall.png)、[克莱斯勒大厦的车辆检修间](Docs/Look/CityChryslerHall.png)、[世贸一号的通信中继站](Docs/Look/CityTradeHall.png)、[熨斗大厦的报纸印刷间](Docs/Look/CityFlatironHall.png)、[时代广场的 42 台演播室](Docs/Look/CityStudio.png) |
+| 6–10 | [剧院观众席](Docs/Look/CityAuditorium.png)、[医院急诊分流区](Docs/Look/CityTriage.png)、[车站大厅](Docs/Look/CityConcourse.png)、[市政厅](Docs/Look/CityCouncil.png)、[机场航站楼](Docs/Look/CityTerminal.png) |
+| 11–20 | [洗衣铺](Docs/Look/CityLaundry.png)、[杂货铺](Docs/Look/CityMarket.png)、[药房](Docs/Look/CityPharmacy.png)、[无线电工坊](Docs/Look/CityRadio.png)、[家庭食堂](Docs/Look/CityKitchen.png)、[旧书室](Docs/Look/CityLibrary.png)、[宿舍](Docs/Look/CityDorm.png)、[休息厅](Docs/Look/CityLounge.png)、[育苗间](Docs/Look/CitySeedlings.png)、[净水站](Docs/Look/CityPurifier.png) |
+
+四区共有 **1,277 栋普通建筑**开放首层。沿[街边入口](Docs/Look/CityEntrance.png)走进去，能看到破损卷帘、补过的墙板和后间的铺位。生成街区时按地块坐标从十套内饰中随机选取，带固定招牌的店铺按用途布置。重新开局，同一栋房子的布局保持不变。
+
+离开巡览路线后，可以沿[营地的折返坡道](Docs/Look/CityCamp.png)上到[观察岗亭](Docs/Look/CityLookout.png)，也可以去旧盆地，从粮仓南侧沿装货坡道进入[料斗下方的检修间](Docs/Look/GrainRefuge.png)。
+
 ## 纽约废城与南部旱谷
 
 [查看纽约地标.cmd](查看纽约地标.cmd) 从中城高处打开。沿途可查看[帝国大厦](Docs/Look/CityEmpire.png)、[克莱斯勒大厦](Docs/Look/CityChrysler.png)、[世贸一号](Docs/Look/CityTrade.png)、[熨斗大厦](Docs/Look/CityFlatiron.png)与[布鲁克林桥](Docs/Look/CityArch.png)。[夜间实录](Docs/Look/CityPower.mp4)展示时代广场的故障灯牌和街面投光。
@@ -63,7 +80,7 @@
 
 [农场街口](Docs/Look/FarmStreet.png) · [全城俯视](Docs/Look/CityPlan.png) · [曼哈顿天际线](Docs/Look/City.png) · [中城](Docs/Look/CityMidtown.png) · [干谷](Docs/Look/CityDryValley.png) · [峡谷](Docs/Look/CityGorge.png)
 
-城市按游戏步行尺度改编自[纽约行政区](https://data.nyc.gov/City-Government/Borough-Boundaries/gthc-hcne)和 [MTA 线网](https://www.mta.info/maps)。[源模型净空检查](ArtSource/Greyline/Checks/ny_clearance.json)覆盖 91.464 公里网格道路、百老汇斜街、10 座公路桥、2 条隧道和 68 个站台通道。地铁 1、4、Q、7、A、L 线、两条通勤铁路和机场联络线共 9 条，均以废弃高架表现。站台可步行到达，列车为静态模型，城市建筑以外景为主。
+城市按游戏步行尺度改编自[纽约行政区](https://data.nyc.gov/City-Government/Borough-Boundaries/gthc-hcne)和 [MTA 线网](https://www.mta.info/maps)。[源模型净空检查](ArtSource/Greyline/Checks/ny_clearance.json)覆盖 91.464 公里网格道路、百老汇斜街、10 座公路桥、2 条隧道和 68 个站台通道。地铁 1、4、Q、7、A、L 线、两条通勤铁路和机场联络线共 9 条，均以废弃高架表现。站台可步行到达，列车为静态模型。
 
 工程已打开时，启动器只切回原窗口。要更换机位，在 Main 停止游玩，按 [M04 机位说明](M04_仓库接入.md#旱城农场与南部旧盆地)运行 [open_nyc.py](Tools/M04/Warehouse/open_nyc.py)。按 G 显示或隐藏编辑器图标。
 

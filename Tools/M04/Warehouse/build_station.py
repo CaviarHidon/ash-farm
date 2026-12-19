@@ -159,6 +159,10 @@ def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False):
     mesh.polygons.foreach_set("material_index",geo.indices)
     uv = mesh.uv_layers.new(name="UV0")
     # Project by face normal at constant physical scale across all modular pieces.
+    # Rebase tiled building textures by whole repeats per face. At the far
+    # end of the Bronx half precision otherwise collapses narrow UV islands.
+    local_tiles = name in {"NY_Brooklyn","NY_Queens","NY_Midtown","NY_Downtown",
+                           "NY_Bronx","NY_Harlem","Starport","Relics"}
     for poly in mesh.polygons:
         # The continuous height field needs shared XY UVs even on steep ridges.
         axis = 2 if name.startswith("Basin") else max(range(3),key=lambda i:abs(poly.normal[i]))
@@ -171,9 +175,13 @@ def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False):
             for loop, coord in zip(poly.loop_indices, ((0,0),(1,0),(0,1))):
                 uv.data[loop].uv = coord
             continue
+        u0 = v0 = 0
+        if local_tiles:
+            origin = geo.vertices[mesh.loops[poly.loop_start].vertex_index]
+            u0,v0 = round(origin[first]/tile),round(origin[second]/tile)
         for loop in poly.loop_indices:
             v = geo.vertices[mesh.loops[loop].vertex_index]
-            uv.data[loop].uv = (v[first]/tile,v[second]/tile)
+            uv.data[loop].uv = (v[first]/tile-u0,v[second]/tile-v0)
     obj = bpy.data.objects.new(name,mesh)
     obj.location = Vector(pivot)/100
     coll.objects.link(obj)

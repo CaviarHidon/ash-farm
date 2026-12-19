@@ -662,7 +662,83 @@ def install_basin(editor, floor, ground):
         if name in ("Meridian","Meteors","NY_Dust","NY_Erosion"):
             comp.set_editor_property("cast_shadow",False)
     install_site_lights(editor,actors,ny_plan)
+    install_hall_lights(editor,actors,ny_plan)
     tune_light(actors)
+
+
+def install_hall_lights(editor,actors,ny_plan):
+    """Short-range ceiling fixtures inside the five Manhattan halls."""
+    for name,eye,aim,rgb in (
+        ("Empire",(216,499.6,4.15),(216,504.2,1.3),(255,199,138)),
+        ("Chrysler",(312,618,4.15),(312,622,1.2),(218,229,236)),
+        ("Trade",(72,138,4.15),(72,141,1.1),(152,218,243)),
+        ("Flatiron",(264,379,4.15),(264,383,1.1),(255,210,153)),
+        ("Times",(72,659.45,3.98),(72,665,1.3),(255,191,132)),
+    ):
+        label = "GL_Site_NY_Hall"+name
+        x,y,z = ny_plan.world(*eye)
+        u,v,w = ny_plan.world(*aim)
+        loc = ue.Vector(y,x,z)
+        angle = ue.MathLibrary.find_look_at_rotation(loc,ue.Vector(v,u,w))
+        actor = next((a for a in actors if a.get_actor_label()==label), None)
+        if not actor:
+            actor = editor.spawn_actor_from_class(ue.RectLight,loc,angle)
+            actor.set_actor_label(label)
+            actor.set_folder_path("Greyline/New York/Interiors")
+        comp = actor.get_component_by_class(ue.RectLightComponent)
+        comp.set_mobility(ue.ComponentMobility.MOVABLE)
+        actor.set_actor_location_and_rotation(loc,angle,False,True)
+        comp.set_editor_property("intensity_units",ue.LightUnits.LUMENS)
+        comp.set_editor_property("light_color",ue.Color(r=rgb[0],g=rgb[1],b=rgb[2],a=255))
+        for key,value in dict(intensity=1250,attenuation_radius=950,source_width=210,
+                              source_height=33,max_draw_distance=4100,
+                              max_distance_fade_range=900,volumetric_scattering_intensity=.16).items():
+            comp.set_editor_property(key,float(value))
+    install_room_lights(editor,actors)
+
+
+def install_room_lights(editor,actors):
+    """Render only local pools of emergency light, with no extra shadow maps."""
+    import sys
+    sys.path.insert(0,str(PROJECT / "Tools/M04/Warehouse"))
+    try:
+        import ny_access
+        import ny_plan
+        fixtures = dict(ny_access.practicals())
+        import basin
+        from station_geometry import Station
+        ground = basin.landscape(Station())
+        for name,path in basin.relics.grain_paths(ground).items():
+            x,y,z = path[-1]
+            fixtures["Basin_"+name] = (ny_plan.basin_world(x,y-103,z+270),
+                                        670,635,(255,193,137))
+    finally:
+        sys.path.pop(0)
+    prefix = "GL_Room_"
+    existing = {a.get_actor_label():a for a in actors if isinstance(a,ue.PointLight)
+                and a.get_actor_label().startswith(prefix) and a.actor_has_tag("GreylineRoomLight")}
+    for name,((x,y,z),radius,lumens,rgb) in fixtures.items():
+        label = prefix+name
+        actor = existing.pop(label,None)
+        loc = ue.Vector(y,x,z)
+        if not actor:
+            actor = editor.spawn_actor_from_class(ue.PointLight,loc)
+            actor.set_actor_label(label)
+            actor.set_editor_property("tags",["GreylineRoomLight"])
+            actor.set_folder_path("Greyline/Room Lights/"+name.split("_")[0])
+        light = actor.get_component_by_class(ue.PointLightComponent)
+        light.set_mobility(ue.ComponentMobility.MOVABLE)
+        actor.set_actor_location(loc,False,True)
+        light.set_editor_property("cast_shadows",False)
+        light.set_editor_property("intensity_units",ue.LightUnits.LUMENS)
+        light.set_editor_property("light_color",ue.Color(r=rgb[0],g=rgb[1],b=rgb[2],a=255))
+        for key,value in dict(intensity=lumens,attenuation_radius=radius,source_radius=28,
+                              max_draw_distance=2700,max_distance_fade_range=700,
+                              indirect_lighting_intensity=0,volumetric_scattering_intensity=0).items():
+            light.set_editor_property(key,float(value))
+    for old in existing.values():
+        editor.destroy_actor(old)
+    ue.log(f"ASHFARM_ROOM_LIGHTS {len(fixtures)}")
 
 
 def install_site_lights(editor,actors,ny_plan):

@@ -31,8 +31,9 @@ def frames(n):
 def walks():
     sys.path.insert(0, str(Path(ue.Paths.project_dir())/"Tools/M04/Warehouse"))
     try:
-        from verify_expedition import routes
+        from verify_expedition import routes, doorways
         paths, _ = routes()
+        entries = doorways()
     finally:
         sys.path.pop(0)
     # The player walks the first route directly from the level's PlayerStart.
@@ -58,6 +59,17 @@ def walks():
     for key in ("NY_Approach","Station_Q_SOUTH_YARD","NY_Brooklyn","NY_MacombsDam",
                 "NY_Tunnel_QueensMidtown","BridgeWest","BridgeEast"):
         yield key, paths[key]
+    for key in ("GrainLiftRoom","GrainBin01","GrainBin02","GrainBin03"):
+        yield key, paths[key]+paths[key][-2::-1]
+    # Walk across the threshold, turn in the room and walk back to the street.
+    # The pawn only teleports between buildings, never across the doorway.
+    for kind in ("empire","chrysler","wtc","flatiron","times","hospital","theatre",
+                 "airport","quarantine","station","school","power","police","shelter",
+                 "water","waste","cityhall","market","depot","repairs","control_tower",
+                 "camp","stadium","fire","house_4","tower_8","tenement_2","lookout",
+                 *(f"row_{n}" for n in range(10))):
+        route = next(path for name,path in entries.items() if name.endswith(" "+kind))
+        yield "Interior_"+kind,route+route[-2::-1]
 
 
 def test():
@@ -105,7 +117,13 @@ def test():
         if index:
             pawn.get_component_by_class(ue.CharacterMovementComponent).stop_movement_immediately()
             pawn.set_actor_location(ue.Vector(start[1],start[0],start[2]+125), False, True)
+            # The test accepts an 80 cm arrival while the controller keeps
+            # walking to within 60 cm. Cancel that stale goal before settling
+            # at the next trial, or it can pull the pawn off a narrow ramp.
+            assert pc.set_farm_destination(pawn.get_actor_location())
             yield from frames(12)
+            p = pawn.get_actor_location()
+            assert math.hypot(p.y-start[0],p.x-start[1]) < 42, (name,p,start)
         data=report['routes'][name]={"start_xy":start[:2],"reached":0,"goals":len(route)-1}
         for step,(x,y,z) in enumerate(route[1:],1):
             assert pc.set_farm_destination(ue.Vector(y,x,z))
