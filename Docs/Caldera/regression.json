@@ -1,0 +1,347 @@
+{
+  "reportCreatedOn": "2026.12.18-18.04.48",
+  "succeeded": 48,
+  "succeededWithWarnings": 0,
+  "failed": 0,
+  "notRun": 0,
+  "inProcess": 0,
+  "totalDuration": 1.701898217201233,
+  "tests": [
+    {
+      "fullTestPath": "AshFarm.Camera.FirstPersonRoundTrip",
+      "state": "Success",
+      "duration": 0.4234775900840759,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ActivityWindows",
+      "state": "Success",
+      "duration": 0.016571402549743652,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.AlarmCooldown",
+      "state": "Success",
+      "duration": 0.016752999275922775,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ArmadilloDig",
+      "state": "Success",
+      "duration": 0.017028898000717163,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ArmadilloTuck",
+      "state": "Success",
+      "duration": 0.017045900225639343,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.CityRanges",
+      "state": "Success",
+      "duration": 0.01629520207643509,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ClanAlarm",
+      "state": "Success",
+      "duration": 0.01701660081744194,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ClanFoxDen",
+      "state": "Success",
+      "duration": 0.016726702451705933,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ClanGrowth",
+      "state": "Success",
+      "duration": 0.01607080176472664,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ClanMawDefense",
+      "state": "Success",
+      "duration": 0.016418997198343277,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.ClanSharing",
+      "state": "Success",
+      "duration": 0.015789799392223358,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.CraneAndMoth",
+      "state": "Success",
+      "duration": 0.016781698912382126,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.Flyover",
+      "state": "Success",
+      "duration": 0.01643899828195572,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.FoxTrail",
+      "state": "Success",
+      "duration": 0.015956498682498932,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.HazardPriority",
+      "state": "Success",
+      "duration": 0.015669800341129303,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.MawCommitment",
+      "state": "Success",
+      "duration": 0.016804300248622894,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.MawPatrol",
+      "state": "Success",
+      "duration": 0.016913197934627533,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.PatchRenewal",
+      "state": "Success",
+      "duration": 0.016512401401996613,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.RangeBudget",
+      "state": "Success",
+      "duration": 0.01664780080318451,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.RangeEdges",
+      "state": "Success",
+      "duration": 0.01741810142993927,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.SeedCache",
+      "state": "Success",
+      "duration": 0.016969598829746246,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.VeilFlight",
+      "state": "Success",
+      "duration": 0.017628997564315796,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Fauna.WildDensity",
+      "state": "Success",
+      "duration": 0.01639150083065033,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Homestead.ReserveBays",
+      "state": "Success",
+      "duration": 0.021883800625801086,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M03.BedHarvestAndReplant",
+      "state": "Success",
+      "duration": 0.22788800299167633,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M03.Configuration",
+      "state": "Success",
+      "duration": 0.018102101981639862,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M03.EnvironmentAndLifecycle",
+      "state": "Success",
+      "duration": 0.015364501625299454,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M03.M02WaterRegression",
+      "state": "Success",
+      "duration": 0.02534310147166252,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M04.GreylineStockDisplay",
+      "state": "Success",
+      "duration": 0.02698570117354393,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M04.InventoryCapacityAndQueries",
+      "state": "Success",
+      "duration": 0.018230702728033066,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M04.PlantConsumeAndWarehouseHarvest",
+      "state": "Success",
+      "duration": 0.029921598732471466,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M05.SelectSwitchAndDestroy",
+      "state": "Success",
+      "duration": 0.02934660017490387,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M06.BuildAndUpgrade",
+      "state": "Success",
+      "duration": 0.025677703320980072,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M06.GreylineInteractionAndBuilding",
+      "state": "Success",
+      "duration": 0.02658289670944214,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M07.BedSelectionTrace",
+      "state": "Success",
+      "duration": 0.02086789906024933,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M07.CropMaturityLifecycle",
+      "state": "Success",
+      "duration": 0.022892501205205917,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M07.ExactTagRouting",
+      "state": "Success",
+      "duration": 0.01930670067667961,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M07.InventoryConstructionEvents",
+      "state": "Success",
+      "duration": 0.03192499652504921,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M07.PumpStateTransitions",
+      "state": "Success",
+      "duration": 0.023690301924943924,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M07.SubscriberLifecycle",
+      "state": "Success",
+      "duration": 0.06434909999370575,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M11.DailyStock",
+      "state": "Success",
+      "duration": 0.02354450151324272,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M11.HarvestSellBuyReplant",
+      "state": "Success",
+      "duration": 0.021142899990081787,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M11.RejectedTransactions",
+      "state": "Success",
+      "duration": 0.024326499551534653,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M12.GreenhouseAndShelter",
+      "state": "Success",
+      "duration": 0.02461709827184677,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M12.PumpRepair",
+      "state": "Success",
+      "duration": 0.023250699043273926,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.M12.ScheduleAndEvents",
+      "state": "Success",
+      "duration": 0.022781196981668472,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Rover.RoundTrip",
+      "state": "Success",
+      "duration": 0.07572449743747711,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "fullTestPath": "AshFarm.Travel.JetpackRoundTrip",
+      "state": "Success",
+      "duration": 0.04882499948143959,
+      "warnings": 0,
+      "errors": 0
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "units": "cm",
+  "axes": "FBX bounds before yaw; sites east, north, up",
+  "groups": [
+    {
+      "name": "TerritorySanctum",
+      "file": "TerritorySanctum.fbx",
+      "materials": [
+        "basalt",
+        "dark",
+        "shop_floor",
+        "brass",
+        "patina",
+        "fault_cyan",
+        "ceramic",
+        "rust",
+        "steel",
+        "fault_amber"
+      ],
+      "bounds": [
+        [
+          6284.0,
+          -3396.0,
+          -449.35
+        ],
+        [
+          7620.512,
+          3196.0,
+          2601
+        ]
+      ],
+      "triangles": 45156
+    },
+    {
+      "name": "TerritoryLens",
+      "file": "TerritoryLens.fbx",
+      "materials": [
+        "basalt",
+        "dark",
+        "shop_floor",
+        "brass",
+        "patina",
+        "fault_cyan",
+        "ceramic",
+        "rust",
+        "steel"
+      ],
+      "bounds": [
+        [
+          5826.0,
+          -21597.0,
+          219.457
+        ],
+        [
+          13216.0,
+          -16054.065,
+          3531.576
+        ]
+      ],
+      "triangles": 41908
+    },
+    {
+      "name": "TerritoryForge",
+      "file": "TerritoryForge.fbx",
+      "materials": [
+        "basalt",
+        "dark",
+        "shop_floor",
+        "brass",
+        "rust",
+        "fault_amber",
+        "ceramic",
+        "steel"
+      ],
+      "bounds": [
+        [
+          -17716.0,
+          11553.0,
+          -21.531
+        ],
+        [
+          -9384.0,
+          16196.0,
+          5239.797
+        ]
+      ],
+      "triangles": 49948
+    }
+  ],
+  "stations": [
+    {
+      "name": "潮汐净水院",
+      "mesh": "TerritorySanctum",
+      "desk": [
+        6900,
+        2900,
+        244
+      ],
+      "player": [
+        6900,
+        2710,
+        244
+      ],
+      "toe": [
+        6900,
+        2050,
+        127
+      ],
+      "yaw": 90
+    },
+    {
+      "name": "回声钟楼",
+      "mesh": "TerritorySanctum",
+      "desk": [
+        7000,
+        -2700,
+        0
+      ],
+      "player": [
+        7000,
+        -2510,
+        0
+      ],
+      "toe": [
+        7000,
+        -1760,
+        -81
+      ],
+      "yaw": -90
+    },
+    {
+      "name": "折光仪室",
+      "mesh": "TerritoryLens",
+      "desk": [
+        12600,
+        16600,
+        1630
+      ],
+      "player": [
+        12600,
+        16790,
+        1630
+      ],
+      "toe": [
+        12600,
+        17500,
+        1560
+      ],
+      "yaw": -90
+    },
+    {
+      "name": "星潮哨台",
+      "mesh": "TerritoryLens",
+      "desk": [
+        6500,
+        20600,
+        860
+      ],
+      "player": [
+        6500,
+        20790,
+        860
+      ],
+      "toe": [
+        6500,
+        21570,
+        697
+      ],
+      "yaw": -90
+    },
+    {
+      "name": "淬火锻坊",
+      "mesh": "TerritoryForge",
+      "desk": [
+        -17100,
+        -15700,
+        2860
+      ],
+      "player": [
+        -17100,
+        -15510,
+        2860
+      ],
+      "toe": [
+        -17100,
+        -14520,
+        2546
+      ],
+      "yaw": -90
+    },
+    {
+      "name": "灰烬风箱塔",
+      "mesh": "TerritoryForge",
+      "desk": [
+        -10000,
+        -12900,
+        650
+      ],
+      "player": [
+        -10000,
+        -12710,
+        650
+      ],
+      "toe": [
+        -10000,
+        -11580,
+        226
+      ],
+      "yaw": -90
+    }
+  ]
+}

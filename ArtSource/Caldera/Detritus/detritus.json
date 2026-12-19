@@ -1,0 +1,55 @@
+{
+  "groups": [
+    {
+      "name": "RimHyphae",
+      "materials": [
+        "eclipse",
+        "jade",
+        "oxblood",
+        "bone"
+      ],
+      "triangles": 42740,
+      "file": "RimHyphae.fbx",
+      "bounds": [
+        [
+          -29374.888,
+          -9932.236,
+          262.713
+        ],
+        [
+          28550.635,
+          29753.609,
+          4421.068
+        ]
+      ]
+    },
+    {
+      "name": "RimFootings",
+      "materials": [
+        "ceramic",
+        "basalt",
+        "rust",
+        "dark"
+      ],
+      "triangles": 39436,
+      "file": "RimFootings.fbx",
+      "bounds": [
+        [
+          -30053.669,
+          -9979.005,
+          -61.394
+        ],
+        [
+          29226.338,
+          30426.855,
+          4880.519
+        ]
+      ]
+    }
+  ],
+  "units": "cm",
+  "axes": "FBX import before yaw",
+  "collision": false,
+  "castShadow": true,
+  "plots": 42
+}

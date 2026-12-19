@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灰烬农场 · 全域规划台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#251e19;color:#fff1d7;font:14px/1.6 "Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:303px auto;height:100dvh}aside{padding:24px;background:#211e1b;overflow:auto;border-right:1px solid #594834}
+small,h2{color:#ffb457;font-weight:bold;font-size:12px;letter-spacing:.13em}h1{font-size:24px;margin:2px 0 14px}h2{margin:19px 0 9px;border-top:1px solid #514136;padding-top:15px}
+button,select{border:1px solid #62503f;padding:7px 10px;border-radius:3px;color:inherit;background:#342d26;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#ffb457}button.on{background:#ffb457;color:#211e1b;border-color:#ffb457;font-weight:bold}
+#presets,.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+label{cursor:pointer}input{accent-color:#efa04b;vertical-align:-1px}select{width:100%;margin-top:9px}
+p,#sitesInfo,.point{font-size:12px;color:#d6c2a3;margin:9px 0}#measure{display:flex;align-items:center;justify-content:space-between;font-size:16px;margin:11px 0}
+#measure b{color:#ffb457;font-size:19px}.point{margin:6px 0;display:block;padding:4px;width:100%;text-align:left;font:12px/1.6 Consolas,monospace}
+#map{overflow:hidden;position:relative;background:#191714}svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;stroke-linecap:round;stroke-linejoin:round}
+svg:active{cursor:grabbing}svg.mark{cursor:crosshair}#meta,#scale,#zoom,#hint,.legend{position:absolute;background:#211e1bf2;border:1px solid #55473a;padding:9px 14px;border-radius:4px;pointer-events:none;font:13px/1.55 Consolas,"Microsoft YaHei",sans-serif}
+#meta{top:18px;left:18px;color:#f9d494}#zoom{top:18px;right:18px;display:grid;gap:6px;pointer-events:auto;padding:6px;text-align:center;color:#ffb457}
+#zoom button{font-size:20px;line-height:1.05;color:#fff1d7}#scale{bottom:18px;right:18px;text-align:center}#ruler{height:6px;border:solid #ffb457;border-width:0 2px 2px}
+.legend{bottom:18px;left:18px;color:#d6c2a3}.legend b{margin-right:9px}#hint{display:none;background:#fff1d7;color:#261f19;max-width:235px}
+@media(max-width:800px){main{grid-template-columns:215px auto}aside{padding:12px}.legend{display:none}#meta{max-width:60%;font-size:11px;left:7px}#zoom{right:6px}}
+@media(max-width:560px){main{display:flex;flex-direction:column-reverse}aside{height:39%}#map{height:61%}#presets{grid-template-columns:repeat(3,1fr)}}
+</style>
+<main><aside>
+<small>ASH FARM　 /　 MAIN　 01</small><h1>旱城全域规划台</h1>
+<div id="presets"></div>
+<h2>01　地图图层</h2>
+<div class="pair" id="layers"></div>
+<select id="species" aria-label="按物种筛选"><option value="">全部物种</option></select>
+<div id="sitesInfo"></div>
+<h2>02　路线草图</h2>
+<div class="pair"><button id="move" class="on">拖动浏览</button><button id="mark">标点测距</button></div>
+<div id="measure"><span id="count">0 个点</span><b id="distance">0 m</b></div>
+<div class="pair"><button id="undo">撤回一点</button><button id="export">导出 CSV</button></div>
+<select id="gear" aria-label="估算喷气飞行时间"></select>
+<p id="eta"></p>
+<p id="note">滚轮缩放，拖动平移。开启标点后依次点击地图，按 Esc 结束绘制。点击下方坐标可定位。距离为平面折线长度。</p>
+<div id="list"></div>
+<p>上北下南，右东左西。UE 坐标以厘米计，+X 向北，+Y 向东。地形包含远景山体，地块未细分障碍，步道与轨道不代表车辆可以通行。</p>
+</aside>
+<section id="map">
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="灰烬农场地图">
+@@LAYERS@@
+<g id="habitats"></g><g id="route"></g></svg>
+<div id="meta">灰线农场　 /　 UE X 0　 Y 0</div>
+<div id="zoom">▲<br>N<button id="plus" aria-label="放大">+</button><button id="minus" aria-label="缩小">−</button></div>
+<div class="legend"><b style="color:#ffb457">━ 桥与引道</b><b style="color:#88d7dd">━ 高架轨道</b><b style="color:#ded4ff">┄ 隧道</b>┄ 踏勘步道</div>
+<div id="scale"><span></span><div id="ruler"></div></div><div id="hint"></div>
+</section></main>
+<script>
+'use strict';
+const sites=@@SITES@@;
+const names={Ram:'星脊岩羊',Jerboa:'灯尾跳鼠',Fox:'烬耳狐',Armadillo:'盐甲犰狳',Crane:'风帆鹤',Moth:'镜斑月蛾',Stag:'星枝鹿',Kite:'锈翼鸢',Maw:'裂颚地魁',Veil:'蚀月浮魇'};
+const $=id=>document.getElementById(id),svg=$('canvas'),items=$('species'),ns=svg.namespaceURI;
+const key='ashfarm-ny-plan-v1'; let points=[],saved=true;
+const speeds=[8,16,30,55,90];
+speeds.forEach((speed,i)=>$('gear').add(new Option('背包 '+(i+1)+' 挡　 /　 '+speed+' m/s',speed)));
+$('gear').value=16;$('gear').onchange=update;
+try{let arr=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(arr)&&arr.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))points=arr}catch{saved=false}
+let e=0,n=0,k=1,drag=null,mark=false,focus=0;
+const presets=[['主图',125,500,1970,3640],['全地形',96,535,3920,5690],['纽约四区',65,1010,1590,2290],['灰线农场',0,-18,150,200],['04 引道',100,-357,500,700],['旧盆地',210,-730,675,600]];
+presets.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);$('presets').append(b)});
+let toggles={};
+for(let [id,label,on] of [['city','街区',1],['roads','桥隧步道',1],['rail','轨道',1],['labels','地名',1],['grid','250 m 网格',1],['habitats','动物群落',0]]){
+ let l=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.checked=!!on;b.onchange=draw;toggles[id]=b;l.append(b,label);$('layers').append(l)
+}
+for(let [code,name] of Object.entries(names))items.add(new Option(name,code));
+items.onchange=()=>{toggles.habitats.checked=true;draw()};
+function go(i){let [,x,y,w,h]=presets[i];focus=i;e=x;n=y;k=Math.min(svg.clientWidth/w,svg.clientHeight/h);draw()}
+function coord(x,y){return 'X '+Math.round(y*100)+'   Y '+Math.round(x*100)}
+function shape(parent,tag,attrs,text=''){
+ const s=document.createElementNS(ns,tag);for(let [key,v] of Object.entries(attrs))s.setAttribute(key,v);s.textContent=text;$(parent).append(s);return s
+}
+function draw(){
+ const w=svg.clientWidth*.68/k,h=svg.clientHeight*.68/k,r=.68/k;
+ svg.setAttribute('viewBox',[611+e*.68-w/2,1680-n*.68-h/2,w,h].join(' '));
+ [...$('presets').children].forEach((b,i)=>b.classList.toggle('on',i===focus));
+ for(let [id,b] of Object.entries(toggles))$(id).style.display=b.checked?'':'none';
+ $('farm').style.display=k>1.55?'':'none';
+ if(k>1.55)$('labels').style.display='none';
+ $('farm').querySelectorAll('text').forEach(t=>t.style.display=toggles.labels.checked?'':'none');
+ $('hint').style.display='none';
+ const bar=[.5,1,2,5,10,20,50,100,200,500,1000,2000].filter(x=>x*k<=112).pop()||.5;
+ $('ruler').style.width=bar*k+'px';$('scale').firstChild.textContent=bar+' m';
+ $('habitats').replaceChildren();$('route').replaceChildren();
+ const subset=sites.filter(s=>!items.value||s[1]===items.value);
+ $('sitesInfo').textContent=subset.length+' 处候选栖息地，按距离与时段刷新。'+(toggles.habitats.checked?'浅绿为动物，红色为怪物。悬停看群落。':'勾选动物群落查看分布。');
+ if(toggles.habitats.checked)for(let [id,kind,name,x,y] of subset){
+  const monster=['Maw','Veil'].includes(kind);
+  const node=shape('habitats','circle',{cx:611+.0068*y,cy:1680-.0068*x,r:r*(monster?6:4.7),fill:monster?'#ff664f':'#cff58d',stroke:'#201a16','stroke-width':1.7*r});
+  node.dataset.tip=names[kind]+' · '+name+'　#'+(id<100?id:id*10);
+ }
+ if(points.length>1)for(let [stroke,width] of [['#211e1b',6],['#ffd25b',3]])shape('route','polyline',{points:points.map(([x,y])=>[611+.68*x,1680-.68*y].join(',')).join(' '),fill:'none',stroke,'stroke-width':width*r});
+ points.forEach(([x,y],i)=>{
+  let cx=611+.68*x,cy=1680-.68*y;
+  shape('route','circle',{cx,cy,r:11*r,fill:'#ffd25b',stroke:'#211e1b','stroke-width':2*r});
+  shape('route','text',{x:cx,y:cy+4*r,fill:'#211e1b','font-size':12*r,'font-weight':700,'text-anchor':'middle'},i+1)
+ });
+}
+function update(){
+ let d=0;$('list').replaceChildren();
+ points.forEach(([x,y],i)=>{
+  if(i)d+=Math.hypot(x-points[i-1][0],y-points[i-1][1]);
+  let b=document.createElement('button');b.className='point';b.textContent=(i+1)+'　'+coord(x,y);b.onclick=()=>{focus=-1;e=x;n=y;k=Math.max(k,2);draw()};$('list').append(b)
+ });
+ $('count').textContent=points.length+' 个点';$('distance').textContent=d>=1000?(d/1000).toFixed(2)+' km':(+d.toFixed(1))+' m';
+ $('eta').textContent=d>0?'水平匀速飞完约 '+(d/Number($('gear').value)).toFixed(1)+' 秒，未计升降、加减速和避障。':'标出两点后，可按背包挡位估算飞行时间。';
+ try{localStorage.setItem(key,JSON.stringify(points))}catch{saved=false}
+ if(!saved)$('note').textContent='当前浏览器禁用本地保存，关闭前请导出 CSV。';
+ draw()
+}
+function pos(ev){const rect=svg.getBoundingClientRect();return [ev.clientX-rect.left-rect.width/2,ev.clientY-rect.top-rect.height/2]}
+function zoom(f,x=0,y=0){let prev=k;k=Math.max(.045,Math.min(55,f*k));focus=-1;e+=x*(1/prev-1/k);n-=y*(1/prev-1/k);draw()}
+svg.onwheel=ev=>{ev.preventDefault();zoom(ev.deltaY<0?1.32:1/1.32,...pos(ev))};
+svg.onpointerdown=ev=>{if(ev.button!==0)return;svg.setPointerCapture(ev.pointerId);drag={x:ev.clientX,y:ev.clientY,e,n,moved:false}};
+svg.onpointermove=ev=>{
+ const [x,y]=pos(ev);
+ if(drag){
+  let dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
+  if(Math.hypot(dx,dy)>4)drag.moved=true;
+  if(drag.moved){focus=-1;e=drag.e-dx/k;n=drag.n+dy/k;draw()}
+ }
+ $('meta').textContent='UE　'+coord(e+x/k,n-y/k)+' cm';
+ let tip=ev.target.dataset.tip,box=$('hint');
+ box.style.display=tip?'block':'none';
+ if(tip){box.textContent=tip;box.style.left=Math.max(0,Math.min(svg.clientWidth-245,x+svg.clientWidth/2+12))+'px';box.style.top=Math.max(0,y+svg.clientHeight/2-58)+'px'}
+};
+svg.onpointerup=ev=>{if(drag&&!drag.moved&&mark){let [x,y]=pos(ev);points.push([e+x/k,n-y/k]);update()}drag=null};
+svg.onpointercancel=()=>drag=null;
+function mode(b){mark=b;svg.classList.toggle('mark',b);$('move').classList.toggle('on',!b);$('mark').classList.toggle('on',b)}
+$('move').onclick=()=>mode(false);$('mark').onclick=()=>mode(true);$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
+$('undo').onclick=()=>{points.pop();update()};
+$('export').onclick=()=>{
+ let data=['Point,UE_X_cm,UE_Y_cm,E_m,N_m',...points.map(([x,y],i)=>[i+1,Math.round(y*100),Math.round(x*100),x.toFixed(2),y.toFixed(2)].join(','))].join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='AshFarm-Route.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+window.onkeydown=ev=>{if(ev.key==='Escape')mode(false)};
+window.onresize=()=>focus<0?draw():go(focus);go(0);update();
+</script></html>

@@ -16,8 +16,9 @@ class ASHFARM_API ABasinAnimal : public AActor
 public:
     ABasinAnimal();
     static void Populate(UWorld* World);
+    static void GatherRigPaths(TArray<FSoftObjectPath>& Assets);
     static TArray<ABasinAnimal*> Census(UWorld* World);
-    static constexpr int32 PopulationLimit() { return 18; }
+    static constexpr int32 PopulationLimit() { return 24; }
     static FString Distribution(UWorld* World,FName Tab);
     UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
     FString GetHabitatName() const { return HabitatName; }
@@ -101,6 +102,7 @@ private:
     float Length = 0.f;
     float SizeFactor = 1.f;
     float Time = 0.f;
+    float PoseAge = 0.f;
     float Cycle = 0.f;
     float Gait = 0.f;
     float Feeding = 0.f;

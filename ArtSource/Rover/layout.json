@@ -1,0 +1,117 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "groups": [
+    {
+      "name": "Rover_WheelL",
+      "file": "Rover_WheelL.fbx",
+      "pivot": [
+        116,
+        -85,
+        41
+      ],
+      "bounds": [
+        [
+          -40.9934,
+          -18.6329,
+          -40.9934
+        ],
+        [
+          40.9934,
+          18.6329,
+          40.9934
+        ]
+      ],
+      "materials": [
+        "rubber",
+        "dark",
+        "steel",
+        "old_paint",
+        "ink",
+        "zinc",
+        "orange"
+      ],
+      "triangles": 4248
+    },
+    {
+      "name": "Rover_WheelR",
+      "file": "Rover_WheelR.fbx",
+      "pivot": [
+        116,
+        85,
+        41
+      ],
+      "bounds": [
+        [
+          -40.9934,
+          -18.6329,
+          -40.9934
+        ],
+        [
+          40.9934,
+          18.6329,
+          40.9934
+        ]
+      ],
+      "materials": [
+        "rubber",
+        "dark",
+        "steel",
+        "old_paint",
+        "ink",
+        "zinc",
+        "orange"
+      ],
+      "triangles": 4248
+    },
+    {
+      "name": "Rover_Body",
+      "file": "Rover_Body.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -180.2896,
+          -104.0,
+          22.0526
+        ],
+        [
+          182.0657,
+          104.0,
+          201.7
+        ]
+      ],
+      "materials": [
+        "dark",
+        "ink",
+        "steel",
+        "tread",
+        "zinc",
+        "orange",
+        "enamel",
+        "frost",
+        "signal",
+        "grease",
+        "old_paint",
+        "rubber",
+        "olive",
+        "canvas",
+        "cyan",
+        "sunset"
+      ],
+      "triangles": 22721
+    }
+  ],
+  "eye": [
+    1,
+    -36,
+    150
+  ],
+  "wheel_radius": 41,
+  "rear_axle": -116,
+  "front_axle": 116,
+  "track": 170
+}

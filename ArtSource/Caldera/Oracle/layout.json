@@ -1,0 +1,209 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "groups": [
+    {
+      "name": "Oracle_Bell",
+      "file": "Oracle_Bell.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -323.6544,
+          -323.6393,
+          -7.2248
+        ],
+        [
+          323.5842,
+          323.6143,
+          345.0
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "jade",
+        "brass",
+        "aether",
+        "lilac",
+        "geode"
+      ],
+      "triangles": 18840
+    },
+    {
+      "name": "Oracle_Lower",
+      "file": "Oracle_Lower.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        -173.0
+      ],
+      "bounds": [
+        [
+          -222.0863,
+          -222.0863,
+          -157.7961
+        ],
+        [
+          222.0863,
+          222.0863,
+          99.2471
+        ]
+      ],
+      "materials": [
+        "eclipse",
+        "brass",
+        "aether",
+        "lilac",
+        "geode",
+        "amber_arc"
+      ],
+      "triangles": 7048
+    },
+    {
+      "name": "Oracle_Lens",
+      "file": "Oracle_Lens.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -97.8742,
+          -119.9879,
+          -119.9544
+        ],
+        [
+          123.0,
+          119.8178,
+          119.9544
+        ]
+      ],
+      "materials": [
+        "jade",
+        "brass",
+        "aether",
+        "lilac",
+        "eclipse",
+        "geode",
+        "frost"
+      ],
+      "triangles": 10360
+    },
+    {
+      "name": "Oracle_Beam",
+      "file": "Oracle_Beam.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -0.1445,
+          -7.493,
+          -2.5348
+        ],
+        [
+          100.0,
+          7.2079,
+          2.5348
+        ]
+      ],
+      "materials": [
+        "fault_amber",
+        "lilac"
+      ],
+      "triangles": 104
+    },
+    {
+      "name": "Oracle_Outer",
+      "file": "Oracle_Outer.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -420.2674,
+          -420.2674,
+          -43.0
+        ],
+        [
+          420.2674,
+          420.2674,
+          51.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "jade",
+        "aether",
+        "amber_arc",
+        "geode",
+        "lilac"
+      ],
+      "triangles": 9792
+    },
+    {
+      "name": "Oracle_Inner",
+      "file": "Oracle_Inner.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -386.2674,
+          -386.2674,
+          -43.0
+        ],
+        [
+          386.2674,
+          386.2674,
+          51.0
+        ]
+      ],
+      "materials": [
+        "brass",
+        "geode",
+        "lilac",
+        "aether"
+      ],
+      "triangles": 9372
+    },
+    {
+      "name": "Oracle_Stream",
+      "file": "Oracle_Stream.fbx",
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds": [
+        [
+          -11.4865,
+          -58.7301,
+          -447.1045
+        ],
+        [
+          137.1646,
+          44.1952,
+          6.0659
+        ]
+      ],
+      "materials": [
+        "jade",
+        "lilac",
+        "brass",
+        "geode"
+      ],
+      "triangles": 1156
+    }
+  ]
+}

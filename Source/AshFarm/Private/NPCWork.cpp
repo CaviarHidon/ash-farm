@@ -83,9 +83,13 @@ void AFieldWorker::Animate(float Delta)
 {
     if (Rest.IsEmpty()) return;
     const float Speed=GetVelocity().Size2D();
+    const bool Working=Work->Phase=="Work" || Work->Phase=="Fill";
+    if (bAtRestPose && !Working && Speed<.01f) return;
     Cycle+=Delta*Speed/22.f;
     Walking=FMath::FInterpTo(Walking,FMath::Min(1.f,Speed/160.f),Delta,10);
-    Lean=FMath::FInterpTo(Lean,Work->Phase=="Work" || Work->Phase=="Fill"?1.f:0.f,Delta,7);
+    Lean=FMath::FInterpTo(Lean,Working?1.f:0.f,Delta,7);
+    bAtRestPose=!Working && Speed<.01f && Walking<.001f && Lean<.001f;
+    if (bAtRestPose) Walking=Lean=0;
     const auto Align=Body->GetRelativeRotation().Quaternion();
     auto Swing=[&](FName Joint,FName Child,FVector Direction)
     {

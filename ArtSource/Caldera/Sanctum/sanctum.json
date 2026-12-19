@@ -1,0 +1,75 @@
+{
+  "groups": [
+    {
+      "name": "EclipseHall",
+      "materials": [
+        "basalt",
+        "brass",
+        "dark",
+        "fault_amber",
+        "ceramic",
+        "concrete_dark",
+        "fault_cyan",
+        "floor",
+        "rust",
+        "fault_warm"
+      ],
+      "triangles": 94160,
+      "file": "EclipseHall.fbx",
+      "bounds": [
+        [
+          -3031.731,
+          -990.0,
+          -390
+        ],
+        [
+          3031.731,
+          990.0,
+          12700
+        ]
+      ]
+    },
+    {
+      "name": "SunWheel",
+      "materials": [
+        "eclipse",
+        "brass",
+        "fault_cyan",
+        "fault_warm",
+        "fault_amber",
+        "dark",
+        "basalt",
+        "ceramic",
+        "rust"
+      ],
+      "triangles": 25976,
+      "file": "SunWheel.fbx",
+      "bounds": [
+        [
+          -3730.0,
+          -198.0,
+          -3730.0
+        ],
+        [
+          3730.0,
+          198.0,
+          3730.0
+        ]
+      ],
+      "motion": {
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "position": [
+          0,
+          0,
+          8100
+        ]
+      }
+    }
+  ],
+  "units": "cm",
+  "axes": "FBX import before yaw, motion in E/N/Z"
+}

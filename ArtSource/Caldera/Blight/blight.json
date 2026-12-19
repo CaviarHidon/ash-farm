@@ -1,0 +1,95 @@
+[
+  {
+    "name": "BlightBridge",
+    "materials": [
+      "eclipse",
+      "jade",
+      "geode",
+      "bone"
+    ],
+    "triangles": 34312,
+    "file": "BlightBridge.fbx"
+  },
+  {
+    "name": "BlightNorth",
+    "materials": [
+      "current",
+      "lilac",
+      "sunset",
+      "fault_amber"
+    ],
+    "triangles": 72754,
+    "file": "BlightNorth.fbx"
+  },
+  {
+    "name": "BlightFrame",
+    "materials": [
+      "jade",
+      "bone",
+      "eclipse",
+      "geode"
+    ],
+    "triangles": 982,
+    "file": "BlightFrame.fbx"
+  },
+  {
+    "name": "BlightHeart",
+    "materials": [
+      "current",
+      "lilac"
+    ],
+    "triangles": 772,
+    "file": "BlightHeart.fbx"
+  },
+  {
+    "name": "BlightRoots",
+    "materials": [
+      "geode",
+      "eclipse",
+      "jade"
+    ],
+    "triangles": 95362,
+    "file": "BlightRoots.fbx"
+  },
+  {
+    "name": "BlightCore",
+    "materials": [
+      "current",
+      "lilac"
+    ],
+    "triangles": 7264,
+    "file": "BlightCore.fbx"
+  },
+  {
+    "name": "BlightGrove",
+    "materials": [
+      "eclipse",
+      "geode",
+      "jade",
+      "bone"
+    ],
+    "triangles": 60312,
+    "file": "BlightGrove.fbx"
+  },
+  {
+    "name": "BlightEast",
+    "materials": [
+      "lilac",
+      "current",
+      "sunset"
+    ],
+    "triangles": 38236,
+    "file": "BlightEast.fbx"
+  },
+  {
+    "name": "BlightSouth",
+    "materials": [
+      "lilac",
+      "current",
+      "sunset",
+      "fault_amber"
+    ],
+    "triangles": 50264,
+    "file": "BlightSouth.fbx"
+  }
+]

@@ -1,0 +1,90 @@
+[
+  {
+    "name": "TideHouse",
+    "file": "TideHouse.fbx",
+    "materials": [
+      "concrete_dark",
+      "shop_floor",
+      "tread",
+      "concrete",
+      "ceramic",
+      "dark",
+      "brass",
+      "basalt",
+      "patina",
+      "steel",
+      "eclipse",
+      "glass",
+      "cyan",
+      "zinc",
+      "warm"
+    ]
+  },
+  {
+    "name": "FluxHouse",
+    "file": "FluxHouse.fbx",
+    "materials": [
+      "concrete_dark",
+      "shop_floor",
+      "tread",
+      "concrete",
+      "ceramic",
+      "dark",
+      "brass",
+      "basalt",
+      "rust",
+      "steel",
+      "eclipse",
+      "glass",
+      "amber_arc",
+      "warm"
+    ]
+  },
+  {
+    "name": "SluiceDoor",
+    "file": "SluiceDoor.fbx",
+    "materials": [
+      "eclipse",
+      "steel",
+      "brass",
+      "fault_amber",
+      "warm"
+    ]
+  },
+  {
+    "name": "Valve",
+    "file": "Valve.fbx",
+    "materials": [
+      "orange",
+      "brass",
+      "steel",
+      "warm"
+    ]
+  },
+  {
+    "name": "Pulse",
+    "file": "Pulse.fbx",
+    "materials": [
+      "signal"
+    ]
+  },
+  {
+    "name": "Ward",
+    "file": "Ward.fbx",
+    "materials": [
+      "cyan"
+    ]
+  },
+  {
+    "name": "Votive",
+    "file": "Votive.fbx",
+    "materials": [
+      "basalt",
+      "brass",
+      "eclipse",
+      "dark",
+      "cyan",
+      "warm"
+    ]
+  }
+]
