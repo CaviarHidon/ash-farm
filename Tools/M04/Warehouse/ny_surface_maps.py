@@ -41,20 +41,22 @@ def masonry():
     sand,pores,flaking,base = [field(r,n,p) for p in (1,3,13,64)]
     a = y + pores*.53 + .27*sand + .85*flaking
     i = np.floor(a/32).astype(int)
-    b = x+(i%2)*40+field(r,n,4)*.73+.33*sand+base*1.07
+    b = x+(i%2)*64+field(r,n,4)*.73+.33*sand+base*1.07
     j = np.floor(b/128).astype(int)
     edge = np.minimum(16-abs(a%32-16),64-abs(b%128-64))
     edge -= np.maximum(0,pores*.9-flaking-1.19)*2.54
     depth = ((edge-.4)/2.8).clip(0,1)
     tint = r.normal(size=(32,8,3)).astype('f')[i%32,j%8]
-    red = (np.array((160,107,79),dtype='f') + tint*(11,6,4)+tint[:,:,:1]*11)
-    cement = np.array((123,116,103),dtype='f')
+    # Keep variation on the bricks themselves. A bright patch of efflorescence
+    # on this small repeat would form a visible grid across multi-storey walls.
+    red = np.array((155,105,80),dtype='f') + tint*(5,4,3)+tint[:,:,:1]*9
+    cement = np.array((144,135,119),dtype='f')
     dust = np.maximum(base+flaking*.37+pores*.27-.36,0)
     cloud = np.clip(.67*field(r,n,128)+.31*flaking+pores*.19+base*.39-1.08,0,1)
     streak = cv2.resize(r.standard_normal((4,192),dtype='f'),(n,n))
     colour = cement+(red-cement)*depth[:,:,None]
-    colour += (15*base+6*streak+12*pores+8*flaking+10*sand+15*dust)[:,:,None]
-    colour += (np.array((202,197,169))-colour)*cloud[:,:,None]
+    colour += (5*base+2*streak+8*pores+5*flaking+8*sand+5*dust)[:,:,None]
+    colour += (np.array((202,197,169))-colour)*cloud[:,:,None]*.2
     height = depth*2.4+.08*sand+.16*pores+.24*flaking+.19*cloud
     save("NY_brick",colour,height,170+depth*82+pores*9,214+flaking*12+pores*12,depth*0)
 

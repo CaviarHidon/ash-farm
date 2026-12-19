@@ -1,6 +1,8 @@
 """Play a first-person architectural tour in Main. Never change PlayerStart or the map."""
 from math import atan2, degrees
+import os
 from pathlib import Path
+import runpy
 import sys
 import time
 import traceback
@@ -11,8 +13,10 @@ sys.path.insert(0,str(root/"Tools/M04/Warehouse"))
 try:
     import ny_access
     import ny_plan
-    from ny_views import INTERIORS
-    doors, _ = ny_access.entrances()
+    from ny_views import EXTERIORS, INTERIORS
+    outside = os.environ.get("ASHFARM_ROOM_TOUR")=="facades" or globals().get("exterior_tour",False)
+    if not outside:
+        doors, _ = ny_access.entrances()
 finally:
     sys.path.pop(0)
 
@@ -35,6 +39,40 @@ for i,(view,title) in enumerate((
     anchors[kind] = INTERIORS[view][0][:2]
 
 
+def exterior_stops():
+    # Only the camera uses UE axes. City plans are in metres, basin plans in
+    # centimetres, and the live farm's cameras are already in world space.
+    def location(convert, point):
+        e,n,z = convert(*point)
+        return ue.Vector(n,e,z)
+    for name,(eye,aim) in EXTERIORS.items():
+        yield name, location(ny_plan.world,eye), location(ny_plan.world,aim)
+    for district in ("Farmstead","Caldera"):
+        views = runpy.run_path(str(root/"Tools"/district/"facade_views.py"))["VIEWS"]
+        for name,(eye,aim) in views.items():
+            if district=="Farmstead":
+                yield name, ue.Vector(*eye), ue.Vector(*aim)
+            else:
+                yield name, location(ny_plan.basin_world,eye), location(ny_plan.basin_world,aim)
+
+
+if outside:
+    stops = list(exterior_stops())
+    labels = {
+        "CityEmpireDoor":"帝国大厦 · 第五大道入口", "CityMotors":"克莱斯勒大厦 · 汽车饰带",
+        "CityTradeFins":"世贸一号 · 金属基座", "CityFlatironDoor":"熨斗大厦 · 圆窗",
+        "CityTimesBall":"时代广场 · 跨年球", "CityGrandCentral":"中央车站",
+        "CityHallFront":"纽约市政厅", "CityEngineHouse":"消防局",
+        "CityJFKArrivals":"肯尼迪机场", "CityLGA":"拉瓜迪亚机场",
+        "CityGables":"皇后区 · 山墙", "CityDormers":"哈莱姆 · 折坡屋顶",
+        "CityBrickRibs":"布朗克斯 · 砖肋", "CityWorkshopRoof":"布鲁克林 · 锯齿屋顶",
+        "CityOffices":"中城 · 办公楼", "Fans":"育苗棚", "House":"住所",
+        "Workshop":"维修棚 · 货门", "Shutter":"维修棚 · 巷道", "Silos":"双筒仓",
+        "Relief":"展厅", "Meters":"净水车间", "ArcadeHouse":"旧盆地 · 水道街屋",
+        "ArcadeWindow":"旧盆地 · 圆窗", "EastHall":"旧盆地 · 东廊",
+    }
+
+
 def key(name):
     k = ue.Key()
     k.import_text("(KeyName="+name+")")
@@ -42,6 +80,20 @@ def key(name):
 
 
 def show(game, pc, pawn, index):
+    if outside:
+        name,eye,aim = stops[index]
+        if not pc.is_first_person():
+            ue.SystemLibrary.execute_console_command(game,"FarmFirstPerson",pc)
+        movement = pawn.get_component_by_class(ue.CharacterMovementComponent)
+        movement.stop_movement_immediately()
+        movement.set_movement_mode(ue.MovementMode.MOVE_FLYING)
+        pawn.set_actor_location(eye-ue.Vector(0,0,68),False,True)
+        boom = pawn.get_component_by_class(ue.SpringArmComponent)
+        boom.set_world_rotation(ue.MathLibrary.find_look_at_rotation(eye,aim),False,True)
+        ue.SystemLibrary.print_string(game,f"{index+1} / {len(stops)}   {labels.get(name,name)}    PgUp / PgDn 切换立面",
+                                      True,True,ue.LinearColor(1,.7,.32,1),5.)
+        ue.log("ASHFARM_FACADE_VISIT "+name)
+        return
     kind,label = stops[index]
     east,north = anchors.get(kind,(624,-380))
     def distance(item):
@@ -81,6 +133,8 @@ def tour():
         yield
     pc = ue.GameplayStatics.get_player_controller(game,0)
     pawn = ue.GameplayStatics.get_player_pawn(game,0)
+    if outside:
+        ue.GameplayStatics.get_game_state(game).set_editor_property("minute",695)
     index = 0
     show(game,pc,pawn,index)
     held = 0

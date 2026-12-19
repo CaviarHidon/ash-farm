@@ -197,8 +197,18 @@ def recipe(master,key,spec):
 def install():
     master=parent()
     instances={k:recipe(master,k,spec) for k,spec in RECIPES.items()}
+    bind(instances,LIB.list_assets(FOLDER,recursive=False))
+
+
+def rebind(names):
+    """Restore existing Caldera finishes after a partial geometry-only import."""
+    instances={k:station.load(FOLDER+"/MI_Relic_"+k) for k in RECIPES}
+    bind(instances,[FOLDER+"/SM_"+name for name in names])
+
+
+def bind(instances,paths):
     count=bindings=0
-    for path in LIB.list_assets(FOLDER,recursive=False):
+    for path in paths:
         if not path.split("/")[-1].startswith("SM_"):
             continue
         mesh=station.load(path)

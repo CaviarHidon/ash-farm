@@ -9,7 +9,7 @@ root = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
 sys.path.insert(0, str(root / "Tools/M04/Warehouse"))
 try:
     import ny_plan
-    from ny_views import INTERIORS, RESIDENTIAL
+    from ny_views import EXTERIORS, INTERIORS, RESIDENTIAL
 finally:
     sys.path.pop(0)
 
@@ -26,6 +26,7 @@ def show():
         ue.log_warning("Open Main and stop PIE to frame the city.")
         return
     views = {
+        **EXTERIORS,
         **INTERIORS,
         **RESIDENTIAL,
         "empire": ((152,428,148),(216,500,134)),

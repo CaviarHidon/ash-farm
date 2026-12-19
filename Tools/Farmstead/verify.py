@@ -1,5 +1,6 @@
 """Run in a dedicated rendered UE editor with Main loaded."""
 from pathlib import Path
+import os
 import unreal
 
 root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
@@ -73,6 +74,12 @@ def exercise():
         ("Court", (2500, 240, 250), (1150, 0, 147))]:
         yield from view(eye,aim)
         yield from photo(name)
+    if os.environ.get("ASHFARM_FACADES")=="1":
+        import runpy
+        views = runpy.run_path(str(root / "Tools/Farmstead/facade_views.py"))["VIEWS"]
+        for name, (eye, aim) in views.items():
+            yield from view(eye,aim)
+            yield from photo(name)
     state.set_editor_property("minute", 1320)
     yield from view((-13200, -380, 6040), (-2120, 0, 254))
     yield from frames(45)

@@ -100,7 +100,7 @@ def _windows(d, r, corners, base, roof, wall, floors, bays=None, glass="ink"):
                 continue
             _panel(d, glass, a, b, z+.21*pitch, z+.79*pitch, .065, .935)
             if hasattr(d,"window_row"):
-                d.window_row(a,b,z,pitch,bays,base!=0)
+                d.window_row(a,b,z,pitch,bays,base!=0,side)
             if r.random() < .032:
                 u = r.randrange(bays)
                 lamp = wear.choice(("warm","fault_warm","fault_warm","fault_amber"))
@@ -127,6 +127,8 @@ def _tank(d, x, y, z, detail=False):
     d.tube("rust", (x,y,z+1.6), (x,y,z+5.15), 1.65, 10)
     ring = [(x+1.9*cos(i*tau/10), y+1.9*sin(i*tau/10), z+5.15) for i in range(10)]
     d.surface("steel", ring+[(x,y,z+6.25)], [(i,(i+1)%10,10) for i in range(10)])
+    if hasattr(d,"rooftop_tank"):
+        d.rooftop_tank(x,y,z)
     if detail:
         for t in (1.74, 2.9, 4.1, 5.02):
             d.tube("dark", (x,y,z+t), (x,y,z+t+.085), 1.72, 10)
@@ -253,7 +255,7 @@ def _collapse(d,r,x,y,w,h,z,levels,wall,tall):
                   faces if sx*sy>0 else [f[::-1] for f in faces])
 
 
-def _storeys(d, r, wall, plan, base, levels, trim):
+def _storeys(d, r, wall, plan, base, levels, trim, parapet=True):
     """One continuous outline for structure, window reveals and coping."""
     roof = base+levels*3.1
     def prism(mat, bottom, top):
@@ -263,15 +265,22 @@ def _storeys(d, r, wall, plan, base, levels, trim):
     prism(trim,roof,roof+.22)
     for a,b in zip(plan, plan[1:]+plan[:1]):
         d.beam(trim,(*a,roof+.041),(*b,roof+.041),.34,.35)
+    if parapet and hasattr(d,"residential_tile"):
+        import ny_residential_detail
+        ny_residential_detail.parapet(d.residential_tile(*plan[0]),plan,roof+.22,trim)
     return roof+.22
 
 
-def _crown(d,r,style,wall,x,y,w,h,base,levels,damage):
+def _crown(d,r,style,wall,x,y,w,h,base,levels,damage,historic=False):
     """Fit an asymmetric upper silhouette to the top of a walk-in podium."""
+    detail = d.residential_tile(x,y) if hasattr(d,"residential_tile") else None
+    if detail:
+        import ny_residential_detail
+        ny_residential_detail.cornice(detail,d.group,x,y,w,h,base,historic)
     trim = r.choice(("concrete","concrete_dark","steel","sandstone"))
     sign = r.choice((-1,1))
     def band(u,v,width,depth,z,count):
-        return _storeys(d,r,wall,_walls(u,v,width,depth),z,count,trim)
+        return _storeys(d,r,wall,_walls(u,v,width,depth),z,count,trim,style!="mansard")
     def terrace(u,v,width,depth,z):
         # Cap the edge overlooking the street. Weathering has opened some gaps.
         for s in (-1,1):
@@ -318,6 +327,8 @@ def _crown(d,r,style,wall,x,y,w,h,base,levels,damage):
               [(i,j,z+rise) for i,j in _walls(x,y,w-3.4,h-3.4)])
         d.block("concrete_dark",(x,y,z+rise+.09),(w-3.17,h-3.17,.18))
         bays = max(2,round(w/4.4))
+        if detail:
+            ny_residential_detail.mansard(detail,x,y,w,h,z,rise,bays)
         for i in range(bays):
             u = x+w*((i+.5)/bays-.5)
             front = y-h/2
@@ -403,7 +414,10 @@ def _tower(d, r, x, y, w, h, district):
         levels = max(2,min(9,round((z-base)*r.uniform(.28,.68)/4.15)))
         z -= levels*4.15
     d.block(wall,(u,v,(base+z)*.5),(a,b,z-base))
-    _windows(d,r,_walls(u,v,a,b),base,z,wall,max(1,round((z-base)/4.4)),5,glass)
+    floors = max(1,round((z-base)/4.4))
+    _windows(d,r,_walls(u,v,a,b),base,z,wall,floors,5,glass)
+    if hasattr(d,"office"):
+        d.office(district,x,y,w,h,base,u,v,a,b,z,floors,collapse)
     if collapse:
         _scorch(d,r,u,v,a,b,z)
         _collapse(d,r,u,v,a,b,z,levels,wall,True)
@@ -462,7 +476,7 @@ def _tenement(d, r, x, y, w, h):
         d.block("concrete",(u,v,z+.14),(a+.16,b+.71,.38))
         styles = ("corner","mansard","terrace","wing","split")
         style = styles[(d.lot[0]+2*d.lot[1]+j)%len(styles)]
-        _crown(d,r,style,brick,u,v,a,b,z+.33,2,int(j==2 and style!="mansard"))
+        _crown(d,r,style,brick,u,v,a,b,z+.33,2,int(j==2 and style!="mansard"),historic=True)
 
 
 def _times(d, r, x, y, w, h):

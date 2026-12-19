@@ -1,5 +1,23 @@
 """First-person viewpoints shared by open_nyc and the rendered PIE check."""
 
+EXTERIORS = {
+    "CityEmpireDoor": ((219.7,478.9,2.2),(216,490.5,5.65)),
+    "CityMotors": ((323,597,41.6),(312,611,39.4)),
+    "CityTradeFins": ((59,113.7,7.4),(72,131,9.4)),
+    "CityFlatironDoor": ((265.8,360,3.9),(264,370,5.5)),
+    "CityTimesBall": ((88,634,68),(72,653,65.3)),
+    "CityGrandCentral": ((253,555,4.1),(264,574,8.4)),
+    "CityHallFront": ((177,159,7.4),(168,174,8.25)),
+    "CityEngineHouse": ((226,115,4.3),(214,133,7.2)),
+    "CityJFKArrivals": ((1312,124,3.1),(1294,103,5.3)),
+    "CityLGA": ((1168,844,3.1),(1150,823,5.3)),
+    "CityGables": ((713.42,401.43,11),(711.44,416.83,10.9)),
+    "CityDormers": ((226.24,1317.53,14.0),(224.16,1328.69,11.7)),
+    "CityBrickRibs": ((608.24,1474.52,9.5),(603.48,1488.28,8.2)),
+    "CityWorkshopRoof": ((500.09,-251.41,15.9),(495.31,-236.64,12.6)),
+    "CityOffices": ((46,421,32),(20,458,28)),
+}
+
 RESIDENTIAL = {
     "CityBrooklynBends": ((922,-326,116),(963,-241,0)),
     "CityQueensLanes": ((735,402,115),(758,435,0)),

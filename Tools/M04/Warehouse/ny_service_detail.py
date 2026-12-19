@@ -8,6 +8,8 @@ geometry for silhouettes, equipment and fixtures the player can walk around.
 from math import cos, sin, tau
 from random import Random
 
+import ny_civic_exteriors
+
 
 # Threshold in the parent lot, original floor thickness, local scale.
 _CITY = 26/28
@@ -479,6 +481,7 @@ def build(d,kind,x,y,z):
     if kind not in _LOTS:
         return
     p = _Set(d,kind,x,y,z)
+    ny_civic_exteriors.build(p,kind)
     if kind in ("hospital","school","police","shelter"):
         _public(p,kind)
     elif kind=="theatre":

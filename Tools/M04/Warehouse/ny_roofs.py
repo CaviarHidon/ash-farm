@@ -54,6 +54,10 @@ def _pitched(d, r, x, y, a, b, z, rise, style, wall, sheet):
 def _span(d, profile, front, back, wall, sheet, glazed=False):
     # Clockwise in XZ. Winding is reversed at the street end. Capped folds
     # and projecting rake boards share the exact pitch of the adjacent sheet.
+    if hasattr(d,"residential_tile"):
+        import ny_residential_detail
+        tile = d.residential_tile(profile[0][0],front)
+        ny_residential_detail.gable(tile,profile,front,back,glazed)
     for v,side in ((front,-1),(back,1)):
         outline = [(u,v,t) for u,t in profile]
         face = tuple(range(len(outline)))
@@ -90,6 +94,9 @@ def _hip(d, r, x, y, a, b, z, rise, sheet):
     d.surface("wood", points, [(0,3,4,1),(0,1,2),(3,5,4)])
     d.surface("steel", [points[i] for i in (1,4,5,2)], [(0,1,2,3)])
     _attic(d, u, v, low+.19, 1.84, .62*rise-.66, r.random()<.3)
+    if hasattr(d,"residential_tile"):
+        import ny_residential_detail
+        ny_residential_detail.hip(d.residential_tile(x,y),corners,left,right,u,v,low,z+high-.24)
 
 
 def build(d, r, x, y, w, h, z, style, wall):
@@ -112,3 +119,6 @@ def build(d, r, x, y, w, h, z, style, wall):
     d.block("concrete_dark", (u,v,z+height), (1.05,.94,.18))
     d.surface("fissure", [(u+s*.31,v+t*.25,z+height+.096)
                           for s,t in ((-1,-1),(1,-1),(1,1),(-1,1))], [(0,1,2,3)])
+    if hasattr(d,"residential_tile"):
+        import ny_residential_detail
+        ny_residential_detail.stack(d.residential_tile(x,y),u,v,z+height)

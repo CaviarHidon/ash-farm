@@ -25,6 +25,28 @@ def _wall(d, r, mat, a, b, heights):
             t -= r.uniform(.27,.7)/(len(heights)-1)
             rim.append((a[0]+t*dx,a[1]+t*dy,z-r.uniform(.02,.12)))
     _extrude(d,mat,rim,(dy*k,-dx*k,0))
+    if hasattr(d,"ruin_tile"):
+        tile=d.ruin_tile(*a[:2])
+        # Follow the *actual* jagged edge, including mirrored party walls.
+        # Each surviving shelf holds part of a brick course with an exposed
+        # bed joint. The separate RNG keeps the slab and rubble seeds intact.
+        wear=Random(round(a[0]*683+b[1]*127))
+        nx,ny=dy*k,-dx*k
+        for p,q in zip(rim[2::2],rim[3::2]):
+            span=hypot(q[0]-p[0],q[1]-p[1])
+            count=max(1,round(span/.32))
+            for i in range(count):
+                if wear.random()<.29:
+                    continue
+                def point(t,f):
+                    return tuple(u+(v-u)*t/count+off for u,v,off in
+                                 zip(p,q,(nx*f,ny*f,-.024)))
+                start,end=i+.022,i+.98
+                depth=wear.uniform(.52,1.04)
+                course=[point(start,.06),point(end,.06),
+                        point(end,depth),point(start,depth)]
+                _extrude(tile,wear.choice(("shale","rust","concrete_dark","sandstone")),
+                         course,(0,0,wear.uniform(.085,.17)))
 
 
 def _slab(d, r, p, mat, toe, crest, width, rise):
@@ -191,5 +213,16 @@ def build(d, x, y, w, h, wall):
                 rot=(r.uniform(-40,40),r.uniform(-37,37),r.uniform(-90,90)))
     if hasattr(d,"ruin_tile"):
         tile = d.ruin_tile(x,y)
+        # A torn riser on the old frontage. Anchor both legs to the cellar
+        # slab, away from the pavement. No active fittings survive here.
+        a,b,c=p(.24,-.402,.15),p(.24,-.402,.88),p(.26,-.388,1.14)
+        tile.tube("rust",a,b,.098,8)
+        tile.tube("steel",p(.24,-.402,.66),p(.24,-.402,.74),.154,8)
+        tile.tube("rust",b,c,.095,8)
+        for i in range(3):
+            u=.22-i*.019
+            bend=p(u,-.414,.43+i*.19)
+            tile.beam("steel",p(u,-.414,.12),bend,.047)
+            tile.beam("rubber",bend,p(u-.062,-.423,.38),.041)
         for i in range(28):
             _fragment(tile,r,p(r.uniform(-.44,.44),r.uniform(-.46,-.33),.16),r.uniform(.07,.26))

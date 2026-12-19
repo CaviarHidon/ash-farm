@@ -8,6 +8,7 @@ from random import Random
 
 import lost_city
 import ny_access
+import ny_commercial
 import ny_plan
 
 
@@ -58,9 +59,12 @@ class _Elevation:
         return [self.at(u,z,out) for u,z in ((l,b),(r,b),(r,t),(l,t))]
 
 
-def _brick(d,wall,pts,width,height):
+def _brick(d,wall,pts,width,height,u=0,v=0):
+    # Eight stretchers and 32 courses per texture. Keep mortar joints at
+    # the same height across returns, relief piers and patched party walls.
     tone = "kiln" if wall in ("rust","oxblood","shale","wood") else "limewash"
-    mapped(d,tone,pts,[(0,0),(width/4,0),(width/4,height/4),(0,height/4)])
+    mapped(d,tone,pts,[((u+i)/1.76,(v+j)/2.4) for i,j in
+                       ((0,0),(width,0),(width,height),(0,height))])
 
 
 def _condenser(d,e,x,z,r):
@@ -131,6 +135,15 @@ class Survey(ny_access._Surveyor):
     def ruin_tile(self,x,y):
         return self._detail(x,y)
 
+    def residential_tile(self,x,y):
+        return self._detail(x,y)
+
+    def rooftop_tank(self,x,y,z):
+        ny_commercial.tank(self._detail(x,y),x,y,z)
+
+    def office(self,area,x,y,w,h,base,u,v,a,b,z,floors,collapse):
+        ny_commercial.office(self._detail(x,y),area,x,y,w,h,base,u,v,a,b,z,floors,collapse)
+
     def masonry(self,a,b,base,roof,wall,pitch,side,residential):
         e = _Elevation(a,b)
         low=max(base,3.18)
@@ -140,7 +153,12 @@ class Survey(ny_access._Surveyor):
         # The replacement skin lies between the wall and the window strips.
         # Preserve raw structural concrete on office towers and their spines.
         if residential or (base in (0,3.6,3.85) and pitch<3.55):
-            _brick(d,wall,e.rect(.002,e.w-.002,low,roof,.014),e.w,roof-low)
+            offset=(a[0]*.37+a[1]*.79)%1.76
+            _brick(d,wall,e.rect(.002,e.w-.002,low,roof,.014),e.w,roof-low,offset,low)
+            bays=max(1,round(e.w/4.6)) if residential else 4
+            for i in range(1,bays):
+                l,rgt=(i-.14)*e.w/bays,(i+.14)*e.w/bays
+                _brick(d,wall,e.rect(l,rgt,low,roof,.113),rgt-l,roof-low,offset+l,low)
         if base>4.1 or e.w<7:
             return
         for h,mat,k in ((low+.035,"concrete_dark",.15),(roof-.15,"grease",.13)):
@@ -155,7 +173,7 @@ class Survey(ny_access._Surveyor):
                 for i in range(min(3,round((roof-base)/pitch))):
                     _balcony(d,e,u,base+.28+pitch*i,r)
 
-    def window_row(self,a,b,z,pitch,bays,piers):
+    def window_row(self,a,b,z,pitch,bays,piers,side):
         e = _Elevation(a,b)
         d = self._detail(*a)
         r=Random(round(z*138+a[0]*19+a[1]*313))
@@ -172,6 +190,18 @@ class Survey(ny_access._Surveyor):
                 variant=r.randrange(8)
                 printed(d,e.rect(l+step*j,l+step*(j+1),lo,hi,.064),
                         (512*(variant%4),720+352*(variant//4),512,352),"sash")
+            if side==0 and z<14 and end-l>1:
+                # Returned jambs and a splayed header. Leave the glass,
+                # surviving light panels and the fractured opening visible.
+                for u,sign in ((l,1),(end,-1)):
+                    pts=[e.at(u+du*sign,h,v) for h in (lo,hi) for du,v in
+                         ((-.065,.105),(-.065,.19),(.043,.19),(.043,.067))]
+                    faces=[(j,j+1,j+5,j+4) for j in range(3)]
+                    d.surface("steel",pts,faces if sign>0 else [f[::-1] for f in faces])
+                pts=[e.at(u,height,out) for u,height,out in
+                     ((l-.09,hi,.203),(end+.09,hi,.203),(end+.19,hi+.19,.203),
+                      (l-.19,hi+.19,.203),(l-.09,hi,.017),(end+.09,hi,.017))]
+                d.surface("concrete" if pitch<3.5 else "zinc",pts,[(0,1,2,3),(4,5,1,0)])
         if z<17:
             # Deep projecting sill and continuous drip edge.
             l,rgt=.058*e.w,.942*e.w
@@ -182,6 +212,7 @@ class Survey(ny_access._Surveyor):
     def shopfront(self,kind,style,x,y,w,h,z,blown,old_sign,wall):
         d = self._detail(x,y)
         _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall)
+        ny_commercial.frontage(d,kind,style,x,y,w,h,z,blown)
         return d
 
 

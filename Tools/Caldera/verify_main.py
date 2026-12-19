@@ -217,6 +217,12 @@ def exercise():
     yield from advance(685)
     pose((-5250,11920,3800),(0,0,5400))
     yield from shot("Day")
+    if os.environ.get("ASHFARM_FACADES")=="1":
+        import runpy
+        views = runpy.run_path(str(root / "Tools/Caldera/facade_views.py"))["VIEWS"]
+        for name, (eye, aim) in views.items():
+            pose(eye,aim)
+            yield from shot(name)
     for name,view in terrain["views"].items():
         pose(view["eye"],view["focus"])
         yield from shot(name)

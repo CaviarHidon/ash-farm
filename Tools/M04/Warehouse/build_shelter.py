@@ -114,6 +114,42 @@ def armour(p):
         p.box("dark", (158,-103,z), (12,13,4))
 
 
+def field_fittings(p):
+    # Each locker has a mechanical pressure gauge and a cut-off lever. Stay
+    # behind the edge of the roof and keep the existing service numbers clear.
+    p.box("dark", (119,-156,232), (42,5,27), 1)
+    p.pipe("steel", (113,-157,232), (113,-162,232), 10.5, 16)
+    p.pipe("paper", (113,-162,232), (113,-162.6,232), 8.1, 16)
+    for i in range(7):
+        a = (i-3)*tau/10
+        p.beam("oxblood" if i==6 else "dark",
+               (113+5.8*sin(a),-163,232+5.8*cos(a)),
+               (113+7.7*sin(a),-163,232+7.7*cos(a)),.86)
+    a = (-.9,.35,-.38,1.26)[p.i]
+    p.beam("dark", (113,-163.5,232), (113+6*sin(a),-163.5,232+6*cos(a)), 1.25)
+    p.pipe("rust", (132,-158,227), (132,-162,227), 4, 8)
+    p.beam("old_paint", (132,-163,227), (135,-163,240), 3)
+    # Hinges, recessed toe grille and lock on the removable service panel.
+    for z in (91,183):
+        p.pipe("steel",(142,-159,z-6),(142,-159,z+6),2.3,8)
+    p.box("dark",(102,-161,148),(5,3,19))
+    p.box("steel",(103,-164,148),(3,4,12))
+    p.box("hatch",(118,-154,31),(57,4,33))
+    for z in range(21,42,5):
+        p.box("steel",(118,-157,z),(51,4,2),rot=(21,0,0))
+    # Armoured cable run on the return wall. The cut conduit terminates at
+    # the junction box above the damaged section.
+    p.box("steel",(155,-112,236),(9,44,23),1)
+    p.box("olive",(161,-112,236),(4,39,19))
+    for y in (-127,-97):
+        p.pipe("dark",(162,y,236),(165,y,236),2,6)
+    p.pipe("dark",(152,-125,245),(152,-125,284),3.5)
+    for z in (254,277):
+        p.box("rust",(152,-125,z),(11,13,4))
+    for z in (56,188):
+        p.beam("rust", (157,-141,z),(157,-115,z+31),4)
+
+
 def survival_kit(p):
     # All controls face the aisle. Leave the centre free in both directions.
     if p.i == 0:
@@ -212,6 +248,7 @@ def build():
         p = Bay(station,i)
         portal(p)
         armour(p)
+        field_fittings(p)
         survival_kit(p)
         roof(p)
     fan(front)
