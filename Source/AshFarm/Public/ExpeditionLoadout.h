@@ -2,10 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "CombatTypes.h"
 #include "ExpeditionLoadout.generated.h"
 
-class ABasinAnimal;
+class UAshFarmInventorySubsystem;
 class UStaticMeshComponent;
+class UMaterialInterface;
 
 UCLASS(ClassGroup=(Combat), meta=(BlueprintSpawnableComponent))
 class ASHFARM_API UExpeditionLoadoutComponent : public UActorComponent
@@ -14,25 +16,90 @@ class ASHFARM_API UExpeditionLoadoutComponent : public UActorComponent
 public:
     UExpeditionLoadoutComponent();
     virtual void BeginPlay() override;
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* TickFunction) override;
 
     bool Fire(FHitResult* OutHit=nullptr);
-    bool TakeHit(float Damage, AActor* InstigatorActor=nullptr);
+    UFUNCTION(BlueprintCallable, Category="Combat") bool TakeHit(float Damage, AActor* InstigatorActor=nullptr);
+    UFUNCTION(BlueprintCallable, Category="Combat") bool Equip(EFieldWeapon Slot);
+    UFUNCTION(BlueprintCallable, Category="Combat") bool Cycle(int32 Step);
+    UFUNCTION(BlueprintCallable, Category="Combat") bool Reload();
+    UFUNCTION(BlueprintCallable, Category="Combat") bool UseMedkit();
     int32 Loot(FName ResourceId, int32 Quantity);
-    int32 Deposit(class UAshFarmInventorySubsystem* Inventory, FName ResourceId);
-    int32 DepositAll(class UAshFarmInventorySubsystem* Inventory);
+    int32 Deposit(UAshFarmInventorySubsystem* Inventory, FName ResourceId);
+    int32 DepositAll(UAshFarmInventorySubsystem* Inventory);
     void AttachWeapon();
+    void SetWeaponHidden(bool bHide);
+    void PlayPickup() const;
 
-    UFUNCTION(BlueprintPure, Category="Combat") int32 GetAmmo() const { return Ammo; }
-    UFUNCTION(BlueprintPure, Category="Combat") float GetHealth() const { return Health; }
+    UFUNCTION(BlueprintPure, Category="Combat") bool Owns(EFieldWeapon Slot) const;
+    UFUNCTION(BlueprintPure, Category="Combat") bool HasRifle() const { return Owns(EFieldWeapon::Rifle); }
+    UFUNCTION(BlueprintPure, Category="Combat") EFieldWeapon GetWeapon() const { return Equipped; }
+    UFUNCTION(BlueprintPure, Category="Combat") FString GetWeaponName() const;
     UFUNCTION(BlueprintPure, Category="Combat") int32 GetCarryQuantity(FName ResourceId) const;
-    UFUNCTION(BlueprintPure, Category="Combat") bool HasRifle() const { return bHasRifle; }
+    // Legacy callers need the total count of rifle cartridges, even with another slot active.
+    UFUNCTION(BlueprintPure, Category="Combat") int32 GetAmmo() const { return RifleRounds + RifleStock; }
+    UFUNCTION(BlueprintPure, Category="Combat") int32 GetCapacity() const;
+    UFUNCTION(BlueprintPure, Category="Combat") int32 GetMagazine() const;
+    UFUNCTION(BlueprintPure, Category="Combat") int32 GetReserve() const;
+    UFUNCTION(BlueprintPure, Category="Combat") int32 GetShotSerial() const { return ShotSerial; }
+    UFUNCTION(BlueprintPure, Category="Combat") bool HasRocketInFlight() const { return FlightTime > 0.f; }
+    UFUNCTION(BlueprintPure, Category="Combat") bool IsReloading() const { return ReloadTime > 0.f; }
+    UFUNCTION(BlueprintPure, Category="Combat") float GetReloadProgress() const;
+    UFUNCTION(BlueprintPure, Category="Combat") bool IsOverheated() const { return bOverheated; }
+    UFUNCTION(BlueprintPure, Category="Combat") float GetHeat() const { return Heat; }
+    UFUNCTION(BlueprintPure, Category="Combat") float GetHealth() const { return Health; }
+    UFUNCTION(BlueprintPure, Category="Combat") int32 GetMedkits() const { return Medkits; }
+    UFUNCTION(BlueprintPure, Category="Combat") bool IsDowned() const { return Health <= 0.f; }
+    UFUNCTION(BlueprintPure, Category="Combat") float GetDownedRemaining() const { return DownTime; }
+    UFUNCTION(BlueprintPure, Category="Combat") float GetHitFlash() const { return HitFlash; }
+    UFUNCTION(BlueprintPure, Category="Combat") float GetDamageFlash() const { return DamageFlash; }
 
 private:
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> WeaponMesh;
+    UPROPERTY(Transient) TArray<TObjectPtr<class USoundBase>> Cues;
+    void PlayCue(int32 Index) const;
     UPROPERTY(Transient) TMap<FName,int32> Carry;
-    UPROPERTY(Transient) bool bHasRifle=false;
-    UPROPERTY(Transient) int32 Ammo=0;
-    UPROPERTY(Transient) float Health=100.f;
-    float NextShotTime=0.f;
-    float InvulnerableUntil=0.f;
+    TSet<EFieldWeapon> Unlocked { EFieldWeapon::Knife };
+    EFieldWeapon Equipped = EFieldWeapon::Knife;
+    bool bWeaponHidden = false;
+    int32 RifleRounds = 0;
+    int32 RifleStock = 0;
+    int32 Rockets = 0;
+    int32 RocketStock = 0;
+    int32 ShotSerial = 0;
+    int32 Medkits = 2;
+    float Health = 100.f;
+    float Invulnerability = 0.f;
+    float DownTime = 0.f;
+    FTransform RecoveryPoint;
+    float FireDelay = 0.f;
+    float ReloadTime = 0.f;
+    float Heat = 0.f;
+    float CoolingDelay = 0.f;
+    float HitFlash = 0.f;
+    float DamageFlash = 0.f;
+    bool bOverheated = false;
+
+    bool CanAct() const;
+    void CancelAttacks();
+    void Recover();
+    float ReloadDuration() const;
+    void FinishReload();
+    bool ApplyImpact(AActor* Target, float Damage);
+
+    // Reuse a single rocket, tracer and burst. A rocket's maximum flight time
+    // is shorter than the launcher reload, even while the weapon is stowed.
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Tracer;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Rocket;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Burst;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> Amber;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> Cyan;
+    float RayTime = 0.f;
+    float BurstTime = 0.f;
+    float FlightTime = 0.f;
+    FVector RocketLocation = FVector::ZeroVector;
+    FVector RocketVelocity = FVector::ZeroVector;
+    void InitEffects();
+    void AdvanceEffects(float Seconds);
+    void Detonate(const FVector& Origin, AActor* DirectHit);
 };

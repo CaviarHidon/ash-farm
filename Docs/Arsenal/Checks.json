@@ -1,0 +1,305 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "base": "8e3e4cb",
+  "map": "/Game/0_/Maps/Main",
+  "audioPlaybackTested": false,
+  "automation": {
+    "succeeded": 48,
+    "succeededWithWarnings": 3,
+    "failed": 0,
+    "notRun": 0
+  },
+  "pie": {
+    "Rover": {
+      "result": "PASS",
+      "checks": 70,
+      "screenshots": 8
+    },
+    "Arsenal": {
+      "result": "PASS",
+      "checks": 45,
+      "screenshots": 15
+    },
+    "Combat": {
+      "result": "PASS",
+      "checks": 26,
+      "screenshots": 0
+    },
+    "SeedLab": {
+      "result": "PASS",
+      "checks": 57,
+      "screenshots": 10
+    },
+    "Caldera": {
+      "result": "PASS",
+      "checks": 216,
+      "screenshots": 72
+    }
+  },
+  "fieldChecks": [
+    {
+      "check": "Main",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "fresh health",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "starting weapon",
+      "actual": "Field knife",
+      "expected": "Field knife"
+    },
+    {
+      "check": "eye camera",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "reusable parts",
+      "actual": 10,
+      "expected": 10
+    },
+    {
+      "check": "all meshes loaded",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "knife and gloves",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "knife swing",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "click loots",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "interaction never fires",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "no accidental stock page",
+      "actual": "None",
+      "expected": "None"
+    },
+    {
+      "check": "ammo received",
+      "actual": 60,
+      "expected": 60
+    },
+    {
+      "check": "no duplicate loot",
+      "actual": 60,
+      "expected": 60
+    },
+    {
+      "check": "two handed",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "RMB zoom",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "release zoom",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "automatic fire",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "reload initiated",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "ammo conserved",
+      "actual": 55,
+      "expected": 55
+    },
+    {
+      "check": "fresh magazine",
+      "actual": 30,
+      "expected": 30
+    },
+    {
+      "check": "stowed in menu",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "click field knife",
+      "actual": "Field knife",
+      "expected": "Field knife"
+    },
+    {
+      "check": "close without firing",
+      "actual": 55,
+      "expected": 55
+    },
+    {
+      "check": "wheel to rockets",
+      "actual": "Rocket launcher",
+      "expected": "Rocket launcher"
+    },
+    {
+      "check": "launch",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "flight",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "thermal lock",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "damage",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "i-frames",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "wounded",
+      "actual": 43.0,
+      "expected": 43.0
+    },
+    {
+      "check": "heal",
+      "actual": 83.0,
+      "expected": 83.0
+    },
+    {
+      "check": "consume one medkit",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "inventory fire guard",
+      "actual": 19,
+      "expected": 19
+    },
+    {
+      "check": "jetpack on",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "flight gear",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "gear preserves gun",
+      "actual": "Laser cannon",
+      "expected": "Laser cannon"
+    },
+    {
+      "check": "no viewmodel in flight",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "knockdown",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "out of action",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "incapacitated fire guard",
+      "actual": 19,
+      "expected": 19
+    },
+    {
+      "check": "full recovery",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "exit first person",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "all hidden",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "no duplicate attachments",
+      "actual": 10,
+      "expected": 10
+    },
+    {
+      "check": "safe spawn",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "combatChecks": {
+    "game pawn": true,
+    "first person": true,
+    "three expedition caches": true,
+    "pawn loadout": true,
+    "starting health": true,
+    "starting knife": true,
+    "rifle equipped": true,
+    "city ammo loaded": true,
+    "water in pack": true,
+    "wood in pack": true,
+    "carrot seeds in pack": true,
+    "armory pickup": true,
+    "all four weapons unlocked": true,
+    "maw preview": true,
+    "maw leader spawned": true,
+    "maw query box enabled": true,
+    "noncombat family members remain nonblocking": true,
+    "carbine still equipped": true,
+    "rifle fired at visible leader": true,
+    "maw took rifle damage": true,
+    "maw defeated": true,
+    "one trophy cache": true,
+    "trophy in pack": true,
+    "warehouse exists": true,
+    "trophy deposited": true,
+    "pack trophy cleared": true
+  },
+  "riftjaw": {
+    "health": 0,
+    "shots": 15,
+    "ammo": 75
+  },
+  "evidence": [
+    "Armory.png",
+    "Rifle.png",
+    "Sight.png",
+    "Kit.png"
+  ]
+}

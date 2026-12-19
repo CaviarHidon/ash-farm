@@ -8,6 +8,7 @@
 #include "GreylineRover.h"
 #include "AshFarmInventorySubsystem.h"
 #include "CombatSubsystem.h"
+#include "CityInfected.h"
 #include "FarmDisaster.h"
 #include "TradeStation.h"
 #include "TradeSubsystem.h"
@@ -78,6 +79,7 @@ void AFarmGameMode::StartPlay()
         const bool bEstate=Farmstead::Install(GetWorld());
         ABasinAnimal::Populate(GetWorld());
         ASeedLab::Install(GetWorld(),bEstate);
+        ACityInfectedDirector::Install(GetWorld());
         if (auto* Local = Cast<AFarmPlayerController>(PC))
         {
             Local->Basin = GetWorld()->SpawnActor<AEclipseBasin>(AEclipseBasin::Origin, FRotator::ZeroRotator);
@@ -130,6 +132,9 @@ void AFarmGameMode::InitializeLighting()
         break;
     }
     if (!Sun.IsValid()) return;
+    // Both atmosphere disks remain visible at dusk. Give the single forward
+    // shading slot an unambiguous owner even while the moon is being created.
+    Sun->SetForwardShadingPriority(1);
     for (TActorIterator<ASkyAtmosphere> It(GetWorld()); It; ++It)
     {
         Atmosphere=It->GetComponent();
@@ -210,7 +215,7 @@ void AFarmGameMode::Lighting()
     if (Active=="AcidRain") Tint=FLinearColor(.68f,1.f,.82f);
     else if (Sandstorm) Tint=FLinearColor(1.f,.57f,.23f);
     else if (Active=="Radiation") Tint=FLinearColor(.84f,.68f,1.f);
-    const float Weather=S->Weather==TEXT("晴朗") ? 1.f : .8f;
+    const float Weather=S->Weather==TEXT("Clear") ? 1.f : .8f;
     const float Strength=DayIntensity*(Active.IsNone()?1.f:.72f);
     Sun->SetWorldRotation(FRotator(-SunHeight,Yaw,0));
     Sun->SetLightColor(SunColor*Tint);
@@ -220,6 +225,9 @@ void AFarmGameMode::Lighting()
         Light->SetWorldRotation(FRotator(-MoonHeight,Yaw+180.0,0));
         Light->SetLightColor(MoonColor*Tint);
         Light->SetIntensity(Strength*.22f*(1.f-Daylight));
+        // Water, glass and volumetric fog share the stronger of the two keys.
+        const int32 Priority=Light->Intensity>Sun->Intensity ? 2 : 0;
+        if (Light->ForwardShadingPriority!=Priority) Light->SetForwardShadingPriority(Priority);
     }
     // Keep the rings visible under the high sun. The real-time skylight
     // needs more fill when it captures the dimmer sky over the basin.
@@ -248,7 +256,9 @@ void AFarmGameMode::Lighting()
             // landmarks without stacking the full windblown layer over the height fog.
             BasinAir=1.f-FMath::SmoothStep(32000.f,44900.f,float(FVector::Dist2D(P,AEclipseBasin::Origin)));
         }
-        Fog->SetFogDensity(DayFogDensity*(Sandstorm ? 5.f : (1.f+.24f*Twilight)*(1.f-.56f*BasinAir)));
+        // The floor sits 105 m below the city fog datum. Let the three court
+        // silhouettes separate across the basin, retaining haze on the rim.
+        Fog->SetFogDensity(DayFogDensity*(Sandstorm ? 5.f : (1.f+.24f*Twilight)*(1.f-.78f*BasinAir)));
         const auto Silt=FMath::Lerp(Dust,FLinearColor(.82f,.442f,.145f),City*Daylight*.68f);
         Fog->SetFogInscatteringColor(Sandstorm ? Amber : Silt*Tint);
         if (auto* Veil=WindblownSand.Get())
@@ -294,7 +304,7 @@ void AFarmGameMode::Tick(float Delta)
             S->Minute=0;
             ++S->Day;
             if (S->Day>Deadline) break;
-            S->Weather=S->Day%3==1?TEXT("晴朗"):S->Day%3==2?TEXT("多云"):TEXT("阴天");
+            S->Weather=S->Day%3==1?TEXT("Clear"):S->Day%3==2?TEXT("Cloudy"):TEXT("Overcast");
             S->DayChanged.Broadcast(S->Day);
         }
         if (Hazards) Hazards->AdvanceMinute(S->Day,S->Minute);

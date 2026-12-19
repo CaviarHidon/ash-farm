@@ -258,7 +258,7 @@ void AAshFarmWarehouse::RefreshStationDisplay()
     {
         return;
     }
-    FString Readout = FText::Format(NSLOCTEXT("AshFarm", "StationCapacity", "库存  {0} / {1}"),
+    FString Readout = FText::Format(NSLOCTEXT("AshFarm", "StationCapacity", "Storage  {0} / {1}"),
         FText::AsNumber(Inventory->GetUsedCapacity()), FText::AsNumber(Inventory->GetCapacity())).ToString();
     for (const FAshFarmInventoryEntry& Entry : Inventory->GetEntries(NAME_None, true))
     {
@@ -303,7 +303,7 @@ void AAshFarmWarehouse::OnFarmInteracted_Implementation(APlayerController* Contr
         const int32 Accepted=PC->GetExpeditionLoadout() ? PC->GetExpeditionLoadout()->DepositAll(GetInventory()) : 0;
         UE_LOG(LogAshFarmWarehouse,Display,TEXT("Expedition return deposited %d units; warehouse %d/%d"),
             Accepted,GetInventory()?GetInventory()->GetUsedCapacity():0,GetInventory()?GetInventory()->GetCapacity():0);
-        if (PC->Terminal) PC->Terminal->Notify(Accepted>0 ? FString::Printf(TEXT("带回基地：存入 %d 单位物资"),Accepted) : TEXT("背包为空或仓库已满"));
+        if (PC->Terminal) PC->Terminal->Notify(Accepted>0 ? FString::Printf(TEXT("Stored %d units at base"),Accepted) : TEXT("Pack empty or storage full"));
         return;
     }
     PrintInventory();

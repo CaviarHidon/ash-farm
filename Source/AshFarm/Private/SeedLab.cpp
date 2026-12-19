@@ -6,9 +6,9 @@
 #include "Components/SceneComponent.h"
 
 const FRecoveryCrop ASeedLab::Crops[3] = {
-    {"Potato",TEXT("土豆"),TEXT("A   南侧蓄水罐旁"),{-7500,2310,0}},
-    {"Corn",TEXT("玉米"),TEXT("B   北门货棚前"),{4230,-750,0}},
-    {"Beet",TEXT("红甜菜"),TEXT("C   东北高架坡道下"),{4300,4520,0}}
+    {"Potato",TEXT("Potato"),TEXT("A   South water tank"),{-7500,2310,0}},
+    {"Corn",TEXT("Corn"),TEXT("B   North gate depot"),{4230,-750,0}},
+    {"Beet",TEXT("Beet"),TEXT("C   Northeast overpass"),{4300,4520,0}}
 };
 
 ASeedLab::ASeedLab()
@@ -62,8 +62,8 @@ FName ASeedLab::ActionFor(int32 I) const
 
 FString ASeedLab::Act(APlayerController* PC,FName Action)
 {
-    if (!CanUse(PC)) return TEXT("请走近设备");
-    if (Lab->bBusy || Action.IsNone()) return TEXT("操作不可用");
+    if (!CanUse(PC)) return TEXT("Move closer");
+    if (Lab->bBusy || Action.IsNone()) return TEXT("Action unavailable");
     TGuardValue<bool> Lock(Lab->bBusy,true);
     for (int32 I=0;I<3;++I)
     {
@@ -73,28 +73,28 @@ FString ASeedLab::Act(APlayerController* PC,FName Action)
         {
             State=ERecoveryStage::Carried;
             if (Lab->Markers[I].IsValid()) Lab->Markers[I]->SetActorHiddenInGame(true);
-            return TEXT("样本已装袋，送至农田南侧研究室");
+            return TEXT("Sample bagged. Take it to the lab south of the fields.");
         }
         if (State==ERecoveryStage::Carried)
         {
             State=ERecoveryStage::Submitted;
             if (Lab->Samples[I].IsValid()) Lab->Samples[I]->SetActorHiddenInGame(false);
-            return TEXT("已登记，请在室内鉴定台完成研究");
+            return TEXT("Registered. Use the analyzer inside.");
         }
         auto* Stock=GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>();
         const FName Seed=Crops[I].Seed();
-        if (!Stock || !Stock->HasCategory(Seed,"Seed")) return TEXT("种子目录不可用");
+        if (!Stock || !Stock->HasCategory(Seed,"Seed")) return TEXT("Seed catalog unavailable");
         const bool First=State==ERecoveryStage::Submitted;
-        if (!First && Stock->GetQuantity(Seed)>0) return TEXT("库存用完后可领取保种苗");
+        if (!First && Stock->GetQuantity(Seed)>0) return TEXT("Claim a replacement when your stock runs out.");
         const int32 Count=First?3:1;
-        if (Stock->GetFreeCapacity()<Count) return TEXT("仓库空间不足，样本已保留");
-        if (Stock->AddResource(Seed,Count)!=Count) return TEXT("入库失败");
+        if (Stock->GetFreeCapacity()<Count) return TEXT("Storage full. Sample retained.");
+        if (Stock->AddResource(Seed,Count)!=Count) return TEXT("Storage failed");
         State=ERecoveryStage::Archived;
         if (Lab->Samples[I].IsValid()) Lab->Samples[I]->SetActorHiddenInGame(true);
         if (Lab->Display[I].IsValid()) Lab->Display[I]->SetActorHiddenInGame(false);
-        return FString::Printf(TEXT("%s种子 +%d    /    可在种植床播种"),Crops[I].Name,Count);
+        return FString::Printf(TEXT("%s Seeds +%d    /    Ready to plant"),Crops[I].Name,Count);
     }
-    return TEXT("状态已变化，请查看档案");
+    return TEXT("Status changed. Check the archive.");
 }
 
 void ASeedLab::Install(UWorld* World,bool bEstate)

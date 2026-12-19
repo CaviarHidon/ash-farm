@@ -27,9 +27,9 @@ namespace FarmDisasters
 
         static TOptional<FEffect> Create(FName Type, float Acid, float Sand, float Rays)
         {
-            if (Type == AcidRain) return FEffect{Acid, 0.f, TEXT("酸雨")};
-            if (Type == Sandstorm) return FEffect{Sand, 0.f, TEXT("沙暴")};
-            if (Type == Radiation) return FEffect{Rays, .5f, TEXT("辐射")};
+            if (Type == AcidRain) return FEffect{Acid, 0.f, TEXT("Acid Rain")};
+            if (Type == Sandstorm) return FEffect{Sand, 0.f, TEXT("Sandstorm")};
+            if (Type == Radiation) return FEffect{Rays, .5f, TEXT("Radiation")};
             return {};
         }
     };
@@ -213,12 +213,12 @@ bool UFarmDisasterSubsystem::Trigger(FName Type, int32 DurationMinutes)
     const auto Effect = FarmDisasters::FEffect::Create(Type, AcidRainDamage, SandstormDamage, RadiationDamage);
     if (!Effect || !FMath::IsFinite(Effect->Damage) || Effect->Damage < 0.f || DurationMinutes <= 0 || SeasonOver())
     {
-        LastMessage = TEXT("灾害参数无效或本局已结束");
+        LastMessage = TEXT("Invalid hazard or season over");
         return false;
     }
     if (!Active.IsNone())
     {
-        LastMessage = TEXT("已有灾害正在持续");
+        LastMessage = TEXT("A hazard is already active");
         return false;
     }
     TGuardValue<bool> Guard(bApplying, true);
@@ -234,7 +234,7 @@ bool UFarmDisasterSubsystem::Trigger(FName Type, int32 DurationMinutes)
 
     Active = Type;
     EndsAt = Now + DurationMinutes;
-    LastMessage = FString::Printf(TEXT("%s来袭，持续 %d 分钟"), Effect->Name, DurationMinutes);
+    LastMessage = FString::Printf(TEXT("%s incoming for %d min"), Effect->Name, DurationMinutes);
     FarmDisasters::Publish(this, FarmEvents::DisasterStarted(), Type, 0, DurationMinutes);
     for (const FImpact& Impact : Impacts)
     {
@@ -267,7 +267,7 @@ void UFarmDisasterSubsystem::EndDisaster()
     const FName Type = Active;
     const int32 Remaining = GetMinutesLeft();
     ClearEffects();
-    LastMessage = TEXT("灾害结束，受损设施可用木材维修");
+    LastMessage = TEXT("Hazard over. Use timber for repairs.");
     FarmDisasters::Publish(this, FarmEvents::DisasterEnded(), Type, Remaining, 0);
     Changed.Broadcast();
 }
@@ -286,22 +286,22 @@ bool UFarmDisasterSubsystem::Repair(AActor* Target)
     auto* Health = Facility(Target);
     if (!Health || SeasonOver())
     {
-        LastMessage = TEXT("目标不可维修或本局已结束");
+        LastMessage = TEXT("No valid repair target or season over");
         return false;
     }
     if (Health->GetDurability() >= 100.f)
     {
-        LastMessage = TEXT("设施耐久已满");
+        LastMessage = TEXT("Already at full durability");
         return false;
     }
     auto* Inventory = UGameInstance::GetSubsystem<UAshFarmInventorySubsystem>(GetWorld()->GetGameInstance());
     const float After = FMath::Min(Health->GetDurability() + 40.f, 100.f);
     if (!Inventory || !Health->SetHealth(After, TEXT("Repair"), Inventory))
     {
-        LastMessage = TEXT("维修需要 1 份木材");
+        LastMessage = TEXT("Repair requires 1 timber");
         return false;
     }
-    LastMessage = FString::Printf(TEXT("消耗 1 份木材，耐久恢复至 %.0f"), After);
+    LastMessage = FString::Printf(TEXT("Used 1 timber. Durability restored to %.0f"), After);
     Changed.Broadcast();
     return true;
 }

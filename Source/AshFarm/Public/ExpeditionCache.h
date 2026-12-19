@@ -19,10 +19,17 @@ public:
     virtual void OnFarmSelected_Implementation(APlayerController* Controller) override;
     virtual void OnFarmDeselected_Implementation(APlayerController* Controller) override;
     virtual void OnFarmInteracted_Implementation(APlayerController* Controller) override;
-    void Configure(FName InCacheId,const TArray<FCombatLootEntry>& Entries);
+    void Configure(FName InCacheId,const TArray<FCombatLootEntry>& Entries,float RestockSeconds=0.f);
+    UFUNCTION(BlueprintPure,Category="Loot") float RestockRemaining() const;
 
     UPROPERTY(VisibleAnywhere,Category="Loot") TObjectPtr<UStaticMeshComponent> Mesh;
     UPROPERTY(EditAnywhere,Category="Loot") FName CacheId;
     UPROPERTY(EditAnywhere,Category="Loot") TArray<FCombatLootEntry> Contents;
     UPROPERTY(VisibleAnywhere,Category="Loot") bool bCollected=false;
+
+private:
+    void BuildLocker();
+    float RestockInterval=0.f;
+    double ReadyAt=0.;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Lamp;
 };

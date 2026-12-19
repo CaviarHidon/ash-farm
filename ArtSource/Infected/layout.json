@@ -1,0 +1,1234 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "joints": {
+    "Torso": {
+      "parent": "",
+      "pivot": [
+        0,
+        0,
+        93
+      ],
+      "relative": [
+        0,
+        0,
+        93.0
+      ]
+    },
+    "Head": {
+      "parent": "Torso",
+      "pivot": [
+        5,
+        0,
+        151
+      ],
+      "relative": [
+        5.0,
+        0,
+        58.0
+      ]
+    },
+    "ArmL": {
+      "parent": "Torso",
+      "pivot": [
+        2,
+        -21,
+        141
+      ],
+      "relative": [
+        2.0,
+        -21.0,
+        48.0
+      ]
+    },
+    "ForearmL": {
+      "parent": "ArmL",
+      "pivot": [
+        7,
+        -24,
+        110
+      ],
+      "relative": [
+        5.0,
+        -3.0,
+        -31.0
+      ]
+    },
+    "ThighL": {
+      "parent": "",
+      "pivot": [
+        0,
+        -10,
+        93
+      ],
+      "relative": [
+        0,
+        -10.0,
+        93.0
+      ]
+    },
+    "ShinL": {
+      "parent": "ThighL",
+      "pivot": [
+        3,
+        -11,
+        51
+      ],
+      "relative": [
+        3.0,
+        -1.0,
+        -42.0
+      ]
+    },
+    "ArmR": {
+      "parent": "Torso",
+      "pivot": [
+        2,
+        21,
+        141
+      ],
+      "relative": [
+        2.0,
+        21.0,
+        48.0
+      ]
+    },
+    "ForearmR": {
+      "parent": "ArmR",
+      "pivot": [
+        7,
+        24,
+        110
+      ],
+      "relative": [
+        5.0,
+        3.0,
+        -31.0
+      ]
+    },
+    "ThighR": {
+      "parent": "",
+      "pivot": [
+        0,
+        10,
+        93
+      ],
+      "relative": [
+        0,
+        10.0,
+        93.0
+      ]
+    },
+    "ShinR": {
+      "parent": "ThighR",
+      "pivot": [
+        3,
+        11,
+        51
+      ],
+      "relative": [
+        3.0,
+        1.0,
+        -42.0
+      ]
+    }
+  },
+  "groups": [
+    {
+      "name": "Walker_Torso",
+      "file": "Walker_Torso.fbx",
+      "materials": [
+        "olive",
+        "painted",
+        "ceramic",
+        "rubber",
+        "old_paint",
+        "jade",
+        "sunset"
+      ],
+      "pivot": [
+        0,
+        0,
+        93
+      ],
+      "bounds": [
+        [
+          -14.06,
+          -20.1592,
+          -8.79
+        ],
+        [
+          17.785,
+          19.8177,
+          65.36
+        ]
+      ],
+      "triangles": 3604
+    },
+    {
+      "name": "Walker_Head",
+      "file": "Walker_Head.fbx",
+      "materials": [
+        "ceramic",
+        "soot",
+        "sunset",
+        "jade"
+      ],
+      "pivot": [
+        5,
+        0,
+        151
+      ],
+      "bounds": [
+        [
+          -10.9655,
+          -12.7985,
+          -1.2
+        ],
+        [
+          12.48,
+          9.5263,
+          26.016
+        ]
+      ],
+      "triangles": 4312
+    },
+    {
+      "name": "Walker_ArmL",
+      "file": "Walker_ArmL.fbx",
+      "materials": [
+        "painted",
+        "old_paint",
+        "olive",
+        "jade",
+        "sunset"
+      ],
+      "pivot": [
+        2,
+        -21,
+        141
+      ],
+      "bounds": [
+        [
+          -11.57,
+          -13.0602,
+          -35.2
+        ],
+        [
+          11.0893,
+          7.2807,
+          8.63
+        ]
+      ],
+      "triangles": 950
+    },
+    {
+      "name": "Walker_ForearmL",
+      "file": "Walker_ForearmL.fbx",
+      "materials": [
+        "painted",
+        "rubber",
+        "ceramic"
+      ],
+      "pivot": [
+        7,
+        -24,
+        110
+      ],
+      "bounds": [
+        [
+          -6.2599,
+          -7.45,
+          -45.8666
+        ],
+        [
+          21.3328,
+          6.3669,
+          5.29
+        ]
+      ],
+      "triangles": 844
+    },
+    {
+      "name": "Walker_ThighL",
+      "file": "Walker_ThighL.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        -10,
+        93
+      ],
+      "bounds": [
+        [
+          -11.6813,
+          -11.99,
+          -47.33
+        ],
+        [
+          12.97,
+          9.9092,
+          6.0
+        ]
+      ],
+      "triangles": 712
+    },
+    {
+      "name": "Walker_ShinL",
+      "file": "Walker_ShinL.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        3,
+        -11,
+        51
+      ],
+      "bounds": [
+        [
+          -11.43,
+          -7.57,
+          -51.0
+        ],
+        [
+          16.51,
+          7.1753,
+          5.36
+        ]
+      ],
+      "triangles": 944
+    },
+    {
+      "name": "Walker_ArmR",
+      "file": "Walker_ArmR.fbx",
+      "materials": [
+        "painted",
+        "old_paint",
+        "olive"
+      ],
+      "pivot": [
+        2,
+        21,
+        141
+      ],
+      "bounds": [
+        [
+          -9.1532,
+          -7.6313,
+          -35.2
+        ],
+        [
+          11.0893,
+          9.995,
+          8.63
+        ]
+      ],
+      "triangles": 444
+    },
+    {
+      "name": "Walker_ForearmR",
+      "file": "Walker_ForearmR.fbx",
+      "materials": [
+        "painted",
+        "rubber",
+        "ceramic"
+      ],
+      "pivot": [
+        7,
+        24,
+        110
+      ],
+      "bounds": [
+        [
+          -6.2599,
+          -6.2168,
+          -45.8657
+        ],
+        [
+          21.3328,
+          7.45,
+          5.29
+        ]
+      ],
+      "triangles": 844
+    },
+    {
+      "name": "Walker_ThighR",
+      "file": "Walker_ThighR.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        10,
+        93
+      ],
+      "bounds": [
+        [
+          -11.6813,
+          -10.6308,
+          -47.33
+        ],
+        [
+          12.4156,
+          11.99,
+          6.0
+        ]
+      ],
+      "triangles": 608
+    },
+    {
+      "name": "Walker_ShinR",
+      "file": "Walker_ShinR.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        3,
+        11,
+        51
+      ],
+      "bounds": [
+        [
+          -11.43,
+          -6.9681,
+          -51.0
+        ],
+        [
+          16.51,
+          7.6012,
+          6.68
+        ]
+      ],
+      "triangles": 1044
+    },
+    {
+      "name": "Runner_Torso",
+      "file": "Runner_Torso.fbx",
+      "materials": [
+        "rubber",
+        "oxblood",
+        "shale",
+        "old_paint",
+        "eclipse"
+      ],
+      "pivot": [
+        0,
+        0,
+        93
+      ],
+      "bounds": [
+        [
+          -26.1,
+          -17.7318,
+          -20.5687
+        ],
+        [
+          15.9964,
+          17.715,
+          65.36
+        ]
+      ],
+      "triangles": 2196
+    },
+    {
+      "name": "Runner_Head",
+      "file": "Runner_Head.fbx",
+      "materials": [
+        "shale",
+        "soot",
+        "sunset",
+        "eclipse"
+      ],
+      "pivot": [
+        5,
+        0,
+        151
+      ],
+      "bounds": [
+        [
+          -18.5123,
+          -11.99,
+          -1.2
+        ],
+        [
+          12.48,
+          10.8,
+          31.34
+        ]
+      ],
+      "triangles": 4322
+    },
+    {
+      "name": "Runner_ArmL",
+      "file": "Runner_ArmL.fbx",
+      "materials": [
+        "oxblood",
+        "eclipse",
+        "sunset",
+        "rubber"
+      ],
+      "pivot": [
+        2,
+        -21,
+        141
+      ],
+      "bounds": [
+        [
+          -11.57,
+          -10.0602,
+          -35.2
+        ],
+        [
+          10.282,
+          6.3173,
+          10.34
+        ]
+      ],
+      "triangles": 854
+    },
+    {
+      "name": "Runner_ForearmL",
+      "file": "Runner_ForearmL.fbx",
+      "materials": [
+        "shale",
+        "rubber",
+        "eclipse"
+      ],
+      "pivot": [
+        7,
+        -24,
+        110
+      ],
+      "bounds": [
+        [
+          -11.0,
+          -14.0,
+          -48.669
+        ],
+        [
+          21.1725,
+          5.5582,
+          5.29
+        ]
+      ],
+      "triangles": 848
+    },
+    {
+      "name": "Runner_ThighL",
+      "file": "Runner_ThighL.fbx",
+      "materials": [
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        -10,
+        93
+      ],
+      "bounds": [
+        [
+          -10.1694,
+          -8.6386,
+          -47.33
+        ],
+        [
+          11.7584,
+          8.6508,
+          6.0
+        ]
+      ],
+      "triangles": 580
+    },
+    {
+      "name": "Runner_ShinL",
+      "file": "Runner_ShinL.fbx",
+      "materials": [
+        "rubber",
+        "eclipse"
+      ],
+      "pivot": [
+        3,
+        -11,
+        51
+      ],
+      "bounds": [
+        [
+          -15.0,
+          -7.57,
+          -51.0
+        ],
+        [
+          16.51,
+          6.2505,
+          5.36
+        ]
+      ],
+      "triangles": 828
+    },
+    {
+      "name": "Runner_ArmR",
+      "file": "Runner_ArmR.fbx",
+      "materials": [
+        "oxblood",
+        "eclipse",
+        "sunset",
+        "rubber"
+      ],
+      "pivot": [
+        2,
+        21,
+        141
+      ],
+      "bounds": [
+        [
+          -7.9923,
+          -6.6679,
+          -35.2
+        ],
+        [
+          10.282,
+          9.21,
+          8.63
+        ]
+      ],
+      "triangles": 854
+    },
+    {
+      "name": "Runner_ForearmR",
+      "file": "Runner_ForearmR.fbx",
+      "materials": [
+        "shale",
+        "rubber",
+        "eclipse"
+      ],
+      "pivot": [
+        7,
+        24,
+        110
+      ],
+      "bounds": [
+        [
+          -11.0,
+          -5.408,
+          -48.669
+        ],
+        [
+          21.1725,
+          14.0,
+          5.29
+        ]
+      ],
+      "triangles": 848
+    },
+    {
+      "name": "Runner_ThighR",
+      "file": "Runner_ThighR.fbx",
+      "materials": [
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        10,
+        93
+      ],
+      "bounds": [
+        [
+          -10.1694,
+          -9.3724,
+          -47.33
+        ],
+        [
+          11.2783,
+          8.2938,
+          6.0
+        ]
+      ],
+      "triangles": 476
+    },
+    {
+      "name": "Runner_ShinR",
+      "file": "Runner_ShinR.fbx",
+      "materials": [
+        "rubber",
+        "eclipse"
+      ],
+      "pivot": [
+        3,
+        11,
+        51
+      ],
+      "bounds": [
+        [
+          -15.0,
+          -6.17,
+          -51.0
+        ],
+        [
+          16.51,
+          7.57,
+          5.36
+        ]
+      ],
+      "triangles": 828
+    },
+    {
+      "name": "Spitter_Torso",
+      "file": "Spitter_Torso.fbx",
+      "materials": [
+        "basalt",
+        "olive",
+        "ceramic",
+        "rubber",
+        "old_paint",
+        "jade",
+        "leaf",
+        "sunset"
+      ],
+      "pivot": [
+        0,
+        0,
+        93
+      ],
+      "bounds": [
+        [
+          -27.25,
+          -25.0029,
+          -8.79
+        ],
+        [
+          22.1742,
+          24.0934,
+          73.2
+        ]
+      ],
+      "triangles": 9478
+    },
+    {
+      "name": "Spitter_Head",
+      "file": "Spitter_Head.fbx",
+      "materials": [
+        "ceramic",
+        "soot",
+        "sunset",
+        "jade",
+        "leaf"
+      ],
+      "pivot": [
+        5,
+        0,
+        151
+      ],
+      "bounds": [
+        [
+          -11.06,
+          -11.0516,
+          -4.4
+        ],
+        [
+          17.9996,
+          11.99,
+          29.6302
+        ]
+      ],
+      "triangles": 5076
+    },
+    {
+      "name": "Spitter_ArmL",
+      "file": "Spitter_ArmL.fbx",
+      "materials": [
+        "olive",
+        "jade",
+        "leaf"
+      ],
+      "pivot": [
+        2,
+        -21,
+        141
+      ],
+      "bounds": [
+        [
+          -9.84,
+          -10.148,
+          -35.2
+        ],
+        [
+          10.8409,
+          6.9843,
+          8.74
+        ]
+      ],
+      "triangles": 704
+    },
+    {
+      "name": "Spitter_ForearmL",
+      "file": "Spitter_ForearmL.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        7,
+        -24,
+        110
+      ],
+      "bounds": [
+        [
+          -6.0175,
+          -7.45,
+          -45.8503
+        ],
+        [
+          21.2835,
+          6.1181,
+          5.29
+        ]
+      ],
+      "triangles": 844
+    },
+    {
+      "name": "Spitter_ThighL",
+      "file": "Spitter_ThighL.fbx",
+      "materials": [
+        "basalt",
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        -10,
+        93
+      ],
+      "bounds": [
+        [
+          -11.2161,
+          -11.5588,
+          -47.33
+        ],
+        [
+          12.5972,
+          9.522,
+          6.0
+        ]
+      ],
+      "triangles": 712
+    },
+    {
+      "name": "Spitter_ShinL",
+      "file": "Spitter_ShinL.fbx",
+      "materials": [
+        "basalt",
+        "rubber"
+      ],
+      "pivot": [
+        3,
+        -11,
+        51
+      ],
+      "bounds": [
+        [
+          -11.43,
+          -7.57,
+          -51.0
+        ],
+        [
+          16.51,
+          6.8908,
+          5.36
+        ]
+      ],
+      "triangles": 944
+    },
+    {
+      "name": "Spitter_ArmR",
+      "file": "Spitter_ArmR.fbx",
+      "materials": [
+        "olive",
+        "jade",
+        "leaf"
+      ],
+      "pivot": [
+        2,
+        21,
+        141
+      ],
+      "bounds": [
+        [
+          -9.84,
+          -7.3349,
+          -35.2
+        ],
+        [
+          10.8409,
+          10.148,
+          8.74
+        ]
+      ],
+      "triangles": 704
+    },
+    {
+      "name": "Spitter_ForearmR",
+      "file": "Spitter_ForearmR.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        7,
+        24,
+        110
+      ],
+      "bounds": [
+        [
+          -6.0175,
+          -5.9679,
+          -45.8495
+        ],
+        [
+          21.2835,
+          7.45,
+          5.29
+        ]
+      ],
+      "triangles": 844
+    },
+    {
+      "name": "Spitter_ThighR",
+      "file": "Spitter_ThighR.fbx",
+      "materials": [
+        "basalt",
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        10,
+        93
+      ],
+      "bounds": [
+        [
+          -11.2161,
+          -10.2436,
+          -47.33
+        ],
+        [
+          12.0657,
+          11.5588,
+          6.0
+        ]
+      ],
+      "triangles": 608
+    },
+    {
+      "name": "Spitter_ShinR",
+      "file": "Spitter_ShinR.fbx",
+      "materials": [
+        "basalt",
+        "rubber"
+      ],
+      "pivot": [
+        3,
+        11,
+        51
+      ],
+      "bounds": [
+        [
+          -11.43,
+          -6.6835,
+          -51.0
+        ],
+        [
+          16.51,
+          7.57,
+          6.68
+        ]
+      ],
+      "triangles": 1044
+    },
+    {
+      "name": "Brute_Torso",
+      "file": "Brute_Torso.fbx",
+      "materials": [
+        "olive",
+        "rubber",
+        "shale",
+        "old_paint",
+        "painted",
+        "steel",
+        "eclipse",
+        "sunset"
+      ],
+      "pivot": [
+        0,
+        0,
+        93
+      ],
+      "bounds": [
+        [
+          -29.969,
+          -23.9151,
+          -8.79
+        ],
+        [
+          22.0415,
+          23.583,
+          66.278
+        ]
+      ],
+      "triangles": 3696
+    },
+    {
+      "name": "Brute_Head",
+      "file": "Brute_Head.fbx",
+      "materials": [
+        "shale",
+        "soot",
+        "sunset",
+        "painted",
+        "rubber",
+        "steel",
+        "eclipse"
+      ],
+      "pivot": [
+        5,
+        0,
+        151
+      ],
+      "bounds": [
+        [
+          -15.5213,
+          -15.8656,
+          -1.7873
+        ],
+        [
+          13.24,
+          11.0492,
+          29.3606
+        ]
+      ],
+      "triangles": 3994
+    },
+    {
+      "name": "Brute_ArmL",
+      "file": "Brute_ArmL.fbx",
+      "materials": [
+        "rubber",
+        "painted",
+        "steel",
+        "old_paint"
+      ],
+      "pivot": [
+        2,
+        -21,
+        141
+      ],
+      "bounds": [
+        [
+          -14.22,
+          -15.21,
+          -35.2
+        ],
+        [
+          13.78,
+          9.32,
+          11.0
+        ]
+      ],
+      "triangles": 636
+    },
+    {
+      "name": "Brute_ForearmL",
+      "file": "Brute_ForearmL.fbx",
+      "materials": [
+        "rubber",
+        "painted",
+        "steel",
+        "eclipse"
+      ],
+      "pivot": [
+        7,
+        -24,
+        110
+      ],
+      "bounds": [
+        [
+          -7.52,
+          -9.77,
+          -48.669
+        ],
+        [
+          21.567,
+          9.77,
+          5.29
+        ]
+      ],
+      "triangles": 1064
+    },
+    {
+      "name": "Brute_ThighL",
+      "file": "Brute_ThighL.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        -10,
+        93
+      ],
+      "bounds": [
+        [
+          -13.891,
+          -14.0382,
+          -47.33
+        ],
+        [
+          14.7408,
+          11.7484,
+          6.0
+        ]
+      ],
+      "triangles": 712
+    },
+    {
+      "name": "Brute_ShinL",
+      "file": "Brute_ShinL.fbx",
+      "materials": [
+        "olive",
+        "rubber",
+        "painted"
+      ],
+      "pivot": [
+        3,
+        -11,
+        51
+      ],
+      "bounds": [
+        [
+          -12.92,
+          -9.6898,
+          -51.0
+        ],
+        [
+          16.8185,
+          8.5271,
+          6.68
+        ]
+      ],
+      "triangles": 1216
+    },
+    {
+      "name": "Brute_ArmR",
+      "file": "Brute_ArmR.fbx",
+      "materials": [
+        "rubber",
+        "painted",
+        "steel",
+        "old_paint",
+        "eclipse",
+        "sunset"
+      ],
+      "pivot": [
+        2,
+        21,
+        141
+      ],
+      "bounds": [
+        [
+          -20.12,
+          -9.32,
+          -35.2
+        ],
+        [
+          13.78,
+          18.0602,
+          27.44
+        ]
+      ],
+      "triangles": 1648
+    },
+    {
+      "name": "Brute_ForearmR",
+      "file": "Brute_ForearmR.fbx",
+      "materials": [
+        "rubber",
+        "painted",
+        "steel",
+        "eclipse"
+      ],
+      "pivot": [
+        7,
+        24,
+        110
+      ],
+      "bounds": [
+        [
+          -7.52,
+          -9.77,
+          -48.669
+        ],
+        [
+          21.567,
+          9.77,
+          5.29
+        ]
+      ],
+      "triangles": 1064
+    },
+    {
+      "name": "Brute_ThighR",
+      "file": "Brute_ThighR.fbx",
+      "materials": [
+        "olive",
+        "rubber"
+      ],
+      "pivot": [
+        0,
+        10,
+        93
+      ],
+      "bounds": [
+        [
+          -13.891,
+          -12.47,
+          -47.33
+        ],
+        [
+          14.7408,
+          14.0382,
+          6.0
+        ]
+      ],
+      "triangles": 712
+    },
+    {
+      "name": "Brute_ShinR",
+      "file": "Brute_ShinR.fbx",
+      "materials": [
+        "olive",
+        "rubber",
+        "painted"
+      ],
+      "pivot": [
+        3,
+        11,
+        51
+      ],
+      "bounds": [
+        [
+          -12.92,
+          -8.3199,
+          -51.0
+        ],
+        [
+          16.8185,
+          9.6898,
+          6.68
+        ]
+      ],
+      "triangles": 1216
+    }
+  ]
+}

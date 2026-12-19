@@ -1,0 +1,49 @@
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Misc/AutomationTest.h"
+#include "../CityStreets.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCityInfectedRoads, "AshFarm.Infected.StreetSelection",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FCityInfectedRoads::RunTest(const FString& Parameters)
+{
+    using namespace InfectedStreets;
+    TestTrue(TEXT("Downtown crossing"), Street(FVector(58000,-52800,0)));
+    TestTrue(TEXT("Midtown road"), Street(FVector(101000,-38400,0)));
+    TestFalse(TEXT("Interior of large park"), Street(FVector(122000,-43200,0)));
+    TestFalse(TEXT("Farm perimeter protected"), Street(FVector(6000,4800,0)));
+    TestFalse(TEXT("Brooklyn yard protected"), City(FVector(-6100,-2100,95)));
+    TestFalse(TEXT("Jetpack altitude"), City(FVector(58000,-52800,520)));
+    TestFalse(TEXT("Basin"), City(FVector(-73000,21000,-10500)));
+    TestFalse(TEXT("Unpaved river crossing"), Street(FVector(50000,-20900,0)));
+    TestFalse(TEXT("Highway beyond the map"), Street(FVector(260000,-62400,0)));
+    TestTrue(TEXT("North lane lateral offset"), Snap(FVector(58234,-52807,100),true,117).Equals(FVector(58234,-52683,0)));
+    TestTrue(TEXT("East lane lateral offset"), Snap(FVector(58111,-52529,100),false,-88).Equals(FVector(57912,-52529,0)));
+    int32 Count=0;
+    for (int32 N=-14;N<=43;++N)
+        for (int32 E=0;E<32;++E)
+        {
+            if (Mask(E,N,&FRow::East)) ++Count;
+            if (Mask(E,N,&FRow::North)) ++Count;
+        }
+    TestEqual(TEXT("All street segments from ny_plan"),Count,2083);
+    TestEqual(TEXT("Ground floor inventory"),int32(UE_ARRAY_COUNT(Doors)),1425);
+    TestEqual(TEXT("Farm never resolves an entrance"),FindDoor(FVector(0,0,96)),INDEX_NONE);
+    const FVector Aisle(67700,-50400,110);
+    const int32 Entry=FindDoor(Aisle);
+    if (!TestTrue(TEXT("Downtown room has a route"),Entry!=INDEX_NONE)) return false;
+    const auto& Door=Doors[Entry];
+    TestTrue(TEXT("Main tower 9 threshold"),Door.Centre().Equals(FVector(66900,-50400,14)));
+    TestFalse(TEXT("Interior remains outside the spawn mask"),Street(Aisle-FVector(0,0,96)));
+    const FVector Lane(66200,-51200,2);
+    const FVector Landing=Door.Waypoint(Lane,Aisle,true);
+    TestTrue(TEXT("Turn outside before entering"),Landing.Equals(FVector(66688,-50400,14)));
+    TestTrue(TEXT("Cross inside at centre"),Door.Waypoint(Landing,Aisle,true).Equals(FVector(67045,-50400,14)));
+    TestTrue(TEXT("Exit via same opening"),Door.Waypoint(Aisle,Lane,false).Equals(FVector(67048,-50400,14)));
+    for (int32 I=1;I<int32(UE_ARRAY_COUNT(Doors));++I)
+        if (Doors[I].North<Doors[I-1].North) { AddError(TEXT("Door lookup requires sorted rows")); return false; }
+    return true;
+}
+
+#endif

@@ -1,0 +1,232 @@
+#include "ExpeditionLoadout.h"
+
+#include "BasinAnimal.h"
+#include "CityInfected.h"
+#include "Components/StaticMeshComponent.h"
+#include "EclipseBasin.h"
+#include "EclipseSentry.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "FarmPlayerController.h"
+#include "GameFramework/Pawn.h"
+#include "Materials/MaterialInterface.h"
+
+namespace ExpeditionFX
+{
+    constexpr float MaxFlight = 1.8f;
+    constexpr float BlastRadius = 460.f;
+    constexpr float BurstDuration = .18f;
+
+    // Cylinders measure 100 cm across and point up in local space.
+    void Trail(UStaticMeshComponent* Effect, const FVector& From, const FVector& To, double Width)
+    {
+        if (!Effect) return;
+        const FVector Delta = To - From;
+        if (Delta.IsNearlyZero()) return;
+        Effect->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(Delta).ToQuat(),
+            (From + To) * .5, FVector(Width, Width, Delta.Size()) / 100.));
+        Effect->SetHiddenInGame(false);
+    }
+}
+
+void UExpeditionLoadoutComponent::InitEffects()
+{
+    if (GetWorld()->GetNetMode() == NM_DedicatedServer) return;
+    Amber = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/0_/Warehouse/Greyline/Materials/M_circuit_amber.M_circuit_amber"));
+    Cyan = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/0_/Warehouse/Greyline/Materials/M_circuit_cyan.M_circuit_cyan"));
+    auto* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    auto* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    auto Make = [this](UStaticMesh* Mesh)
+    {
+        auto* Part = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+        Part->ComponentTags.Add(TEXT("ExpeditionFX"));
+        Part->SetStaticMesh(Mesh);
+        Part->SetMaterial(0, Amber);
+        Part->SetAbsolute(true, true, true);
+        Part->SetCastShadow(false);
+        Part->SetGenerateOverlapEvents(false);
+        Part->SetCanEverAffectNavigation(false);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Part->SetHiddenInGame(true);
+        Part->RegisterComponent();
+        return Part;
+    };
+    Tracer = Make(Cylinder);
+    Rocket = Make(Cylinder);
+    Burst = Make(Sphere);
+}
+
+bool UExpeditionLoadoutComponent::ApplyImpact(AActor* Target, float Damage)
+{
+    auto* Pawn = Cast<APawn>(GetOwner());
+    if (!IsValid(Target) || !Pawn || IsDowned()) return false;
+    bool bAccepted = false;
+    if (auto* Infected = Cast<ACityInfected>(Target))
+        bAccepted = Infected->ApplyCombatHit(Damage, Pawn);
+    else if (auto* Animal = Cast<ABasinAnimal>(Target))
+        bAccepted = Animal->ApplyCombatHit(Damage, Pawn);
+    else if (auto* PC = Cast<AFarmPlayerController>(Pawn->GetController()); PC && IsValid(PC->Basin))
+        bAccepted = PC->Basin->TryWeaponHit(Target, Pawn);
+    if (bAccepted) HitFlash = 1.f;
+    return bAccepted;
+}
+
+bool UExpeditionLoadoutComponent::Fire(FHitResult* OutHit)
+{
+    if (OutHit) *OutHit = FHitResult();
+    auto* Pawn = Cast<APawn>(GetOwner());
+    if (!Pawn || !Pawn->GetController() || !CanAct() || FireDelay > 0.f || IsReloading()) return false;
+    const bool bMelee = Equipped == EFieldWeapon::Knife;
+    const bool bBeam = Equipped == EFieldWeapon::Laser;
+    const bool bRocket = Equipped == EFieldWeapon::Launcher;
+    if ((bBeam && bOverheated) || (bRocket && FlightTime > 0.f)) return false;
+    if (GetCapacity() > 0 && GetMagazine() == 0)
+    {
+        Reload();
+        return false;
+    }
+
+    FVector Eye;
+    FRotator Aim;
+    Pawn->GetController()->GetPlayerViewPoint(Eye, Aim);
+    const FVector Origin = Pawn->GetPawnViewLocation();
+    const double Range = bMelee ? 225. : bBeam ? 16000. : bRocket ? 11700. : 12000.;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(ExpeditionAim), false, Pawn);
+    // Acquire the reticle target from the camera, then trace from the player.
+    // The shoulder camera cannot shoot around cover or extend the knife's reach.
+    FHitResult Sight;
+    const FVector Forward = Aim.Vector();
+    const FVector AimEnd = Eye + Forward * (Range + FVector::Dist(Origin, Eye));
+    const bool bAimed = GetWorld()->LineTraceSingleByChannel(Sight, Eye, AimEnd, ECC_Visibility, Query);
+    const FVector AimPoint = bAimed ? Sight.ImpactPoint : AimEnd;
+    const FVector Direction = FVector::DotProduct(AimPoint - Origin, Forward) > 0.
+        ? (AimPoint - Origin).GetSafeNormal() : Forward;
+
+    ++ShotSerial;
+    PlayCue(static_cast<int32>(Equipped));
+    if (bRocket)
+    {
+        --Rockets;
+        FireDelay = .55f;
+        FlightTime = ExpeditionFX::MaxFlight;
+        RocketLocation = Origin;
+        RocketVelocity = Direction * 6500.;
+        return true;
+    }
+
+    FHitResult Hit;
+    const FVector End = Origin + Direction * Range;
+    bool bContact = GetWorld()->LineTraceSingleByChannel(Hit, Origin, End, ECC_Visibility, Query);
+    if (bMelee)
+    {
+        FireDelay = .44f;
+        // A forgiving arc for close targets. A hard obstruction always stops the swing.
+        if (!bContact)
+            bContact = GetWorld()->SweepSingleByChannel(Hit, Origin, End, FQuat::Identity,
+                ECC_Visibility, FCollisionShape::MakeSphere(24.f), Query);
+    }
+    else
+    {
+        if (bBeam)
+        {
+            FireDelay = .08f;
+            Heat = FMath::Min(1.f, Heat + .085f);
+            bOverheated = Heat >= 1.f;
+            CoolingDelay = bOverheated ? .55f : .28f;
+        }
+        else
+        {
+            --RifleRounds;
+            FireDelay = .12f;
+        }
+        const FVector Target = bContact ? Hit.ImpactPoint : End;
+        if (Tracer && FVector::DistSquared(Origin, Target) > 90. * 90.)
+        {
+            const FVector Muzzle = Origin + Direction * 66. + Aim.RotateVector(FVector(0, 13, -12));
+            Tracer->SetMaterial(0, bBeam ? Cyan : Amber);
+            ExpeditionFX::Trail(Tracer, Muzzle, Target, bBeam ? 2.2 : .8);
+            RayTime = bBeam ? .105f : .036f;
+        }
+    }
+    if (bContact)
+    {
+        if (OutHit) *OutHit = Hit;
+        ApplyImpact(Hit.GetActor(), bMelee ? 70.f : bBeam ? 22.f : 35.f);
+    }
+    return true;
+}
+
+void UExpeditionLoadoutComponent::CancelAttacks()
+{
+    // Keep ShotSerial monotonic. The viewmodel treats any change as a new shot.
+    ReloadTime = FireDelay = HitFlash = 0.f;
+    RayTime = BurstTime = FlightTime = 0.f;
+    if (Tracer) Tracer->SetHiddenInGame(true);
+    if (Rocket) Rocket->SetHiddenInGame(true);
+    if (Burst) Burst->SetHiddenInGame(true);
+}
+
+void UExpeditionLoadoutComponent::AdvanceEffects(float Seconds)
+{
+    if (RayTime > 0.f && (RayTime -= Seconds) <= 0.f && Tracer)
+        Tracer->SetHiddenInGame(true);
+    if (BurstTime > 0.f && Burst)
+    {
+        BurstTime -= Seconds;
+        if (BurstTime <= 0.f) Burst->SetHiddenInGame(true);
+        else Burst->SetWorldScale3D(FVector(2.4 * BurstTime / ExpeditionFX::BurstDuration));
+    }
+    if (FlightTime <= 0.f) return;
+    const float Step = FMath::Min(Seconds, FlightTime);
+    FlightTime -= Step;
+    const FVector Next = RocketLocation + RocketVelocity * Step;
+    FHitResult Hit;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(ExpeditionRocket), false, GetOwner());
+    if (GetWorld()->SweepSingleByChannel(Hit, RocketLocation, Next, FQuat::Identity,
+        ECC_Visibility, FCollisionShape::MakeSphere(7.f), Query))
+    {
+        Detonate(Hit.Location, Hit.GetActor());
+        return;
+    }
+    RocketLocation = Next;
+    if (FlightTime <= 0.f) Detonate(Next, nullptr);
+    else ExpeditionFX::Trail(Rocket, Next - RocketVelocity.GetSafeNormal() * 64., Next, 8.);
+}
+
+void UExpeditionLoadoutComponent::Detonate(const FVector& Origin, AActor* DirectHit)
+{
+    FlightTime = 0.f;
+    if (Rocket) Rocket->SetHiddenInGame(true);
+    if (Burst)
+    {
+        BurstTime = ExpeditionFX::BurstDuration;
+        Burst->SetWorldLocation(Origin);
+        Burst->SetWorldScale3D(FVector(2.4));
+        Burst->SetHiddenInGame(false);
+    }
+    // Damage each actor at most once. Major encounters require a direct strike:
+    // nearby walls and splash should never trigger a trial counter or break a seal.
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(ExpeditionBlast), false, GetOwner());
+    TArray<FOverlapResult> Nearby;
+    GetWorld()->OverlapMultiByObjectType(Nearby, Origin, FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldDynamic),
+        FCollisionShape::MakeSphere(ExpeditionFX::BlastRadius), Query);
+    TSet<AActor*> Visited;
+    Visited.Add(DirectHit);
+    for (const FOverlapResult& Overlap : Nearby)
+    {
+        auto* Actor = Overlap.GetActor();
+        auto* Shape = Overlap.GetComponent();
+        if (!Actor || !Shape || Visited.Contains(Actor)
+            || !(Actor->IsA<ACityInfected>() || Actor->IsA<ABasinAnimal>() || Actor->IsA<AEclipseSentry>())) continue;
+        if (Shape->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Block) continue;
+        FHitResult Cover;
+        const FVector Center = Shape->Bounds.Origin;
+        if (GetWorld()->LineTraceSingleByChannel(Cover, Origin, Center, ECC_Visibility, Query)
+            && Cover.GetActor() != Actor) continue;
+        Visited.Add(Actor);
+        const float Falloff = FMath::Clamp(float(FVector::Distance(Origin, Center)) / ExpeditionFX::BlastRadius, 0.f, 1.f);
+        ApplyImpact(Actor, FMath::Lerp(150.f, 35.f, Falloff));
+    }
+    ApplyImpact(DirectHit, 200.f);
+}

@@ -1,111 +1,345 @@
 #include "ExpeditionLoadout.h"
-#include "CharacterAppearanceComponent.h"
+#include "Sound/SoundWave.h"
 
 #include "AshFarmInventorySubsystem.h"
-#include "BasinAnimal.h"
-#include "Camera/CameraComponent.h"
-#include "Components/CapsuleComponent.h"
+#include "CharacterAppearanceComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "FarmPlayerController.h"
 #include "GameFramework/Character.h"
-#include "GameFramework/Controller.h"
-#include "GameFramework/Pawn.h"
-#include "GameFramework/PlayerController.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/PackageName.h"
+#include "TimerManager.h"
+
+namespace Expedition
+{
+    constexpr int32 MagazineSize = 30;
+    constexpr int32 LauncherCapacity = 1;
+    constexpr int32 MaxCartridges = 300;
+    constexpr int32 MaxRockets = 10;
+    constexpr int32 MaxMedkits = 6;
+
+    AFarmPlayerController* ControllerFor(const AActor* Owner)
+    {
+        const auto* Pawn = Cast<APawn>(Owner);
+        return Pawn ? Cast<AFarmPlayerController>(Pawn->GetController()) : nullptr;
+    }
+
+    void Fill(int32& Rounds, int32& Reserve, int32 Capacity)
+    {
+        const int32 Insertion = FMath::Min(Capacity - Rounds, Reserve);
+        Rounds += Insertion;
+        Reserve -= Insertion;
+    }
+
+    int32 Collect(int32& Count, int32 Amount, int32 Limit)
+    {
+        const int32 Added = FMath::Min(Amount, Limit - Count);
+        Count += Added;
+        return Added;
+    }
+}
 
 UExpeditionLoadoutComponent::UExpeditionLoadoutComponent()
 {
-    PrimaryComponentTick.bCanEverTick=false;
+    PrimaryComponentTick.bCanEverTick = true;
 }
 
 void UExpeditionLoadoutComponent::BeginPlay()
 {
     Super::BeginPlay();
+    RecoveryPoint = GetOwner()->GetActorTransform();
+    // Main replaces and translates the moving floor after BeginPlay. Wait for
+    // CharacterMovement to resolve its base before recording the courtyard.
+    if (UGameplayStatics::GetCurrentLevelName(this,true)==TEXT("Main"))
+        GetWorld()->GetTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this,[this]()
+        {
+            if (IsValid(GetOwner()) && !IsDowned()) RecoveryPoint=GetOwner()->GetActorTransform();
+        }));
+    // Load once per loadout. Continuous fire must not synchronously read assets.
+    for (const TCHAR* Name : {TEXT("Knife"),TEXT("Rifle"),TEXT("Rocket"),TEXT("Laser"),
+                               TEXT("Reload"),TEXT("Pickup"),TEXT("Heal")})
+    {
+        const auto Path=FString::Printf(TEXT("/Game/0_/Combat/Arsenal/S_%s.S_%s"),Name,Name);
+        Cues.Add(LoadObject<USoundWave>(nullptr,*Path));
+    }
     AttachWeapon();
+    InitEffects();
+}
+
+void UExpeditionLoadoutComponent::PlayCue(int32 Index) const
+{
+    if (!Cues.IsValidIndex(Index) || !Cues[Index]) return;
+    const float Gain=Index==3?.28f:Index==1?.46f:.64f;
+    UGameplayStatics::PlaySound2D(this,Cues[Index],Gain,1.f+(ShotSerial%5-2)*.012f);
+}
+
+void UExpeditionLoadoutComponent::PlayPickup() const { PlayCue(5); }
+
+void UExpeditionLoadoutComponent::TickComponent(float Seconds, ELevelTick Type, FActorComponentTickFunction* TickFunction)
+{
+    Super::TickComponent(Seconds, Type, TickFunction);
+    // Field controls and basin encounters keep their real cadence at 2x/4x farm speed.
+    Seconds /= FMath::Max(.01f, UGameplayStatics::GetGlobalTimeDilation(this));
+    auto Decay = [Seconds](float& Time) { Time = FMath::Max(0.f, Time - Seconds); };
+    Decay(Invulnerability);
+    Decay(FireDelay);
+    Decay(CoolingDelay);
+    HitFlash = FMath::Max(0.f, HitFlash - Seconds * 6.f);
+    DamageFlash = FMath::Max(0.f, DamageFlash - Seconds * 3.f);
+    if (CoolingDelay == 0.f)
+    {
+        Heat = FMath::Max(0.f, Heat - Seconds * .40f);
+        if (Heat <= .2f) bOverheated = false;
+    }
+    if (IsReloading())
+    {
+        Decay(ReloadTime);
+        if (!IsReloading()) FinishReload();
+    }
+    if (IsDowned())
+    {
+        Decay(DownTime);
+        if (DownTime == 0.f) Recover();
+    }
+    AdvanceEffects(Seconds);
+}
+
+bool UExpeditionLoadoutComponent::CanAct() const
+{
+    if (IsDowned()) return false;
+    const auto* PC = Expedition::ControllerFor(GetOwner());
+    return !PC || (!PC->IsDriving() && !PC->IsJetpackActive());
+}
+
+bool UExpeditionLoadoutComponent::Owns(EFieldWeapon Slot) const
+{
+    return Unlocked.Contains(Slot);
+}
+
+bool UExpeditionLoadoutComponent::Equip(EFieldWeapon Slot)
+{
+    if (!CanAct() || !Owns(Slot)) return false;
+    if (Equipped == Slot) return true;
+    Equipped = Slot;
+    ReloadTime = 0.f; // Stowing before completion leaves both counts untouched.
+    AttachWeapon();
+    return true;
+}
+
+bool UExpeditionLoadoutComponent::Cycle(int32 Step)
+{
+    if (Step == 0) return false;
+    constexpr int32 Count = int32(EFieldWeapon::Laser) + 1;
+    const int32 Direction = Step > 0 ? 1 : -1;
+    for (int32 I = 1; I < Count; ++I)
+    {
+        const EFieldWeapon Slot = EFieldWeapon((int32(Equipped) + Direction * I + Count) % Count);
+        if (Owns(Slot)) return Equip(Slot);
+    }
+    return false;
+}
+
+FString UExpeditionLoadoutComponent::GetWeaponName() const
+{
+    switch (Equipped)
+    {
+        case EFieldWeapon::Rifle: return TEXT("Carbine");
+        case EFieldWeapon::Launcher: return TEXT("Rocket launcher");
+        case EFieldWeapon::Laser: return TEXT("Laser cannon");
+        default: return TEXT("Field knife");
+    }
+}
+
+int32 UExpeditionLoadoutComponent::GetCapacity() const
+{
+    return Equipped == EFieldWeapon::Rifle ? Expedition::MagazineSize
+        : Equipped == EFieldWeapon::Launcher ? Expedition::LauncherCapacity : 0;
+}
+
+int32 UExpeditionLoadoutComponent::GetMagazine() const
+{
+    return Equipped == EFieldWeapon::Rifle ? RifleRounds : Equipped == EFieldWeapon::Launcher ? Rockets : 0;
+}
+
+int32 UExpeditionLoadoutComponent::GetReserve() const
+{
+    return Equipped == EFieldWeapon::Rifle ? RifleStock : Equipped == EFieldWeapon::Launcher ? RocketStock : 0;
+}
+
+float UExpeditionLoadoutComponent::ReloadDuration() const
+{
+    return Equipped == EFieldWeapon::Launcher ? 2.2f : 1.45f;
+}
+
+float UExpeditionLoadoutComponent::GetReloadProgress() const
+{
+    return IsReloading() ? 1.f - ReloadTime / ReloadDuration() : 0.f;
+}
+
+bool UExpeditionLoadoutComponent::Reload()
+{
+    if (!CanAct() || IsReloading() || GetReserve() <= 0 || GetMagazine() >= GetCapacity()) return false;
+    ReloadTime = ReloadDuration();
+    PlayCue(4);
+    return true;
+}
+
+void UExpeditionLoadoutComponent::FinishReload()
+{
+    if (Equipped == EFieldWeapon::Rifle) Expedition::Fill(RifleRounds, RifleStock, GetCapacity());
+    if (Equipped == EFieldWeapon::Launcher) Expedition::Fill(Rockets, RocketStock, GetCapacity());
+}
+
+void UExpeditionLoadoutComponent::SetWeaponHidden(bool bHide)
+{
+    bWeaponHidden = bHide;
+    if (WeaponMesh) WeaponMesh->SetHiddenInGame(bHide || IsDowned());
 }
 
 void UExpeditionLoadoutComponent::AttachWeapon()
 {
-    if (!bHasRifle || !IsValid(GetOwner()) || WeaponMesh) return;
-    const FString ModelPath=TEXT("/Game/0_/Combat/SM_AssaultRifle.SM_AssaultRifle");
-    UStaticMesh* Rifle=LoadObject<UStaticMesh>(nullptr,*ModelPath);
-    if (!Rifle) return;
-    APawn* OwnerPawn=Cast<APawn>(GetOwner());
-    ACharacter* Character=OwnerPawn ? Cast<ACharacter>(OwnerPawn) : nullptr;
-    if (!Character || !Character->GetMesh()) return;
-    USkeletalMeshComponent* AttachMesh=Character->GetMesh();
-    if (auto* Appearance=GetOwner()->FindComponentByClass<UCharacterAppearanceComponent>(); Appearance && Appearance->GetAppearanceMesh())
-        AttachMesh=Appearance->GetAppearanceMesh();
-    WeaponMesh=NewObject<UStaticMeshComponent>(GetOwner(),TEXT("ExpeditionRifle"));
-    WeaponMesh->SetStaticMesh(Rifle);
-    WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    WeaponMesh->SetGenerateOverlapEvents(false);
-    WeaponMesh->SetCanEverAffectNavigation(false);
-    WeaponMesh->SetCastShadow(true);
-    WeaponMesh->SetupAttachment(AttachMesh,TEXT("Wrist.R"));
-    WeaponMesh->SetRelativeLocation(FVector(9.f,5.f,1.f));
-    WeaponMesh->SetRelativeRotation(FRotator(2.f,2.f,0.f));
-    WeaponMesh->SetRelativeScale3D(FVector(.55f));
-    WeaponMesh->RegisterComponent();
+    auto* Character = Cast<ACharacter>(GetOwner());
+    if (!Character) return;
+    auto* Body = Character->GetMesh();
+    auto* Appearance = Character->FindComponentByClass<UCharacterAppearanceComponent>();
+    if (Appearance && Appearance->GetAppearanceMesh()) Body = Appearance->GetAppearanceMesh();
+    if (!Body || !Body->GetSkeletalMeshAsset()) return;
+
+    const TCHAR* Model = TEXT("Knife");
+    if (Equipped == EFieldWeapon::Rifle) Model = TEXT("Rifle");
+    if (Equipped == EFieldWeapon::Launcher) Model = TEXT("Rocket");
+    if (Equipped == EFieldWeapon::Laser) Model = TEXT("Laser");
+    const FString Package = FString::Printf(TEXT("/Game/0_/Combat/Arsenal/SM_FP_%s"), Model);
+    UStaticMesh* Mesh = FPackageName::DoesPackageExist(Package)
+        ? LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".SM_FP_") + Model)) : nullptr;
+    const bool bLegacyRifle = !Mesh && Equipped == EFieldWeapon::Rifle;
+    if (bLegacyRifle) Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/0_/Combat/SM_AssaultRifle.SM_AssaultRifle"));
+    if (!WeaponMesh)
+    {
+        WeaponMesh = NewObject<UStaticMeshComponent>(Character, TEXT("FieldWeapon"));
+        WeaponMesh->SetupAttachment(Body, Body->DoesSocketExist(TEXT("Wrist.R")) ? TEXT("Wrist.R") : TEXT("hand_r"));
+        WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        WeaponMesh->SetGenerateOverlapEvents(false);
+        WeaponMesh->SetCanEverAffectNavigation(false);
+        WeaponMesh->SetRelativeLocation(FVector(9, 5, 1));
+        WeaponMesh->SetRelativeRotation(FRotator(2, 2, 0));
+        WeaponMesh->RegisterComponent();
+    }
+    WeaponMesh->SetStaticMesh(Mesh);
+    WeaponMesh->SetRelativeScale3D(FVector(bLegacyRifle ? .55 : 1.));
+    SetWeaponHidden(bWeaponHidden);
 }
 
-bool UExpeditionLoadoutComponent::Fire(FHitResult* OutHit)
+bool UExpeditionLoadoutComponent::TakeHit(float Damage, AActor* InstigatorActor)
 {
-    if (!bHasRifle || Ammo<=0 || GetWorld()->GetTimeSeconds()<NextShotTime) return false;
-    auto* Pawn=Cast<APawn>(GetOwner());
-    auto* Controller=Pawn ? Pawn->GetController() : nullptr;
-    if (!Pawn || !Controller) return false;
-    FVector Eye; FRotator Aim;
-    Controller->GetPlayerViewPoint(Eye,Aim);
-    FHitResult Hit;
-    FCollisionQueryParams Query(SCENE_QUERY_STAT(ExpeditionRifleTrace),false);
-    Query.AddIgnoredActor(Pawn);
-    --Ammo;
-    NextShotTime=GetWorld()->GetTimeSeconds()+.22f;
-    const bool bHit=GetWorld()->LineTraceSingleByChannel(Hit,Eye,Eye+Aim.Vector()*8500.f,ECC_Visibility,Query);
-    if (bHit)
+    if (!CanAct() || Invulnerability > 0.f || !FMath::IsFinite(Damage) || Damage <= 0.f) return false;
+    Health = FMath::Max(0.f, Health - Damage);
+    Invulnerability = .8f;
+    DamageFlash = 1.f;
+    if (IsDowned())
     {
-        if (auto* Animal=Cast<ABasinAnimal>(Hit.GetActor()))
-            Animal->ApplyCombatHit(35.f,Pawn);
-        if (OutHit) *OutHit=Hit;
+        DownTime = 4.f;
+        CancelAttacks();
+        if (WeaponMesh) WeaponMesh->SetHiddenInGame(true);
+        if (auto* Player = Cast<ACharacter>(GetOwner()))
+        {
+            auto* Movement = Player->GetCharacterMovement();
+            Movement->StopMovementImmediately();
+            Movement->DisableMovement();
+            if (auto* Controller = Player->GetController()) Controller->StopMovement();
+        }
     }
     return true;
 }
 
-bool UExpeditionLoadoutComponent::TakeHit(float Damage,AActor* InstigatorActor)
+bool UExpeditionLoadoutComponent::UseMedkit()
 {
-    if (!FMath::IsFinite(Damage) || Damage<=0.f || GetWorld()->GetTimeSeconds()<InvulnerableUntil || Health<=0.f) return false;
-    Health=FMath::Max(0.f,Health-Damage);
-    InvulnerableUntil=GetWorld()->GetTimeSeconds()+.8f;
-    if (Health<=0.f)
-    {
-        Health=25.f;
-        if (auto* Pawn=Cast<APawn>(GetOwner()))
-            if (AController* Controller=Pawn->GetController()) Controller->SetControlRotation(FRotator(-45.f,0,0));
-        // The first slice uses a recoverable downed state rather than destroying Main's pawn.
-    }
+    if (!CanAct() || Medkits == 0 || Health >= 100.f || IsReloading()) return false;
+    --Medkits;
+    PlayCue(6);
+    Health = FMath::Min(100.f, Health + 40.f);
     return true;
 }
 
-int32 UExpeditionLoadoutComponent::Loot(FName ResourceId,int32 Quantity)
+void UExpeditionLoadoutComponent::Recover()
 {
-    if (ResourceId.IsNone() || Quantity<=0) return 0;
-    if (ResourceId==TEXT("Weapon_Rifle"))
+    auto* Pawn = Cast<APawn>(GetOwner());
+    if (!Pawn) return;
+    // Occupied spawn? Try adjacent points on the same courtyard, with collision checks.
+    const FRotator Rotation = RecoveryPoint.Rotator();
+    bool bPlaced = false;
+    for (const FVector& Offset : {FVector::ZeroVector, FVector(140,0,0), FVector(0,140,0),
+                                  FVector(-140,0,0), FVector(0,-140,0), FVector(0,0,160)})
     {
-        const int32 Added=bHasRifle?0:1;
-        bHasRifle=true;
-        AttachWeapon();
+        if (Pawn->TeleportTo(RecoveryPoint.GetLocation() + Offset, Rotation))
+        {
+            bPlaced = true;
+            break;
+        }
+    }
+    if (!bPlaced)
+    {
+        DownTime = .5f;
+        return;
+    }
+    if (auto* Player = Cast<ACharacter>(Pawn))
+    {
+        auto* Movement = Player->GetCharacterMovement();
+        Movement->StopMovementImmediately();
+        Movement->SetMovementMode(MOVE_Walking);
+    }
+    if (auto* Controller = Pawn->GetController()) Controller->SetControlRotation(Rotation);
+    UE_LOG(LogTemp, Display, TEXT("Field extraction requested %s, arrived %s"), *RecoveryPoint.GetLocation().ToString(), *Pawn->GetActorLocation().ToString());
+    // Restock only after placement succeeds. The carry limits include loaded rounds.
+    if (Owns(EFieldWeapon::Rifle))
+    {
+        RifleRounds = Expedition::MagazineSize;
+        RifleStock = Expedition::MaxCartridges - RifleRounds;
+    }
+    if (Owns(EFieldWeapon::Launcher))
+    {
+        Rockets = Expedition::LauncherCapacity;
+        RocketStock = Expedition::MaxRockets - Rockets;
+    }
+    Heat = 0.f;
+    CoolingDelay = 0.f;
+    bOverheated = false;
+    Health = 100.f;
+    Invulnerability = 3.f;
+    SetWeaponHidden(bWeaponHidden);
+}
+
+int32 UExpeditionLoadoutComponent::Loot(FName ResourceId, int32 Quantity)
+{
+    if (ResourceId.IsNone() || Quantity <= 0 || !CanAct()) return 0;
+    if (ResourceId == TEXT("Weapon_Rifle") || ResourceId == TEXT("Weapon_Launcher") || ResourceId == TEXT("Weapon_Laser"))
+    {
+        const EFieldWeapon Slot = ResourceId == TEXT("Weapon_Rifle") ? EFieldWeapon::Rifle
+            : ResourceId == TEXT("Weapon_Launcher") ? EFieldWeapon::Launcher : EFieldWeapon::Laser;
+        if (Owns(Slot)) return 0;
+        Unlocked.Add(Slot);
+        if (Equipped == EFieldWeapon::Knife || Slot == EFieldWeapon::Rifle) Equip(Slot);
+        return 1;
+    }
+    if (ResourceId == TEXT("Ammo_556"))
+    {
+        const int32 Added = Expedition::Collect(RifleStock, Quantity, Expedition::MaxCartridges - RifleRounds);
+        if (RifleRounds == 0 && !IsReloading()) Expedition::Fill(RifleRounds, RifleStock, Expedition::MagazineSize);
         return Added;
     }
-    if (ResourceId==TEXT("Ammo_556"))
+    if (ResourceId == TEXT("Ammo_Rocket"))
     {
-        const int32 Added=FMath::Min(Quantity,300-Ammo);
-        Ammo+=Added;
+        const int32 Added = Expedition::Collect(RocketStock, Quantity, Expedition::MaxRockets - Rockets);
+        if (Rockets == 0 && !IsReloading() && FlightTime == 0.f)
+            Expedition::Fill(Rockets, RocketStock, Expedition::LauncherCapacity);
         return Added;
     }
-    int32& Held=Carry.FindOrAdd(ResourceId);
-    const int32 Added=FMath::Min(Quantity,999-Held);
-    Held+=Added;
-    return Added;
+    if (ResourceId == TEXT("Medkit")) return Expedition::Collect(Medkits, Quantity, Expedition::MaxMedkits);
+    return Expedition::Collect(Carry.FindOrAdd(ResourceId), Quantity, 999);
 }
 
 int32 UExpeditionLoadoutComponent::Deposit(UAshFarmInventorySubsystem* Inventory,FName ResourceId)

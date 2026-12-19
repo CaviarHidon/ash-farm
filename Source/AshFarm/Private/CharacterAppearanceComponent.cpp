@@ -3,6 +3,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/Character.h"
+#include "Misc/PackageName.h"
 
 UCharacterAppearanceComponent::UCharacterAppearanceComponent()
 {
@@ -17,6 +18,12 @@ void UCharacterAppearanceComponent::BeginPlay()
 
 USkeletalMesh* UCharacterAppearanceComponent::LoadLookMesh(EGreylineCharacterLook NewLook) const
 {
+    // Some upstream checkouts contain only the mesh packages. Keep the
+    // character's working animation blueprint until its suit rig is available.
+    const TCHAR* Rig=NewLook==EGreylineCharacterLook::Astronaut
+        ? TEXT("/Game/0_/Characters/Astronaut_CC0_Skeleton")
+        : TEXT("/Game/0_/Characters/SWAT_CC0_Skeleton");
+    if (!FPackageName::DoesPackageExist(Rig)) return nullptr;
     const TCHAR* Path=NewLook==EGreylineCharacterLook::Astronaut
         ? TEXT("/Game/0_/Characters/SK_Astronaut_CC0.SK_Astronaut_CC0")
         : TEXT("/Game/0_/Characters/SK_SWAT_CC0.SK_SWAT_CC0");
@@ -28,7 +35,7 @@ bool UCharacterAppearanceComponent::ApplyMesh(EGreylineCharacterLook NewLook)
     ACharacter* Character=Cast<ACharacter>(GetOwner());
     if (!Character || !Character->GetMesh()) return false;
     USkeletalMesh* Mesh=LoadLookMesh(NewLook);
-    if (!Mesh) return false;
+    if (!Mesh || !Mesh->GetSkeleton()) return false;
     if (!AppearanceMesh)
     {
         AppearanceMesh=NewObject<USkeletalMeshComponent>(GetOwner(),TEXT("GreylineCharacterAppearance"));

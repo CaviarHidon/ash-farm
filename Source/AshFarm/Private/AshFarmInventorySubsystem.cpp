@@ -73,14 +73,18 @@ void UAshFarmInventorySubsystem::RegisterPlantResources()
             continue;
         }
 
-        const FText CropName = Plant->DisplayName.IsEmpty() ? FText::FromName(RowName) : Plant->DisplayName;
+        // The shipped crop table contains legacy labels. Its stable row names
+        // already spell out the English names used by the lab and harvest HUD.
+        const bool bFarmCrop = RowName == "Carrot" || RowName == "Cabbage" ||
+            RowName == "Potato" || RowName == "Corn" || RowName == "Beet";
+        const FText CropName = bFarmCrop || Plant->DisplayName.IsEmpty() ? FText::FromName(RowName) : Plant->DisplayName;
         // Shared seed/product IDs have a single entry and use the first definition.
         if (!bSeedRegistered)
         {
             FAshFarmResourceDefinition Seed;
             Seed.ResourceId = Plant->SeedItemId;
             Seed.Category = SeedCategory;
-            Seed.DisplayName = FText::Format(NSLOCTEXT("AshFarm", "SeedDisplayName", "{0}种子"), CropName);
+            Seed.DisplayName = FText::Format(NSLOCTEXT("AshFarm", "SeedDisplayName", "{0} Seeds"), CropName);
             RegisterResource(Seed);
         }
         if (!bHarvestRegistered)
@@ -117,6 +121,13 @@ bool UAshFarmInventorySubsystem::RegisterResource(const FAshFarmResourceDefiniti
         Quantities.Add(Definition.ResourceId, 0);
     }
     return true;
+}
+
+FString UAshFarmInventorySubsystem::ResourceLabel(FName ResourceId) const
+{
+    const auto* Definition = Definitions.FindByPredicate(
+        [ResourceId](const FAshFarmResourceDefinition& Item) { return Item.ResourceId == ResourceId; });
+    return Definition && !Definition->DisplayName.IsEmpty() ? Definition->DisplayName.ToString() : ResourceId.ToString();
 }
 
 bool UAshFarmInventorySubsystem::HasCategory(FName ResourceId, FName Category) const

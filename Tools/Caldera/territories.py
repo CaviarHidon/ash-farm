@@ -13,12 +13,15 @@ import rim
 
 # Title, floor centre, outward sign on north axis, ramp run from centre, terrain at toe.
 SITES = (
-    ("潮汐净水院", 6900, 2900, 244, -1, 850, 127),
-    ("回声钟楼", 7000, -2700, 0, 1, 940, -81),
-    ("折光仪室", 12600, 16600, 1630, 1, 900, 1560),
-    ("星潮哨台", 6500, 20600, 860, 1, 970, 697),
-    ("淬火锻坊", -17100, -15700, 2860, 1, 1180, 2546),
-    ("灰烬风箱塔", -10000, -12900, 650, 1, 1320, 226),
+    # Matching gatehouses sit behind the two sluices on the quarantine terrace.
+    ("潮汐净水院", -14400, 19000, 1240, -1, 1000, 1180),
+    ("回声钟楼", -10600, 19000, 1240, -1, 1000, 1180),
+    # The two southern entrances flank the meridian of the Lens (E 91 m).
+    ("折光仪室", 12500, 18100, 1750, -1, 1000, 1473),
+    ("星潮哨台", 5700, 18100, 580, -1, 1000, 520),
+    # Preserve the north approach and step down the ridge across the furnace.
+    ("淬火锻坊", -17700, -15800, 2490, 1, 1000, 2359),
+    ("灰烬风箱塔", -11300, -13200, 970, 1, 1400, 399),
 )
 SECTORS = ("TerritorySanctum","TerritoryLens","TerritoryForge")
 

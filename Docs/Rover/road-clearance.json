@@ -1,0 +1,29 @@
+{
+  "width_m": 2.08,
+  "height_m": 2.1,
+  "road_tolerance_m": 0.28,
+  "groups": {
+    "street": {
+      "count": 2083,
+      "horizontal_m": 91464.0
+    },
+    "bridge": {
+      "count": 10,
+      "horizontal_m": 1560.0
+    },
+    "tunnel": {
+      "count": 2,
+      "horizontal_m": 336.0
+    },
+    "approach": {
+      "count": 1,
+      "horizontal_m": 382.0
+    },
+    "avenue": {
+      "count": 1,
+      "horizontal_m": 668.18
+    }
+  },
+  "failures": [],
+  "scope": "Straight centre corridors and centre floor before FBX. No turning, dynamic actors or desert terrain."
+}

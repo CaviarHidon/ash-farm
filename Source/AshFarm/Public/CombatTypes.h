@@ -3,6 +3,16 @@
 #include "CoreMinimal.h"
 #include "CombatTypes.generated.h"
 
+// Slot order is shared by the number keys, mouse wheel and viewmodel.
+UENUM(BlueprintType)
+enum class EFieldWeapon : uint8
+{
+    Knife,
+    Rifle,
+    Launcher,
+    Laser
+};
+
 UENUM(BlueprintType)
 enum class ECombatLootKind : uint8
 {

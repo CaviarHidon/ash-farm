@@ -13,6 +13,34 @@
 #include "GreylineRover.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
+#include "DrawDebugHelpers.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "FarmInteractable.h"
+#include "GreylineConsole.h"
+#include "FarmEventHUD.h"
+#include "FarmBuildingSubsystem.h"
+#include "FarmBuilding.h"
+#include "PlantBed.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Camera/CameraComponent.h"
+#include "Components/MeshComponent.h"
+#include "InputAction.h"
+#include "InputCoreTypes.h"
+#include "InputMappingContext.h"
+#include "Engine/Engine.h"
+#include "Components/StaticMeshComponent.h"
+#include "UObject/ConstructorHelpers.h"
+#include "EngineUtils.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "BasinPopulation.h"
+#include "BasinAnimal.h"
+#include "CombatTypes.h"
 
 void AFarmPlayerController::FarmCharacter(FName Look)
 {
@@ -75,43 +103,14 @@ void AFarmPlayerController::OnPossess(APawn* InPawn)
 
 void AFarmPlayerController::OpenInventory()
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated()) return;
+    CloseKit();
+    StopFire();
+    StopAim();
     if (Terminal && !bBuildMode && !IsDriving() && !bJetpackActive) Terminal->Command("Stock");
 }
 
-#include "DrawDebugHelpers.h"
-#include "EnhancedInputComponent.h"
-#include "EnhancedInputSubsystems.h"
-#include "Engine/LocalPlayer.h"
-#include "Engine/World.h"
-#include "FarmInteractable.h"
-#include "GreylineConsole.h"
-#include "FarmEventHUD.h"
-#include "FarmBuildingSubsystem.h"
-#include "FarmBuilding.h"
-#include "PlantBed.h"
-#include "GameFramework/Pawn.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/SpringArmComponent.h"
-#include "Camera/CameraComponent.h"
-#include "Components/MeshComponent.h"
-#include "InputAction.h"
-#include "InputCoreTypes.h"
-#include "InputMappingContext.h"
-#include "Engine/Engine.h"
-#include "ExpeditionCache.h"
-#include "ExpeditionLoadout.h"
-#include "AshFarmInventorySubsystem.h"
-#include "AshFarmWarehouse.h"
-#include "Components/StaticMeshComponent.h"
-#include "Kismet/GameplayStatics.h"
-#include "UObject/ConstructorHelpers.h"
-#include "EngineUtils.h"
-#include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
-#include "BasinPopulation.h"
-#include "BasinAnimal.h"
-#include "CombatTypes.h"
-#include "CharacterAppearanceComponent.h"
 
 AFarmPlayerController::AFarmPlayerController()
 {
@@ -160,6 +159,14 @@ void AFarmPlayerController::SetupInputComponent()
 
     Input->BindAction(SelectAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleSelect);
     Input->BindAction(ContextAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleContext);
+    for (auto Event : {ETriggerEvent::Completed, ETriggerEvent::Canceled})
+    {
+        Input->BindAction(SelectAction, Event, this, &AFarmPlayerController::StopFire);
+        Input->BindAction(ContextAction, Event, this, &AFarmPlayerController::StopAim);
+    }
+    Input->BindAction(AddAction(TEXT("FarmReload"), EKeys::R), ETriggerEvent::Started, this, &AFarmPlayerController::ReloadWeapon);
+    Input->BindAction(AddAction(TEXT("FarmHeal"), EKeys::H), ETriggerEvent::Started, this, &AFarmPlayerController::HealPlayer);
+    Input->BindAction(AddAction(TEXT("FarmKit"), EKeys::MiddleMouseButton), ETriggerEvent::Started, this, &AFarmPlayerController::ToggleKit);
     Input->BindAction(InteractAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleInteract);
     Input->BindAction(PanForwardAction, ETriggerEvent::Triggered, this, &AFarmPlayerController::PanForward);
     Input->BindAction(PanBackwardAction, ETriggerEvent::Triggered, this, &AFarmPlayerController::PanBackward);
@@ -216,7 +223,8 @@ bool AFarmPlayerController::TraceFarmActor(FHitResult& Hit) const
     }
     FCollisionQueryParams Query(SCENE_QUERY_STAT(FarmInteraction), true);
     Query.AddIgnoredActor(GetPawn());
-    const double Reach = (bFirstPerson || Exploring()) && !bBuildMode ? 650.0 : 50000.0;
+    // Keep the eye-level interaction limit. Shoulder traces start behind the pawn.
+    const double Reach = Exploring() && !bBuildMode ? (bFirstPerson ? 450.0 : 650.0) : 50000.0;
     return GetWorld()->LineTraceSingleByChannel(Hit, Origin, Origin + Direction * Reach, ECC_Visibility, Query);
 }
 
@@ -273,11 +281,23 @@ bool AFarmPlayerController::InteractWithSelected()
 
 void AFarmPlayerController::HandleSelect()
 {
+    if (IsVaulting()) return;
     if (IsDriving() || bJetpackActive) return;
-    const auto* Loadout=GetExpeditionLoadout();
-    if (Exploring() && (!Terminal || Terminal->GetPage().IsNone()) && !bBuildMode && Loadout && Loadout->HasRifle())
+    if (IsIncapacitated() || (Terminal && Terminal->Modal())) return;
+    if (bKitMenu)
     {
-        FireExpeditionRifle();
+        const int32 Slot=HoveredKitSlot();
+        CloseKit();
+        ChooseSlot(Slot);
+        return;
+    }
+    if (HasFieldControl())
+    {
+        if (UseFieldTarget(false)) return;
+        auto* Kit=GetExpeditionLoadout();
+        if (!Kit || HealTime>0.f || ReachTime>0.f) return;
+        bTriggerHeld=Kit->GetWeapon()==EFieldWeapon::Rifle || Kit->GetWeapon()==EFieldWeapon::Laser;
+        Kit->Fire();
         return;
     }
     if (bFirstPerson && Terminal && Terminal->GetPage()=="Inspect")
@@ -294,7 +314,7 @@ void AFarmPlayerController::HandleSelect()
             if (bDelegateBuild && Terminal)
             {
                 auto* D=GetWorld()->GetSubsystem<UFarmDispatch>();
-                Terminal->Notify(D && D->Submit(BuildRecipeId,nullptr,Hit.Location)?TEXT("施工单已创建"):TEXT("工地不可用"));
+                Terminal->Notify(D && D->Submit(BuildRecipeId,nullptr,Hit.Location)?TEXT("Construction order placed"):TEXT("Site unavailable"));
             }
             else BuildAt(Hit.Location, BuildRecipeId);
         }
@@ -314,18 +334,29 @@ void AFarmPlayerController::CombatProbe()
 {
 #if !UE_BUILD_SHIPPING
     TArray<FString> Lines;
-    auto Add=[&](const TCHAR* Key,bool Value){ Lines.Add(FString::Printf(TEXT("%s=%s"),Key,Value?TEXT("true"):TEXT("false"))); };
+    auto Add=[&](const TCHAR* Key,bool Value){ Lines.Add(FString::Printf(TEXT("  \"%s\": %s"),Key,Value?TEXT("true"):TEXT("false"))); };
     auto* Kit=GetExpeditionLoadout();
     Add(TEXT("pawn_loadout"),Kit!=nullptr);
+    const bool bReturnToMap=!Exploring();
+    if (bReturnToMap) FarmExplore();
     TArray<AActor*> Caches;
     UGameplayStatics::GetAllActorsOfClass(GetWorld(),AExpeditionCache::StaticClass(),Caches);
-    Add(TEXT("cache_count"),Caches.Num()>=2);
+    Add(TEXT("cache_count"),Caches.Num()>=3);
     AExpeditionCache* City=nullptr;
-    for(AActor* Actor:Caches) if(Actor->GetActorLabel().Contains(TEXT("CityWestSupply"))) City=Cast<AExpeditionCache>(Actor);
+    AExpeditionCache* Armory=nullptr;
+    for (AActor* Actor:Caches)
+    {
+        auto* Cache=CastChecked<AExpeditionCache>(Actor);
+        if (Cache->CacheId=="CityWestSupply") City=Cache;
+        if (Cache->CacheId=="FarmArmory") Armory=Cache;
+    }
     Add(TEXT("city_cache"),City!=nullptr);
-    if (City && Kit) City->OnFarmInteracted(this);
+    if (City && Kit) IFarmInteractable::Execute_OnFarmInteracted(City,this);
     Add(TEXT("rifle_loot"),Kit && Kit->HasRifle());
     Add(TEXT("ammo_loot"),Kit && Kit->GetAmmo()>=30);
+    if (Armory && Kit) IFarmInteractable::Execute_OnFarmInteracted(Armory,this);
+    Add(TEXT("armory_ready"),Armory && Armory->RestockRemaining()>0.f && Kit &&
+        Kit->Owns(EFieldWeapon::Launcher) && Kit->Owns(EFieldWeapon::Laser));
     ABasinPopulation* Population=nullptr;
     for(TActorIterator<ABasinPopulation> It(GetWorld());It;++It){Population=*It;break;}
     const bool bMawReady=Population && Population->EnsureCombatProbeMaw();
@@ -334,22 +365,35 @@ void AFarmPlayerController::CombatProbe()
     for(TActorIterator<ABasinAnimal> It(GetWorld());It;++It)
         if(It->GetSpecies()==TEXT("Maw") && It->IsLeader()){Maw=*It;break;}
     Add(TEXT("maw_leader"),Maw!=nullptr);
-    if(Maw) for(int32 I=0;I<15;++I) Maw->ApplyCombatHit(35.f,this);
-    Add(TEXT("maw_defeated"),Maw==nullptr || Maw->IsDefeated() || Maw->IsActorBeingDestroyed());
+    const FName TrophyId=Maw ? FName(*FString::Printf(TEXT("MawTrophy_%d"),Maw->GetClanId())) : NAME_None;
+    for(int32 I=0;I<15 && IsValid(Maw) && !Maw->IsDefeated();++I) Maw->ApplyCombatHit(35.f,GetPawn());
+    Add(TEXT("maw_defeated"),Maw && (!IsValid(Maw) || Maw->IsDefeated() || Maw->IsActorBeingDestroyed()));
     TArray<AActor*> TrophyCaches;
     UGameplayStatics::GetAllActorsOfClass(GetWorld(),AExpeditionCache::StaticClass(),TrophyCaches);
     AExpeditionCache* Trophy=nullptr;
-    for(AActor* Actor:TrophyCaches) if(Actor->GetActorLabel().StartsWith(TEXT("Maw_Trophy_"))) Trophy=Cast<AExpeditionCache>(Actor);
-    Add(TEXT("one_trophy_cache"),Trophy!=nullptr);
-    if(Trophy && Kit) Trophy->OnFarmInteracted(this);
+    int32 Matching=0;
+    for(AActor* Actor:TrophyCaches)
+    {
+        auto* Cache=CastChecked<AExpeditionCache>(Actor);
+        if(!TrophyId.IsNone() && Cache->CacheId==TrophyId) { Trophy=Cache; ++Matching; }
+    }
+    Add(TEXT("one_trophy_cache"),Matching==1);
+    if(Trophy && Kit) IFarmInteractable::Execute_OnFarmInteracted(Trophy,this);
     Add(TEXT("trophy_loot"),Kit && Kit->GetCarryQuantity(TEXT("Maw_Trophy"))==1);
     AAshFarmWarehouse* Warehouse=nullptr;
     for(TActorIterator<AAshFarmWarehouse> It(GetWorld());It;++It){Warehouse=*It;break;}
-    if(Warehouse) Warehouse->OnFarmInteracted(this);
     auto* Inventory=GetGameInstance()?GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>():nullptr;
-    Add(TEXT("trophy_deposit"),Inventory && Inventory->GetQuantity(TEXT("Maw_Trophy"))==1);
+    const int32 Previous=Inventory ? Inventory->GetQuantity(TEXT("Maw_Trophy")) : 0;
+    if(Warehouse) IFarmInteractable::Execute_OnFarmInteracted(Warehouse,this);
+    Add(TEXT("trophy_deposit"),Inventory && Inventory->GetQuantity(TEXT("Maw_Trophy"))==Previous+1);
+    if (bReturnToMap && Exploring()) FarmExplore();
     const FString Path=FPaths::ProjectSavedDir()/TEXT("Combat/runtime-probe.json");
-    FFileHelper::SaveStringToFile(TEXT("{\n")+FString::Join(Lines,TEXT(",\n"))+TEXT("\n}\n"),*Path);
+    if (!IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true) ||
+        !FFileHelper::SaveStringToFile(TEXT("{\n")+FString::Join(Lines,TEXT(",\n"))+TEXT("\n}\n"),*Path,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))
+    {
+        UE_LOG(LogTemp,Error,TEXT("Could not save combat probe to %s"),*Path);
+        return;
+    }
     UE_LOG(LogTemp,Display,TEXT("COMBAT_PROBE %s"),*Path);
 #endif
 }
@@ -357,11 +401,7 @@ void AFarmPlayerController::CombatProbe()
 bool AFarmPlayerController::FireExpeditionRifle()
 {
     auto* Loadout=GetExpeditionLoadout();
-    if (!Exploring() || (Terminal && Terminal->Modal()) || !Loadout || !Loadout->HasRifle()) return false;
-    const bool bFired=Loadout->Fire();
-    if (!bFired && Terminal) Terminal->Notify(TEXT("未装备步枪或弹药耗尽"));
-    else if (bFired && Loadout->GetAmmo()==0 && Terminal) Terminal->Notify(TEXT("弹药耗尽"));
-    return bFired;
+    return HasFieldControl() && Loadout && Loadout->GetWeapon()==EFieldWeapon::Rifle && Loadout->Fire();
 }
 
 bool AFarmPlayerController::DepositExpeditionPack(FName ResourceId)
@@ -372,53 +412,64 @@ bool AFarmPlayerController::DepositExpeditionPack(FName ResourceId)
     if (!Inventory) return false;
     const int32 Held=Loadout->GetCarryQuantity(ResourceId);
     const int32 Accepted=Loadout->Deposit(Inventory,ResourceId);
-    if (Terminal) Terminal->Notify(Accepted>0 ? FString::Printf(TEXT("存入 %s ×%d，背包剩余 %d"),*ResourceId.ToString(),Accepted,Held-Accepted) : TEXT("仓库已满或没有可存物资"));
+    if (Terminal) Terminal->Notify(Accepted>0 ? FString::Printf(TEXT("Stored %s x%d   /   %d in pack"),*Inventory->ResourceLabel(ResourceId),Accepted,Held-Accepted) : TEXT("Pack empty or storage full"));
     return Accepted>0;
 }
 
-void AFarmPlayerController::HandleExpeditionInteract()
+bool AFarmPlayerController::UseFieldTarget(bool bSecondary)
 {
-    if (!Exploring() || (Terminal && Terminal->Modal()) || bBuildMode) return;
     FHitResult Hit;
-    if (!TraceFarmActor(Hit) || !Hit.GetActor() || !Hit.GetActor()->GetClass()->ImplementsInterface(UFarmInteractable::StaticClass())) return;
-    SelectFarmActor(Hit.GetActor());
-    InteractWithSelected();
+    AActor* Target=TraceFarmActor(Hit) ? Hit.GetActor() : nullptr;
+    if (IsValid(Target) && Target->GetClass()->ImplementsInterface(UFarmInteractable::StaticClass()))
+    {
+        StartReach();
+        // Loot has no inspection page. Selecting a crate would open the stock ledger.
+        if (Target->IsA<AExpeditionCache>())
+            IFarmInteractable::Execute_OnFarmInteracted(Target,this);
+        else if (SelectFarmActor(Target) && (bSecondary || Target->IsA<AAshFarmWarehouse>()))
+            InteractWithSelected();
+        return true;
+    }
+    if (IsValid(Basin) && Basin->CanUsePointer(this,bSecondary) && Basin->Interact(this))
+    {
+        StartReach();
+        return true;
+    }
+    if (bSecondary && bFirstPerson && CanEnterRover())
+    {
+        ToggleRover();
+        return true;
+    }
+    if (bSecondary && bFirstPerson && TryVault()) return true;
+    return false;
 }
 
 void AFarmPlayerController::HandleContext()
 {
-    if (IsDriving() || bJetpackActive) return;
-    if (Exploring() && (!Terminal || Terminal->GetPage().IsNone()) && !bBuildMode)
+    if (IsVaulting()) return;
+    if (bKitMenu) { CloseKit(); return; }
+    if (IsIncapacitated() || bJetpackActive || (Terminal && Terminal->Modal())) return;
+    if (IsDriving()) { ToggleRover(); return; }
+    if (bBuildMode) { CancelBuildMode(); return; }
+    if (HasFieldControl())
     {
-        FHitResult FocusHit;
-        if (TraceFarmActor(FocusHit) && FocusHit.GetActor() &&
-            FocusHit.GetActor()->GetClass()->ImplementsInterface(UFarmInteractable::StaticClass()))
+        if (UseFieldTarget(true)) return;
+        if (bFirstPerson)
         {
-            SelectFarmActor(FocusHit.GetActor());
-            InteractWithSelected();
+            bAimHeld=true;
             return;
         }
         FVector Origin,Direction;
         if (DeprojectMousePositionToWorld(Origin,Direction))
         {
-            FCollisionQueryParams Query(SCENE_QUERY_STAT(ExpeditionMove),true);
-            Query.AddIgnoredActor(GetPawn());
+            FCollisionQueryParams Query(SCENE_QUERY_STAT(ExpeditionMove),true,GetPawn());
             FHitResult Floor;
             if (GetWorld()->LineTraceSingleByChannel(Floor,Origin,Origin+Direction*50000.f,ECC_Visibility,Query))
                 SetFarmDestination(Floor.ImpactPoint);
         }
         return;
     }
-    if (bBuildMode)
-    {
-        CancelBuildMode();
-        return;
-    }
-    if (bFirstPerson)
-    {
-        HandleInteract();
-        return;
-    }
+    if (bFirstPerson) { HandleInteract(); return; }
     FHitResult Hit;
     if (!TraceFarmActor(Hit)) return;
     if (AActor* Actor = Hit.GetActor(); IsValid(Actor)
@@ -427,15 +478,12 @@ void AFarmPlayerController::HandleContext()
         SelectFarmActor(Actor);
         InteractWithSelected();
     }
-    else
-    {
-        SetFarmDestination(Hit.Location);
-    }
+    else SetFarmDestination(Hit.Location);
 }
 
 bool AFarmPlayerController::SetFarmDestination(FVector Destination)
 {
-    if (IsDriving() || bJetpackActive || !IsValid(GetPawn()) || Destination.ContainsNaN())
+    if (IsDriving() || bJetpackActive || IsVaulting() || IsIncapacitated() || !IsValid(GetPawn()) || Destination.ContainsNaN())
     {
         bMovingToDestination = false;
         return false;
@@ -447,24 +495,14 @@ bool AFarmPlayerController::SetFarmDestination(FVector Destination)
 
 void AFarmPlayerController::HandleInteract()
 {
-    if (IsDriving() || bJetpackActive) return;
-    if (!bBuildMode && Exploring() && (!Terminal || Terminal->GetPage().IsNone())
-        && IsValid(Basin) && Basin->Interact(this)) return;
-    if (Exploring() && (!Terminal || Terminal->GetPage().IsNone()) && !bBuildMode)
+    if (IsVaulting()) return;
+    if (IsDriving() || bJetpackActive || bKitMenu || bBuildMode || IsIncapacitated() || (Terminal && Terminal->Modal())) return;
+    if (HasFieldControl())
     {
-        HandleExpeditionInteract();
-        return;
+        if (IsValid(Basin) && Basin->Interact(this)) { StartReach(); return; }
+        UseFieldTarget(true);
     }
-    if (bFirstPerson)
-    {
-        if (bBuildMode || (Terminal && Terminal->Modal())) return;
-        if (!Terminal || Terminal->GetPage().IsNone())
-        {
-            FHitResult Hit;
-            if (!SelectFarmActor(TraceFarmActor(Hit) ? Hit.GetActor() : nullptr)) return;
-        }
-    }
-    InteractWithSelected();
+    else InteractWithSelected();
 }
 
 AFarmBuilding* AFarmPlayerController::BuildAt(FVector Location, FName RecipeId)
@@ -484,6 +522,8 @@ bool AFarmPlayerController::UpgradeSelectedBed()
 
 void AFarmPlayerController::HandleBuild()
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated() || bKitMenu) return;
     if (IsDriving() || bJetpackActive) return;
     if (bBuildMode)
     {
@@ -497,6 +537,7 @@ void AFarmPlayerController::HandleBuild()
 
 void AFarmPlayerController::HandleCancelBuild()
 {
+    if (bKitMenu) { CloseKit(); return; }
     if (bBuildMode) CancelBuildMode();
     else if (Terminal) Terminal->Command("Close");
 }
@@ -506,7 +547,7 @@ void AFarmPlayerController::CancelBuildMode()
     bBuildMode = false;
     bDelegateBuild=false;
     bBuildPreviewValid = false;
-    if (GEngine) GEngine->AddOnScreenDebugMessage(9021, 1.5f, FColor::Silver, TEXT("已退出建造预览"));
+    if (GEngine) GEngine->AddOnScreenDebugMessage(9021, 1.5f, FColor::Silver, TEXT("Placement cancelled"));
 }
 
 void AFarmPlayerController::UpdateBuildPreview()
@@ -522,16 +563,20 @@ void AFarmPlayerController::UpdateBuildPreview()
     const FColor Color = bBuildPreviewValid ? FColor::Green : FColor::Red;
     DrawDebugBox(GetWorld(), BuildPreviewLocation + FVector(0.0f, 0.0f, Extent.Z), Extent, Color, false, 0.0f, 0, 3.0f);
     if (GEngine) GEngine->AddOnScreenDebugMessage(9021, 0.0f, Color,
-        bBuildPreviewValid ? TEXT("Shelter 建造预览：可建；左键确认，右键或 Esc 取消") : TEXT("Shelter 建造预览：资源不足或位置无效"));
+        bBuildPreviewValid ? TEXT("Shelter   /   LMB to place   /   RMB or Esc to cancel") : TEXT("Shelter   /   Check the site and supplies"));
 }
 
 void AFarmPlayerController::HandleUpgrade()
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated() || bKitMenu) return;
     UpgradeSelectedBed();
 }
 
 void AFarmPlayerController::Pan(const FVector& Direction)
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated() || bKitMenu) return;
     if (IsDriving())
     {
         DriveInput += FVector2D(Direction.X, Direction.Y);
@@ -557,6 +602,8 @@ void AFarmPlayerController::PanRight() { Pan(FVector::RightVector); }
 
 void AFarmPlayerController::Zoom(float Delta)
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated() || bKitMenu) return;
     if (bJetpackActive)
     {
         SelectGear(Gear + (Delta < 0.f ? 1 : -1));
@@ -567,7 +614,16 @@ void AFarmPlayerController::Zoom(float Delta)
         Rover->ChangeDistance(Delta);
         return;
     }
-    if (bFirstPerson) return;
+    if (bFirstPerson)
+    {
+        if (auto* Kit=GetExpeditionLoadout(); Kit && HasFieldControl() && HealTime<=0.f)
+        {
+            StopFire();
+            StopAim();
+            Kit->Cycle(Delta<0 ? 1 : -1);
+        }
+        return;
+    }
     if (APawn* ControlledPawn = GetPawn())
     {
         if (USpringArmComponent* Boom = ControlledPawn->FindComponentByClass<USpringArmComponent>())
@@ -609,30 +665,32 @@ float AFarmPlayerController::GetRoverSpeedKmh() const
 
 bool AFarmPlayerController::CanEnterRover() const
 {
-    return Rover.IsValid() && !bJetpackActive && !bBuildMode && (!Terminal || !Terminal->Modal())
+    return Rover.IsValid() && !bJetpackActive && !bBuildMode && !IsVaulting() && (!Terminal || !Terminal->Modal())
         && Rover->CanBoard(Cast<ACharacter>(GetPawn()));
 }
 
 void AFarmPlayerController::ToggleRover()
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated() || bKitMenu) return;
     if (!Rover.IsValid() || bJetpackActive || bBuildMode || (Terminal && Terminal->Modal())) return;
     if (IsDriving())
     {
         if (!Rover->Dismount())
         {
             if (Terminal) Terminal->Notify(FMath::Abs(GetRoverSpeedKmh())>.972f
-                ? TEXT("按住空格，停车后再下车") : TEXT("车旁没有落脚处，请挪动车辆"));
+                ? TEXT("Hold Space to stop before exiting") : TEXT("No room to exit. Move the truck."));
             return;
         }
         SetViewTarget(GetPawn());
         NextAimCheck = 0.;
-        if (Terminal) Terminal->Notify(TEXT("06 号运输车已停放"));
+        if (Terminal) Terminal->Notify(TEXT("Truck 06 parked"));
     }
     else
     {
         if (!Rover->Board(Cast<ACharacter>(GetPawn()), bFirstPerson))
         {
-            if (Terminal) Terminal->Notify(TEXT("靠近 06 号运输车后按 G 上车"));
+            if (Terminal) Terminal->Notify(TEXT("Move closer to Truck 06 and press G"));
             return;
         }
         bMovingToDestination = false;
@@ -642,7 +700,7 @@ void AFarmPlayerController::ToggleRover()
         AimHint = NAME_None;
         ClearSelection();
         SetViewTarget(Rover.Get());
-        if (Terminal) Terminal->Notify(TEXT("拖动鼠标中键环视    /    滚轮调整跟车距离"));
+        if (Terminal) Terminal->Notify(TEXT("MMB drag to look   /   Wheel to zoom   /   RMB to exit"));
     }
     DriveInput = FVector2D::ZeroVector;
     bBrakeRequested = false;
@@ -696,6 +754,11 @@ void AFarmPlayerController::RestoreFarmView()
 
 void AFarmPlayerController::FarmExplore()
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated()) return;
+    CloseKit();
+    StopFire();
+    StopAim();
     if (IsDriving())
     {
         Rover->SetCabin(false);
@@ -774,6 +837,13 @@ void AFarmPlayerController::FarmTide(int32 Stop)
                                 {29.,-9.6,0.},{9.,168.5,0.}};
         FVector At;
         FRotator Facing;
+        if (Stop==12)
+        {
+            // Look south across the plaza to the relocated sanctuary's main portal.
+            GetPawn()->SetActorLocation(AEclipseBasin::Origin + FVector(17800,-12600,1290),false,nullptr,ETeleportType::TeleportPhysics);
+            Boom->SetWorldRotation(FRotator(14.,180.,0.));
+            return;
+        }
         if (AEclipseBasin::StationView(Stop-6,At,Facing))
         {
             GetPawn()->SetActorLocation(AEclipseBasin::Origin + At,false,nullptr,ETeleportType::TeleportPhysics);
@@ -789,6 +859,11 @@ void AFarmPlayerController::FarmTide(int32 Stop)
 
 void AFarmPlayerController::FarmFirstPerson()
 {
+    if (IsVaulting()) return;
+    if (IsIncapacitated()) return;
+    CloseKit();
+    StopFire();
+    StopAim();
     if (IsDriving())
     {
         Rover->SetCabin(!Rover->InCabin());
@@ -828,10 +903,11 @@ void AFarmPlayerController::FarmFirstPerson()
     TInlineComponentArray<UMeshComponent*> Meshes(Visitor);
     for (UMeshComponent* Mesh : Meshes)
     {
-        if (Mesh->FirstPersonPrimitiveType != EFirstPersonPrimitiveType::None) continue;
+        if (Mesh->FirstPersonPrimitiveType != EFirstPersonPrimitiveType::None || Mesh->ComponentHasTag(TEXT("ExpeditionFX"))) continue;
         Mesh->SetFirstPersonPrimitiveType(EFirstPersonPrimitiveType::WorldSpaceRepresentation);
         WorldMeshes.Add(Mesh);
     }
+    EnterFieldView();
     ApplyTravelView();
     SyncFirstPersonInput();
     if (Terminal) Terminal->Refresh();
@@ -840,6 +916,7 @@ void AFarmPlayerController::FarmFirstPerson()
 void AFarmPlayerController::LeaveFirstPerson()
 {
     if (!bFirstPerson) return;
+    ExitFieldView();
     bFirstPerson = false;
     AimHint = NAME_None;
     NextAimCheck = 0.;
@@ -858,7 +935,7 @@ void AFarmPlayerController::LeaveFirstPerson()
 void AFarmPlayerController::SyncFirstPersonInput()
 {
     // Inspect is non-modal but its plant and pump controls still need a pointer.
-    const bool bCapture = (bFirstPerson || IsDriving()) && (!Terminal || Terminal->GetPage().IsNone());
+    const bool bCapture = !bKitMenu && (bFirstPerson || IsDriving()) && (!Terminal || Terminal->GetPage().IsNone());
     if (bLookingWithMouse == bCapture) return;
     bLookingWithMouse = bCapture;
     SetShowMouseCursor(!bCapture);
@@ -883,7 +960,7 @@ void AFarmPlayerController::UpdateExploreView(float DeltaSeconds)
     const int32 Pitch = IsInputKeyDown(EKeys::Up) - IsInputKeyDown(EKeys::Down);
     FRotator Look = Boom->GetComponentRotation();
     // Mouse deltas already include the project's 0.07 axis sensitivity.
-    const double MouseScale = bFirstPerson ? .8 : .23;
+    const double MouseScale = bFirstPerson ? .8 - .38*AimAlpha : .23;
     Look.Yaw += 105. * Yaw * DeltaSeconds + DX * MouseScale;
     Look.Pitch = FMath::Clamp(Look.Pitch + 65. * Pitch * DeltaSeconds + DY * MouseScale,
         bFirstPerson ? -85. : -72., bFirstPerson ? 85. : 57.);
@@ -893,6 +970,9 @@ void AFarmPlayerController::UpdateExploreView(float DeltaSeconds)
 void AFarmPlayerController::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (IsVaulting()) UpdateVault(DeltaSeconds);
+    TickFieldView(DeltaSeconds);
+    if (IsIncapacitated() || bKitMenu) return;
     if (PendingPlaneRestore.IsValid() && !PendingPlaneRestore->IsFalling())
     {
         PendingPlaneRestore->SetPlaneConstraintEnabled(true);
@@ -933,7 +1013,10 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
         FHitResult Hit;
         AActor* Focus = !bBuildMode && TraceFarmActor(Hit) ? Hit.GetActor() : nullptr;
         FName Hint;
-        if (const auto* Lab=Cast<ASeedLab>(Focus))
+        if (const auto* Crate=Cast<AExpeditionCache>(Focus))
+            Hint=Crate->bCollected?"Empty":Crate->RestockRemaining()>0.f?"Restock":Crate->CacheId=="FarmArmory"?"Armory":"Supply";
+        else if (Cast<AAshFarmWarehouse>(Focus)) Hint="Store";
+        else if (const auto* Lab=Cast<ASeedLab>(Focus))
         {
             if (Lab->CanUse(this)) Hint=Lab->SiteIndex>=0?"Sample":Lab->bHatch?"Hatch":"Lab";
         }
@@ -943,6 +1026,8 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
         }
         else if (Focus && Focus->GetClass()->ImplementsInterface(UFarmInteractable::StaticClass()))
             Hint="Use";
+        else if (IsValid(Basin) && Basin->CanUsePointer(this,false)) Hint="Basin";
+        else if (!bBuildMode && CanVault()) Hint="Vault";
         if (Hint!=AimHint)
         {
             AimHint=Hint;
