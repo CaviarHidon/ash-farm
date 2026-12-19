@@ -52,7 +52,7 @@ def export(station):
         raise RuntimeError("Degenerate faces on "+name)
     bounds=[[round(f(c),3) for c in zip(*((x,-y,z) for x,y,z in geo.vertices))]
             for f in (min,max)]
-    assert len(mesh.loop_triangles)<60000
+    assert len(mesh.loop_triangles)<115000
     group=dict(name=name,materials=geo.slots,triangles=len(mesh.loop_triangles),
                file=name+".fbx",bounds=bounds)
     export_part(obj,[],OUT)
@@ -68,6 +68,8 @@ def build():
     if "--routes-only" not in sys.argv:
         station=trails.trail_art(terrain,loops)
         records=trails.validate(terrain,loops)
+        import avenues
+        avenues.build(station,terrain.ground)
         export(station)
     else:
         records=trails.validate(terrain,loops)

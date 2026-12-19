@@ -13,9 +13,21 @@ report["screenshots"] = []
 stations=json.loads((root/"ArtSource/Caldera/Territories/layout.json").read_text(encoding="utf-8"))["stations"]
 terrain=json.loads((root/"ArtSource/Caldera/Landforms/landforms.json").read_text(encoding="utf-8"))
 
+# Only the main sanctum moved. All survey, station and patrol positions
+# remain in basin-local east, north, elevation centimetres.
+SANCTUM = (-12600,15000,1180)
+
+
+def sanctum(e,n,z):
+    return e+SANCTUM[0],n+SANCTUM[1],z+SANCTUM[2]
+
 
 def xyz(e, n, z):
     return unreal.Vector(-73000+n, 21000+e, -10500+z)
+
+
+def hall_xyz(e,n,z):
+    return xyz(*sanctum(e,n,z))
 
 
 def clearance(world):
@@ -43,6 +55,8 @@ def clearance(world):
     for name, coords in {
             "WestArcade":[(-22300,1200),(-24400,1200)],
             "BasinEast":[(0,0),(3190,0)],
+            "RegentWestEast":[(-1871,291),(2529,291)],
+            "RegentSouthNorth":[(329,-1909),(329,2491)],
             "Dome":[(9100,14300),(9100,20800)],
             "Spire":[(-14500,-15600),(-14500,-8300)],
             "LensCircuit":[(9100,16810),(8435,17416),(9765,17416),(9100,18568),(8435,17416)],
@@ -50,11 +64,14 @@ def clearance(world):
             "CheckpointNest":[(-16200,14900),(-15640,16000)],
             "DomeNest":[(7200,7500),(7500,7660)],
             "SpireNest":[(-13400,-8500),(-13700,-8660)],
-            "EastArcade":[(21800,-6600),(23100,-6600),(23400,-6300),(23720,-6300),(23800,-6100),(24000,-6100)],
-            "TideToAltar":[(-1280,1290),(-240,1290),(-195,606)],
-            "FluxToAltar":[(1280,1290),(-240,1290),(-195,606)],
-            "CounterCircuit":[(-195,606),(610,-260),(-610,-260),(-195,606)]}.items():
+            "EastArcade":[(21800,-6600),(23100,-6600),(23400,-6300),(23720,-6300),(23800,-6100),(24000,-6100)]}.items():
         paths[name]=[ny_plan.basin_world(e,n,0) for e,n in coords]
+    hall_paths = {
+        "TideToAltar":[(-1280,1290),(-240,1290),(-195,606)],
+        "FluxToAltar":[(1280,1290),(-240,1290),(-195,606)],
+        "CounterCircuit":[(-195,606),(610,-260),(-610,-260),(-195,606)]}
+    for name,coords in hall_paths.items():
+        paths[name]=[ny_plan.basin_world(*sanctum(e,n,0)) for e,n in coords]
     for i,site in enumerate(stations):
         e,n,z=site["desk"]
         end=site["toe"]
@@ -65,7 +82,7 @@ def clearance(world):
         for i,walk in enumerate(walks):
             paths[key+"_"+str(i)]=[ny_plan.basin_world(*v) for v in walk]
     def floor(name,x,y,z):
-        if name in rooms or name.startswith("Station") or name.split("_")[0] in terrain["walks"]:
+        if name in hall_paths or name in rooms or name.startswith("Station") or name.split("_")[0] in terrain["walks"]:
             return z
         base = nominal(name if name in routes else "BasinNorth",x,y,z)
         if name in ("Dome","Spire","LensCircuit","ForgeCircuit"):
@@ -96,13 +113,15 @@ def exercise():
     check("preview portal", (pawn.get_actor_location()-xyz(1200,12650,640)).length()<100, True)
     meshes = [c.get_editor_property("static_mesh") for c in basin.get_components_by_class(unreal.StaticMeshComponent)]
     check("all Caldera parts present",all(meshes),True)
-    check("distinct architecture and effects",len({m.get_name() for m in meshes}),43)
+    check("distinct architecture and effects",len({m.get_name() for m in meshes}),45)
     parts = {c.get_editor_property("static_mesh").get_name(): c
              for c in basin.get_components_by_class(unreal.StaticMeshComponent)}
+    for key in ("SM_AstralRegent","SM_CalderaRing"):
+        check("ring landmark "+key,key in parts,True)
     for key in ("MasonryNave","MasonryRelays","MasonryCourts","RimFootings","RimHyphae","TerritoryTrails","LensDust","SiltWind","ForgeEmbers"):
         item=parts["SM_"+key]
         check("detail collision "+key,item.get_collision_enabled()==unreal.CollisionEnabled.NO_COLLISION,True)
-    for key in ("EclipseHall","SluiceDoor","Valve","CourtLens","CourtForge","RimWest","RimHyphae",
+    for key in ("EclipseHall","SluiceDoor","Valve","CourtLens","CourtForge","RimWest","RimHyphae","AstralRegent","CalderaRing",
                 "TerritorySanctum","TerritoryLens","TerritoryForge"):
         comp=parts["SM_"+key]
         check("relic surface "+key,any(comp.get_material(k).get_name().startswith("MI_Relic_")
@@ -113,11 +132,16 @@ def exercise():
     relic=unreal.load_asset("/Game/0_/Warehouse/Greyline/Caldera/M_Relic")
     check("instanced skin supported",relic.get_editor_property("used_with_instanced_static_meshes"),True)
 
-    def pose(eye, target):
-        at = xyz(*eye)
+    def world_pose(at, target):
         movement.stop_movement_immediately()
         pawn.set_actor_location(at-unreal.Vector(0,0,68),False,True)
-        boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(at,xyz(*target)),False,True)
+        boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(at,target),False,True)
+
+    def pose(eye, target):
+        world_pose(xyz(*eye),xyz(*target))
+
+    def hall_pose(eye, target):
+        world_pose(hall_xyz(*eye),hall_xyz(*target))
 
     def use():
         yield from input_action(pc,"FarmInteract")
@@ -137,7 +161,10 @@ def exercise():
         unreal.log(f"CALDERA_PHASE {name} seals={basin.get_seals()} integrity={basin.get_integrity()}")
 
     def shot(name, hud=False, wait=18):
-        yield from frames(wait)
+        # TickFieldView stows the first-person hands while the terminal is
+        # collapsed. Give it a complete frame before requesting a raw shot.
+        ui.set_visibility(unreal.SlateVisibility.SELF_HIT_TEST_INVISIBLE if hud else unreal.SlateVisibility.COLLAPSED)
+        yield from frames(max(wait,2))
         target = output/(name+".png")
         if hud:
             src = root/"Saved/Greyline.png"
@@ -150,6 +177,7 @@ def exercise():
             unreal.SystemLibrary.execute_console_command(world, f'shot filename="{(output/prefix).as_posix()}.png"',pc)
             yield from until(lambda:any(p.stat().st_size>0 for p in output.glob(prefix+"*.png")),"shot",15)
             next(output.glob(prefix+"*.png")).replace(target)
+            ui.set_visibility(unreal.SlateVisibility.SELF_HIT_TEST_INVISIBLE)
         report["screenshots"].append(name+".png")
         unreal.log("CALDERA_SHOT "+name)
 
@@ -158,7 +186,7 @@ def exercise():
         yield from until(lambda:state.get_editor_property("minute")>minute,"lighting")
 
     def door_open(e):
-        hit = unreal.SystemLibrary.line_trace_single_by_profile(world,xyz(e,1300,120),xyz(e,1690,120),
+        hit = unreal.SystemLibrary.line_trace_single_by_profile(world,hall_xyz(e,1300,120),hall_xyz(e,1690,120),
                   "Pawn",False,[pawn],unreal.DrawDebugTrace.NONE,False)
         return not hit or not hit.to_dict()["blocking_hit"]
 
@@ -167,7 +195,8 @@ def exercise():
                       if isinstance(s.get_outer(),unreal.LocalPlayer)]
         action = unreal.find_object(pc,"FarmPanForward" if direction==1 else "FarmPanBackward")
         deadline = time.monotonic()+7
-        while (pawn.get_actor_location().x+73000-destination)*direction<0:
+        target_x=hall_xyz(0,destination,0).x
+        while (pawn.get_actor_location().x-target_x)*direction<0:
             if time.monotonic()>deadline:
                 raise AssertionError("threshold blocked at "+str(pawn.get_actor_location()))
             subsystem.inject_input_vector_for_action(action,unreal.Vector(1,0,0),[],[])
@@ -204,9 +233,12 @@ def exercise():
         ("Brooklyn",(-16200,35850,8580),(-16200,52100,12600)),
         ("Fingers",(-16200,49300,10690),(-15700,51000,10612)),
         ("Invasion",(-8300,10400,7000),(-1100,-1250,0))]:
-        pose(eye,target)
+        if name in ("Corona","North","Source"):
+            hall_pose(eye,target)
+        else:
+            pose(eye,target)
         yield from shot(name)
-    for i in range(1,4):
+    for i in (1,2,3,12):
         movement.set_movement_mode(unreal.MovementMode.MOVE_WALKING)
         unreal.SystemLibrary.execute_console_command(world,"FarmTide "+str(i),pc)
         yield from frames(10)
@@ -215,8 +247,27 @@ def exercise():
         yield from shot("Stop"+str(i),True,8)
     movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING)
     yield from advance(685)
-    pose((-5250,11920,3800),(0,0,5400))
+    hall_pose((-5250,11920,3800),(0,0,5400))
     yield from shot("Day")
+    for name,eye,target in [
+            ("Regent",(2360,15300,5250),(329,291,7030)),
+            ("RegentDay",(-1690,15410,3850),(329,291,6960)),
+            ("RegentFace",(2500,10060,9740),(329,291,9020)),
+            ("Avenues",(330,-5300,21800),(329,291,1200)),
+            ("Medallion",(7570,-3000,1640),(6170,-4610,160)),
+            ("RingPass",(7870,1430,410),(7110,4340,280)),
+            ("RegentCourt",(1380,5780,290),(329,291,2010)),
+            ("RegentCrown",(-3810,8750,10380),(329,291,9180)),
+            ("RegentArch",(400,2700,198),(329,291,469)),
+            ("RegentRoad",(-4650,23200,3160),(329,291,6640)),
+            ("RingPlan",(329,-5620,56600),(329,291,2050)),
+            ("CourtsMap",(-31900,27000,33200),(0,800,1950)),
+            ("EastWalk",(11200,0,3170),(2200,0,390)),
+            ("LensApproach",(9100,9540,4080),(9100,17800,2380)),
+            ("ForgeApproach",(-14500,-3610,4930),(-14500,-12500,1870)),
+            ("Procession",(7250,-1340,427),(7100,1500,294))]:
+        pose(eye,target)
+        yield from shot(name)
     for name,view in terrain["views"].items():
         pose(view["eye"],view["focus"])
         yield from shot(name)
@@ -225,9 +276,15 @@ def exercise():
         d=-1 if site["toe"][1]<n else 1
         pose((e-d*1160,n+d*2510,z+990),(e,n,z+768))
         yield from shot("Outpost"+str(i))
-    pose((-1830,2940,266),(-1270,1850,378))
+    for name,eye,target in [
+            ("SanctumApproach",(5900,14600,3210),(0,0,5780)),
+            ("SanctumCrown",(-5100,7340,10420),(-910,340,8440)),
+            ("SanctumGate",(490,4820,325),(0,580,1720))]:
+        hall_pose(eye,target)
+        yield from shot(name)
+    hall_pose((-1830,2940,266),(-1270,1850,378))
     yield from shot("Roofline")
-    pose((380,3420,356),(0,0,2500))
+    hall_pose((380,3420,356),(0,0,2500))
     yield from shot("Pilgrim")
     pose((-15640,19210,10310),(0,-510,3190))
     yield from shot("Drainage")
@@ -319,17 +376,20 @@ def exercise():
         yield from use()
         check("archive "+str(i+1),basin.get_records(),i+1)
         yield from shot("Log"+str(i+1),True)
-    pose((-170,590,190),(-375,590,113))
+    hall_pose((-170,590,190),(-375,590,113))
     yield from frames(6)
     yield from use()
     check("altar gated",len(actors(world,unreal.EclipseWarden)),0)
     yield from shot("Nave",True)
     for i,e in enumerate([-1280,1280]):
-        pose((e,1305,182),(e,1600,136))
+        hall_pose((e,1305,182),(e,1600,136))
         yield from frames(8)
         yield from shot("Closed"+str(i),True)
         check("solid "+str(i),door_open(e),False)
-        yield from use()
+        kit=pc.get_expedition_loadout()
+        serial=kit.get_shot_serial()
+        yield from input_action(pc, "FarmSelect" if i==0 else "FarmContext")
+        check("door consumes click "+str(i),kit.get_shot_serial(),serial)
         yield from seconds(1.52)
         check("open "+str(i),door_open(e),True)
         yield from walk(1,1522)
@@ -337,7 +397,7 @@ def exercise():
         yield from seconds(.4)
         check("safety "+str(i),door_open(e),True)
         yield from walk(1,1780)
-        pose((e,1792,187),(e,2040,152))
+        hall_pose((e,1792,187),(e,2040,152))
         yield from frames(5)
         yield from use()
         check("power "+str(i),basin.get_relays(),i+1)
@@ -347,49 +407,53 @@ def exercise():
         yield from seconds(1.5)
         check("closed again "+str(i),door_open(e),False)
     check("cooling",basin.get_pollution(),50)
-    pose((-225,620,180),(0,0,397))
+    hall_pose((-225,620,180),(0,0,397))
     yield from frames(6)
     yield from use()
     yield from phase("TRACKING")
-    trace = unreal.SystemLibrary.line_trace_single(world,xyz(0,550,450),xyz(0,0,450),
+    trace = unreal.SystemLibrary.line_trace_single(world,hall_xyz(0,550,450),hall_xyz(0,0,450),
                   unreal.TraceTypeQuery.ECC_VISIBILITY,True,[pawn],unreal.DrawDebugTrace.NONE,False)
     check("weapon query core",trace.to_dict()["hit_component"].get_name() if trace else None,"Core")
-    low = unreal.SystemLibrary.line_trace_single_by_profile(world,xyz(0,550,180),xyz(0,0,180),
+    low = unreal.SystemLibrary.line_trace_single_by_profile(world,hall_xyz(0,550,180),hall_xyz(0,0,180),
                   "Pawn",False,[pawn],unreal.DrawDebugTrace.NONE,False)
     check("walk under guardian",not low or not low.to_dict()["blocking_hit"],True)
-    pose((-120,850,180),(0,0,405))
+    hall_pose((-120,850,180),(0,0,405))
     yield from shot("Warden",True,16)
     yield from shot("WardenPortrait",False,5)
     yield from phase("CHARGING")
-    pose((-120,850,180),(0,500,57))
+    hall_pose((-120,850,180),(0,500,57))
     yield from shot("Warning",True,5)
+    hp=pc.get_expedition_loadout().get_health()
     yield from until(lambda:basin.get_integrity()==2,"first hit",18)
+    check("pulse reaches player HP",pc.get_expedition_loadout().get_health(),hp-16.)
     yield from phase("DORMANT",15)
     check("lost challenge keeps power",basin.get_relays(),2)
     check("no boss after defeat",len(actors(world,unreal.EclipseWarden)),0)
-    pose((-225,620,180),(0,0,397))
+    hall_pose((-225,620,180),(0,0,397))
     yield from frames(6)
     yield from use()
     yield from phase("TRACKING")
-    pose((0,1200,190),(0,0,225))
+    hall_pose((0,1200,190),(0,0,225))
     yield from phase("DORMANT")
     check("exit resets",basin.get_seals(),3)
-    pose((-225,620,180),(0,0,397))
+    hall_pose((-225,620,180),(0,0,397))
     yield from frames(10)
     yield from use()
     yield from phase("TRACKING")
     for count in (3,2,1):
         yield from phase("CHARGING")
-        pose((-710 if count!=2 else 610,175,182),(0,0,367))
+        hall_pose((-710 if count!=2 else 610,175,182),(0,0,367))
         yield from phase("EXPOSED")
         check("evade "+str(count),basin.get_integrity(),3)
         yield from use()
         check("no remote counter "+str(count),basin.get_seals(),count)
         point = basin.get_counter_point()
         if count==3:
-            pose((-800,565,200),(610,-260,80))
+            hall_pose((-800,565,200),(610,-260,80))
             yield from shot("Ward",True,7)
-        pose((point.y-21000,point.x+73000,185),(0,0,399))
+        # Counter pads already come back in world space. Only the eye height
+        # and the point we look at are relative to the relocated hall.
+        world_pose(unreal.Vector(point.x,point.y,hall_xyz(0,0,185).z),hall_xyz(0,0,399))
         yield from frames(4)
         yield from use()
         check("counter "+str(count),basin.get_seals(),count-1)
@@ -399,7 +463,7 @@ def exercise():
         check("inert "+part,parts[part].is_visible(),False)
     yield from seconds(2.)
     check("guardian leaves",len(actors(world,unreal.EclipseWarden)),0)
-    pose((-177,598,183),(-375,590,147))
+    hall_pose((-177,598,183),(-375,590,147))
     yield from frames(6)
     before = stock.get_quantity("Water")
     fill = stock.add_resource("Wood",stock.get_free_capacity()-2)
@@ -480,13 +544,13 @@ def exercise():
         yield from until(lambda:len(actors(world,boss))==0,"retire "+name,10)
     yield from advance(1120)
     movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING)
-    pose((4510,14500,2370),(0,0,5260))
+    hall_pose((4510,14500,2370),(0,0,5260))
     yield from shot("Dusk")
     pose((6200,11750,3110),(9200,18010,4200))
     yield from shot("Horizon")
     pose((-6210,-4810,3100),(-14500,-12500,6200))
     yield from shot("Stack")
-    pose((-355,331,249),(-1230,1850,333))
+    hall_pose((-355,331,249),(-1230,1850,333))
     yield from shot("Tide")
     pose((-16200,18200,1470),(-16200,24200,4320))
     yield from shot("Retreat")

@@ -257,13 +257,13 @@ FText APlantBed::GetSoilQualityText() const
     switch (SoilQuality)
     {
     case ESoilQuality::Poor:
-        return NSLOCTEXT("AshFarmSoil", "Poor", "贫瘠");
+        return NSLOCTEXT("AshFarmSoil", "Poor", "Poor");
     case ESoilQuality::Normal:
-        return NSLOCTEXT("AshFarmSoil", "Normal", "普通");
+        return NSLOCTEXT("AshFarmSoil", "Normal", "Normal");
     case ESoilQuality::Fertile:
-        return NSLOCTEXT("AshFarmSoil", "Fertile", "肥沃");
+        return NSLOCTEXT("AshFarmSoil", "Fertile", "Rich");
     default:
-        return NSLOCTEXT("AshFarmSoil", "Unknown", "未知");
+        return NSLOCTEXT("AshFarmSoil", "Unknown", "Unknown");
     }
 }
 

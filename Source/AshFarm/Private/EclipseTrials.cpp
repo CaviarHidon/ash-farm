@@ -1,4 +1,5 @@
 #include "EclipseBasin.h"
+#include "CalderaLayout.h"
 #include "EclipseOracle.h"
 #include "EclipseFoundry.h"
 #include "AshFarmInventorySubsystem.h"
@@ -14,9 +15,9 @@ namespace EclipseCourts
     const FVector Center[]={{17800,9100,1170},{-12500,-14500,1960}};
     const FVector Console[]={Center[0]+FVector(-935,392,0),Center[1]+FVector(770,-394,0)};
     const FVector Sockets[]={{-384,-665,9},{-384,665,9},{768,0,9}};
-    const TCHAR* const Sites[]={TEXT("观测宫"),TEXT("螺旋高炉")};
-    const TCHAR* const Guardians[]={TEXT("窥星母鳐"),TEXT("熔脊铸王")};
-    const TCHAR* const Spoils[]={TEXT("净水 × 2"),TEXT("木材 × 3")};
+    const TCHAR* const Sites[]={TEXT("Observatory"),TEXT("Spiral Furnace")};
+    const TCHAR* const Guardians[]={TEXT("Star Ray Matriarch"),TEXT("Molten Forge King")};
+    const TCHAR* const Spoils[]={TEXT("2 clean water"),TEXT("3 timber")};
     constexpr float LensRadius=204.f;
     float FrontSpeed(int32 Health, bool bQuenched)
     {
@@ -82,6 +83,21 @@ void AEclipseBasin::InstallTrials()
     }
 }
 
+bool AEclipseBasin::CanUsePointer(const AFarmPlayerController* Player, bool Secondary) const
+{
+    using namespace EclipseCourts;
+    if (!Player || !Player->GetPawn()) return false;
+    const FVector P=Player->GetPawn()->GetActorLocation()-Origin;
+    // Keep the trigger free for ranged hits during trials. RMB can still use a live counter.
+    if (Fighting()) return Secondary && Phase==EEclipsePhase::Exposed &&
+        CalderaLayout::AtCounter(P,GetCounterPoint()-Origin);
+    if (Courts[0].Active() || Courts[1].Active())
+        return Secondary && Courts[1].Stage==EEclipsePhase::Exposed && OnFloor(1,P);
+    if (Secondary && Incoming!=INDEX_NONE) return true;
+    if (NearConsole(0,P) || NearConsole(1,P)) return true;
+    return Nearest(Player)!=ESite::None || NearbyStation(P)!=INDEX_NONE;
+}
+
 bool AEclipseBasin::UseTrial(const FVector& P)
 {
     using namespace EclipseCourts;
@@ -96,7 +112,7 @@ bool AEclipseBasin::UseTrial(const FVector& P)
         }
         if (!NearConsole(I,P)) continue;
         if (Trial.Stage==EEclipsePhase::Claimed)
-            Note(I?TEXT("锻炉停机了。炉灰下露出一枚运种车的徽章。"):TEXT("旧观测记录   /   最先变暗的是城市南面的天空。"));
+            Note(I?TEXT("The forge falls silent. A seed convoy badge glints in the ash."):TEXT("Observation log   /   The sky south of the city went dark first."));
         else if (Trial.Stage==EEclipsePhase::Cleansed)
         {
             auto* Stock=GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>();
@@ -106,9 +122,9 @@ bool AEclipseBasin::UseTrial(const FVector& P)
             {
                 Trial.Stage=EEclipsePhase::Claimed;
                 Stock->AddResource(Resource,Count);
-                Note(FString::Printf(TEXT("%s 已入库   /   本季已领取"),Spoils[I]));
+                Note(FString::Printf(TEXT("%s stored   /   Claimed this season"),Spoils[I]));
             }
-            else Note(FString::Printf(TEXT("需要 %d 格仓容   /   奖励已保留"),Count));
+            else Note(FString::Printf(TEXT("Free %d storage slots   /   Reward reserved"),Count));
         }
         else
         {
@@ -150,7 +166,11 @@ void AEclipseBasin::ResolveTrial(int32 I, bool Success)
     Trial.Timer=1.8f;
     Trial.Stage=EEclipsePhase::Tracking;
     if (Success) --Trial.Health;
-    else --Trial.Shield;
+    else
+    {
+        --Trial.Shield;
+        StrikePlayer(16.f);
+    }
     Animate(Trial.Boss.Get(),Trial.Health,false,Origin+Center[I]);
     if (!Trial.Health)
     {
@@ -158,9 +178,9 @@ void AEclipseBasin::ResolveTrial(int32 I, bool Success)
         Trial.Boss.Reset();
         Trial.Beacon->SetLightColor(FLinearColor(.12f,1,.45f));
         Isolated[I+1]=true;
-        Note(FString::Printf(TEXT("%s已沉寂   /   回到发绿光的祭台领奖"),Guardians[I]));
+        Note(FString::Printf(TEXT("%s defeated   /   Claim your reward at the green altar"),Guardians[I]));
     }
-    else Note(Success?TEXT("击破一层封印"):I?TEXT("被热浪击中   /   橙环靠近时起跳"):TEXT("光束灼伤   /   留在青色圆盘内"),1.55f);
+    else Note(Success?TEXT("Seal broken"):I?TEXT("Wave hit   /   Jump as the orange ring approaches"):TEXT("Beam burn   /   Stay on the cyan pad"),1.55f);
     NextReadout=0;
 }
 
@@ -172,9 +192,9 @@ void AEclipseBasin::UpdateTrials(AFarmPlayerController* PC, const FVector& P, fl
         auto& Trial=Courts[I];
         if (!Trial.Active()) continue;
         if (!Trial.Shield || !Trial.Boss.IsValid() || !OnFloor(I,P) || !PC->Exploring()
-            || PC->IsJetpackActive() || PC->IsDriving())
+            || PC->IsJetpackActive() || PC->IsDriving() || PC->IsIncapacitated())
         {
-            Note(Trial.Shield?TEXT("已离开战场   /   可从祭台重新挑战"):TEXT("护盾耗尽   /   回祭台重试"),3);
+            Note(Trial.Shield?TEXT("Left arena   /   Retry from the altar"):TEXT("Shields down   /   Return to the altar"),3);
             if (Trial.Boss.IsValid()) Trial.Boss->Destroy();
             Trial.Boss.Reset();
             Trial.Stage=EEclipsePhase::Dormant;
@@ -205,7 +225,7 @@ void AEclipseBasin::UpdateTrials(AFarmPlayerController* PC, const FVector& P, fl
         {
             Trial.Stage=EEclipsePhase::Tracking;
             Trial.Timer=1.8f;
-            Note(TEXT("炉心已闭合   /   等待下一次捶地"),1.4f);
+            Note(TEXT("Core closed   /   Wait for the next slam"),1.4f);
         }
         else
         {
@@ -237,34 +257,34 @@ bool AEclipseBasin::DescribeTrial(AFarmPlayerController* PC, const FVector& P)
     {
         const auto& Trial=Courts[I];
         if (FVector::Dist2D(P,Center[I])>2350 || FMath::Abs(P.Z-Center[I].Z)>2300) continue;
-        Display=FString::Printf(TEXT("旧盆地    /    %s      污染 %d%%\n%s"),Sites[I],GetPollution(),Guardians[I]);
+        Display=FString::Printf(TEXT("Old Basin    /    %s      Pollution %d%%\n%s"),Sites[I],GetPollution(),Guardians[I]);
         if (Trial.Active())
         {
-            Display+=FString::Printf(TEXT("    封印 %d / 3     护盾 %d / 3\n"),Trial.Health,Trial.Shield);
+            Display+=FString::Printf(TEXT("    Seals %d / 3     Shields %d / 3\n"),Trial.Health,Trial.Shield);
             if (Trial.Stage==EEclipsePhase::Tracking)
-                Display+=I?TEXT("远离炉心   /   橙环靠近时按空格跳跃"):TEXT("等待观测盘亮起   /   进入青圈反射星光");
+                Display+=I?TEXT("Keep back   /   Space to jump over the orange wave"):TEXT("Wait for a cyan pad, then step onto it to reflect starlight");
             else if (!I)
             {
                 const double D=FVector::Dist2D(Origin+P,GetTrialTarget(0));
-                const TCHAR* const Compass[]={TEXT("西南"),TEXT("东南"),TEXT("正北")};
-                Display+=FString::Printf(TEXT("%.1f 秒   "),Trial.Timer);
-                Display+=D<=LensRadius?TEXT("保持在青圈内   /   自动反射"):
-                    FString::Printf(TEXT("进入%s观测盘    %.1f m"),Compass[3-Trial.Health],D*.01);
+                const TCHAR* const Compass[]={TEXT("SW"),TEXT("SE"),TEXT("north")};
+                Display+=FString::Printf(TEXT("%.1f s   "),Trial.Timer);
+                Display+=D<=LensRadius?TEXT("Stay on the cyan pad to reflect"):
+                    FString::Printf(TEXT("Reach the %s pad    %.1f m"),Compass[3-Trial.Health],D*.01);
             }
             else if (Trial.Stage==EEclipsePhase::Exposed)
-                Display+=FString::Printf(TEXT("%.1f 秒    E    反击炉心"),Trial.Timer);
+                Display+=FString::Printf(TEXT("%.1f s    RMB / E    Strike the core"),Trial.Timer);
             else if (Trial.Wave==0)
-                Display+=FString::Printf(TEXT("举螯蓄力   %.1f 秒    /    拉开距离"),Trial.Timer);
+                Display+=FString::Printf(TEXT("Slam in %.1f s    /    Back away"),Trial.Timer);
             else
                 Display+=(FVector::Dist2D(P,Center[I])-Trial.Wave)/FrontSpeed(Trial.Health,Enabled[4])<.43
-                    ?TEXT("空格    现在跳！"):TEXT("热浪逼近   /   准备跳跃");
+                    ?TEXT("Space    Jump now!"):TEXT("Heat wave incoming   /   Get ready to jump");
         }
-        else if (PC->IsDriving() || PC->IsJetpackActive()) Display+=TEXT("\n步行接近祭台");
+        else if (PC->IsDriving() || PC->IsJetpackActive()) Display+=TEXT("\nApproach the altar on foot");
         else if (!NearConsole(I,P))
-            Display+=FString::Printf(TEXT("\n沿坡道登台    /    %s侧祭台    %.0f m"),I?TEXT("北"):TEXT("南"),FVector::Dist2D(P,Console[I])*.01);
+            Display+=FString::Printf(TEXT("\nTake the ramp to the altar %s    %.0f m"),I?TEXT("N"):TEXT("S"),FVector::Dist2D(P,Console[I])*.01);
         else if (Trial.Stage==EEclipsePhase::Cleansed)
-            Display+=FString::Printf(TEXT("\nE    领取%s"),Spoils[I]);
-        else Display+=Trial.Stage==EEclipsePhase::Claimed?TEXT("    已击败\nE    查看遗迹"):TEXT("\nE    唤醒首领   /   离开圆台可重试");
+            Display+=FString::Printf(TEXT("\nRMB / E    Claim %s"),Spoils[I]);
+        else Display+=Trial.Stage==EEclipsePhase::Claimed?TEXT("    Defeated\nRMB / E    Inspect ruins"):TEXT("\nRMB / E    Wake boss   /   Leave the arena to retry");
         return true;
     }
     return false;

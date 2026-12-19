@@ -13,6 +13,8 @@ class USpringArmComponent;
 class UCameraComponent;
 class UMeshComponent;
 class UCharacterMovementComponent;
+class APawn;
+class UExpeditionLoadoutComponent;
 
 /** Mouse selection and keyboard camera controls for the farm map. */
 UCLASS()
@@ -23,6 +25,7 @@ class ASHFARM_API AFarmPlayerController : public APlayerController
 public:
     AFarmPlayerController();
     virtual void BeginPlay() override;
+    virtual void OnPossess(APawn* InPawn) override;
     UPROPERTY(BlueprintReadOnly, Transient, Category="Farm|UI")
     TObjectPtr<class UFarmTerminal> Terminal;
     bool Exploring() const { return ExploreArm.IsValid() || IsDriving(); }
@@ -53,6 +56,12 @@ public:
     UFUNCTION(BlueprintPure, Category = "Farm|Camera")
     bool IsFirstPerson() const;
     FName InteractionHint() const { return AimHint; }
+    bool IsKitOpen() const { return bKitMenu; }
+    bool IsIncapacitated() const;
+    float AimFraction() const { return AimAlpha; }
+    bool HasFieldControl() const;
+    static FVector2D KitTile(int32 Slot, float Width, float Height, float& Size);
+    int32 HoveredKitSlot() const;
 
     void RegisterRover(AGreylineRover* Vehicle);
     UFUNCTION(BlueprintPure, Category = "Farm|Rover")
@@ -70,6 +79,12 @@ public:
     bool IsJetpackActive() const { return bJetpackActive; }
     UFUNCTION(BlueprintPure, Category = "Farm|Movement")
     bool IsSprinting() const { return bSprinting; }
+    UFUNCTION(BlueprintPure, Category = "Farm|Movement")
+    bool IsVaulting() const { return VaultDuration>0.f; }
+    UFUNCTION(BlueprintPure, Category = "Farm|Movement")
+    bool CanVault() const;
+    UFUNCTION(BlueprintCallable, Category = "Farm|Movement")
+    bool TryVault();
     UFUNCTION(BlueprintPure, Category = "Farm|Movement")
     float GetJetpackAltitudeMeters() const { return HeightAboveGround * .01f; }
     UFUNCTION(BlueprintPure, Category = "Farm|Movement")
@@ -101,6 +116,17 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Farm|Movement")
     bool SetFarmDestination(FVector Destination);
 
+    UFUNCTION(BlueprintCallable,Category="Expedition|Combat")
+    bool FireExpeditionRifle();
+    UFUNCTION(BlueprintCallable,Category="Expedition|Combat")
+    bool DepositExpeditionPack(FName ResourceId);
+    UFUNCTION(Exec)
+    void CombatProbe();
+    UFUNCTION(Exec)
+    void FarmCharacter(FName Look);
+    UFUNCTION(BlueprintPure,Category="Expedition|Combat")
+    UExpeditionLoadoutComponent* GetExpeditionLoadout() const;
+
     UFUNCTION(BlueprintCallable, Category = "Farm|Building")
     AFarmBuilding* BuildAt(FVector Location, FName RecipeId);
 
@@ -114,6 +140,42 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+    UExpeditionLoadoutComponent* EnsureLoadout(APawn* Pawn) const;
+    void EnterFieldView();
+    void ExitFieldView();
+    void TickFieldView(float Dt);
+    void StopFire();
+    void StopAim();
+    void ToggleKit();
+    void CloseKit();
+    void ChooseSlot(int32 Slot);
+    void ReloadWeapon();
+    void HealPlayer();
+    bool UseFieldTarget(bool bSecondary);
+    void StartReach();
+    void StowHands();
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<class UStaticMeshComponent>> ViewParts;
+    bool bKitMenu = false;
+    bool bTriggerHeld = false;
+    bool bAimHeld = false;
+    bool bPriorFPScale = false;
+    bool bPriorFPFov = false;
+    float PriorScale = 1.f;
+    float PriorFov = 90.f;
+    float PriorWorldFov = 90.f;
+    float AimAlpha = 0.f;
+    float ReachTime = 0.f;
+    float HealTime = 0.f;
+    float ShotTime = 0.f;
+    float DrawTime = 0.f;
+    float StepAngle = 0.f;
+    float Stride = 0.f;
+    float Run = 0.f;
+    int32 DrawnWeapon = INDEX_NONE;
+    int32 ShotNumber = 0;
+    FVector2D ViewLag = FVector2D::ZeroVector;
+    FRotator PriorLook = FRotator::ZeroRotator;
     TWeakObjectPtr<AGreylineRover> Rover;
     FVector2D DriveInput = FVector2D::ZeroVector;
     double NextRoverCheck = 0.;
@@ -138,6 +200,14 @@ private:
     bool bDescendRequested = false;
     int32 Gear = 2;
     bool CanTravel() const;
+    bool SurveyWall(FVector& Landing, float& Crest) const;
+    void UpdateVault(float Dt);
+    void EndVault();
+    FVector VaultFrom = FVector::ZeroVector;
+    FVector VaultTo = FVector::ZeroVector;
+    float VaultCrest = 0.f;
+    float VaultDuration = 0.f;
+    float VaultPhase = 0.f;
     void HandleJump();
     void StopJump();
     void HandleSprint();
@@ -175,6 +245,7 @@ private:
     float ShoulderDistance = 325.f;
     float SavedWalkSpeed = 0.f;
     TWeakObjectPtr<UCharacterMovementComponent> WalkingMovement;
+
     TArray<TWeakObjectPtr<UMeshComponent>> WorldMeshes;
 
     TWeakObjectPtr<AActor> SelectedActor;

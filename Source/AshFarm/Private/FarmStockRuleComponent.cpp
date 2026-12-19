@@ -53,7 +53,7 @@ void UFarmStockRuleComponent::DeliverReminder(FName ResourceId)
     if (Quantity > Threshold) return;
 
     ++ReminderCount;
-    const FString Message = FString::Printf(TEXT("库存预警：%s 剩余 %d"), *ResourceId.ToString(), Quantity);
+    const FString Message = FString::Printf(TEXT("Low stock   %s   %d left"), *Inventory->ResourceLabel(ResourceId), Quantity);
     UE_LOG(LogFarmStockRules, Display, TEXT("%s"), *Message);
     if (APlayerController* Controller = World->GetFirstPlayerController())
     {

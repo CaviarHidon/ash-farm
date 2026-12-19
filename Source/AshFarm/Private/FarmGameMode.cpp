@@ -4,6 +4,7 @@
 #include "FarmEventHUD.h"
 #include "FarmPlayerController.h"
 #include "FarmStockRuleComponent.h"
+#include "CombatSubsystem.h"
 #include "UObject/ConstructorHelpers.h"
 
 AFarmGameMode::AFarmGameMode()

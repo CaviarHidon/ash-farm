@@ -1,0 +1,952 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "map": "/Game/0_/Maps/Main",
+  "date": "2026-12-19",
+  "sessions": [
+    [
+      "Caldera"
+    ],
+    [
+      "Roads",
+      "Rover",
+      "Infected",
+      "Arsenal"
+    ]
+  ],
+  "notes": [
+    "Separate PIE sessions for each suite after the Caldera art pass. Roads rerun after fixing a test timing issue waiting for ground contact when boarding.",
+    "Rover starts each road leg independently. No claim of testing every possible route or turn.",
+    "Door test covers one Downtown shop in Main. 1,425 indexed ground-floor doors are not individually playtested."
+  ],
+  "suites": {
+    "Caldera": {
+      "result": "PASS",
+      "checks": 223
+    },
+    "Roads": {
+      "result": "PASS",
+      "checks": 19
+    },
+    "Infected": {
+      "result": "PASS",
+      "checks": 56
+    },
+    "Arsenal": {
+      "result": "PASS",
+      "checks": 56
+    },
+    "Rover": {
+      "result": "PASS",
+      "checks": 70
+    }
+  },
+  "total_PIE_checks": 424,
+  "automation": {
+    "succeeded": 55,
+    "failed": 0,
+    "notRun": 0,
+    "succeededWithWarnings": 0
+  },
+  "driving": {
+    "legs": 25,
+    "horizontal_metres": 6326.5,
+    "results": {
+      "South gate road": {
+        "passed": true,
+        "length_xy_m": 48.0,
+        "end_cm": [
+          -10000,
+          4720,
+          0
+        ],
+        "remaining_cm": 79.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Brooklyn": {
+        "passed": true,
+        "length_xy_m": 600.0,
+        "end_cm": [
+          49936,
+          4800,
+          0
+        ],
+        "remaining_cm": 63.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Downtown": {
+        "passed": true,
+        "length_xy_m": 240.0,
+        "end_cm": [
+          50000,
+          -52696,
+          0
+        ],
+        "remaining_cm": 103.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Midtown to Harlem": {
+        "passed": true,
+        "length_xy_m": 440.0,
+        "end_cm": [
+          161888,
+          -52800,
+          0
+        ],
+        "remaining_cm": 111.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          2
+        ],
+        "peak_kmh": 61.2
+      },
+      "Queens JFK": {
+        "passed": true,
+        "length_xy_m": 768.0,
+        "end_cm": [
+          54000,
+          81464,
+          0
+        ],
+        "remaining_cm": 135.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bronx": {
+        "passed": true,
+        "length_xy_m": 432.0,
+        "end_cm": [
+          190000,
+          9472,
+          0
+        ],
+        "remaining_cm": 127.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Broadway": {
+        "passed": true,
+        "length_xy_m": 668.18,
+        "end_cm": [
+          117922,
+          -52776,
+          2
+        ],
+        "remaining_cm": 81.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          5
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Brooklyn": {
+        "passed": true,
+        "length_xy_m": 144.0,
+        "end_cm": [
+          50000,
+          -14424,
+          0
+        ],
+        "remaining_cm": 23.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Manhattan": {
+        "passed": true,
+        "length_xy_m": 144.0,
+        "end_cm": [
+          58000,
+          -14424,
+          0
+        ],
+        "remaining_cm": 23.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Williamsburg": {
+        "passed": true,
+        "length_xy_m": 192.0,
+        "end_cm": [
+          74000,
+          -9664,
+          0
+        ],
+        "remaining_cm": 63.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Queensboro": {
+        "passed": true,
+        "length_xy_m": 144.0,
+        "end_cm": [
+          106000,
+          -9624,
+          0
+        ],
+        "remaining_cm": 23.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge RFK": {
+        "passed": true,
+        "length_xy_m": 192.0,
+        "end_cm": [
+          122000,
+          -4864,
+          0
+        ],
+        "remaining_cm": 63.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Macombs Dam": {
+        "passed": true,
+        "length_xy_m": 48.0,
+        "end_cm": [
+          166000,
+          -24080,
+          0
+        ],
+        "remaining_cm": 79.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge University Heights": {
+        "passed": true,
+        "length_xy_m": 96.0,
+        "end_cm": [
+          178000,
+          -19320,
+          0
+        ],
+        "remaining_cm": 119.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Broadway": {
+        "passed": true,
+        "length_xy_m": 80.0,
+        "end_cm": [
+          189984,
+          -33600,
+          0
+        ],
+        "remaining_cm": 15.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Bronx Whitestone": {
+        "passed": true,
+        "length_xy_m": 160.0,
+        "end_cm": [
+          149872,
+          9600,
+          0
+        ],
+        "remaining_cm": 127.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Bridge Throgs Neck": {
+        "passed": true,
+        "length_xy_m": 360.0,
+        "end_cm": [
+          169864,
+          33600,
+          0
+        ],
+        "remaining_cm": 135.8,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          0,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Tunnel Battery": {
+        "passed": true,
+        "length_xy_m": 192.0,
+        "end_cm": [
+          46000,
+          -14487,
+          0
+        ],
+        "remaining_cm": 87.2,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -670,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Tunnel Queens Midtown": {
+        "passed": true,
+        "length_xy_m": 144.0,
+        "end_cm": [
+          94000,
+          -9647,
+          0
+        ],
+        "remaining_cm": 47.2,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -670,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "04 down": {
+        "passed": true,
+        "length_xy_m": 499.0,
+        "end_cm": [
+          -59832,
+          4800,
+          -9320
+        ],
+        "remaining_cm": 68.1,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -9320,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "04 up": {
+        "passed": true,
+        "length_xy_m": 499.0,
+        "end_cm": [
+          -10068,
+          4800,
+          0
+        ],
+        "remaining_cm": 68.1,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -9320,
+          0
+        ],
+        "peak_kmh": 61.2
+      },
+      "Basin 04 trail": {
+        "passed": true,
+        "length_xy_m": 63.82,
+        "end_cm": [
+          -69699,
+          9046,
+          -10127
+        ],
+        "remaining_cm": 56.4,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -10399,
+          -10127
+        ],
+        "peak_kmh": 61.2
+      },
+      "Basin highway": {
+        "passed": true,
+        "length_xy_m": 84.5,
+        "end_cm": [
+          -69612,
+          17000,
+          -10497
+        ],
+        "remaining_cm": 62.3,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -10570,
+          -10466
+        ],
+        "peak_kmh": 61.2
+      },
+      "Regent W-E": {
+        "passed": true,
+        "length_xy_m": 44.0,
+        "end_cm": [
+          -72709,
+          23441,
+          -10506
+        ],
+        "remaining_cm": 87.9,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -10506,
+          -10500
+        ],
+        "peak_kmh": 61.2
+      },
+      "Regent S-N": {
+        "passed": true,
+        "length_xy_m": 44.0,
+        "end_cm": [
+          -70616,
+          21329,
+          -10437
+        ],
+        "remaining_cm": 106.6,
+        "side_error_cm": 0.0,
+        "z_range_cm": [
+          -10622,
+          -10437
+        ],
+        "peak_kmh": 61.2
+      }
+    }
+  },
+  "caldera": {
+    "routes": 62,
+    "sweeps": 14528,
+    "metres": 3522.99,
+    "results": {
+      "BasinNorth": {
+        "passed": true,
+        "sweeps": 54,
+        "max_rise_cm": 4.0,
+        "issue_count": 0
+      },
+      "BasinSouth": {
+        "passed": true,
+        "sweeps": 50,
+        "max_rise_cm": 1.6,
+        "issue_count": 0
+      },
+      "BasinWest": {
+        "passed": true,
+        "sweeps": 103,
+        "max_rise_cm": 1.6,
+        "issue_count": 0
+      },
+      "WestRoad": {
+        "passed": true,
+        "sweeps": 81,
+        "max_rise_cm": 7.91,
+        "issue_count": 0
+      },
+      "RefractionGate": {
+        "passed": true,
+        "sweeps": 841,
+        "max_rise_cm": 8.55,
+        "issue_count": 0
+      },
+      "Crater": {
+        "passed": true,
+        "sweeps": 1052,
+        "max_rise_cm": 11.5,
+        "issue_count": 0
+      },
+      "Ark": {
+        "passed": true,
+        "sweeps": 480,
+        "max_rise_cm": 3.75,
+        "issue_count": 0
+      },
+      "Starport": {
+        "passed": true,
+        "sweeps": 925,
+        "max_rise_cm": 13.98,
+        "issue_count": 0
+      },
+      "Highway": {
+        "passed": true,
+        "sweeps": 393,
+        "max_rise_cm": 13.7,
+        "issue_count": 0
+      },
+      "Windfarm": {
+        "passed": true,
+        "sweeps": 425,
+        "max_rise_cm": 13.47,
+        "issue_count": 0
+      },
+      "Cooling": {
+        "passed": true,
+        "sweeps": 355,
+        "max_rise_cm": 8.72,
+        "issue_count": 0
+      },
+      "EastPass": {
+        "passed": true,
+        "sweeps": 995,
+        "max_rise_cm": 16.41,
+        "issue_count": 0
+      },
+      "NY_Approach": {
+        "passed": true,
+        "sweeps": 1676,
+        "max_rise_cm": 11.91,
+        "issue_count": 0
+      },
+      "NY_Entrance": {
+        "passed": true,
+        "sweeps": 1344,
+        "max_rise_cm": 8.4,
+        "issue_count": 0
+      },
+      "WestPass": {
+        "passed": true,
+        "sweeps": 121,
+        "max_rise_cm": 5.96,
+        "issue_count": 0
+      },
+      "Reactor": {
+        "passed": true,
+        "sweeps": 133,
+        "max_rise_cm": 9.75,
+        "issue_count": 0
+      },
+      "Pylon": {
+        "passed": true,
+        "sweeps": 136,
+        "max_rise_cm": 3.74,
+        "issue_count": 0
+      },
+      "WaterTower": {
+        "passed": true,
+        "sweeps": 31,
+        "max_rise_cm": 4.21,
+        "issue_count": 0
+      },
+      "GrainLift": {
+        "passed": true,
+        "sweeps": 27,
+        "max_rise_cm": 4.77,
+        "issue_count": 0
+      },
+      "GrainBin01": {
+        "passed": true,
+        "sweeps": 74,
+        "max_rise_cm": 6.34,
+        "issue_count": 0
+      },
+      "GrainBin02": {
+        "passed": true,
+        "sweeps": 74,
+        "max_rise_cm": 8.05,
+        "issue_count": 0
+      },
+      "GrainBin03": {
+        "passed": true,
+        "sweeps": 74,
+        "max_rise_cm": 1.5,
+        "issue_count": 0
+      },
+      "GrainLiftRoom": {
+        "passed": true,
+        "sweeps": 56,
+        "max_rise_cm": 3.07,
+        "issue_count": 0
+      },
+      "Starport None 1 quarantine": {
+        "passed": true,
+        "sweeps": 58,
+        "max_rise_cm": 0.0,
+        "issue_count": 0
+      },
+      "Starport None 2 quarantine": {
+        "passed": true,
+        "sweeps": 58,
+        "max_rise_cm": 0.0,
+        "issue_count": 0
+      },
+      "WestArcade": {
+        "passed": true,
+        "sweeps": 84,
+        "max_rise_cm": 12.25,
+        "issue_count": 0
+      },
+      "BasinEast": {
+        "passed": true,
+        "sweeps": 128,
+        "max_rise_cm": 3.05,
+        "issue_count": 0
+      },
+      "RegentWestEast": {
+        "passed": true,
+        "sweeps": 176,
+        "max_rise_cm": 1.52,
+        "issue_count": 0
+      },
+      "RegentSouthNorth": {
+        "passed": true,
+        "sweeps": 176,
+        "max_rise_cm": 7.49,
+        "issue_count": 0
+      },
+      "Dome": {
+        "passed": true,
+        "sweeps": 260,
+        "max_rise_cm": 14.59,
+        "issue_count": 0
+      },
+      "Spire": {
+        "passed": true,
+        "sweeps": 292,
+        "max_rise_cm": 16.53,
+        "issue_count": 0
+      },
+      "LensCircuit": {
+        "passed": true,
+        "sweeps": 198,
+        "max_rise_cm": 2.7,
+        "issue_count": 0
+      },
+      "ForgeCircuit": {
+        "passed": true,
+        "sweeps": 188,
+        "max_rise_cm": 1.6,
+        "issue_count": 0
+      },
+      "CheckpointNest": {
+        "passed": true,
+        "sweeps": 50,
+        "max_rise_cm": 0.0,
+        "issue_count": 0
+      },
+      "DomeNest": {
+        "passed": true,
+        "sweeps": 14,
+        "max_rise_cm": 1.6,
+        "issue_count": 0
+      },
+      "SpireNest": {
+        "passed": true,
+        "sweeps": 14,
+        "max_rise_cm": 0.0,
+        "issue_count": 0
+      },
+      "EastArcade": {
+        "passed": true,
+        "sweeps": 99,
+        "max_rise_cm": 17.29,
+        "issue_count": 0
+      },
+      "TideToAltar": {
+        "passed": true,
+        "sweeps": 70,
+        "max_rise_cm": 3.3,
+        "issue_count": 0
+      },
+      "FluxToAltar": {
+        "passed": true,
+        "sweeps": 89,
+        "max_rise_cm": 3.3,
+        "issue_count": 0
+      },
+      "CounterCircuit": {
+        "passed": true,
+        "sweeps": 136,
+        "max_rise_cm": 2.1,
+        "issue_count": 0
+      },
+      "Station0": {
+        "passed": true,
+        "sweeps": 33,
+        "max_rise_cm": 2.73,
+        "issue_count": 0
+      },
+      "Station1": {
+        "passed": true,
+        "sweeps": 33,
+        "max_rise_cm": 2.73,
+        "issue_count": 0
+      },
+      "Station2": {
+        "passed": true,
+        "sweeps": 33,
+        "max_rise_cm": 12.59,
+        "issue_count": 0
+      },
+      "Station3": {
+        "passed": true,
+        "sweeps": 33,
+        "max_rise_cm": 2.73,
+        "issue_count": 0
+      },
+      "Station4": {
+        "passed": true,
+        "sweeps": 33,
+        "max_rise_cm": 6.21,
+        "issue_count": 0
+      },
+      "Station5": {
+        "passed": true,
+        "sweeps": 49,
+        "max_rise_cm": 15.69,
+        "issue_count": 0
+      },
+      "DeltaBanks_0": {
+        "passed": true,
+        "sweeps": 237,
+        "max_rise_cm": 8.37,
+        "issue_count": 0
+      },
+      "DeltaBanks_1": {
+        "passed": true,
+        "sweeps": 144,
+        "max_rise_cm": 11.01,
+        "issue_count": 0
+      },
+      "DeltaBanks_2": {
+        "passed": true,
+        "sweeps": 117,
+        "max_rise_cm": 11.71,
+        "issue_count": 0
+      },
+      "DeltaBanks_3": {
+        "passed": true,
+        "sweeps": 210,
+        "max_rise_cm": 7.67,
+        "issue_count": 0
+      },
+      "DeltaBanks_4": {
+        "passed": true,
+        "sweeps": 128,
+        "max_rise_cm": 10.37,
+        "issue_count": 0
+      },
+      "DeltaBanks_5": {
+        "passed": true,
+        "sweeps": 84,
+        "max_rise_cm": 12.6,
+        "issue_count": 0
+      },
+      "PrismRidge_0": {
+        "passed": true,
+        "sweeps": 131,
+        "max_rise_cm": 12.67,
+        "issue_count": 0
+      },
+      "PrismRidge_1": {
+        "passed": true,
+        "sweeps": 156,
+        "max_rise_cm": 13.39,
+        "issue_count": 0
+      },
+      "PrismRidge_2": {
+        "passed": true,
+        "sweeps": 312,
+        "max_rise_cm": 11.94,
+        "issue_count": 0
+      },
+      "PrismRidge_3": {
+        "passed": true,
+        "sweeps": 285,
+        "max_rise_cm": 11.71,
+        "issue_count": 0
+      },
+      "SlagFields_0": {
+        "passed": true,
+        "sweeps": 270,
+        "max_rise_cm": 14.17,
+        "issue_count": 0
+      },
+      "SlagFields_1": {
+        "passed": true,
+        "sweeps": 96,
+        "max_rise_cm": 13.04,
+        "issue_count": 0
+      },
+      "SlagFields_2": {
+        "passed": true,
+        "sweeps": 62,
+        "max_rise_cm": 10.52,
+        "issue_count": 0
+      },
+      "SlagFields_3": {
+        "passed": true,
+        "sweeps": 100,
+        "max_rise_cm": 11.32,
+        "issue_count": 0
+      },
+      "SlagFields_4": {
+        "passed": true,
+        "sweeps": 204,
+        "max_rise_cm": 14.32,
+        "issue_count": 0
+      },
+      "SlagFields_5": {
+        "passed": true,
+        "sweeps": 188,
+        "max_rise_cm": 9.83,
+        "issue_count": 0
+      }
+    }
+  },
+  "shop_entry": {
+    "threshold": [
+      66900,
+      -50400
+    ],
+    "checks": [
+      {
+        "check": "crosses the real doorway, not adjacent wall",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "no remote damage through wall",
+        "actual": 82.0,
+        "expected": 82.0
+      },
+      {
+        "check": "facade interrupted line of sight",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "reached door from street",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "chase continues deep inside room",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "indoor attack",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "cap maintained indoors",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "distant actors retired",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "no base invasion",
+        "actual": 11,
+        "expected": 11
+      }
+    ]
+  },
+  "respawn": [
+    {
+      "check": "no early resupply",
+      "actual": 54,
+      "expected": 54
+    },
+    {
+      "check": "full recovery",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "weapon retained",
+      "actual": "Laser cannon",
+      "expected": "Laser cannon"
+    },
+    {
+      "check": "no phantom shot",
+      "actual": 26,
+      "expected": 26
+    },
+    {
+      "check": "laser cool",
+      "actual": 0.0,
+      "expected": 0.0
+    },
+    {
+      "check": "laser ready",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "no pending reload",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "no medkit grant",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "carbine resupplied",
+      "actual": [
+        30,
+        270
+      ],
+      "expected": [
+        30,
+        270
+      ]
+    },
+    {
+      "check": "launcher resupplied",
+      "actual": [
+        1,
+        9
+      ],
+      "expected": [
+        1,
+        9
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ namespace FarmTravel
 bool AFarmPlayerController::CanTravel() const
 {
     return WalkingMovement.IsValid() && WalkingMovement->GetOwner()==GetPawn()
-        && ExploreArm.IsValid() && !IsDriving() && !bBuildMode
+        && ExploreArm.IsValid() && !IsDriving() && !bBuildMode && !bKitMenu && !IsIncapacitated() && !IsVaulting()
         && (!Terminal || Terminal->GetPage().IsNone());
 }
 
@@ -51,6 +51,7 @@ void AFarmPlayerController::RemoveJetpack()
 
 void AFarmPlayerController::EndTravel()
 {
+    EndVault();
     if (bJetpackActive) StopFlight(false);
     RemoveJetpack();
     StopJump();
@@ -71,6 +72,9 @@ void AFarmPlayerController::HandleJump()
 {
     if (!CanTravel() || bJetpackActive || !WalkingMovement->IsMovingOnGround()) return;
     bMovingToDestination = false;
+    const FVector Forward=ExploreArm->GetForwardVector().GetSafeNormal2D();
+    if ((IsInputKeyDown(EKeys::W) || FVector::DotProduct(GetPawn()->GetLastMovementInputVector(),Forward)>.4) && TryVault())
+        return;
     if (auto* Visitor = Cast<ACharacter>(GetPawn())) Visitor->Jump();
 }
 
@@ -103,7 +107,12 @@ float AFarmPlayerController::GetJetpackCruiseMps() const
 
 void AFarmPlayerController::SelectGear(int32 Number)
 {
-    if (!bJetpackActive || !CanTravel()) return;
+    if (!CanTravel()) return;
+    if (!bJetpackActive)
+    {
+        if (Number>=1 && Number<=4) ChooseSlot(Number-1);
+        return;
+    }
     Number = FMath::Clamp(Number, 1, int32(UE_ARRAY_COUNT(FarmTravel::CruiseMps)));
     if (Gear==Number) return;
     Gear = Number;

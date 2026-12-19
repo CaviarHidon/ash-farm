@@ -11,6 +11,10 @@
 | 视角 | 画面目标 | 实机基准 |
 | --- | --- | --- |
 | 清晨开局 | 长影划过地面，木框和土壤明度有别，幼苗保留绿色 | [种植床](Docs/Look/Farm.png) · [肩后](Docs/Look/Walk.png) |
+| 徒步第一人称 | 右手握柄、左手托枪，袖口延伸到画框外。准星落在瞄具通孔中心，交互时能看见目标和伸出的手，通知留在生命条上方 | [补给箱](Docs/Arsenal/Armory.png) · [持枪](Docs/Arsenal/Rifle.png) · [瞄准](Docs/Arsenal/Sight.png) · [装备](Docs/Arsenal/Kit.png) |
+| 纽约街道 | 高架阴影中保留眼睛、肩部和头盔的轮廓。上方提示攻击方式，准星附近显示目标距离和剩余生命 | [撕咬](Docs/Streets/Walker.png) · [重击](Docs/Streets/Brute.png) |
+| 南门货场 | 矮墙近侧显示翻越提示，动作中收起武器、双手伸到画面下方，落地后恢复持握 | [翻越提示](Docs/Streets/Approach.png) · [移动与街区测试](Docs/Streets/README.md) |
+| 灰线生活区 | 从田埂看见 04 塔与管廊，从主院看见横向工作灯和住宅入口。夜间保留从城门到仓库的连续暖光 | [田埂](Docs/Streets/Lane.png) · [主院](Docs/Streets/Mill.png) · [日落](Docs/Streets/Afterglow.png) · [入夜](Docs/Streets/Lamps.png) · [南门夜景](Docs/Streets/Night.png) |
 | 徒步晴天 | 灰蓝高空过渡到浅杏地平线，星环有纹理，桥墩后方的山脊逐层变浅 | [折光门](Docs/Look/Gate.png) |
 | 农场清晨 | 楼群遮住低角度日光，工作灯照亮种植床，住宅轮廓和后排街道可辨 | [晨光](Docs/Look/Dawn.png) |
 | 农场正午 | 屋顶和空地明亮，阴影缩到檐下，高架和楼群在星环下分出层次 | [正午](Docs/Look/Basin.png) · [仓库](Docs/Look/Court.png) · [住宅](Docs/Look/Living.png) |
@@ -100,15 +104,15 @@
 
 Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局。晴天正午主光俯角 58°、偏航 114°、强度 6.8、色温 5200 K，天光强度 1.15。18:00 主光降回 16°，偏航转到 195°。午夜月亮仰角 42°。正午高度雾密度 0.065，起始距离 1450 cm。后处理固定曝光范围为 0 EV100，补偿 +0.18，全局饱和度 0.82，泛光强度 0.14。
 
-## 旧盆地 · 蚀日圣所
+## 旧盆地 · 外域雕像与三座遗迹
 
-![沿北侧踏勘径看蚀日圣所](Docs/Caldera/Corona.png)
+![从北侧看到外域雕像、星冠与托星手](Docs/Caldera/Ring/Approach.png)
 
-旧盆地沿用灰线的工业材质和日夜变化。用尖拱和飞扶壁承托巨型净化装置，远看是一轮碎裂的日冕。让西廊和东殿的输水拱道断在可以看见断管和悬缆的地方。原有纽约街区和农场维持原来的建筑风格。
+旧盆地延续灰线的工业材质与日夜变化。中央外域雕像朝北，以镂空星冠、托星手和身后星环引导远处视线。雕像下方的[拱廊](Docs/Caldera/Ring/RegentArch.png)保持四向通行。半径 76.2 米的石道在公路和原有构筑物处留空，三座首领地标距雕像中心均约 195.83 米。西北圣所以尖拱和飞扶壁承托巨型净化装置，远看是一轮碎裂的日冕。东南方向保留晶坑与裸岩。
 
 | 检查位置 | 需要看清的内容 | Main 实机 |
 |---|---|---|
-| 北侧踏勘径 | 星轮与四塔保留天空负形，地面能找到通往两闸的岔口 | [清晨](Docs/Caldera/Approach.png) · [黄昏](Docs/Caldera/Dusk.png) |
+| 北侧踏勘径与西北圣所 | `FarmBasin` 看清星冠和托星手，`FarmTide 12` 面向圣所北门，两闸之间保留通道 | [北望点](Docs/Caldera/Ring/Approach.png) · [圣所](Docs/Caldera/Ring/Corona.png) |
 | 外围废都 | 视线顺着拱道延伸到断跨。残卷装置应落在可走的坡面上 | [西廊](Docs/Caldera/West.png) · [东殿](Docs/Caldera/East.png) |
 | 净水与供能 | 关闭时能认出圆锁，门内两侧有设备，手轮前保持站位 | [升降闸](Docs/Caldera/Closed0.png) · [净水间](Docs/Caldera/Room0.png) |
 | 圣所内部 | 守望者的眼与翼有清楚的轮廓。橙圈提示闪避，青圈提示反击，同步显示文字和时间 | [守望者](Docs/Caldera/Warden.png) · [反击](Docs/Caldera/Ward.png) |
@@ -127,7 +131,7 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 
 ### 三座祭台与街区
 
-按[实测布局](Docs/Caldera/Plan.svg)核对中心与两翼的视线。西、东、南三段水道保持七跨，中央断开，后排五栋街屋入口对准拱洞。[高处俯看](Docs/Caldera/ThreeCourts.png)应能找到三座地标，[外环](Docs/Caldera/Crescent.png)应能看出拱道的走向。保留两侧南北通坡和可供跑跳的圆台。
+按[实测布局](Docs/Caldera/Plan.svg)核对环心与三座遗迹的视线。西、东、南三段水道保持七跨，中央断开，后排五栋街屋入口对准拱洞。[高处俯看](Docs/Caldera/Ring/RingPlan.png)应能找到三座地标，[外环](Docs/Caldera/Crescent.png)应能看出拱道的走向。保留两侧南北通坡和可供跑跳的圆台。移动圣所时同步更新 CalderaLayout.h、工位与巡线生成表、预览坐标和验证脚本。东西残卷、菌脉、雕像和其他领地沿用盆地原点。
 
 在 Main 开发控制台中用 `FarmTide 4` 查验[窥星母鳐](Docs/Caldera/Oracle.png)和三处[观测盘](Docs/Caldera/Refraction.png)，用 `FarmTide 5` 查验[熔脊铸王](Docs/Caldera/Foundry.png)的[举螯预警](Docs/Caldera/Hammer.png)。离开圆台只重置当前战斗。检查领奖与孢巢的状态，确保两翼独立且不阻塞主殿。
 
@@ -137,7 +141,7 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 
 参考[局部平面图](Docs/Caldera/Territories.svg)核对六座建筑和巡线。每次移动工位后核对 `TerritoryStations.inl` 与 `ArtSource/Caldera/Territories/layout.json`。以原地形采样为基准，检查[圣所干渠](Docs/Caldera/DeltaBanks.png)、[矿晶脊](Docs/Caldera/PrismRidge.png)、[熔岩堤](Docs/Caldera/SlagFields.png)与道路、旧有动物栖地的过渡。确认[巡灯蛾](Docs/Caldera/Guard0.png)、[棱镜水母](Docs/Caldera/Guard1.png)、[焰翼蝠](Docs/Caldera/Guard2.png)的巡线与附属建筑错开。工坊增益、巡哨召回与首领封存状态应分别验证。
 
-[实机踏勘](Docs/Caldera/Fieldbook.html)按 1、2、3 切换领地，用方向键逐一查看八类机位。变更资源加载、远距离动作更新或天气后，可按[帧时间对照](Docs/Caldera/FrameTimes.md)重跑农场、城区、04 引道与旧盆地两圈。保留原始帧间隔，检查重复经过引道时是否还有长帧。
+[实机踏勘](Docs/Caldera/Fieldbook.html)按 0 查看环心，按 1、2、3 切换早期领地，用方向键逐一查看八类机位。变更资源加载、远距离动作更新或天气后，可按[帧时间对照](Docs/Caldera/FrameTimes.md)重跑农场、城区、04 引道与旧盆地两圈。保留原始帧间隔，检查重复经过引道时是否还有长帧。
 
 ## 终端与交互
 
@@ -163,4 +167,6 @@ root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir(
 exec((root / "Tools/M04/Warehouse/verify_look.py").read_text(encoding="utf-8"))
 ```
 
-按实际改动补查 `V` 徒步、`F` 第一人称、`E` 交互和终端悬停、选中、告警状态。交接时写明验证过的场景，区分实机结果与尚未验证的部分。
+按实际改动补查 `V` 徒步、`F` 第一人称、左键与右键交互、`E` 备用交互和终端悬停、选中、告警状态。用 [Arsenal 实机检查](Tools/Arsenal/verify_main.py) 检查开箱、开镜、换弹、治疗和返场。切换载具、飞行和装备面板时核对手部隐藏与输入恢复。交接时写明验证过的场景，区分实机结果与尚未验证的部分。
+
+南门矮墙和生活区用 [Traversal](Tools/Traversal/verify_main.py) 检查跳跃、翻越、手部动作和日夜交替。日月同时发光时，强度较高的一方优先影响玻璃、水面和体积雾，日月在天空中的索引仍为 0、1。用 [Infected](Tools/Infected/verify_main.py) 检查城区敌人、掩体和受击预警。

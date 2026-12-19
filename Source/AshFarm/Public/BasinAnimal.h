@@ -6,6 +6,7 @@
 #include "BasinAnimal.generated.h"
 
 class UStaticMeshComponent;
+class UBoxComponent;
 
 /** Wild inhabitants of Main. Habitat, food and sightings last for this world only. */
 UCLASS()
@@ -58,6 +59,9 @@ public:
     int32 GetFamilyCache() const;
     UFUNCTION(BlueprintPure, Category="Basin|Wildlife")
     bool IsClanView() const { return bClanView; }
+    UFUNCTION(BlueprintPure,Category="Combat") bool IsDefeated() const { return bCombatDefeated; }
+    UFUNCTION(BlueprintPure,Category="Combat") float GetCombatHealth() const { return CombatHealth; }
+    bool ApplyCombatHit(float Damage,AActor* Source);
 
     void SetClanView(bool bShow);
     FString ClanTitle() const;
@@ -89,6 +93,9 @@ private:
     int32 Number = 0;
     int32 ClanId = 0;
     bool bYoung = false;
+    UPROPERTY(Transient) bool bCombatDefeated=false;
+    UPROPERTY(Transient) float CombatHealth=500.f;
+    UPROPERTY(Transient) float NextAttackAt=0.f;
     bool bClanView = false;
     bool bGroupThreat = false;
     bool bGroupShadow = false;
@@ -135,4 +142,8 @@ private:
     TObjectPtr<UStaticMeshComponent> WildGrass;
     UPROPERTY(Transient)
     TObjectPtr<UStaticMeshComponent> Sprout;
+    UPROPERTY(Transient)
+    TObjectPtr<UBoxComponent> CombatHitbox;
+    UPROPERTY(Transient)
+    bool bCombatReady=false;
 };

@@ -28,6 +28,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
 
     bool Interact(AFarmPlayerController* Player);
+    bool CanUsePointer(const AFarmPlayerController* Player, bool Secondary) const;
     const FString& Readout() const { return Display; }
 
     UFUNCTION(BlueprintPure, Category="Farm|Caldera")
@@ -79,6 +80,7 @@ private:
     void UpdateDisplay(AFarmPlayerController* Player, const FVector& P);
     void Note(FString Text, float Seconds=5.f);
     bool Fighting() const;
+    void StrikePlayer(float Damage);
     void StartFight();
     void UpdateFight(const FVector& P, float Dt);
     void ResetFight(bool Defeat);

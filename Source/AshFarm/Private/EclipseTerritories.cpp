@@ -1,4 +1,5 @@
 #include "EclipseBasin.h"
+#include "CalderaLayout.h"
 #include "EclipseSentry.h"
 #include "FarmPlayerController.h"
 #include "Components/PointLightComponent.h"
@@ -11,10 +12,10 @@ namespace Territory
     // One closed path per station. The route generator samples in metres and emits UE cm.
 #include "TerritoryPatrols.inl"
 #include "TerritoryStations.inl"
-    const TCHAR* const Names[]={TEXT("潮汐净水院"),TEXT("回声钟楼"),TEXT("折光仪室"),
-                               TEXT("星潮哨台"),TEXT("淬火锻坊"),TEXT("灰烬风箱塔")};
-    const TCHAR* const Creatures[]={TEXT("巡灯蛾"),TEXT("棱镜水母"),TEXT("焰翼蝠")};
-    const TCHAR* const Benefit[]={TEXT("圣所反击时间增加 3 秒"),TEXT("观测盘多亮 2 秒"),TEXT("炉心热浪减速 25%")};
+    const TCHAR* const Names[]={TEXT("Tidal Filters"),TEXT("Echo Belfry"),TEXT("Prism Lab"),
+                               TEXT("Starwatch Post"),TEXT("Quenching Forge"),TEXT("Ash Bellows")};
+    const TCHAR* const Creatures[]={TEXT("Lantern Moth"),TEXT("Prism Jelly"),TEXT("Ember Bat")};
+    const TCHAR* const Benefit[]={TEXT("Sanctuary counter window +3 s"),TEXT("Observation pads stay lit 2 s longer"),TEXT("Furnace waves move 25% slower")};
     const FLinearColor Tints[]={{.10f,.71f,.82f},{.34f,.23f,1.f},{1.f,.26f,.062f}};
     constexpr float Warning=2.15f;
     constexpr float RingRadius=192.f;
@@ -67,7 +68,7 @@ void AEclipseBasin::InstallTerritories()
     AEclipseSentry::Preload(ResidentMeshes);
     for (int32 I=0; I<6; ++I)
     {
-        Switches[I]=Part(TEXT("Votive"),Units[I],true,false,I==0?90.f:-90.f);
+        Switches[I]=Part(TEXT("Votive"),Units[I],true,false,DeskYaw[I]);
         Meters[I]=Part(TEXT("Ward"),Units[I]+FVector(0,0,270),false,true);
         Meters[I]->SetRelativeScale3D(FVector(.46,.46,.58));
         Meters[I]->SetVisibility(false);
@@ -120,7 +121,7 @@ void AEclipseBasin::Repel(int32 Index)
     }
     if (Incoming==Index) ClearAttack();
     ++Repelled;
-    Note(FString::Printf(TEXT("已击退%s    /    这条巡线将在 65 秒后恢复"),Territory::Creatures[Index/2]),3);
+    Note(FString::Printf(TEXT("%s repelled    /    Patrol returns in 65 s"),Territory::Creatures[Index/2]),3);
 }
 
 bool AEclipseBasin::SentryShot(AActor* HitActor, const FVector& P)
@@ -148,15 +149,15 @@ bool AEclipseBasin::UseStation(const FVector& P)
     }
     if (TravelClock<StaggerEnd)
     {
-        Note(TEXT("装置受干扰   /   等待信号恢复"),1.2f);
+        Note(TEXT("Signal jammed   /   Wait for recovery"),1.2f);
         return true;
     }
     if (I%2)
     {
         Enabled[I]=!Enabled[I];
         if (Incoming!=INDEX_NONE && Incoming/2==I/2) ClearAttack();
-        Note(Enabled[I]?TEXT("停巡信标亮起   /   两支巡哨撤回，首领不受影响"):
-                        TEXT("停巡信标关闭   /   尚存的巡哨将恢复活动"),3);
+        Note(Enabled[I]?TEXT("Beacon active   /   Both patrols recalled. Boss still active."):
+                        TEXT("Beacon offline   /   Surviving patrols resume"),3);
     }
     else
     {
@@ -176,8 +177,8 @@ void AEclipseBasin::AdvancePatrols(AFarmPlayerController* PC, const FVector& P, 
     TravelClock+=Dt;
     if (P.SizeSquared2D()>FMath::Square(46500.) && Incoming==INDEX_NONE && !GetWatchCount()) return;
     const bool FightingBoss=Fighting() || Courts[0].Active() || Courts[1].Active();
-    const bool Walking=!FightingBoss && PC->Exploring() && !PC->IsDriving() && !PC->IsJetpackActive();
-    const bool Available=Walking && TravelClock-LastAlert>=6. && P.Size2D()>2500.
+    const bool Walking=!FightingBoss && PC->Exploring() && !PC->IsDriving() && !PC->IsJetpackActive() && !PC->IsIncapacitated();
+    const bool Available=Walking && TravelClock-LastAlert>=6. && FVector::Dist2D(P,CalderaLayout::Sanctuary)>2500.
         && FVector::Dist2D(P,FVector(17800,9100,0))>2100. && FVector::Dist2D(P,FVector(-12500,-14500,0))>2100.;
     for (int32 I=0; I<6; ++I)
     {
@@ -250,9 +251,10 @@ void AEclipseBasin::AdvancePatrols(AFarmPlayerController* PC, const FVector& P, 
             if (FVector::Dist2D(P,Lock)<=RingRadius)
             {
                 StaggerEnd=TravelClock+4.;
-                Note(TEXT("被巡哨击中   /   领地装置受干扰 4 秒"),3);
+                StrikePlayer(8.f);
+                Note(TEXT("Patrol hit   /   Controls jammed for 4 s"),3);
             }
-            else Note(TEXT("已躲过巡哨的脉冲"),1.5f);
+            else Note(TEXT("Evaded patrol pulse"),1.5f);
             ClearAttack();
         }
     }
@@ -264,14 +266,14 @@ void AEclipseBasin::TerritoryHint(AFarmPlayerController* PC, const FVector& P)
     const int32 I=NearbyStation(P);
     if (I!=INDEX_NONE)
     {
-        const TCHAR* Action=I%2?(Enabled[I]?TEXT("恢复巡逻"):TEXT("召回巡哨")):
-            (Enabled[I]?TEXT("查看增益"):TEXT("启动辅助装置"));
-        Display+=FString::Printf(TEXT("\n%s    E    %s"),Names[I],Action);
+        const TCHAR* Action=I%2?(Enabled[I]?TEXT("Resume patrols"):TEXT("Recall patrols")):
+            (Enabled[I]?TEXT("View bonus"):TEXT("Activate support"));
+        Display+=FString::Printf(TEXT("\n%s    RMB / E    %s"),Names[I],Action);
         if (!(I%2) && Remaining<=0) Display+=TEXT("\n")+FString(Benefit[I/2]);
-        if (StaggerEnd>TravelClock) Display+=FString::Printf(TEXT("\n受干扰    %.1f 秒"),StaggerEnd-TravelClock);
+        if (StaggerEnd>TravelClock) Display+=FString::Printf(TEXT("\nJammed    %.1f s"),StaggerEnd-TravelClock);
     }
     else if (Incoming!=INDEX_NONE)
-        Display+=FString::Printf(TEXT("\n%s锁定    %.1f 秒    E 反制或离开橙圈"),Creatures[Incoming/2],
+        Display+=FString::Printf(TEXT("\n%s targeting    %.1f s    RMB / E to counter or leave the ring"),Creatures[Incoming/2],
             FMath::Max(0.,Warning+LastAlert-TravelClock));
     else
     {
@@ -288,7 +290,7 @@ void AEclipseBasin::TerritoryHint(AFarmPlayerController* PC, const FVector& P)
         PC->GetPlayerViewPoint(Eye,Look);
         const double Deg=FRotator::NormalizeAxis((Units[Best]-P).Rotation().Yaw-Look.Yaw);
         Display+=FString::Printf(TEXT("\n%s   %s %.0f m    %s"),Names[Best],
-            FMath::Abs(Deg)<30?TEXT("前方"):FMath::Abs(Deg)>150?TEXT("身后"):Deg>0?TEXT("右侧"):TEXT("左侧"),Range*.01,
-            Best%2?TEXT("巡哨控制"):TEXT("首领对策"));
+            FMath::Abs(Deg)<30?TEXT("ahead"):FMath::Abs(Deg)>150?TEXT("behind"):Deg>0?TEXT("on the right"):TEXT("on the left"),Range*.01,
+            Best%2?TEXT("Patrol controls"):TEXT("Boss support"));
     }
 }

@@ -13,9 +13,14 @@ import import_station as station
 def install():
     source = ROOT/"ArtSource/Caldera/Territories"
     groups = json.loads((source/"layout.json").read_text(encoding="utf-8"))["groups"]
-    assert {g["name"] for g in groups} == {"TerritorySanctum","TerritoryLens","TerritoryForge"}
-    materials = {m: station.load(station.PACKAGE+"/Materials/M_"+m)
-                 for m in {slot for g in groups for slot in g["materials"]}}
+    assert {g["name"] for g in groups} == {"TerritorySanctum","TerritoryLens","TerritoryForge",
+                                           "AstralRegent","CalderaRing"}
+    # Keep the weathered material instances when reimporting only the outposts.
+    materials = {}
+    for key in {slot for g in groups for slot in g["materials"]}:
+        relief=station.PACKAGE+"/Caldera/MI_Relic_"+key
+        materials[key]=station.load(relief if station.LIB.does_asset_exist(relief)
+                                    else station.PACKAGE+"/Materials/M_"+key)
     meshes = station.import_meshes(groups, materials, scenery=True, source=source,
                                    folder=station.PACKAGE+"/Caldera", smooth=True)
     for g in groups:
@@ -26,7 +31,7 @@ def install():
         for value, expected in zip((box.min,box.max),g["bounds"]):
             if (value-ue.Vector(*expected)).length() > .5:
                 raise RuntimeError("Unexpected import transform for "+g["name"])
-    ue.log("ASHFARM_TERRITORIES_READY 6 accessible buildings")
+    ue.log("ASHFARM_TERRITORIES_READY 6 outposts and the Regent plaza")
 
 
 if __name__=="__main__":

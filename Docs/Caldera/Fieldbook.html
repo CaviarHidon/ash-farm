@@ -10,7 +10,7 @@ main{width:min(1200px,94%);margin:2.7vh auto}.row,nav,footer{display:flex;align-
 h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:3px;font-weight:600}small,footer,nav a{font-size:13px;color:#b9b3a5}
 nav{gap:20px}code{color:var(--accent);font:13px/1.7 Consolas,monospace;letter-spacing:1.6px}
 button{color:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0}
-#places{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0;gap:10px}
+#places{display:grid;grid-template-columns:repeat(4,1fr);margin:17px 0;gap:10px}
 #places button{text-align:left;padding:10px 12px;border:1px solid var(--line);font-size:17px}#places code{margin-right:15px}
 #places button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#ffffff08}
 #places button:hover{border-color:#b9b3a5}
@@ -26,10 +26,10 @@ aside>code{margin:18px 0 3px}h2{font-size:25px}p{margin-top:11px;color:#d4cebf;l
 #strip button:is(:hover,[aria-pressed=true]) img{opacity:1;border-color:var(--accent)}
 #strip button[aria-pressed=true]{color:var(--accent)}
 footer{border-top:1px solid var(--line);padding-top:10px}
-@media(max-width:850px){section{display:block}aside{margin-top:10px}#strip{grid-template-columns:repeat(4,1fr)}#places code{display:block}#places button{font-size:14px;padding:5px}#hint{padding:9px 0}#hint b{display:inline;margin-left:10px}aside>code{margin:7px 0}}
+@media(max-width:850px){section{display:block}aside{margin-top:10px}#strip{grid-template-columns:repeat(4,1fr)}#places{grid-template-columns:repeat(2,1fr)}#places code{display:block}#places button{font-size:14px;padding:5px}#hint{padding:9px 0}#hint b{display:inline;margin-left:10px}aside>code{margin:7px 0}}
 </style>
 <main>
-<header class="row"><div><code>ASH FARM　 /　 MAIN　 ·　 UE 5.8.3</code><h1>旧盆地　领地踏勘</h1></div>
+<header class="row"><div><code>ASH FARM　 /　 MAIN　 ·　 UE 5.8.3</code><h1>旧盆地　环心与三座遗迹</h1></div>
 <nav><a href="Territories.svg">工坊与巡线 ↗</a><a href="Plan.svg">盆地全图 ↗</a><a href="Compare.html">同机位对比 ↗</a></nav></header>
 <div id="places" role="group" aria-label="领地"></div>
 <section>
@@ -37,24 +37,35 @@ footer{border-top:1px solid var(--line);padding-top:10px}
 <aside aria-live="polite"><code id="step"></code><h2 id="title"></h2><p id="desc"></p><div id="hint">Main 开发预览 · 领地入口<b id="entry"></b><small>下车、关闭喷气背包，退出建造和菜单后输入命令。入口与拍摄点有距离。</small></div></aside>
 </section>
 <div id="strip" role="group" aria-label="实机机位"></div>
-<footer><span>全部画面取自 Main 实机。点击大图查看原始截图。</span><span>← → 切换机位　　 1 / 2 / 3 切换领地</span></footer>
+<footer><span>全部画面取自 Main 实机。点击大图查看原始截图。</span><span>← → 切换机位　　 0 看环心　 1 / 2 / 3 回看改造前的领地</span></footer>
 </main>
 <script>
+const tour=[
+ ["Ring/Regent","全景","外域雕像","这尊高约 141 米的雕像面朝北方。顺着它手中的破碎星体找回进城的方向，沿身后的螺旋火光找西南高炉。","FarmBasin"],
+ ["Ring/Approach","进场","北侧踏勘径","经过 04 检疫站后朝南。沿断桥下的坡道靠近雕像，穿过被菌丝侵入的拱门。","FarmBasin"],
+ ["Ring/RegentFace","星冠","破碎的星体","从北侧起飞，升到雕像肩部。背后的金属星环、陶质面甲与冷色眼缝沿用净化设施的材料。","FarmBasin"],
+ ["Ring/RegentArch","拱廊","四门相通","车辆或行人都能从东西、南北穿过拱座。中央罗盘的三组尖角指向首领遗迹。","FarmBasin"],
+ ["Ring/Avenues","石道","环形步道","靛色铺石与浅色路沿组成半径 76.2 米的环道。遇到公路与废墟，沿另一侧的镶边继续走。","FarmBasin"],
+ ["Ring/Corona","日冕","西北圣所","在两座闸室之间向南走，回头能看到发光的圆锁。进入两侧分别接通水电，再去主殿挑战守望者。","FarmTide 12"],
+ ["Ring/Stop12","北门","穿过净化站","站在北门外透过主殿看对面的高炉。祭台在殿内西侧，左键或按 E 唤醒守望者。","FarmTide 12"],
+ ["Ring/RingPlan","俯瞰","从上空辨认三座遗迹","西北圣所、东北观测宫与西南高炉距雕像中心均约 196 米。东南晶坑留作探索。右上方可打开标注图。","FarmBasin"]
+];
 const sites=[
- ["蚀日圣所","#ecc487","Dusk","冠蚀守望者","DeltaBanks","冲积台地","从净水院往西偏南约 168 米，到干渠底部，面向北侧水塔。两侧留有退水后的砂砾滩、冲沟和零散的枯苇。","巡灯蛾","潮汐净水院","净水院延长反击窗口 3 秒。主殿的净水与供能手轮仍要分别开启。","回声钟楼","Warden","避开橙圈，等守望者露出破绽。跑到亮起的反击点按 E，三次后返回祭台领取净水。","FarmBasin"],
- ["铜穹观测宫","#98d8df","Horizon","窥星母鳐","PrismRidge","矿晶脊","从折光仪室往东约 51 米，登高后向西看铜穹与晶簇。侧坡上的矿晶和悬浮尘粒标记了两处镜场。","棱镜水母","折光仪室","校准折光仪后，观测盘的发光时间增加 2 秒。提前辨认三处盘面，再去挑战母鳐。","星潮哨台","Oracle","在母鳐蓄能时找到青色观测盘，站进亮圈让能量折返。在护盾耗尽前累计反射三次即可封存它。","FarmTide 4"],
- ["螺旋高炉","#f39d71","Stack","熔脊铸王","SlagFields","冷却熔岩堤","从锻坊向东约 119 米，回望西北的玄武岩脊。视线越过余烬和入侵花冠，可以同时找到炉塔与风箱塔。","焰翼蝠","淬火锻坊","启动淬火装置会让热浪降速 25%。注意地面波前，等起跳提示出现再跳。","灰烬风箱塔","Foundry","看到举螯预警后保持距离，等热浪逼近时按空格跳过。从铸王破防起 6 秒内按 E 反击，共三轮。","FarmTide 5"]
+ ["外域雕像","#a1e2dd"],
+ ["旧景 · 蚀日圣所","#ecc487","Dusk","冠蚀守望者","DeltaBanks","冲积台地","从旧净水院到干渠底部，面向北侧水塔。两侧留有退水后的砂砾滩、冲沟和零散的枯苇。","巡灯蛾","潮汐净水院","净水院延长反击窗口 3 秒。主殿的净水与供能手轮仍要分别开启。","回声钟楼","Warden","避开橙圈，等守望者露出破绽。跑到亮起的反击点按 E，三次后返回祭台领取净水。","FarmTide 12"],
+ ["旧景 · 铜穹观测宫","#98d8df","Horizon","窥星母鳐","PrismRidge","矿晶脊","从旧折光仪室往东，登高后向西看铜穹与晶簇。侧坡上的矿晶和悬浮尘粒标记了两处镜场。","棱镜水母","折光仪室","校准折光仪后，观测盘的发光时间增加 2 秒。提前辨认三处盘面，再去挑战母鳐。","星潮哨台","Oracle","在母鳐蓄能时找到青色观测盘，站进亮圈让能量折返。在护盾耗尽前累计反射三次即可封存它。","FarmTide 4"],
+ ["旧景 · 螺旋高炉","#f39d71","Stack","熔脊铸王","SlagFields","冷却熔岩堤","从旧锻坊向东，回望西北的玄武岩脊。视线越过余烬和入侵花冠，可以同时找到炉塔与风箱塔。","焰翼蝠","淬火锻坊","启动淬火装置会让热浪降速 25%。注意地面波前，等起跳提示出现再跳。","灰烬风箱塔","Foundry","看到举螯预警后保持距离，等热浪逼近时按空格跳过。从铸王破防起 6 秒内按 E 反击，共三轮。","FarmTide 5"]
 ];
 const $=id=>document.getElementById(id);
 let area=0,frame=0;
 function select(i,j){
  area=i;frame=j;
  const [name,color,sky,boss,ground,land,trail,guard,shop,perk,tower,portrait,tactic,gate]=sites[i];
- const n=i*2,work='FarmTide '+(6+n),bell='FarmTide '+(7+n);
- const views=[
+ const n=(i-1)*2,work='FarmTide '+(6+n),bell='FarmTide '+(7+n);
+ const views=i===0?tour:[
   [sky,"地标",name,"从远处辨认"+name+"的轮廓。沿地形进入外围，先找出工坊和哨塔，再决定是否直接挑战"+boss+"。",gate],
   [ground,"地貌",land,trail,work],
-  ["Guard"+i,"巡哨",guard,"离开工位，沿巡线步行。发现橙圈后可在 2.15 秒内按 E 击退巡哨，争取 65 秒通行时间。也可以跑出圈，避开对装置的干扰。",work],
+  ["Guard"+(i-1),"巡哨",guard,"离开工位，沿巡线步行。发现橙圈后可在 2.15 秒内按 E 击退巡哨，争取 65 秒通行时间。也可以跑出圈，避开对装置的干扰。",work],
   ["Outpost"+n,"工坊",shop,perk,work],
   ["Desk"+n,"工坊仪器",shop, "走上坡道，靠近仪器按 E。绿灯和转动的光环表示已生效，本季内重复操作不会叠加。",work],
   ["Outpost"+(n+1),"哨塔",tower,"塔内有一处独立的召回开关。可以暂时撤走这片领地的两只"+guard+"，其他领地照常巡逻。",bell],
@@ -68,7 +79,7 @@ function select(i,j){
  $('desc').textContent=desc;$('entry').textContent=entry;
  for(const [k,v] of sites.entries()){
   if(!$('places').children[k]){
-   const b=document.createElement('button');b.innerHTML='<code>0'+(k+1)+'</code>'+v[0];b.onclick=()=>select(k,frame);$('places').append(b);
+   const b=document.createElement('button');b.innerHTML='<code>0'+k+'</code>'+v[0];b.onclick=()=>select(k,k===0||area===0?0:frame);$('places').append(b);
   }
   $('places').children[k].setAttribute('aria-pressed',k===i);
  }
@@ -80,13 +91,13 @@ function select(i,j){
   if(b.dataset.file!==v[0]){b.innerHTML='<img alt="" src="'+v[0]+'.png">'+v[1];b.dataset.file=v[0]}
   b.setAttribute('aria-pressed',k===j);
  }
- history.replaceState(null,'','#'+(i+1)+'-'+(j+1));
+ history.replaceState(null,'','#'+i+'-'+(j+1));
 }
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(area,(frame+(e.key==='ArrowRight'?1:7))%8)}
- if(/^[123]$/.test(e.key))select(+e.key-1,frame);
+ if(/^[0123]$/.test(e.key))select(+e.key,+e.key===0||area===0?0:frame);
 });
-const m=location.hash.match(/^#([1-3])-([1-8])$/);select(m?+m[1]-1:0,m?+m[2]-1:0);
+const m=location.hash.match(/^#([0-3])-([1-8])$/);select(m?+m[1]:0,m?+m[2]-1:0);
 </script>
 </html>

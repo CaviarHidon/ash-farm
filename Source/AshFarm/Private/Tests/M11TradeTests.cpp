@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "AshFarmInventorySubsystem.h"
+#include "CombatSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "FarmSeason.h"
@@ -44,8 +45,13 @@ namespace M11Tests
             if (!Test.TestTrue(TEXT("Market dependencies exist"), Season && Ledger && Stock && Trade && Bus))
                 return false;
 
+            auto* Combat = World->GetSubsystem<UCombatSubsystem>();
+            if (!Test.TestNotNull(TEXT("Expedition supplies available"), Combat)) return false;
+            Combat->RegisterCombatResources();
             Trade->StartSeason(Season, Ledger, Stock);
-            if (!Test.TestEqual(TEXT("Real trade table loaded"), Trade->GetOffers().Num(), 9)) return false;
+            if (!Test.TestEqual(TEXT("Crops and expedition sales loaded"), Trade->GetOffers().Num(), 11)) return false;
+            if (!Test.TestTrue(TEXT("Both combat resources listed"),
+                Remaining(TEXT("Scrap")) != INDEX_NONE && Remaining(TEXT("Maw_Trophy")) != INDEX_NONE)) return false;
 
             auto Listen = [Bus](FGameplayTag Tag) -> UFarmEventTestListener*
             {

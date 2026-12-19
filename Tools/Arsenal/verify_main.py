@@ -1,0 +1,256 @@
+"""Run on Main with the UE Python plug-in in a dedicated editor, PIE stopped."""
+from pathlib import Path
+import shutil
+import unreal
+
+root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+exec((root/"Tools/M07/verify_main.py").read_text(encoding="utf-8-sig").split("def exercise():")[0])
+output = Path(os.environ.get("ASHFARM_ARSENAL_OUTPUT", root/"Saved/Arsenal"))
+output.mkdir(exist_ok=True, parents=True)
+report["screenshots"] = []
+
+
+def shot(ui, name, delay=8):
+    yield from frames(delay)
+    src = root/"Saved/Greyline.png"
+    stamp = src.stat().st_mtime_ns if src.exists() else 0
+    ui.command("Capture")
+    yield from until(lambda: src.exists() and src.stat().st_mtime_ns != stamp, "capture", 20)
+    shutil.copyfile(src, output/(name+".png"))
+    report["screenshots"].append(name+".png")
+
+
+def exercise():
+    check("Main",editor.get_editor_world().get_path_name(),"/Game/0_/Maps/Main.Main")
+    world,pc,hud,mode=yield from start()
+    ui=pc.get_editor_property("terminal")
+    pawn=unreal.GameplayStatics.get_player_pawn(world,0)
+    boom=pawn.get_component_by_class(unreal.SpringArmComponent)
+    camera=pawn.get_component_by_class(unreal.CameraComponent)
+    report["initial"]=str(pawn.get_actor_location())
+    kit=pc.get_expedition_loadout()
+    check("fresh health",kit.get_health(),100.0)
+    check("starting weapon",kit.get_weapon_name(),"Field knife")
+    unreal.GameplayStatics.set_global_time_dilation(world,1.0)
+    clock=lambda: unreal.GameplayStatics.get_time_seconds(world)
+
+    def wait(seconds):
+        end=clock()+seconds
+        yield from until(lambda:clock()>=end,"advance simulation")
+    sub,=[s for s in unreal.ObjectIterator(unreal.EnhancedInputLocalPlayerSubsystem)
+          if isinstance(s.get_outer(),unreal.LocalPlayer)]
+
+    def hold(action,seconds):
+        end=clock()+seconds
+        while clock()<end:
+            sub.inject_input_vector_for_action(unreal.find_object(pc,"Farm"+action),unreal.Vector(1,0,0),[],[])
+            yield
+
+    def face(pitch,yaw):
+        boom.set_world_rotation(unreal.Rotator(pitch=pitch,yaw=yaw,roll=0),False,True)
+
+    def key(action):
+        yield from input_action(pc,"Farm"+action)
+
+    yield from key("FirstPersonView")
+    yield from wait(.55)
+    origin=pawn.get_actor_location()
+    report["start"]=str(origin)
+    check("eye camera",pc.is_first_person(),True)
+    parts={c.get_name().replace("SM_FP_",""):c for c in pawn.get_components_by_class(unreal.StaticMeshComponent)
+           if c.get_name().startswith("SM_FP_")}
+    check("reusable parts",len(parts),10)
+    check("all meshes loaded",all(c.get_editor_property("static_mesh") for c in parts.values()),True)
+    check("knife and gloves",all(parts[n].is_visible() for n in ["Knife","GripR","OpenL"]),True)
+    face(-3,12)
+    yield from shot(ui,"Knife")
+    serial=kit.get_shot_serial()
+    face(28,0)
+    yield from frames(5)
+    yield from key("Select")
+    check("knife swing",kit.get_shot_serial(),serial+1)
+    yield from wait(.5)
+    crate=next(c for c in actors(world,unreal.ExpeditionCache) if str(c.get_editor_property("cache_id"))=="FarmArmory")
+    target=crate.get_actor_bounds(True)[0]
+    for dx,dy in [(-245,0),(-210,-100),(245,0),(0,245),(0,-245)]:
+        pawn.set_actor_location(target+unreal.Vector(dx,dy,110),False,True)
+        yield from wait(.53)
+        eye=pawn.get_actor_location()+unreal.Vector(0,0,68)
+        boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(eye,target),False,True)
+        yield from frames(6)
+        hit=pc.trace_farm_actor()
+        if hit and crate.get_path_name()+"." in hit.export_text():
+            break
+    yield from shot(ui,"Armory")
+    before=kit.get_shot_serial()
+    yield from key("Select")
+    yield from wait(.135)
+    yield from shot(ui,"Reach",0)
+    check("click loots",kit.has_rifle(),True)
+    check("interaction never fires",kit.get_shot_serial(),before)
+    check("no accidental stock page",str(ui.get_page()),"None")
+    check("ammo received",kit.get_ammo(),60)
+    yield from key("Context")
+    check("no duplicate loot",kit.get_ammo(),60)
+    yield from wait(.65)
+    face(-2,3)
+    yield from key("Gear2")
+    yield from wait(.45)
+    yield from shot(ui,"Rifle")
+    check("two handed",all(parts[k].is_visible() for k in ["Rifle","SupportL","GripR","Mag"]),True)
+    yield from hold("Context",.45)
+    check("RMB zoom",camera.get_editor_property("field_of_view")<72,True)
+    yield from shot(ui,"Sight",0)
+    yield from wait(.4)
+    check("release zoom",camera.get_editor_property("field_of_view")>88,True)
+    face(24,7)
+    yield from frames(4)
+    yield from hold("Select",.64)
+    yield from frames(4)
+    check("automatic fire",kit.get_ammo()<59,True)
+    remaining=kit.get_ammo()
+    yield from key("Reload")
+    check("reload initiated",kit.is_reloading(),True)
+    yield from until(lambda:kit.get_reload_progress()>.32,"reload motion")
+    yield from shot(ui,"Reload",0)
+    yield from until(lambda:not kit.is_reloading(),"reloaded")
+    check("ammo conserved",kit.get_ammo(),remaining)
+    check("fresh magazine",kit.get_magazine(),kit.get_capacity())
+    yield from key("Kit")
+    yield from shot(ui,"Kit")
+    check("stowed in menu",any(c.is_visible() for c in parts.values()),False)
+    w,h=pc.get_viewport_size()
+    unit=min(1.35,w/850,h/495)
+    pc.set_mouse_location(round(w*.5-182*unit),round(h*.5-39*unit))
+    yield from frames(3)
+    report["cursor"]=str(pc.get_mouse_position())
+    yield from key("Select")
+    report["mouse_choice"]=kit.get_weapon_name()
+    check("click field knife",kit.get_weapon_name(),"Field knife")
+    yield from key("Gear2")
+    check("close without firing",kit.get_ammo(),remaining)
+    yield from key("ZoomIn")
+    check("wheel to rockets",kit.get_weapon_name(),"Rocket launcher")
+    face(1,-19)
+    yield from wait(.44)
+    yield from shot(ui,"Rocket")
+    yield from hold("Context",.4)
+    yield from shot(ui,"RocketSight",0)
+    yield from wait(.35)
+    face(32,0)
+    yield from frames(5)
+    yield from key("Select")
+    check("launch",kit.get_magazine(),0)
+    check("flight",kit.has_rocket_in_flight(),True)
+    yield from until(lambda:not kit.has_rocket_in_flight(),"impact")
+    yield from key("Gear4")
+    face(2,-22)
+    yield from wait(.49)
+    yield from shot(ui,"Laser")
+    yield from hold("Context",.4)
+    yield from shot(ui,"LaserSight",0)
+    yield from wait(.35)
+    face(18,30)
+    yield from frames(5)
+    yield from hold("Select",1.82)
+    check("thermal lock",kit.is_overheated(),True)
+    yield from until(lambda:not kit.is_overheated(),"cooled")
+    check("damage",kit.take_hit(57.0,None),True)
+    check("i-frames",kit.take_hit(12.0,None),False)
+    check("wounded",kit.get_health(),43.0)
+    prior=kit.get_medkits()
+    yield from key("Heal")
+    yield from wait(.29)
+    yield from shot(ui,"Heal",0)
+    check("heal",kit.get_health(),83.0)
+    check("consume one medkit",kit.get_medkits(),prior-1)
+    yield from wait(1.05)
+    yield from key("Inventory")
+    serial=kit.get_shot_serial()
+    yield from key("Select")
+    yield from shot(ui,"Stock")
+    check("inventory fire guard",kit.get_shot_serial(),serial)
+    ui.command("Close")
+    yield from frames(4)
+    yield from key("Jetpack")
+    check("jetpack on",pc.is_jetpack_active(),True)
+    yield from key("Gear5")
+    check("flight gear",pc.get_jetpack_gear(),5)
+    check("gear preserves gun",kit.get_weapon_name(),"Laser cannon")
+    check("no viewmodel in flight",any(c.is_visible() for c in parts.values()),False)
+    yield from key("Jetpack")
+    yield from wait(.7)
+    # Leave both ballistic weapons short of ammo and return holding a hot laser.
+    yield from key("Gear2")
+    face(32,0)
+    yield from wait(.48)
+    yield from key("Select")
+    spent=kit.get_ammo()
+    check("partly spent carbine",spent<remaining and kit.get_magazine()<30,True)
+    yield from key("Gear4")
+    yield from wait(.48)
+    yield from hold("Select",.45)
+    check("laser hot before knockdown",kit.get_heat()>0,True)
+    serial=kit.get_shot_serial()
+    check("knockdown",kit.take_hit(100.0,None),True)
+    yield from shot(ui,"Down")
+    check("out of action",kit.is_downed(),True)
+    yield from key("Select")
+    check("incapacitated fire guard",kit.get_shot_serial(),serial)
+    check("no early resupply",kit.get_ammo(),spent)
+    yield from until(lambda:not kit.is_downed(),"recovery")
+    check("full recovery",kit.get_health(),100.0)
+    check("weapon retained",kit.get_weapon_name(),"Laser cannon")
+    check("no phantom shot",kit.get_shot_serial(),serial)
+    check("laser cool",kit.get_heat(),0.0)
+    check("laser ready",kit.is_overheated(),False)
+    check("no pending reload",kit.is_reloading(),False)
+    check("no medkit grant",kit.get_medkits(),prior-1)
+    report["recovered"]=str(pawn.get_actor_location())
+    yield from wait(.65)
+    report["settled"]=str(pawn.get_actor_location())
+    recovered=(pawn.get_actor_location()-origin).length()<250
+    yield from key("Gear2")
+    check("carbine resupplied",[kit.get_magazine(),kit.get_reserve()],[30,270])
+    yield from wait(.44)
+    yield from shot(ui,"Resupply")
+    yield from key("Gear3")
+    check("launcher resupplied",[kit.get_magazine(),kit.get_reserve()],[1,9])
+    yield from key("Gear4")
+    yield from key("FirstPersonView")
+    check("exit first person",pc.is_first_person(),False)
+    check("all hidden",any(c.is_visible() for c in parts.values()),False)
+    yield from key("FirstPersonView")
+    check("no duplicate attachments",sum(c.get_name().startswith("SM_FP_")
+          for c in pawn.get_components_by_class(unreal.StaticMeshComponent)),len(parts))
+    yield from key("ExploreView")
+    yield from wait(.45)
+    yield from shot(ui,"Shoulder")
+    check("safe spawn",recovered,True)
+    yield from stop()
+
+
+def tick(dt):
+    if flow.gi_running:
+        return
+    try:
+        next(flow)
+        return
+    except StopIteration:
+        report["result"]="PASS"
+    except Exception:
+        report.update(result="FAIL", error=traceback.format_exc())
+        unreal.log_error(report["error"])
+        if level.is_in_play_in_editor():
+            level.editor_request_end_play()
+    unreal.unregister_slate_post_tick_callback(handle)
+    (output/"main-pie.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+    unreal.log("ARSENAL_PIE "+report["result"])
+    if os.environ.get("ASHFARM_ARSENAL_QUIT")=="1":
+        unreal.SystemLibrary.quit_editor()
+
+
+if level.is_in_play_in_editor():
+    raise RuntimeError("Stop PIE before running")
+flow = exercise()
+handle = unreal.register_slate_post_tick_callback(tick)

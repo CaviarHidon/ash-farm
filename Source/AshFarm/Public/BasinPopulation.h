@@ -26,6 +26,7 @@ namespace Basin
         FVector Centre=FVector::ZeroVector;
         TArray<FRangeMember> Members;
         TArray<TWeakObjectPtr<ABasinAnimal>> Residents;
+        bool bCombatDefeated=false;
         double EligibleAt=0.;
         double SettledAt=0.;
     };
@@ -54,6 +55,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Basin|Preview")
     bool PreviewFamilies(const TArray<int32>& LeaderTags);
 #endif
+    bool DefeatClan(int32 ClanId);
+    bool EnsureCombatProbeMaw();
 
 private:
     friend class ABasinAnimal;
@@ -64,6 +67,7 @@ private:
     bool Settle(int32 Id);
     void Dismiss(int32 Id,double Cooldown);
     void LinkResidents();
+    bool bDefeatingClan=false;
     TMap<int32,Basin::FRangePlan> Sites;
     TMap<int32,Basin::FTrack> Tracks;
     TSharedPtr<struct FStreamableHandle> RigCache;

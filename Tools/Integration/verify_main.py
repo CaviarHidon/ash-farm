@@ -9,7 +9,12 @@ project_dir = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.proje
 destination = Path(os.environ.get("ASHFARM_INTEGRATION_OUTPUT", project_dir / "Saved/Integration"))
 destination.mkdir(parents=True, exist_ok=True)
 suites = {
+    "Infected": "Infected/verify_main.py",
+    "Traversal": "Traversal/verify_main.py",
+    "Arsenal": "Arsenal/verify_main.py",
+    "Combat": "Combat/verify_pie.py",
     "Rover": "Rover/verify_main.py",
+    "Roads": "Rover/verify_roads.py",
     "Farmstead": "Farmstead/verify.py",
     "Lodge": "Farmstead/verify_lodge.py",
     "SeedLab": "SeedLab/verify.py",
@@ -21,7 +26,7 @@ selected = os.environ.get("ASHFARM_INTEGRATION_SUITES", ",".join(suites)).split(
 level_editor = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 if level_editor.is_in_play_in_editor() or not all(key in suites for key in selected):
     raise RuntimeError("Open Main with PIE stopped and check ASHFARM_INTEGRATION_SUITES")
-if any(os.environ.get("ASHFARM_"+key+"_QUIT")=="1" for key in ("LOOK","FAUNA","ROVER","CALDERA")):
+if any(os.environ.get("ASHFARM_"+key+"_QUIT")=="1" for key in ("LOOK","FAUNA","ROVER","ROADS","CALDERA","ARSENAL","COMBAT","TRAVERSAL","INFECTED")):
     raise RuntimeError("Set ASHFARM_INTEGRATION_QUIT only, not the individual suite quit flags")
 
 results = {}

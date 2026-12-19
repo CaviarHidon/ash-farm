@@ -49,7 +49,7 @@ public:
     UPROPERTY(BlueprintReadOnly,Category="Calendar")
     int32 Minute=360;
     UPROPERTY(BlueprintReadOnly,Category="Calendar")
-    FString Weather=TEXT("晴朗");
+    FString Weather=TEXT("Clear");
     UPROPERTY(BlueprintReadOnly,Category="Calendar")
     int32 Harvested=0;
     UPROPERTY(BlueprintReadOnly,Category="Calendar")

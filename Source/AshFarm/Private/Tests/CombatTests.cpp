@@ -1,0 +1,241 @@
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "AshFarmInventorySubsystem.h"
+#include "BasinEcology.h"
+#include "CombatTypes.h"
+#include "Components/BoxComponent.h"
+#include "Engine/World.h"
+#include "ExpeditionCache.h"
+#include "ExpeditionLoadout.h"
+#include "FarmPlayerController.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Tests/AutomationCommon.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatDefinitions,
+    "AshFarm.Combat.ResourceDefinitions",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FCombatDefinitions::RunTest(const FString& Parameters)
+{
+    FAshFarmResourceDefinition Ammo;
+    Ammo.ResourceId=TEXT("Ammo_556");
+    Ammo.Category=TEXT("Combat");
+    Ammo.DisplayName=FText::FromString(TEXT("5.56 mm rounds"));
+    TestTrue(TEXT("Combat ammo definition has an ID"),!Ammo.ResourceId.IsNone());
+    TestEqual(TEXT("Combat ammo category is stable"),Ammo.Category,FName(TEXT("Combat")));
+
+    FCombatLootEntry Rifle;
+    Rifle.ResourceId=TEXT("Weapon_Rifle");
+    Rifle.Kind=ECombatLootKind::Weapon;
+    Rifle.Quantity=1;
+    TestEqual(TEXT("Rifle cache entry is one pickup"),Rifle.Quantity,1);
+    TestEqual(TEXT("Rifle cache entry has weapon kind"),Rifle.Kind,ECombatLootKind::Weapon);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatMawBehaviour,
+    "AshFarm.Combat.MawWarningAndDamageWindow",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FCombatMawBehaviour::RunTest(const FString& Parameters)
+{
+    Basin::FBehaviour Maw;
+    Maw.Species=TEXT("Maw");
+    Basin::FSenses Seen;
+    Seen.VisitorRange=500.f;
+    Seen.TargetMark=300.f;
+    Maw.Patrol(Seen,.1f,850.f,1200.f);
+    TestEqual(TEXT("Maw warns before rushing"),Maw.Action,FName(TEXT("Challenge")));
+    const float WarningMove=Maw.Patrol(Seen,1.5f,850.f,1200.f);
+    TestEqual(TEXT("Warning phase holds position"),WarningMove,0.f);
+    const float Rush=Maw.Patrol(Seen,.4f,850.f,1200.f);
+    TestTrue(TEXT("Maw rushes only after warning"),Rush<0.f);
+    TestEqual(TEXT("Rush state is explicit"),Maw.Action,FName(TEXT("Rush")));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FExpeditionFieldKit,
+    "AshFarm.Combat.FieldKit",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FExpeditionFieldKit::RunTest(const FString& Parameters)
+{
+    FTestWorldWrapper Fixture;
+    if (!Fixture.CreateTestWorld(EWorldType::Game)) return false;
+    UWorld* World = Fixture.GetTestWorld();
+    const FVector Start(0,0,100);
+    auto* Visitor = World->SpawnActor<ACharacter>(Start, FRotator::ZeroRotator);
+    auto* PC = World->SpawnActor<AFarmPlayerController>();
+    if (!Visitor || !PC || !Fixture.BeginPlayInTestWorld()) return false;
+    PC->Possess(Visitor);
+    PC->SetViewTarget(Visitor);
+    auto* Kit = PC->GetExpeditionLoadout();
+    if (!TestNotNull(TEXT("Loadout installed at possession"), Kit)) return false;
+    auto Advance = [Kit](float Seconds)
+    {
+        Kit->TickComponent(Seconds, LEVELTICK_All, &Kit->PrimaryComponentTick);
+    };
+
+    TestEqual(TEXT("Knife at spawn"), Kit->GetWeapon(), EFieldWeapon::Knife);
+    TestFalse(TEXT("Cannot equip locked launcher"), Kit->Equip(EFieldWeapon::Launcher));
+    TestTrue(TEXT("Swing"), Kit->Fire());
+    TestFalse(TEXT("No repeated damage within a single swing"), Kit->Fire());
+    Advance(.5f);
+    auto* Cache = World->SpawnActor<AExpeditionCache>(FVector(-250,0,0), FRotator::ZeroRotator);
+    if (!TestNotNull(TEXT("Field locker"), Cache)) return false;
+    auto Entry = [](FName Id, int32 Count, ECombatLootKind Kind)
+    {
+        FCombatLootEntry Value;
+        Value.ResourceId = Id;
+        Value.Quantity = Count;
+        Value.Kind = Kind;
+        return Value;
+    };
+    Cache->Configure(TEXT("TestLocker"), {
+        Entry(TEXT("Weapon_Laser"),1,ECombatLootKind::Weapon),
+        Entry(TEXT("Weapon_Launcher"),1,ECombatLootKind::Weapon),
+        Entry(TEXT("Weapon_Rifle"),1,ECombatLootKind::Weapon),
+        Entry(TEXT("Ammo_556"),60,ECombatLootKind::Ammunition),
+        Entry(TEXT("Ammo_Rocket"),4,ECombatLootKind::Ammunition)}, 60.f);
+    IFarmInteractable::Execute_OnFarmInteracted(Cache,PC);
+    IFarmInteractable::Execute_OnFarmInteracted(Cache,PC);
+    TestTrue(TEXT("Pickup survives during cooldown"), !Cache->bCollected && Cache->RestockRemaining()>0.f);
+    TestEqual(TEXT("One grant per cooldown"), Kit->GetAmmo(), 60);
+    TestEqual(TEXT("Carbine ready"), Kit->GetWeapon(), EFieldWeapon::Rifle);
+    TestTrue(TEXT("All secondary slots unlocked"), Kit->Owns(EFieldWeapon::Launcher) && Kit->Owns(EFieldWeapon::Laser));
+    TestTrue(TEXT("Single round"), Kit->Fire());
+    TestTrue(TEXT("Partial reload"), Kit->Reload());
+    Advance(.7f);
+    TestTrue(TEXT("Mid-reload"), Kit->GetReloadProgress()>.4f && Kit->GetReloadProgress()<.6f);
+    TestFalse(TEXT("No shots while reloading"), Kit->Fire());
+    Kit->Cycle(-1);
+    TestFalse(TEXT("Switch cancels reload"), Kit->IsReloading());
+    Kit->Cycle(1);
+    TestEqual(TEXT("Cancellation preserves magazine"), Kit->GetMagazine(), 29);
+    TestTrue(TEXT("Restart reload"), Kit->Reload());
+    Advance(1.5f);
+    TestTrue(TEXT("Completed reload conserves rounds"), Kit->GetMagazine()==30 && Kit->GetReserve()==29);
+    TestEqual(TEXT("Bounded ammo pickups"), Kit->Loot(TEXT("Ammo_556"),999), 241);
+    TestEqual(TEXT("No ammo duplicates in cargo"), Kit->GetCarryQuantity(TEXT("Ammo_556")), 0);
+
+    Kit->Equip(EFieldWeapon::Laser);
+    for (int32 I=0; I<12; ++I)
+    {
+        TestTrue(TEXT("Beam pulse"), Kit->Fire());
+        Advance(.1f);
+    }
+    TestTrue(TEXT("Laser latches at peak heat"), Kit->IsOverheated());
+    TestFalse(TEXT("Overheat blocks fire"), Kit->Fire());
+    Advance(3.f);
+    TestFalse(TEXT("Cools while idle"), Kit->IsOverheated());
+    TestEqual(TEXT("Beam draws no ballistic ammunition"), Kit->GetAmmo(), 300);
+    TestEqual(TEXT("Only successful attacks increment serial"), Kit->GetShotSerial(), 14);
+
+    // Perpendicular to the actual camera, including the test world's default view.
+    FVector Eye;
+    FRotator Aim;
+    PC->GetPlayerViewPoint(Eye,Aim);
+    auto* Wall = World->SpawnActor<AActor>();
+    auto* Box = NewObject<UBoxComponent>(Wall);
+    Wall->SetRootComponent(Box);
+    Box->InitBoxExtent(FVector(4,1000,1000));
+    Box->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+    Box->SetWorldLocationAndRotation(Visitor->GetPawnViewLocation()+Aim.Vector()*650.,Aim);
+    Box->RegisterComponent();
+    Kit->Equip(EFieldWeapon::Launcher);
+    TestTrue(TEXT("Launch"), Kit->Fire());
+    TestTrue(TEXT("Flight is asynchronous"), Kit->HasRocketInFlight());
+    Advance(.01f);
+    TestTrue(TEXT("Still flying"), Kit->HasRocketInFlight());
+    Advance(.35f);
+    TestFalse(TEXT("Sweep catches thin cover"), Kit->HasRocketInFlight());
+    TestTrue(TEXT("One rocket consumed"), Kit->GetMagazine()==0 && Kit->GetReserve()==3);
+    TestTrue(TEXT("Load next rocket"), Kit->Reload());
+
+    TestFalse(TEXT("No waste at full health"), Kit->UseMedkit());
+    TestTrue(TEXT("Take damage"), Kit->TakeHit(65.f));
+    TestFalse(TEXT("Protected immediately after a hit"), Kit->TakeHit(1.f));
+    TestFalse(TEXT("No healing mid-reload"), Kit->UseMedkit());
+    Advance(2.3f);
+    TestTrue(TEXT("Consume one medkit"), Kit->UseMedkit());
+    TestTrue(TEXT("Partial heal"), Kit->GetMedkits()==1 && Kit->GetHealth()==75.f);
+    TestEqual(TEXT("Carry salvaged wood"), Kit->Loot(TEXT("Wood"),7),7);
+    TestTrue(TEXT("Spend a round before recovery"), Kit->Equip(EFieldWeapon::Rifle) && Kit->Fire());
+    Advance(.13f);
+    TestTrue(TEXT("Launch before knockdown"), Kit->Equip(EFieldWeapon::Launcher) && Kit->Fire());
+    TestTrue(TEXT("Begin launcher reload"), Kit->Reload());
+    const int32 ShotsBeforeDeath = Kit->GetShotSerial();
+    Visitor->SetActorLocation(Start+FVector(240,0,0));
+    TestTrue(TEXT("Lethal hit"), Kit->TakeHit(100.f));
+    TestTrue(TEXT("Zero HP is a timed state"), Kit->IsDowned() && Kit->GetDownedRemaining()==4.f);
+    TestFalse(TEXT("Knockdown cancels reload"), Kit->IsReloading());
+    TestFalse(TEXT("Knockdown clears the old projectile"), Kit->HasRocketInFlight());
+    TestFalse(TEXT("Cannot fire while down"), Kit->Fire());
+    TestFalse(TEXT("Cannot heal while down"), Kit->UseMedkit());
+    Advance(3.f);
+    TestTrue(TEXT("No restock during extraction"), Kit->IsDowned() && Kit->GetAmmo()==299
+        && Kit->GetMagazine()==0 && Kit->GetReserve()==2);
+    Advance(1.1f);
+    TestTrue(TEXT("Recover at original spawn"), Visitor->GetActorLocation().Equals(Start, 1.) && Kit->GetHealth()==100.f);
+    TestTrue(TEXT("Walking restored"), Visitor->GetCharacterMovement()->IsMovingOnGround());
+    TestFalse(TEXT("Protected after recovery"), Kit->TakeHit(75.f));
+    TestEqual(TEXT("Selection retained"), Kit->GetWeapon(), EFieldWeapon::Launcher);
+    TestEqual(TEXT("No simulated shot at spawn"), Kit->GetShotSerial(), ShotsBeforeDeath);
+    TestTrue(TEXT("Launcher fully supplied"), Kit->GetMagazine()==1 && Kit->GetReserve()==9);
+    TestEqual(TEXT("No surplus rockets"), Kit->Loot(TEXT("Ammo_Rocket"),1),0);
+    TestEqual(TEXT("No free medkits"), Kit->GetMedkits(),1);
+    TestEqual(TEXT("Cargo preserved"), Kit->GetCarryQuantity(TEXT("Wood")),7);
+    TestTrue(TEXT("Armory cooldown retained"), Cache->RestockRemaining()>0.f);
+    TestTrue(TEXT("Stowed rifle fully supplied"), Kit->Equip(EFieldWeapon::Rifle)
+        && Kit->GetMagazine()==30 && Kit->GetReserve()==270);
+    TestEqual(TEXT("No surplus rounds"), Kit->Loot(TEXT("Ammo_556"),1),0);
+    TestTrue(TEXT("Ready to fire on return"), Kit->Fire());
+    TestEqual(TEXT("Restock happens only once"), Kit->GetAmmo(),299);
+    Advance(3.1f);
+    TestEqual(TEXT("Ordinary ticks preserve spent round"), Kit->GetAmmo(),299);
+    TestTrue(TEXT("Laser still owned"), Kit->Equip(EFieldWeapon::Laser));
+    for (int32 I=0; I<12; ++I)
+    {
+        TestTrue(TEXT("Heat laser before extraction"), Kit->Fire());
+        Advance(.1f);
+    }
+    TestTrue(TEXT("Downed while overheated"), Kit->IsOverheated() && Kit->TakeHit(100.f));
+    Advance(4.1f);
+    TestTrue(TEXT("Laser restored and selected"), Kit->GetWeapon()==EFieldWeapon::Laser
+        && !Kit->IsOverheated() && Kit->GetHeat()==0.f && Kit->Fire());
+    TestEqual(TEXT("Second recovery replenishes stowed rifle again"), Kit->GetAmmo(),300);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FExpeditionLockedRecovery,
+    "AshFarm.Combat.LockedRecovery",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FExpeditionLockedRecovery::RunTest(const FString& Parameters)
+{
+    FTestWorldWrapper Fixture;
+    if (!Fixture.CreateTestWorld(EWorldType::Game)) return false;
+    auto* World = Fixture.GetTestWorld();
+    auto* Visitor = World->SpawnActor<ACharacter>(FVector(0,0,100), FRotator::ZeroRotator);
+    auto* PC = World->SpawnActor<AFarmPlayerController>();
+    if (!Visitor || !PC || !Fixture.BeginPlayInTestWorld()) return false;
+    PC->Possess(Visitor);
+    auto* Kit = PC->GetExpeditionLoadout();
+    if (!TestNotNull(TEXT("Loadout installed"), Kit)) return false;
+    TestEqual(TEXT("Rounds found before a rifle"), Kit->Loot(TEXT("Ammo_556"),7),7);
+    TestTrue(TEXT("Knockdown before armory visit"), Kit->TakeHit(100.f));
+    Kit->TickComponent(4.1f, LEVELTICK_All, &Kit->PrimaryComponentTick);
+    TestTrue(TEXT("Recovered with knife"), !Kit->IsDowned() && Kit->GetWeapon()==EFieldWeapon::Knife);
+    TestFalse(TEXT("No weapons granted"), Kit->HasRifle() || Kit->Owns(EFieldWeapon::Launcher)
+        || Kit->Owns(EFieldWeapon::Laser));
+    TestEqual(TEXT("Unowned rifle ammo preserved"), Kit->GetAmmo(),7);
+    TestEqual(TEXT("Acquire launcher after recovery"), Kit->Loot(TEXT("Weapon_Launcher"),1),1);
+    TestTrue(TEXT("Unowned launcher received no ammo"), Kit->GetWeapon()==EFieldWeapon::Launcher
+        && Kit->GetMagazine()==0 && Kit->GetReserve()==0);
+    return true;
+}
+
+#endif

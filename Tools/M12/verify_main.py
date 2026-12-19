@@ -77,8 +77,9 @@ def exercise():
     mode.speed(1)
     check("opening balance", ledger.get_balance(), 500)
     initial = quotes(market)
-    check("nine configured offers", initial,
+    check("eleven configured Main offers", initial,
           {"Seed_Carrot": 8, "Seed_Cabbage": 6, "Wood": 12, "Water": 20,
+           "Maw_Trophy": 0, "Scrap": 0,
            "Crop_Carrot": 0, "Crop_Cabbage": 0, "Crop_Potato": 0, "Crop_Corn": 0, "Crop_Beet": 0})
 
     # Use the actual terminal commands. Only one bed is harvested, so installing
