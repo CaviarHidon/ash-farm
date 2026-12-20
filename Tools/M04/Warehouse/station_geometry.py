@@ -75,8 +75,8 @@ class Station:
             raise ValueError("Invalid collision box in " + group)
         self.collisions[group].append(dict(center=tuple(center), size=tuple(size)))
 
-    def text(self, group, mat, text, center, height, face='front'):
-        self.labels.append((group, mat, str(text), tuple(center), height, face))
+    def text(self, group, mat, text, center, height, face='front', yaw=0):
+        self.labels.append((group, mat, str(text), tuple(center), height, face, yaw))
 
     def prism(self, group, mat, verts, faces):
         self.groups[group].append(mat, [tuple(v) for v in verts], [tuple(f) for f in faces])

@@ -29,7 +29,7 @@
 
 ![从布鲁克林高架旁看农场、灰线仓库和住宅](Docs/Look/FarmBlock.png)
 
-农场占布鲁克林八个相邻街格。出北门沿街向东可到 Q 线国王公路站西侧坡道，西门接货运路，向南沿高架经南场站和 04 BASIN 引道可到旧盆地。用[交通图与农场放大图](Docs/Look/NYC.svg)核对路线。
+农场占布鲁克林八个相邻街格。默认农庄从南门出发，沿西侧货运路向北，再沿北街向东可到 Q 线国王公路站西侧坡道。经典农庄可直接走北门或西门。沿高架向南经南场站和 04 BASIN 引道可到旧盆地。用[交通图与农场放大图](Docs/Look/NYC.svg)核对路线。
 
 ![从干谷上空看曼哈顿天际线和布鲁克林桥](Docs/Look/CitySunrise.png)
 
@@ -57,6 +57,29 @@
 | 夜间 | 时代广场灯牌、零散窗灯和部分路灯间歇失电。隧道保留稳定灯列，检查光源和照亮的路面同步明暗 | [时代广场](Docs/Look/CityNeon.png) · [故障灯实录](Docs/Look/CityPower.mp4) |
 
 [街面风化](Tools/M04/Warehouse/ny_erosion.py) 与[风沙](Tools/M04/Warehouse/ny_wind.py) 单独成组，不承担路面碰撞。前者在通行带内只绘制平面痕迹，后者利用顶点密度、两层运动纹理和深度渐隐。晴天由农场进入市区后，近地雾偏向浅赭色，夜间浮尘减弱，沙暴时加强。暖白、青色、琥珀色三组灯使用不同周期，灯管材质和对应的灯光函数共用时间曲线。农场工作灯和室内灯不接故障线路。
+
+### 住宅街巷与院落
+
+从高处先辨认主路，再看支路怎样绕过住宅、接入丁字口或收进院落。保留高架下的通道、桥隧出入口和曼哈顿核心区的轴线。住宅区用长弯、反向弯和圆角转向打断重复的十字路口。相连的院子共用风积土和碎石地面。枯树、断墙与旧围栏避开入户小径，原来的分界线上不应出现旧路缘、灯杆或残留标线。沿街走时，房屋前后错开，入口小径通向临街的人行道。
+
+![布鲁克林的弯道、丁字口和连片院落](Docs/Look/CityBrooklynBends.png)
+
+[皇后区的连续转向](Docs/Look/CityQueensLanes.png) · [哈莱姆街角](Docs/Look/CityHarlemTurn.png) · [布朗克斯支路](Docs/Look/CityBronxLane.png) · [院落](Docs/Look/CityYards.png) · [街面](Docs/Look/CityBendStreet.png) · [同机位夜景](Docs/Look/CityLaneNight.png)
+
+用[街巷中心线](Tools/M04/Warehouse/ny_lanes.py)和[住宅选址](Tools/M04/Warehouse/ny_frontage.py)复查布局。俯视时要避免相邻四块住宅被横平竖直的街道围成连续田字格。按实际弯道检查门前通路、路灯、废车、风沙和坡道净空。沿街转向后，室内陈设、灯位、招牌和近景砖墙仍需与楼体对齐。
+
+### 居民区轮廓与全毁地块
+
+沿街看过去，同一小区可以共享檐口、砖色和屋面做法，双栋地块的两楼要有不同轮廓。布鲁克林让错层、退台和锯齿顶交替，皇后区保留低矮的双坡、四坡和折坡屋。哈莱姆用坡屋阁楼和切角处理街口，布朗克斯以开口内院、侧翼和高低双楼留出空隙。老街保留首层招牌与外梯，上部随街区变化。
+
+![布鲁克林街区的错层住宅、退台和坍塌地块](Docs/Look/CityBrooklynRoofs.png)
+
+| 机位 | 画面目标 | 实机基准 |
+| --- | --- | --- |
+| 低层与高层 | 从街口分辨坡顶、老虎窗和高低错落的楼翼。内院凹口能看见侧窗与阴影 | [皇后区](Docs/Look/CityQueensRoofs.png) · [哈莱姆](Docs/Look/CityHarlemRoofs.png) · [布朗克斯](Docs/Look/CityBronxCourts.png) |
+| 全毁住宅 | 只剩残墙、倒伏楼板、钢筋和碎砖，轮廓明显低于邻楼。夜间原房间没有工作灯，邻楼入口仍可辨 | [街边](Docs/Look/CityRuin.png) · [连片坍塌](Docs/Look/CityRuinBlock.png) · [同机位夜景](Docs/Look/CityRuinNight.png) |
+
+[住宅清单](Tools/M04/Warehouse/ny_housing.py)按栋数分配约五分之一全毁。当前 1,166 栋住宅中有 233 栋全毁，保留 63 栋老街住宅和十套巡览房间。办公塔楼、地标、公共设施和农庄不计入。全毁地块仅生成[瓦砾和断墙](Tools/M04/Warehouse/ny_ruins.py)，移除相应门位、室内陈设、灯光和窗带。修改清单后同步更新街区、近景、室内痕迹、灯位、[交通图](Docs/Look/NYC.svg)和[净空报告](ArtSource/Greyline/Checks/ny_clearance.json)。
 
 ### 战后建筑与室内
 
@@ -158,7 +181,7 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 1. 默认地图为 `/Game/0_/Maps/Main`。环境参数和材质节点由 [import_station.py](Tools/M04/Warehouse/import_station.py) 的 `tune_light`、`make_material` 维护。改动这些参数时同步保存地图或对应材质资产，确保重新生成后画面一致。正常打开项目无需重导。
 2. [FarmSeason.cpp](Source/AshFarm/Private/FarmSeason.cpp) 的 `InitializeLighting()` 读取地图基准值并在游戏中创建月光。`Lighting()` 按农场时钟驱动日月、天光、大气和雾。保留可移动的太阳和实时捕获天光、雾体的 `GreylineDust` 标签。天空大气分别以索引 0 和 1 绘制日月，游戏中隐藏只绘制太阳的模板天空球。沙暴时雾密度为正午的 5 倍。酸雨与辐射分别带轻微灰绿和灰紫色偏，灾害结束后按当前时刻恢复，避免累乘。
 3. 需要重建时使用独立的 UE 5.8 编辑器进程，启用 `PythonScriptPlugin` 和 `EditorScriptingUtilities`。仅调环境时，给该进程设置 `ASHFARM_LOOK_ONLY=1` 后执行 `import_station.py`。它会保存 Main、`M_alluvium`、`M_sidereal`。未设置该变量时脚本默认执行整站导入。避免在另一个编辑器有未保存改动时覆盖资产。
-4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入 86 张截图和 `main-pie.json`。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、纽约四区、逆光地面、沙暴和月亮。城市另有跨谷桥、站台、隧道、机场、天际线和街区机位。用 [ny_views.py](Tools/M04/Warehouse/ny_views.py) 中的街面与室内机位核对门窗、照明和战损。报告记录各机位的时刻、日月角度和强度，检查分块、时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
+4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入 100 张截图和 `main-pie.json`。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、纽约四区、逆光地面、沙暴和月亮。城市另有跨谷桥、站台、隧道、机场、天际线和街区机位。用 [ny_views.py](Tools/M04/Warehouse/ny_views.py) 中的居民区、街面与室内机位核对楼体、门窗、照明和战损。报告记录各机位的时刻、日月角度和强度，检查分块、时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
 
 ```python
 import unreal

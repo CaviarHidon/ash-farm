@@ -2,6 +2,7 @@
 from pathlib import Path
 import math
 import shutil
+import sys
 import unreal
 
 root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
@@ -9,6 +10,41 @@ exec((root/"Tools/M07/verify_main.py").read_text(encoding="utf-8-sig").split("de
 output = Path(os.environ.get("ASHFARM_INFECTED_OUTPUT", root/"Saved/Infected"))
 output.mkdir(exist_ok=True, parents=True)
 report.update(screenshots=[], waves=[], encounter=[])
+
+
+def street_fixtures():
+    # Check against the mesh plan, independently of the game's packed tables.
+    sys.path.insert(0,str(root/"Tools/M04/Warehouse"))
+    try:
+        import ny_access, ny_curve, ny_lanes, ny_plan, ny_verges
+        rooms=ny_access.entrances()[0]
+        lines=[ny_lanes.line(a,b) for a,b in ny_lanes.links()]
+    finally:
+        sys.path.pop(0)
+
+    def ue(point):
+        y,x,z=ny_plan.world(*point)
+        return unreal.Vector(x,y,z)
+
+    def on_centreline(p):
+        local=(p.y/100-ny_plan.ORIGIN[0],p.x/100-ny_plan.ORIGIN[1])
+        for line in lines:
+            if math.dist(line[0],local)>80:
+                continue
+            q=ny_curve.frame(line,ny_verges.nearest(line,local))[:2]
+            if math.dist(q,local)<=2.16:  # 215 cm spawn offset, plus cm rounding
+                return True
+        return False
+
+    tower=rooms["NY_Downtown (2, 7) 1 tower_9"][-3:]
+    house=rooms["NY_Brooklyn (15, -4) 1 row_0"][-3:]
+    # The +6 m approach along this bend is covered by ny_clearance.routes.
+    bend=ny_lanes.line((16,-3),(15,-3))
+    start=ny_curve.frame(bend,ny_verges.nearest(bend,house[0])+6.)[:2]
+    return on_centreline, (
+        ("Doorway","doorway",tuple(map(ue,tower)),unreal.Vector(66250,-51330,2)),
+        ("BrooklynDoor","brooklyn",tuple(map(ue,house)),ue((*start,.02))),
+    )
 
 
 def shot(ui, name):
@@ -22,6 +58,7 @@ def shot(ui, name):
 
 def exercise():
     check("Main",editor.get_editor_world().get_path_name(),"/Game/0_/Maps/Main.Main")
+    on_centreline,entrances=street_fixtures()
     world,pc,_,mode=yield from start()
     mode.speed(1)
     state=unreal.GameplayStatics.get_game_state(world)
@@ -72,7 +109,7 @@ def exercise():
         p=a.get_spawn_point()
         dist=math.hypot(p.x-crossing.x,p.y-crossing.y)
         check("minimum spawn range",dist>=1749,True)
-        check("street alignment",min(abs((p.x%4000)-2000),abs((p.y+2400)%4800-2400))<=216,True)
+        check("street alignment",on_centreline(p),True)
         check("off camera spawn",p.x-crossing.x<dist*.32,True)
     yield from until(lambda:director.get_spawn_count()>=4,"second street wave",25)
     crowd=actors(world,unreal.CityInfected)
@@ -175,46 +212,60 @@ def exercise():
     check("no immediate refill",director.get_spawn_count(),wave)
     check("body removed",not unreal.SystemLibrary.is_valid(target),True)
 
-    # Actual Main shopfront NY_Downtown (2,7) tower_9 from ny_access.
     # Stage only the beginning. All subsequent enemy movement is live.
     target=targets["Runner"]
-    isolate(target)
-    door=unreal.Vector(66900,-50400,14)
-    target.set_actor_location(door+unreal.Vector(-650,-930,-12),False,True)
-    pawn.set_actor_location(door+unreal.Vector(-212,0,100),False,True)
-    aim(target.get_actor_location()+unreal.Vector(0,0,115))
-    yield from until(lambda:str(target.get_action())=="Pursue","runner sees player on street",10)
-    check("starts outside",target.get_actor_location().x<door.x-300,True)
-    doorway=report["doorway"]=dict(threshold=[66900,-50400],trail=[],occluded=False,crossed=False)
-    before=kit.get_health()
-    previous=target.get_actor_location()
-    end=clock()+11.
-    for step in range(1,8):
-        pawn.set_actor_location(door+unreal.Vector(-212+step*148,0,100),False,True)
-        aim(door+unreal.Vector(0,0,103))
-        yield
-    while clock()<end and kit.get_health()==before:
-        p=target.get_actor_location()
-        if len(doorway["trail"])<180:
-            doorway["trail"].append([round(p.x,1),round(p.y,1),round(p.z,1)])
-        if not doorway["occluded"]:
-            obstruction=unreal.SystemLibrary.line_trace_single(world,p+unreal.Vector(0,0,130),
-                pawn.get_actor_location(),unreal.TraceTypeQuery.ECC_VISIBILITY,False,
-                [pawn,target],unreal.DrawDebugTrace.NONE,False)
-            if obstruction and obstruction.to_dict()["blocking_hit"]:
-                doorway["occluded"]=True
-        if previous.x<door.x<=p.x:
-            doorway["crossed"]=True
-            check("crosses the real doorway, not adjacent wall",abs(p.y-door.y)<58,True)
-            check("no remote damage through wall",kit.get_health(),before)
-            yield from shot(ui,"Doorway")
-        previous=p
-        yield
-    check("facade interrupted line of sight",doorway["occluded"],True)
-    check("reached door from street",doorway["crossed"],True)
-    check("chase continues deep inside room",target.get_actor_location().x>door.x+410,True)
-    check("indoor attack",kit.get_health()<before,True)
-    check("cap maintained indoors",director.get_active_count()<=director.get_limit(),True)
+    for label,key,(outer,door,inside),start_at in entrances:
+        if key=="brooklyn":
+            # Move the other actors to the new district's quiet intersection,
+            # keeping them out of combat and within the director's sleep range.
+            parking.clear()
+            crossing=unreal.Vector(18000,14400,103)
+            check("Brooklyn runner starts on bend",on_centreline(start_at),True)
+        isolate(target)
+        depth=math.hypot(inside.x-door.x,inside.y-door.y)
+        nx,ny=(inside.x-door.x)/depth,(inside.y-door.y)/depth
+        def along(p):
+            return (p.x-door.x)*nx+(p.y-door.y)*ny
+
+        if key=="brooklyn":
+            check("rotated entrance",min(abs(nx),abs(ny))>.3,True)
+        target.set_actor_location(start_at,False,True)
+        pawn.set_actor_location(outer+unreal.Vector(0,0,100),False,True)
+        aim(target.get_actor_location()+unreal.Vector(0,0,115))
+        yield from until(lambda:str(target.get_action())=="Pursue","runner sees player on street",10)
+        check(label+" starts outside",along(target.get_actor_location())<-300,True)
+        doorway=report[key]=dict(threshold=[round(door.x),round(door.y)],trail=[],occluded=False,crossed=False)
+        before=kit.get_health()
+        previous=target.get_actor_location()
+        end=clock()+11.
+        for step in range(1,8):
+            offset=along(outer)+step*148
+            pawn.set_actor_location(door+unreal.Vector(nx*offset,ny*offset,100),False,True)
+            aim(door+unreal.Vector(0,0,103))
+            yield
+        while clock()<end and kit.get_health()==before:
+            p=target.get_actor_location()
+            if len(doorway["trail"])<180:
+                doorway["trail"].append([round(p.x,1),round(p.y,1),round(p.z,1)])
+            if not doorway["occluded"]:
+                obstruction=unreal.SystemLibrary.line_trace_single(world,p+unreal.Vector(0,0,130),
+                    pawn.get_actor_location(),unreal.TraceTypeQuery.ECC_VISIBILITY,False,
+                    [pawn,target],unreal.DrawDebugTrace.NONE,False)
+                if obstruction and obstruction.to_dict()["blocking_hit"]:
+                    doorway["occluded"]=True
+            if along(previous)<0<=along(p):
+                doorway["crossed"]=True
+                side=abs((p.x-door.x)*ny-(p.y-door.y)*nx)
+                check(label+" crosses the opening",side<58,True)
+                check(label+" no remote damage through wall",kit.get_health(),before)
+                yield from shot(ui,label)
+            previous=p
+            yield
+        check(label+" facade interrupted line of sight",doorway["occluded"],True)
+        check(label+" reached door from street",doorway["crossed"],True)
+        check(label+" chase continues deep inside room",along(target.get_actor_location())>410,True)
+        check(label+" indoor attack",kit.get_health()<before,True)
+        check(label+" cap maintained indoors",director.get_active_count()<=director.get_limit(),True)
     wave=director.get_spawn_count()
     pawn.set_actor_location(start_position,False,True)
     yield from frames(8)

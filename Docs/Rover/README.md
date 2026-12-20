@@ -58,8 +58,8 @@
 
 ### 全图通行复查
 
-[主地图分段驾驶实测](../Caldera/Ring/Checks.json)列出每段的水平距离、最大车速、海拔和停车偏差。
+[上版主地图分段驾驶实测](../Caldera/Ring/Checks.json)记录了原有路线的水平距离、最大车速、海拔和停车偏差。
 
-- [源模型净空记录](road-clearance.json)覆盖 2,083 段街道、10 座桥、2 条隧道、百老汇和 04 引道。用 `python -B Tools/Rover/check_roads.py --out Docs/Rover/road-clearance.json` 复查。它检查车宽 2.08 米、高 2.10 米的中心通行带和中心线地面支撑，范围限于生成脚本里的静态道路。交叉口转弯、动态物体、导入接缝和盆地地面另需实车检查。
-- [实车路线脚本](../../Tools/Rover/verify_roads.py)在 Main 里运行 25 条路线，水平总长约 6.33 公里，包括穿过外域雕像拱廊的东西、南北两段。每段开始前重置车位，段内用正常驾驶逻辑沿既定方向直行并刹停，记录终点偏差、最高车速和海拔范围。隧道核对下潜深度，04 引道测双向高差，桥头、隧道出口和旧盆地检查上下车。路段独立验证，不覆盖全程连续转弯。
+- [源模型净空记录](road-clearance.json)覆盖 1,653 段街道、10 座桥、2 条隧道、百老汇和 04 引道。用 `python -B Tools/Rover/check_roads.py --out Docs/Rover/road-clearance.json` 复查。按路面实际曲线检查宽 2.08 米、高 2.10 米的中心通行带、地面支撑和建筑近景构件。动态物体、导入接缝和盆地地面另需实车检查。
+- [实车路线脚本](../../Tools/Rover/verify_roads.py)在 Main 里运行 29 条路线，水平总长约 6.87 公里。保留穿过外域雕像拱廊的东西、南北两段，另在四区各增加一条住宅弯道。每段开始前重置车位，段内用正常驾驶逻辑行驶并刹停，记录偏差、最高车速和海拔范围。隧道核对下潜深度，04 引道测双向高差，桥头、隧道出口和旧盆地检查上下车。
 - 在独立编辑器打开 Main、停止 PIE 后执行 [联调入口](../../Tools/Integration/verify_main.py)，设置 `ASHFARM_INTEGRATION_SUITES=Rover,Roads`。检查 `Saved/Integration/Roads/main-pie.json`。单独执行实车脚本时默认写入 `Saved/Roads/main-pie.json`。

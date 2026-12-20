@@ -12,6 +12,10 @@ from pathlib import Path
 
 import lost_city
 import ny_access
+import ny_housing
+import ny_curve
+import ny_lanes
+import ny_verges
 import ny_plan as plan
 import ny_transit
 from station_geometry import Station
@@ -194,16 +198,33 @@ class Survey(Station):
 def routes(scene):
     cells,parcels,edges = plan.network()
     doors,layouts = ny_access.entrances()
+    def ident(p):
+        return tuple(round(v,5) for v in p[:2])
+    streets={ident(ny_verges.doorstep(h)):ny_lanes.rim(lot)[h.frontage]
+             for lot,g in ny_housing.inventory()[0].items() for h in g if not h.ruined}
+    def project(p,q):
+        # Project a fixed public entrance or a park path onto its facing curb.
+        line=ny_lanes.line(*p)
+        return (*ny_curve.frame(line,ny_verges.nearest(line,q))[:2],0.)
     for name,points in doors.items():
         scene.route("entrances",name,points)
         kind = name.split()[-1].split("_")[0]
-        if kind in ("row","tower","tenement","house"):
-            # Approach from the nearest south street. A wreck or a platform
-            # ramp may require crossing the curb to one side of the doorway.
+        if kind in ("row","house"):
+            edge=streets[ident(points[-2])]
+            assert ny_lanes.width(*edge)>0
+            line=ny_lanes.line(*edge)
+            length=ny_curve.length(line)
+            s=ny_verges.nearest(line,points[0])
+            for shift in (0,-3,3,-6,6):
+                if 0<=s+shift<=length:
+                    start=(*ny_curve.frame(line,s+shift)[:2],0.)
+                    scene.route("residential_approaches",name,[start,points[0]])
+        elif kind in ("tower","tenement"):
             x,y,z = points[0]
             street = floor(y/plan.DY)*plan.DY
             for offset in (0,-4,4,-8,8):
-                path = [(x+offset,street,0)]
+                i,j=floor((x+offset)/plan.DX),round(street/plan.DY)
+                path = [project(((i,j),(i+1,j)),(x+offset,street))]
                 if offset:
                     curb = min(y-.1,street+7.18)
                     path += [(x+offset,curb,z),(x,curb,z)]
@@ -213,7 +234,7 @@ def routes(scene):
         return (*plan.metres(point),0.)
 
     for a,b in edges:
-        scene.route("streets", f"{a}-{b}", [ground(a),ground(b)])
+        scene.route("streets", f"{a}-{b}", [(x,y,0.) for x,y in ny_lanes.line(a,b)])
     for name,(a,b,_) in plan.BRIDGES.items():
         scene.route("bridges",name,[ground(a),ground(b)])
     scene.route("avenues","Broadway",list(map(ground,plan.BROADWAY)))
@@ -250,7 +271,8 @@ def routes(scene):
         goal = (x,y+forecourt[kind]*direction,.106)
         for offset in (0,-5,5,-10,10,-15,15):
             if i*plan.DX+6 <= x+offset <= (i+w)*plan.DX-6:
-                path = [(x+offset,y,0),(x+offset,sidewalk,.106)]
+                col,row=floor((x+offset)/plan.DX),round(y/plan.DY)
+                path = [project(((col,row),(col+1,row)),(x+offset,y)),(x+offset,sidewalk,.106)]
                 if offset:
                     path.append((x,sidewalk,.106))
                 scene.route("frontages",name,path+[goal])
@@ -263,7 +285,9 @@ def routes(scene):
                 ex,ey = cx+distance*dx,cy+distance*dy
                 curb = (ex-6.7*dx,ey-6.7*dy,.106)
                 for off in (0,-5,5,-10,10,-15,15):
-                    path = [(ex+off*dy,ey+off*dx,0)]
+                    q=(ex+off*dy,ey+off*dx)
+                    col,row=floor(q[0]/plan.DX),floor(q[1]/plan.DY)
+                    path=[project(((col,row),(col+abs(dy),row+abs(dx))),q)]
                     if off:
                         path.append((curb[0]+off*dy,curb[1]+off*dx,.106))
                     scene.route("park_walks",name+" "+side,path+[curb,(cx,cy,.106)])
@@ -282,6 +306,8 @@ def main():
     import ny_architecture
     ny_architecture.build(scene)
     result = scene.report()
+    result["housing"] = ny_housing.survey()
+    result["street_layout"] = ny_lanes.survey()
     result["room_layouts"] = dict(sorted(layouts.items()))
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

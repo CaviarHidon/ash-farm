@@ -2,6 +2,8 @@
 
 Use the same UE Python environment as import_station. For partial updates set
 ASHFARM_FIT_TILES to exported tile names and ASHFARM_FIT_MAPS=1 when maps change.
+For geometry-only updates with unchanged pivots and room lights, set
+ASHFARM_FIT_ASSETS_ONLY=1 to keep the existing Main actors and materials.
 """
 import json
 import os
@@ -55,7 +57,11 @@ def main():
     assert groups and len(names)==len(groups) and selected<=names
     assert all(name.startswith("NY_Fit_") for name in names)
     palette=data["materials"]
-    refresh=not selected or os.environ.get("ASHFARM_FIT_MAPS")=="1"
+    assets_only=os.environ.get("ASHFARM_FIT_ASSETS_ONLY")=="1"
+    mesh_prefix=imp.PACKAGE+"/Meshes/SM_"
+    if assets_only and not all(imp.LIB.does_asset_exist(mesh_prefix+n) for n in names):
+        raise RuntimeError("Missing architecture tiles. Run a full install first.")
+    refresh=(not selected and not assets_only) or os.environ.get("ASHFARM_FIT_MAPS")=="1"
     maps=imp.texture_assets(palette,reuse=not refresh)
     mats={}
     for key in sorted({m for g in groups for m in g["materials"]}):
@@ -64,16 +70,18 @@ def main():
             mats[key]=imp.make_material(key,palette[key],maps)
         else:
             mats[key]=imp.load(path)
-    path=imp.PACKAGE+"/Meshes/SM_"
     parts=[g for g in groups if not selected or g["name"] in selected
-           or not imp.LIB.does_asset_exist(path+g["name"])]
+           or not imp.LIB.does_asset_exist(mesh_prefix+g["name"])]
     # Keep the transient FBX scenes small on 16 GB machines.
     meshes={}
     for i in range(0,len(parts),6):
         meshes.update(imp.import_meshes(parts[i:i+6],mats,scenery=True,source=src))
         ue.log(f"ARCH_IMPORTED {len(meshes)} / {len(parts)}")
+    if assets_only:
+        ue.log(f"ARCH_ASSETS_PASS {len(meshes)} tiles")
+        return
     for name in names-meshes.keys():
-        meshes[name]=imp.load(path+name)
+        meshes[name]=imp.load(mesh_prefix+name)
     world=ue.EditorLoadingAndSavingUtils.load_map(imp.MAIN)
     if not world:
         raise RuntimeError("Cannot load Main")

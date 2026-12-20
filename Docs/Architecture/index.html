@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灰烬农场 · 建筑巡览</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:dark; --paper:#f3e6d1; --dim:#c3b5a4; --brass:#efbc79; --rule:#524a40}
+body {margin:0; color:var(--paper); background:#171717; font:15px/1.55 "Microsoft YaHei UI",sans-serif}
+main {width:min(1240px,94vw);margin:clamp(10px,3vh,36px) auto}
+header,nav,section,footer {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header,section,footer {justify-content:space-between}
+header {border-top:2px solid var(--brass);padding:16px 0}
+h1,h2,p {margin:0} h1 {font-size:clamp(22px,3vw,31px);font-weight:600}
+h2 {font-size:20px;font-weight:600}
+small,footer {color:var(--dim);font-size:13px}
+code {font:13px/1.6 Consolas,monospace;letter-spacing:1.5px;color:var(--brass)}
+button,a {display:inline-block;background:transparent;color:var(--paper);font:inherit;text-decoration:none;border:1px solid var(--rule);border-radius:3px;padding:7px 14px;cursor:pointer}
+nav {gap:5px}
+button:hover,a:hover,button[aria-pressed=true] {background:var(--brass);color:#221d18;border-color:var(--brass)}
+figure {position:relative;overflow:hidden;margin:0;background:#211e1b;--split:38%}
+figure img {display:block;width:100%;aspect-ratio:var(--ratio,1014 / 550);object-fit:cover}
+#old,.compare,input {position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old {clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input {opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within {outline:2px solid var(--brass)}
+.compare span {position:absolute;top:14px;font-size:13px;border-radius:2px;background:#191714dd;padding:4px 12px}
+.compare span:first-of-type {left:14px}
+.compare span:last-of-type {right:14px}
+.compare b {position:absolute;left:var(--split);height:100%;width:2px;background:#ffe6bf;filter:drop-shadow(0 0 4px #261407)}
+.compare b::before {content:"↔";display:grid;place-items:center;position:absolute;top:50%;transform:translate(-50%,-50%);font:23px Arial;width:38px;height:38px;border-radius:50%;background:#ffe6bf;color:#2a2119}
+section {margin:16px 0}
+p {color:var(--dim);margin-top:3px}
+#film {position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(110px,12vw,153px);overflow-x:auto;gap:9px;padding:4px 1px 11px;scrollbar-color:#6b5e50 #282420}
+#film button {text-align:left;padding:0;overflow:hidden;font-size:14px}
+#film img {width:100%;aspect-ratio:2;object-fit:cover;display:block}
+#film span {display:block;padding:6px 9px}
+footer {border-top:1px solid var(--rule);padding-top:14px;margin-top:12px}
+footer a {padding:3px 8px}
+@media(max-width:780px){main{width:96vw} header,section,footer{padding-inline:6px}button,a{padding:6px 9px} nav{font-size:14px}.compare span{top:6px;font-size:11px}}
+</style>
+<main>
+<header><div><code>ASH FARM　/　MAIN</code><h1>灰烬农场 · 建筑巡览</h1></div>
+<nav aria-label="选择区域" id="district"></nav></header>
+<figure>
+  <img id="now" alt="">
+  <div class="compare" hidden>
+    <img id="old" alt=""><span>原场景</span><span>本次实机</span><b></b>
+    <input type="range" min="0" max="100" value="38" aria-label="拖动比较同机位画面，左侧为原场景">
+  </div>
+</figure>
+<section>
+  <div aria-live="polite"><h2></h2><p></p></div>
+  <nav aria-label="切换机位"><button id="prev" aria-label="上一个机位">←</button><code id="place"></code><button id="next" aria-label="下一个机位">→</button><a id="full" target="_blank">看原图 ↗</a></nav>
+</section>
+<div id="film" role="group" aria-label="机位缩略图"></div>
+<footer><span>UE 5.8 · Main 实机。拖动分界线对照旧图，按左右键切换机位。两次拍摄的光照、天气与生物位置略有差异。</span><a href="README.md">建筑与取景记录</a></footer>
+</main>
+<script>
+const chapters = [
+  ["纽约街区","Look",[
+    ["CityShopRow","布鲁克林店面","两间铺面共用街沿。看门柱、窗下裙板和上层铸铁托架。",1],
+    ["CityUpperWindows","临街窗框","斜看窗框的侧边、外挑的窗楣和沿窗间墙连续的砖缝。",1],
+    ["CityHomes","老街外梯","折返梯的踏步、斜扶手和落地平台沿各层窗台交替。",1],
+    ["CityGables","皇后区山墙","山墙木构沿坡面收口，阁楼窗上有独立雨眉。"],
+    ["CityDormers","哈莱姆阁楼","在折坡屋面上找成排的三角山花和金属收边。"],
+    ["CityBrickRibs","布朗克斯砖肋","沿竖向砖肋向上看，陶饰压顶落在各跨窗间墙上。"],
+    ["CityWorkshopRoof","布鲁克林厂房","锯齿屋面留出采光坡，山墙高处设百叶。"],
+    ["CityRuin","坍塌地块","断墙的砖层跟随断口起伏，旧管道露在碎石外。",1],
+    ["CityAvenue","中城街谷","金属竖肋、窗下墙与石质横带沿楼层错开。",1],
+    ["CityOffices","办公楼转角","竖肋延伸到退台，窗下墙的横带绕过转角。"],
+    ["CityShopNight","入夜","招牌和入口让人辨认仍在使用的空间。",1]
+  ]],
+  ["曼哈顿地标","Look",[
+    ["CityEmpireDoor","帝国大厦入口","第五大道一侧的竖格栅和扇形金属饰件。"],
+    ["CityEmpire","帝国大厦退台","观景围栏沿退台展开，桅杆中段设有环形平台。",1],
+    ["CityMotors","克莱斯勒汽车饰带","轮毂、车身剪影和转角翼饰构成一圈金属浮雕。"],
+    ["CityChrysler","克莱斯勒塔冠","逐层收起的金属拱冠保留原来的三角窗。",1],
+    ["CityTradeFins","世贸一号基座","折面金属鳍片在入口两侧改变角度。"],
+    ["CityFlatironDoor","熨斗大厦入口","放射状楔石围住圆窗，贴合船首的弧形墙面。"],
+    ["CityFlatiron","熨斗大厦街墙","挑檐下的陶饰随两面街墙向船首收拢。",1],
+    ["CityTimes","时代广场","广告牌下面增设检修走道、扶栏与投光灯架。",1],
+    ["CityTimesBall","跨年球","失去动力的球体停在塔顶金属桅杆上。"],
+    ["CityBallNight","夜间塔顶","月光下仍能分辨球面的三角分片和支承桅杆。"]
+  ]],
+  ["公共建筑","Look",[
+    ["CityTheatre","百老汇剧院","售票格栅、侧灯箱和放射状金属饰件围住老招牌。",1],
+    ["CityGrandCentral","中央车站","三联拱窗上方是钟面，黄铜肋条衬托拱顶。"],
+    ["CityStationNight","车站夜景","室内灯光从柱廊间透出，门头大钟仍然可辨。"],
+    ["CityHallFront","市政厅","五联拱窗、檐口托石与露台栏杆。"],
+    ["CityEngineHouse","消防局","车库门沿用三跨浅拱，中间通道保持开放。"],
+    ["CityJFKArrivals","肯尼迪机场","翼形薄壳雨篷由两侧的分叉立柱承托。"],
+    ["CityLGA","拉瓜迪亚机场","金属挑檐和斜撑在到达厅前形成一条水平线。"],
+    ["FieldShelter","可建造避难屋","四个角舱外侧都有压力表、切断手柄和检修格栅。两次临时建造的地块不同。",1]
+  ]],
+  ["灰线农庄","Farmstead",[
+    ["Mill","北院主楼","沿输送桥看双筒仓与指挥室的天线。"],
+    ["Silos","双筒仓","弧形护笼、爬梯和仓顶护栏对准检修缺口。"],
+    ["Fans","育苗棚","沿弧顶布置的风机、护网和水管分开两条育苗线。"],
+    ["House","玩家住所","雨篷金属压条、坡屋顶的收边和落水管。"],
+    ["Workshop","维修棚","通过卷帘下方的开口，可以看到通向工作台的地面导轨。"],
+    ["Shutter","育苗棚后巷","从巷口斜看通风百叶、钢梁和货门前的空地。"],
+    ["Relief","展厅","雨篷上方的桥梁浮雕呼应室内展品。"],
+    ["Meters","净水设备","供回水立管、指针压力表和检修面板。"]
+  ]],
+  ["旧盆地","Caldera",[
+    ["Waterway","断裂水道","断口露出法兰和断管，检修栏杆停在断跨两侧。",1],
+    ["ArcadeHouse","水道街屋","从拱下看扇形窗、搁架和锚在石柱上的悬缆。"],
+    ["ArcadeWindow","东侧街屋","圆形窗框保留了部分放射状金属条，拱下仍可通行。"],
+    ["EastHall","东廊","金属箍和拱形饰条沿着原有石廊延伸。"],
+    ["Closed0","净水闸","观察闸门导轨和固定在导向件上的注油杯。",1]
+  ]]
+];
+const el = selector => document.querySelector(selector);
+const range = el("input");
+const sources = (view,old=false) => (old ? "../"+chapters[group][1]+"/" : "./")+view[0]+".png";
+let group=-1, index=0;
+function draw(g,n) {
+  const [title,dir,items]=chapters[g];
+  index=(n+items.length)%items.length;
+  if(group!==g){
+    group=g;
+    el("#film").scrollLeft=0;
+    [...el("#district").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===g));
+    el("#film").replaceChildren(...items.map((view,i)=>{
+      const b=document.createElement("button"), thumb=new Image(), text=document.createElement("span");
+      thumb.src=sources(view); thumb.alt=""; text.textContent=view[1];
+      b.append(thumb,text); b.onclick=()=>draw(g,i);
+      return b;
+    }));
+  }
+  const view=items[index], [key,label,note,compare]=view;
+  const film=el("#film");
+  [...film.children].forEach((b,i)=>b.setAttribute("aria-pressed",i===index));
+  const b=film.children[index];
+  if(b.offsetLeft<film.scrollLeft || b.offsetLeft+b.offsetWidth>film.scrollLeft+film.clientWidth)
+    film.scrollLeft=b.offsetLeft-(film.clientWidth-b.offsetWidth)/2;
+  el("h2").textContent=label;
+  el("p").textContent=note;
+  el("#place").textContent=String(index+1).padStart(2,"0")+" / "+String(items.length).padStart(2,"0");
+  el("#full").href=el("#now").src=sources(view);
+  el("#now").alt=title+" · "+label;
+  el(".compare").hidden=!compare;
+  if(compare) {el("#old").src=sources(view,true); el("#old").alt=label+"原场景"}
+  history.replaceState(null,"","#"+key);
+}
+el("#now").onload=function(){
+  el("figure").style.setProperty("--ratio",this.naturalWidth+" / "+this.naturalHeight);
+};
+range.oninput=()=>el("figure").style.setProperty("--split",range.value+"%");
+el("#prev").onclick=()=>draw(group,index-1);
+el("#next").onclick=()=>draw(group,index+1);
+document.addEventListener("keydown",e=>{
+  if(e.target===range || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(["ArrowLeft","ArrowRight"].includes(e.key)){
+    e.preventDefault(); draw(group,index+(e.key==="ArrowLeft"?-1:1));
+  }
+});
+let start=[0,0];
+chapters.forEach(([title,dir,items],i)=>{
+  const b=document.createElement("button"); b.textContent=title; b.onclick=()=>draw(i,0);
+  el("#district").append(b);
+  const n=items.findIndex(v=>v[0]===location.hash.slice(1));
+  if(n>=0)start=[i,n];
+});
+draw(...start);
+</script>
+</html>

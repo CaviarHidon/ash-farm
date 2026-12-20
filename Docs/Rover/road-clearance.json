@@ -4,8 +4,8 @@
   "road_tolerance_m": 0.28,
   "groups": {
     "street": {
-      "count": 2083,
-      "horizontal_m": 91464.0
+      "count": 1653,
+      "horizontal_m": 72569.58
     },
     "bridge": {
       "count": 10,
@@ -25,5 +25,5 @@
     }
   },
   "failures": [],
-  "scope": "Straight centre corridors and centre floor before FBX. No turning, dynamic actors or desert terrain."
+  "scope": "Swept centre corridors and centre floor along the generated polylines before FBX. No turning envelope, dynamic actors or desert terrain."
 }

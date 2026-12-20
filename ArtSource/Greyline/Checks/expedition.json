@@ -728,6 +728,62 @@
       ],
       "passed": true
     },
+    "NY_Lanes_Brooklyn": {
+      "samples": 468,
+      "sweeps": 467,
+      "step_rechecks": 5,
+      "max_rise_cm": 3.7,
+      "max_slope_deg": 0.0,
+      "length_cm": 11230.06,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Lanes_Queens": {
+      "samples": 637,
+      "sweeps": 636,
+      "step_rechecks": 587,
+      "max_rise_cm": 3.7,
+      "max_slope_deg": 0.0,
+      "length_cm": 15356.6,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Lanes_Harlem": {
+      "samples": 507,
+      "sweeps": 506,
+      "step_rechecks": 16,
+      "max_rise_cm": 3.7,
+      "max_slope_deg": 0.0,
+      "length_cm": 12113.01,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
+    "NY_Lanes_Bronx": {
+      "samples": 640,
+      "sweeps": 639,
+      "step_rechecks": 162,
+      "max_rise_cm": 3.7,
+      "max_slope_deg": 0.0,
+      "length_cm": 15482.51,
+      "issue_count": 0,
+      "issues": [],
+      "floor_actors": [
+        "Greyline_NY_Streets"
+      ],
+      "passed": true
+    },
     "Station_1_SOUTH_GATE": {
       "samples": 152,
       "sweeps": 151,
@@ -1750,11 +1806,11 @@
     }
   },
   "passed": true,
-  "sweeps": 55965,
+  "sweeps": 58213,
   "doorways": {
-    "total": 1430,
-    "passed": 1430,
-    "sweeps": 130410,
+    "total": 1197,
+    "passed": 1197,
+    "sweeps": 105008,
     "issues": {}
   }
 }

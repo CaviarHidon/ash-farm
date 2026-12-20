@@ -1,6 +1,5 @@
 """Drought-era street plan. Local dimensions in metres, world in author cm."""
 from collections import defaultdict
-from math import dist
 
 DX, DY = 48, 40
 FARM = (12,-12,2,4)
@@ -152,8 +151,9 @@ def roads(parcels):
 
 
 def network():
+    import ny_lanes
     cells, parcels = lots()
-    edges = roads(parcels)
+    edges = ny_lanes.links()
     links = defaultdict(set)
     for a,b in edges:
         links[a].add(b)
@@ -211,6 +211,7 @@ def paths(ground=None):
 
 if __name__ == "__main__":
     from collections import Counter
+    import ny_lanes
     cells,parcels,edges = network()
     print(len(cells),len(parcels),len(edges),Counter(p[2] for p in parcels.values()))
-    print(sum(dist(metres(a),metres(b)) for a,b in edges), "street metres")
+    print(ny_lanes.survey())

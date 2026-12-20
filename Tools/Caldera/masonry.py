@@ -9,6 +9,7 @@ from random import Random
 from station_geometry import Station
 from sanctum import solid, arc
 import courts
+import rim
 
 
 class Fittings(Station):
@@ -76,6 +77,37 @@ def gauge(s,x,z,needle):
 def relay(s,west):
     s.frame("Relays",-1280 if west else 1280,1870,5 if west else 0)
     metal="patina" if west else "rust"
+    # A notched brass quadrant belongs to the fixed stator on the back wall,
+    # well behind the handwheel. The missing teeth face the broken pipe run.
+    for j in range(36):
+        if j in ((4,5,17) if west else (12,13,24,25)):
+            continue
+        a=tau*j/36
+        s.block("brass" if j%3 else "ceramic",(140*cos(a),232,174+140*sin(a)),
+                (13 if j%3 else 22,18,3.2),0,(0,-degrees(a),0))
+    for sign in (-1,1):
+        # Bronze oil cups on the guide shoes; stay outside the sliding leaf.
+        for z in (97,213):
+            x=sign*131
+            s.rod("dark",(x,-394,z+12),(x,-394,z+23),5)
+            s.rod(metal,(x,-394,z+20),(x,-394,z+25),7)
+            s.rod("brass",(x,-394,z+25),(x,-394,z+27),8)
+        for j in range(3):
+            y=-152+j*150
+            if west:
+                # Sight tube tied to the tank at both ends, with a level scale.
+                s.rod("dark",(sign*204,y-28,66),(sign*204,y-28,158),6)
+                s.rod("ceramic",(sign*199,y-28,71),(sign*199,y-28,127),2.1)
+                for z in (68,154):
+                    s.rod("brass",(sign*196,y-28,z),(sign*219,y-28,z),7)
+                for i in range(8):
+                    s.block("brass",(sign*197,y-28,80+i*9),(2,11 if i%4 else 6,1.4))
+            else:
+                # Insulated terminal caps on the generator posts.
+                for k in (-1,1):
+                    for z in (234,251,268):
+                        s.rod("ceramic",(sign*265,y+k*32,z),(sign*265,y+k*32,z+6),12)
+                s.wire("dark",(sign*265,y-32,285),(sign*265,y+32,285),16,5,5)
     # Replace the blank console face with flanged pressure feeds or fuses.
     s.block("rust",(0,162,53),(146,4,89),.8)
     s.block("dark",(0,159.6,52),(131,2,76),.4)
@@ -168,6 +200,13 @@ def altar(s):
     # The original votive wafer faces south. A second armillary ring spans
     # north-south, so its etched profile is also legible from the combat floor.
     s.frame("Nave",-375,590,4)
+    # Short scales inlaid in the stationary armillary strip. Preserve the
+    # projected centre of the light and the player's line to the altar.
+    for i in range(48):
+        a=tau*(i+.5)/48
+        r=36 if i%4==0 else 39
+        s.bar("ceramic" if i%4==0 else "dark",(2,41*cos(a),143+41*sin(a)),
+              (2,r*cos(a),143+r*sin(a)),1.1)
     for r,w,x,m in ((40,3.5,0,"brass"),(30,1.5,0,"fault_cyan")):
         for i in range(40):
             a,b=i*tau/40,(i+1)*tau/40
@@ -228,6 +267,18 @@ def nave(s):
             for a in (pi/2,-pi/2):
                 for h in (385,1350,1590):
                     s.bar("ceramic",p(255,a-.42,h),p(255,a+.42,h),33,24)
+                # Paired inspection ladders start above the flood line, on
+                # the outer face of the stone, clear of both side entrances.
+                if sin(a)*side>0:
+                    for da in (-.134,.134):
+                        s.bar("rust",p(284,a+da,346),p(284,a+da,1385),9)
+                        for h in (385,856,1350):
+                            s.bar("brass",p(215,a+da,h),p(287,a+da,h),12)
+                    for i in range(29):
+                        if i in (4,5,13) and k*side<0:
+                            continue
+                        h=368+i*35
+                        s.bar("brass",p(284,a-.134,h),p(284,a+.134,h),6)
             # Tapered gallery struts reach into the open lateral bays.
             for u,h,w in ((2150,1960,34),(2235,3410,42),(2100,4460,29)):
                 y0=deformed(y)
@@ -428,6 +479,165 @@ def kiln(s):
             s.rod("rust",start,end,13,6)
 
 
+class _Street(rim.Block):
+    """Reuse rim's metre-space projection, terrain, trails and flock exclusions."""
+    aisle = None
+
+    def prism(self,group,mat,verts,faces):
+        if self.aisle:
+            x0,x1,head=self.aisle
+            xs,_,zs=zip(*verts)
+            if min(xs)<x1 and max(xs)>x0 and min(zs)<head:
+                raise ValueError(("Low lintel",self.e,self.n,mat,min(zs),head))
+        super().prism(group,mat,verts,faces)
+
+
+def _street_house(p,bay):
+    # Borrow the actual spring line of both split gables. Nothing touches the
+    # central three-metre route or fills in a missing section of roof.
+    h=p.high(4,4)
+    p.aisle=(-1.5,1.5,h+2.38)
+    z=h+2.8
+    trim=("patina","rust","brass","steel","rust")[bay-1]
+    side=1 if bay%2 else -1
+    for k in (-1,1):
+        x=3.02*k
+        bottom=p.z(x,-3.6)-.41
+        p.box("basalt",x,-3.6,(bottom+z)/2,.28,1.01,z-bottom)
+        for t in (-.36,.02):
+            p.box("brass",x,-3.6,z+t,.54,1.18,.124)
+        # Curved rib and a triangular header frame the original catenary.
+        p.bar(trim,(x,-3.92,z),(x*.72,-3.92,z+1.3),.135)
+        p.bar("brass",(x*.72,-3.92,z+1.3),(x*.89,-3.92,z+1.58),.124)
+        p.box("dark",x,-3.64,z,.34,1.14,.32)
+        # Surviving shelf and braces tied to the two actual wall piers.
+        v=1.8*side*k
+        top=max(p.z(x,0),p.z(x,v),p.z(x,2*v))+1.12
+        p.box("rust",2.91*k,v,top,.74,3.54,.105)
+        for dy in (-1.47,1.47):
+            p.bar("dark",(3.21*k,v+dy,top-.67),(2.64*k,v+dy,top),.093)
+        if k==side:
+            for i in range(3):
+                y=v+(i-1)*.74
+                m=trim if i else "ceramic"
+                p.pipe(m,(2.89*k,y,top+.04),(2.89*k,y,top+.54),.214,8)
+                p.pipe("dark",(2.89*k,y,top+.51),(2.89*k,y,top+.59),.224,8)
+        else:
+            p.box("steel",2.9*k,v,top+.29,.48,1.44,.49)
+            for i in (-1,1):
+                p.box("brass",2.9*k,v+i*.48,top+.3,.52,.067,.54)
+    # A salvageable fanlight, a shell of a louver, or a damaged sun grille.
+    # The fan is set back from the growth on the outer arch.
+    p.box("dark",0,-3.32,z,6.37,.23,.18)
+    if bay in (1,5):
+        for i in range(1,9):
+            if (i==3 and bay==1) or (i in (6,7) and bay==5):
+                continue
+            a=i*pi/9
+            p.bar(trim,(.55*cos(a),-3.32,z+.55*sin(a)),
+                  (3.16*cos(a),-3.32,z+3.06*sin(a)),.105)
+        p.ring("brass",0,-3.32,z,.49,.49,.14,.22,0,pi,9)
+    elif bay in (2,4):
+        for x in (-1.18,1.18):
+            p.box("steel",x,-3.32,z+1.4,.11,.22,2.81)
+        for j in range(5):
+            if j==bay-2:
+                continue
+            p.box(trim,0,-3.36,z+.43+j*.42,2.44,.34,.112,0,(24,0,0))
+    else:
+        p.ring("brass",0,-3.32,z+1.53,.81,.81,.145,.21,k=16)
+        for j in range(8):
+            a=tau*j/8
+            p.bar("rust",(.86*cos(a),-3.32,z+1.53+.86*sin(a)),
+                  (1.56*cos(a),-3.32,z+1.53+1.56*sin(a)),.12)
+    # Retain a broken service line along the rear columns.
+    p.pipe(trim,(side*3.1,.1,z+.16),(side*3.1,3.6,z+.16),.117)
+    p.pipe(trim,(side*3.1,3.6,z+.16),(side*3.1,3.6,z-1.83),.117)
+    for y in (.34,1.78,3.18):
+        p.pipe("brass",(side*3.1,y,z+.16),(side*3.1,y+.14,z+.16),.155)
+
+
+def _waterway(p,i,sign,h0,h1):
+    mid=rim.PITCH/2
+    p.aisle=(mid-2,mid+2,min(h0,h1))
+    if i==rim.BREACH:
+        # Extend only the ends of the actual, independently graded feeds.
+        # The broken aperture is backed by a dark inset and a torn lip.
+        for s,x,h in ((1,0,h0),(-1,rim.PITCH,h1)):
+            for y,mat in ((-1.81,"rust"),(1.81,"patina")):
+                z=h+12.2
+                u=x+s*(1.77 if y*s>0 else 2.82)
+                p.pipe(mat,(x-.35*s,y,z),(u,y,z),.76)
+                p.pipe("brass",(u-.21*s,y,z),(u+.04*s,y,z),.85)
+                p.pipe("dark",(u,y,z),(u+.065*s,y,z),.652)
+                for j in range(8):
+                    a=tau*j/8
+                    v,t=y+.77*cos(a),z+.77*sin(a)
+                    p.pipe("rust",(u,v,t),(u+.14*s,v,t),.059,6)
+                for j in range(3):
+                    v=y-.37+j*.36
+                    p.bar(mat,(u,v,z-.61),(u+s*(.28+.22*j),v,z-1.23+.21*j),.12)
+            p.wire((x,-1.85,h+11.5),(x+1.61*s,-1.95,h+11.7),3.5,.061)
+        return
+    # The waterway's ceramic seats align with the original stone course.
+    # The surviving braces stop at the deck, below the two water mains.
+    for x in (2.375,7.125,11.875,16.625):
+        p.box("steel",x,-2.49,h0+11,.34,.32,1.19)
+        p.box("brass",x,-2.69,h0+11,.52,.113,.62)
+        for dy in (-.16,.16):
+            p.pipe("dark",(x,-2.73,h0+11+dy),(x,-2.84,h0+11+dy),.095,6)
+    for j in (2,4,6,11,13,15):
+        a=pi*j/17
+        p.bar("brass",(mid+8.02*cos(a),-2.282,h0+8.64*sin(a)),
+              (mid+9.96*cos(a),-2.282,h0+10.56*sin(a)),.188,.32)
+    x,h=(rim.PITCH,h1) if sign>0 else (0,h0)
+    for dy in (-2.33,2.33):
+        for dz in (-5.7,-3.76,-.51):
+            p.box("brass",x,dy,h+dz,1.33,.53,.14)
+    # A stepped inspection gallery, interrupted at the collapsed edge.
+    for j in range(5):
+        x=1.91+j*3.8
+        if i in (2,4) and j>2:
+            break
+        p.box("steel",x,-.96,h0+12.41,.104,.105,1.54)
+        if j and (i+j)%4:
+            p.bar("brass",(x-3.8,-.96,h0+13.14),(x,-.96,h0+13.14),.106)
+
+
+def _outer_streets(s):
+    # Reuse the source generator's exact chord angles, slopes and pier
+    # ownership. Write only new fittings into the existing non-colliding mesh.
+    source=rim.build()
+    target="MasonryCourts"
+    source.groups[target]=s.groups[target]
+    for (fn,xy,angle,args),plot in zip(source.plots,source.plan["features"],strict=True):
+        p=_Street(source,target,xy,angle)
+        if fn=="tenement":
+            _street_house(p,plot["bay"]-1)
+        elif fn=="conduit":
+            _waterway(p,*args)
+        elif fn=="end_tower":
+            h,=args
+            # Window slits and roof seams follow the existing polygonal cap.
+            for i in range(8):
+                a=(i+.5)*tau/8
+                u,v=cos(a),sin(a)
+                p.box("dark",3.21*u,3.21*v,h+12.13,.32,1.16,2.37,0,(0,0,degrees(a)))
+                p.bar("brass",(4.43*u,4.43*v,h+14.22),(.89*u,.89*v,h+17.89),.103)
+        elif fn=="hall":
+            h=p.high(7,8)
+            p.aisle=(-2,2,h+3.4)
+            for k in (-1,1):
+                for y in (-7,0,7):
+                    for z in (h+1.44,h+4.41):
+                        p.pipe("rust",(5.4*k,y,z),(5.4*k,y,z+.15),1.04)
+                    p.bar("brass",(k*5.18,y,h+3.86),(k*4.42,y,h+6.98),.155)
+            for i in range(1,15):
+                a=pi*i/15
+                p.bar("brass",(4.9*cos(a),-8.04,h+5+5.75*sin(a)),
+                      (5.91*cos(a),-8.04,h+5+6.76*sin(a)),.126,.238)
+
+
 def build():
     s=Fittings()
     relay(s,True)
@@ -441,4 +651,5 @@ def build():
             kiln(s)
         else:
             drum(s)
+    _outer_streets(s)
     return s

@@ -27,8 +27,14 @@ bool FCityInfectedRoads::RunTest(const FString& Parameters)
             if (Mask(E,N,&FRow::East)) ++Count;
             if (Mask(E,N,&FRow::North)) ++Count;
         }
-    TestEqual(TEXT("All street segments from ny_plan"),Count,2083);
-    TestEqual(TEXT("Ground floor inventory"),int32(UE_ARRAY_COUNT(Doors)),1425);
+    TestEqual(TEXT("All retained links from ny_lanes"),Count,1653);
+    TestTrue(TEXT("Brooklyn curved roadway"),Street(FVector(10535,35635,0)));
+    TestFalse(TEXT("Old alignment now off the bend"),Street(FVector(10000,36000,0)));
+    TestFalse(TEXT("Former road through merged yards"),Street(FVector(8000,43200,0)));
+    const FVector Bend(10535,35635,0);
+    TestTrue(TEXT("Snap follows the curve"),Snap(Bend,false,0).Equals(Bend));
+    TestTrue(TEXT("Offset follows lane normal"),Street(Snap(Bend,false,215)));
+    TestEqual(TEXT("Ground floor inventory after ruin removal"),int32(UE_ARRAY_COUNT(Doors)),1192);
     TestEqual(TEXT("Farm never resolves an entrance"),FindDoor(FVector(0,0,96)),INDEX_NONE);
     const FVector Aisle(67700,-50400,110);
     const int32 Entry=FindDoor(Aisle);
@@ -41,8 +47,24 @@ bool FCityInfectedRoads::RunTest(const FString& Parameters)
     TestTrue(TEXT("Turn outside before entering"),Landing.Equals(FVector(66688,-50400,14)));
     TestTrue(TEXT("Cross inside at centre"),Door.Waypoint(Landing,Aisle,true).Equals(FVector(67045,-50400,14)));
     TestTrue(TEXT("Exit via same opening"),Door.Waypoint(Aisle,Lane,false).Equals(FVector(67048,-50400,14)));
-    for (int32 I=1;I<int32(UE_ARRAY_COUNT(Doors));++I)
-        if (Doors[I].North<Doors[I-1].North) { AddError(TEXT("Door lookup requires sorted rows")); return false; }
+    const int32 Rotated=FindDoor(FVector(25289,12145,110));
+    if (!TestTrue(TEXT("Angled residential doorway"),Rotated!=INDEX_NONE)) return false;
+    const auto& Home=Doors[Rotated];
+    TestTrue(TEXT("Aisle faces southwest"),Home.Inward().Equals(FVector(-.9437,-.3309,0),.001));
+    const FVector Porch=Home.Centre()-Home.Inward()*Home.Approach;
+    TestTrue(TEXT("Entry on the rotated centreline"),Home.Waypoint(Porch,Home.Centre(),true)
+        .Equals(Home.Centre()+Home.Inward()*145.));
+    for (int32 I=0;I<int32(UE_ARRAY_COUNT(Doors));++I)
+    {
+        const auto& D=Doors[I];
+        if (I && D.North<Doors[I-1].North) { AddError(TEXT("Door lookup requires sorted rows")); return false; }
+        const FVector Inside=D.Centre()+D.Inward()*153.;
+        if (FindDoor(Inside)!=(Protected(Inside) ? INDEX_NONE : I))
+        {
+            AddError(FString::Printf(TEXT("Mismatched portal at %d, %d"),D.North,D.East));
+            return false;
+        }
+    }
     return true;
 }
 

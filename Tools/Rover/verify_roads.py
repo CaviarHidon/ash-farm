@@ -10,16 +10,23 @@ output = Path(os.environ.get("ASHFARM_ROADS_OUTPUT",root/"Saved/Roads"))
 output.mkdir(exist_ok=True,parents=True)
 report["routes"] = {}
 
+sys.path.insert(0,str(root/"Tools/M04/Warehouse"))
+try:
+    import ny_curve
+    import ny_lanes
+    import ny_plan as plan
+    import ny_verges
+    # Resolve lazy street-layout imports before restoring the editor's path.
+    residential = list(ny_lanes.walks())
+finally:
+    sys.path.pop(0)
+
 
 def routes():
     # Coordinates in this generator are author XYZ cm. Swap XY once in run_leg.
-    sys.path.insert(0,str(root/"Tools/M04/Warehouse"))
-    try:
-        import ny_plan as plan
-    finally:
-        sys.path.pop(0)
     def street(p):
         return plan.world(*plan.metres(p))
+    # These main axes are protected from residential street removal and drift.
     for label,a,b in [
         ("South gate road",(13,-12),(14,-12)),
         ("Brooklyn",(14,-12),(14,3)),
@@ -46,14 +53,36 @@ def routes():
     # Cross the four gates under the Regent. The plinth stands on sloping terrain.
     yield "Regent W-E",plan.basin_world(-1871,291,-1),plan.basin_world(2529,291,-9)
     yield "Regent S-N",plan.basin_world(329,-1909,-120),plan.basin_world(329,2491,80)
+    for name,path in residential:
+        yield name,path[0],path[-1],path
 
 
-def run_leg(pc,car,name,first,last):
+def steer_lane(car,p,line,station):
+    # Follow the same sampled bends as the pavement. With the actor centred
+    # between axles, a turn of radius R about the rear tyre centre satisfies
+    # (forward + L/2)^2 + (right - R)^2 = (L/2)^2 + R^2.
+    x,y = ny_curve.frame(line,station+1.4)[:2]
+    dx,dy = x-p.x/100.,y-p.y/100.
+    yaw = math.radians(car.get_actor_rotation().yaw)
+    tx,ty = math.cos(yaw),math.sin(yaw)
+    forward,right = dx*tx+dy*ty,dy*tx-dx*ty
+    wheelbase = 2.32
+    angle = math.atan2(2*wheelbase*right,dx*dx+dy*dy+wheelbase*forward)
+    return max(-1.,min(1.,math.degrees(angle)/34.))
+
+
+def run_leg(pc,car,name,first,last,path=None):
     a,b = (unreal.Vector(y,x,z) for x,y,z in (first,last))
-    dx,dy = b.x-a.x,b.y-a.y
-    length = math.hypot(dx,dy)
-    ux,uy = dx/length,dy/length
-    yaw = math.degrees(math.atan2(dy,dx))
+    if path:
+        line = tuple((y/100.,x/100.) for x,y,z in path)
+        length = ny_curve.length(line)*100.
+        _,_,ux,uy = ny_curve.frame(line,0.)
+        station = 0.
+    else:
+        dx,dy = b.x-a.x,b.y-a.y
+        length = math.hypot(dx,dy)
+        ux,uy = dx/length,dy/length
+    yaw = math.degrees(math.atan2(uy,ux))
     # Only reset the fixture between independent road segments. Within a leg
     # every centimetre comes from the same swept Drive() as keyboard driving.
     car.set_actor_location_and_rotation(a,unreal.Rotator(yaw=yaw,pitch=0.,roll=0.),False,True)
@@ -62,13 +91,23 @@ def run_leg(pc,car,name,first,last):
     low = high = a.z
     peak = cross = 0.
     dt = .08
-    for _ in range(math.ceil((length / 1100. + 10.) / dt)):
+    # Below 3.5 m/s the rover retains its full 34 degrees of steering lock.
+    throttle = 350./1700. if path else 1.
+    remaining = length
+    for _ in range(math.ceil((length / (350. if path else 1100.) + 10.) / dt)):
         speed = pc.get_rover_speed_kmh()/.036
-        remaining = (b.x-p.x)*ux+(b.y-p.y)*uy
         braking |= remaining <= speed*speed/(2*1550.)+speed*dt
-        car.drive(dt,0. if braking else 1.,0.,braking)
+        turn = steer_lane(car,p,line,station) if path else 0.
+        car.drive(dt,0. if braking else throttle,turn,braking)
         p = car.get_actor_location()
-        cross = max(cross,abs((p.x-a.x)*uy-(p.y-a.y)*ux))
+        if path:
+            position = (p.x/100.,p.y/100.)
+            station = ny_verges.nearest(line,position)
+            remaining = length-100.*station
+            cross = max(cross,100.*math.dist(position,ny_curve.frame(line,station)[:2]))
+        else:
+            remaining = (b.x-p.x)*ux+(b.y-p.y)*uy
+            cross = max(cross,abs((p.x-a.x)*uy-(p.y-a.y)*ux))
         low,high = min(low,p.z),max(high,p.z)
         peak = max(peak,pc.get_rover_speed_kmh())
         if pc.get_rover_speed_kmh()==0.:
@@ -103,8 +142,8 @@ def exercise():
     yield from input_action(pc,"FarmRover")
     check("board in farm",pc.is_driving(),True)
     failed = []
-    for name,first,last in routes():
-        ok = run_leg(pc,car,name,first,last)
+    for name,*route in routes():
+        ok = run_leg(pc,car,name,*route)
         if not ok:
             failed.append(name)
             for _ in range(7):

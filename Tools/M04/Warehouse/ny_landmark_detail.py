@@ -7,6 +7,8 @@ stays on its existing collision footprint in ny_grand_halls / ny_streetfront.
 from math import cos, pi, radians, sin, tau
 from random import Random
 
+import ny_landmark_exteriors
+
 
 # Relief insets and stamped marks are single faces on top of a solid backing.
 # Avoid putting the backs of hundreds of small plaques into the mesh.
@@ -607,6 +609,7 @@ def build(d,kind,x,y,z):
     # of the Flatiron entrance is inset behind the projected rounded prow.
     offsets = {"empire":9.5,"chrysler":9.5,"wtc":9.65,"flatiron":8.055,"times":8.58}
     mid = y+offsets[kind]
+    ny_landmark_exteriors.build(d,kind,x,mid)
     if kind!="times":
         _portico(d,kind,x,y)
         _coffers(d,kind,x,mid)

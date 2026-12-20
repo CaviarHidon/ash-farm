@@ -5,9 +5,12 @@ Run python -B Tools/M04/Warehouse/ny_atlas.py. No GIS or drawing packages needed
 from collections import Counter, defaultdict
 from html import escape
 import json
-from math import cos, dist, sin, tau
+from math import cos, dist, radians, sin, tau
 from pathlib import Path
 
+import ny_curve
+import ny_housing
+import ny_lanes
 import ny_plan as plan
 import ny_transit as rail
 
@@ -43,12 +46,42 @@ SYMBOLS = {
 }
 
 
+def project(x,y):
+    """Local metres, with north pointing up the page."""
+    return 720+x, 1820-y
+
+
 def pt(i,j):
-    return 720 + plan.DX*i, 1820 - plan.DY*j
+    return project(*plan.metres((i,j)))
 
 
 def points(path):
     return " ".join(f"{x:g},{y:g}" for x,y in path)
+
+
+def boundary(i,j,w,h,streets):
+    """Share the same bends on both sides of a street, including large sites."""
+    perimeter = ([(i,y) for y in range(j,j+h)] +
+                 [(x,j+h) for x in range(i,i+w)] +
+                 [(i+w,y) for y in range(j+h,j,-1)] +
+                 [(x,j) for x in range(i+w,i,-1)])
+    for a,b in zip(perimeter,perimeter[1:]+perimeter[:1]):
+        if (a,b) in streets:
+            yield from streets[a,b][:-1]
+        elif (b,a) in streets:
+            yield from streets[b,a][:0:-1]
+        else:
+            # The two parcels share a fill here, with no road between them.
+            yield project(*ny_lanes.node(a))
+
+
+def footprint(home):
+    # Rotate in the author's east/north frame before flipping north for SVG.
+    angle = radians(home.yaw)
+    c,s = cos(angle), sin(angle)
+    for i,j in ((-1,1),(1,1),(1,-1),(-1,-1)):
+        u,v = i*home.w/2,j*home.h/2
+        yield project(home.x+c*u-s*v,home.y+s*u+c*v)
 
 
 class Map:
@@ -136,12 +169,19 @@ def base(m,cells,lots,edges):
     m.rows.append('</defs>')
     terrain(m)
     m.layer("lots")
+    streets = {(a,b):[project(*p) for p in ny_lanes.line(a,b)] for a,b in edges}
     grouped,roofs = defaultdict(list),defaultdict(list)
+    housing,_ = ny_housing.inventory()
     for (i,j),(w,h,k) in lots.items():
         x,y = pt(i,j+h)
         color = {"park":MOSS,"farm":"#7c6039"}.get(k,LAND[cells[i,j]])
-        grouped[color].append(f"M{x} {y}h{w*plan.DX}v{h*plan.DY}h{-w*plan.DX}Z")
+        grouped[color].append("M"+points(boundary(i,j,w,h,streets))+"Z")
         if k in ("park","airport","farm"):
+            continue
+        if (i,j) in housing:
+            for unit in housing[i,j]:
+                color = "#b36e4c" if unit.ruined else "#3c3531"
+                roofs[color].append("M"+points(footprint(unit))+"Z")
             continue
         # Roof inset follows the actual parcel edges, including multi-block campuses.
         roofs["#3c3531" if k=="block" else "#48392e"].append(
@@ -149,8 +189,13 @@ def base(m,cells,lots,edges):
     for color,paths in (*grouped.items(),*roofs.items()):
         m.rows.append(f'<path fill="{color}" d="{"".join(paths)}"/>')
     m.layer("streets")
-    d = "".join("M"+points([pt(*a),pt(*b)]) for a,b in edges)
-    m.rows.append(f'<path d="{d}" stroke="#c1a98b" stroke-width="2.25" fill="none"/>')
+    strokes = defaultdict(list)
+    for (a,b),path in streets.items():
+        # Keep narrow lanes visible and leave the wider rail colours dominant.
+        width = max(1.25, min(4, round(.55*ny_lanes.width(a,b),1)))
+        strokes[width].append("M"+points(path))
+    for width,paths in sorted(strokes.items()):
+        m.rows.append(f'<path d="{"".join(paths)}" stroke="#c1a98b" stroke-width="{width}" fill="none"/>')
     m.line([pt(*p) for p in plan.BROADWAY],AMBER,5)
     m.layer("facilities")
     for (i,j),(w,h,kind) in lots.items():
@@ -202,7 +247,7 @@ def farm(m):
     m.box(64,1840,969,594,INK,7)
     m.box(72,1908,953,518,"#4c362a")
     m.title(92,1886,"灰线农场","GREYLINE   /   BROOKLYN")
-    m.text(995,1886,"街区北部放大图",20,MIST,"end")
+    m.text(995,1886,"经典农庄 · 北区放大图",20,MIST,"end")
     scale = 6.75
     hx,hy = plan.metres(plan.HOME)
     def yard(x,y):
@@ -271,7 +316,7 @@ def farm(m):
     m.line([(275+10*scale,2011),(275+20*scale,2011)],INK,6)
     m.text(275,2042,"0",17,IVORY)
     m.text(275+20*scale,2042,"20 m",17,IVORY,"end")
-    m.text(65,2584,"从灰线农场向北出门，右转进入国王公路站。沿高架南行，经南场站和 04 公路抵达旱谷。",22,IVORY)
+    m.text(65,2584,"默认农庄出南门，沿西侧货运路向北再右转至国王公路站。经典农庄可从北门右转。",22,IVORY)
 
 
 def key(m,cells,edges):
@@ -279,8 +324,8 @@ def key(m,cells,edges):
     m.box(62,66,63,8,AMBER)
     m.text(143,77,"ASH FARM   /   GREYLINE",21,AMBER,bold=True)
     m.text(57,168,"纽约废城交通图",68,IVORY,bold=True)
-    km = sum(dist(plan.metres(a),plan.metres(b)) for a,b in edges)/1000
-    m.text(62,222,f"{len(cells):,} 个街区单元   ·   {km:.1f} 公里网格道路   ·   {len(plan.BRIDGES)} 座桥   ·   {len(plan.TUNNELS)} 条隧道",22,MIST)
+    km = sum(ny_curve.length(ny_lanes.line(a,b)) for a,b in edges)/1000
+    m.text(62,222,f"{len(cells):,} 个街区单元   ·   {km:.1f} 公里街道   ·   {len(plan.BRIDGES)} 座桥   ·   {len(plan.TUNNELS)} 条隧道",22,MIST)
     m.text(62,265,"灰线种子保全站周边   /   游戏内压缩比例",20,MIST)
     m.line([(62,304),(644,304)],RULE,2)
     for i in range(4):
@@ -383,9 +428,9 @@ def lines_key(m):
         m.text(158,y," ― ".join(ends),21,IVORY)
     m.line([(64,1157),(407,1157)],RULE,2)
     m.title(64,1231,"识图指引","MAP KEY")
-    for i,s in enumerate(("网格道路","百老汇斜街","公路桥","公路隧道","轨道站台","步行换乘","地标建筑")):
+    for i,s in enumerate(("街道与小巷","百老汇斜街","公路桥","公路隧道","轨道站台","步行换乘","地标建筑")):
         y = 1290+i*53
-        path = [(67,y),(131,y)]
+        path = [(67,y),(131,y)] if i else [(67,y+4),(86,y+3),(111,y-5),(131,y-4)]
         if i in (0,1,2):
             m.line(path,MIST if not i else AMBER,(3,5,13)[i])
             if i==2:
@@ -403,7 +448,9 @@ def lines_key(m):
         elif i==6:
             m.dot(99,y,8,AMBER,INK,3)
         m.text(158,y+7,s,21)
-    m.text(64,1690,"悬停查看线路和站名。",20,MIST)
+    m.box(84,1650,31,21,"#b36e4c")
+    m.text(158,1668,"全毁住宅",21)
+    m.text(64,1721,"悬停查看线路和站名。",20,MIST)
 
 
 def labels(m,lots):

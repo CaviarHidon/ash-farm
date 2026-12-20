@@ -37,7 +37,7 @@
 
 ![Runner 穿过街边店铺的入口](Doorway.png)
 
-[门洞索引](../../Source/AshFarm/Private/CityDoors.inl)包含 1,425 个城区入口，基地保护范围继续生效。运行 `python -B Tools/Infected/export_roads.py --check` 可检查索引是否与街道生成数据一致。在 Main 的街区测试中，Runner 从人行道绕到门前，进入店铺约 4.1 米。此项实测只覆盖这一个门洞。
+[门洞索引](../../Source/AshFarm/Private/CityDoors.inl)记录了 1,192 个地面入口的门心、朝向、门前距离与室内通道深度。已完全坍塌的住宅不再提供入口。基地保护范围继续生效。巡逻与刷新沿实际弯道选点，按 24 米网格查询附近的道路。改动街道或建筑后，用 `python -B Tools/Infected/export_roads.py` 重新生成道路和入口，再加 `--check` 核对数据。
 
 ![高架下遇到步行者](Walker.png)
 ![重击者蓄力时的预警](Brute.png)

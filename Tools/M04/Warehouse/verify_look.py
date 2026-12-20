@@ -117,7 +117,7 @@ def exercise():
     sys.path.insert(0, str(root / "Tools/M04/Warehouse"))
     try:
         import ny_plan
-        from ny_views import INTERIORS
+        from ny_views import EXTERIORS, INTERIORS, RESIDENTIAL
     finally:
         sys.path.pop(0)
 
@@ -148,8 +148,18 @@ def exercise():
     midday = sample(sun)
     check("shorter shadows at noon", midday["elevation"] > dawn["elevation"] + 30, True)
     check("brighter at noon", midday["intensity"] > dawn["intensity"], True)
+    for name,(eye,aim) in RESIDENTIAL.items():
+        yield from city(name,eye,aim)
     for name,(eye,aim) in INTERIORS.items():
         yield from city(name,eye,aim)
+    if os.environ.get("ASHFARM_FACADES")=="1":
+        for name,(eye,aim) in EXTERIORS.items():
+            yield from city(name,eye,aim)
+        import runpy
+        views = runpy.run_path(str(root / "Tools/Farmstead/facade_views.py"))["VIEWS"]
+        for name, (eye, aim) in views.items():
+            view(eye,aim)
+            yield from shot("Farm"+name)
     view(south((4890,-7660,390)),south((5490,-7660,345)))
     yield from shot("GrainRefuge")
     for name, eye, aim in [
@@ -236,9 +246,14 @@ def exercise():
     check("moon lights the basin", sample(moon)["intensity"] > 0, True)
     yield from shot("Night")
     yield from city("CityNight", *bridge)
+    yield from city("CityRuinNight", *RESIDENTIAL["CityRuin"])
+    yield from city("CityLaneNight", *RESIDENTIAL["CityBendStreet"])
     yield from city("CityHallNight", *INTERIORS["CityEmpireHall"])
     yield from city("CityShopNight", *INTERIORS["CityShopRow"])
     yield from city("CityHomeNight", *INTERIORS["CityDorm"])
+    if os.environ.get("ASHFARM_FACADES")=="1":
+        yield from city("CityBallNight", *EXTERIORS["CityTimesBall"])
+        yield from city("CityStationNight", *EXTERIORS["CityGrandCentral"])
     yield from city("CityNeon", (69,636,1.9), (72,650,7.1))
     if os.environ.get("ASHFARM_CITY_CAPTURE")=="1":
         # Same camera and exposure throughout. Keep a timestamp for every
