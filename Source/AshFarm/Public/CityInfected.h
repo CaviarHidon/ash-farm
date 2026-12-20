@@ -62,7 +62,7 @@ private:
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Glob;
     bool Configure(int32 InKind, FRandomStream& Random);
     void Step(float Dt, AFarmPlayerController* PC, ACityInfectedDirector& Director, bool bEngage);
-    bool MoveAlong(FVector Heading, float Distance);
+    bool MoveAlong(FVector Heading, float Distance, const FRotator& Facing);
     void Pose();
     void Strike(AFarmPlayerController* PC);
     void FlyGlob(float Dt, AFarmPlayerController* PC, bool bCanHurt);

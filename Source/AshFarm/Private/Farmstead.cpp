@@ -1,4 +1,5 @@
 #include "Farmstead.h"
+#include "AshFarm.h"
 #include "PlantBed.h"
 #include "PlantBase.h"
 #include "Components/BoxComponent.h"
@@ -50,6 +51,16 @@ struct FKit
     TMap<FString,UInstancedStaticMeshComponent*> Groups;
     bool bStructural;
     explicit FKit(AActor* In,bool bCastStructuralShadows=false):Owner(In),bStructural(bCastStructuralShadows) {}
+    FKit(const FKit&)=delete;
+    FKit& operator=(const FKit&)=delete;
+
+    ~FKit()
+    {
+        // All transforms are local. Register the completed batches once, so the
+        // renderer, physics and navigation never see a partially built facade.
+        for (const auto& Pair:Groups)
+            Pair.Value->RegisterComponent();
+    }
 
     UInstancedStaticMeshComponent* Batch(const FString& Mat,bool Round=false,bool Solid=false,UStaticMesh* Crop=nullptr)
     {
@@ -68,7 +79,6 @@ struct FKit
             Part->SetGenerateOverlapEvents(false);
             if (!Solid) Part->SetVisibleInRayTracing(false);
             Part->SetCastShadow((Solid || bStructural) && Mat!=TEXT("glass"));
-            Part->RegisterComponent();
         }
         return Part;
     }
@@ -1912,6 +1922,7 @@ bool Install(UWorld* World)
     for (TActorIterator<AStaticMeshActor> It(World);It;++It)
         if (It->ActorHasTag("FarmGround")) { Ground=*It; break; }
     if (!Ground) return false;
+    const double AssemblyStart=FPlatformTime::Seconds();
     for (TActorIterator<AStaticMeshActor> It(World);It;++It)
     {
         UStaticMesh* Surface=It->GetStaticMeshComponent()->GetStaticMesh();
@@ -1948,6 +1959,7 @@ bool Install(UWorld* World)
     Groundwork(World);
     Campus(World);
     Mill(World);
+    UE_LOG(LogAshFarm, Log, TEXT("Farmstead assembly %.2f ms"), (FPlatformTime::Seconds()-AssemblyStart)*1000.);
     return true;
 }
 }

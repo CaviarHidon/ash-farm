@@ -324,7 +324,7 @@ bool ACityInfected::Sees(const APawn* Pawn) const
     return !GetWorld()->LineTraceTestByChannel(Eyes,Pawn->GetActorLocation(),ECC_Visibility,Sight);
 }
 
-bool ACityInfected::MoveAlong(FVector Heading,float Distance)
+bool ACityInfected::MoveAlong(FVector Heading,float Distance,const FRotator& Facing)
 {
     const FVector From=GetActorLocation();
     FCollisionQueryParams Query(SCENE_QUERY_STAT(InfectedMove),false,this);
@@ -344,9 +344,12 @@ bool ACityInfected::MoveAlong(FVector Heading,float Distance)
         else if (!InfectedStreets::Street(To,Mode==EMode::Roam?490.:910.)) continue;
         if (!Infected::RoadFloor(GetWorld(),To,Query) || FMath::Abs(To.Z-From.Z)>22) continue;
         if (GetWorld()->SweepTestByChannel(From+Up,To+Up,FQuat::Identity,ECC_Pawn,Hull,Query)) continue;
-        SetActorLocation(To);
+        // Commit translation and yaw together. Propagate only one root change
+        // to the hitbox and the ten articulated meshes on each successful step.
+        SetActorLocationAndRotation(To,Facing);
         return true;
     }
+    SetActorRotation(Facing);
     Steering*=-1.f;
     WanderTime=0;
     return false;
@@ -424,7 +427,7 @@ void ACityInfected::Step(float Dt,AFarmPlayerController* PC,ACityInfectedDirecto
     if (Mode==EMode::Windup)
     {
         if (Kind==Infected::Runner && Timer<.18f && Range>108.)
-            MoveAlong(GetActorForwardVector(),FMath::Min(660.f*Dt,float(Range-108.)));
+            MoveAlong(GetActorForwardVector(),FMath::Min(660.f*Dt,float(Range-108.)),GetActorRotation());
         if (Glob)
         {
             Glob->SetHiddenInGame(false);
@@ -498,9 +501,9 @@ void ACityInfected::Step(float Dt,AFarmPlayerController* PC,ACityInfectedDirecto
             const FVector Aim=((Target-Here).GetSafeNormal2D()+Director.Separation(*this)*Spread).GetSafeNormal2D();
             if (!Aim.IsNearlyZero())
             {
-                SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(),Aim.Rotation(),Dt,Kind==Infected::Runner?415.f:210.f));
+                const FRotator Facing=FMath::RInterpConstantTo(GetActorRotation(),Aim.Rotation(),Dt,Kind==Infected::Runner?415.f:210.f);
                 const float Desired=bChasing ? Type.Chase : Type.Walk;
-                if (MoveAlong(Aim,Desired*Dt)) Speed=Desired;
+                if (MoveAlong(Aim,Desired*Dt,Facing)) Speed=Desired;
             }
         }
     }
@@ -527,8 +530,8 @@ void ACityInfected::Pose()
     {
         Parts[Index]->SetRelativeRotation(FRotator(Pitch,Yaw,Roll));
     };
-    Parts[Torso]->SetRelativeLocation(FVector(0,0,93.-Drop+Breath*1.35));
-    Rotate(Torso,FMath::Lerp(-Hunch+Breath*2+Hit*16+Crouch*13-Attack*29,87.f,Fall),Swing*StepSize*9,Hit*12+Breath*3);
+    Parts[Torso]->SetRelativeLocationAndRotation(FVector(0,0,93.-Drop+Breath*1.35),
+        FRotator(FMath::Lerp(-Hunch+Breath*2+Hit*16+Crouch*13-Attack*29,87.f,Fall),Swing*StepSize*9,Hit*12+Breath*3));
     Rotate(Head,Hunch*.55f+Breath*5-Hit*16-Attack*9,FMath::Sin(Elapsed)*11,Kind==Walker?14.f:0.f);
     for (int32 Side=0;Side<2;++Side)
     {
@@ -539,8 +542,8 @@ void ACityInfected::Pose()
         const float Slash=Kind==Brute?94.f:Kind==Spitter?47.f:116.f;
         Rotate(ArmL+Side,FMath::Lerp(Reach-Gait*34+Draw+Attack*(Slash-Reach),-22.f,Fall),S*8,S*(12+23*Crouch));
         Rotate(ForearmL+Side,18+FMath::Abs(Gait)*29+Hit*30+(Kind==Runner?42.f:0.f)-Attack*15);
-        Parts[ThighL+Side]->SetRelativeLocation(Joints[ThighL+Side].Pivot-FVector(0,0,Drop));
-        Rotate(ThighL+Side,FMath::Lerp(6+Gait*31+Knee*19+Crouch*14+Attack*21,81.f,Fall),0,S*3);
+        Parts[ThighL+Side]->SetRelativeLocationAndRotation(Joints[ThighL+Side].Pivot-FVector(0,0,Drop),
+            FRotator(FMath::Lerp(6+Gait*31+Knee*19+Crouch*14+Attack*21,81.f,Fall),0,S*3));
         Rotate(ShinL+Side,-11-Knee*48-Crouch*32-Attack*32-Fall*7);
     }
 }
