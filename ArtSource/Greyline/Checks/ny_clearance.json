@@ -1,7 +1,7 @@
 {
   "passed": true,
   "frame": "ny_plan local XYZ in metres",
-  "faces": 3851112,
+  "faces": 3077011,
   "method": "Continuous upright rectangular clearance and projected centreline floor intervals",
   "limits": "Source geometry before FBX and text baking. Exterior and ground-floor routes. See UE Pawn sweeps separately.",
   "width_m": 0.84,
@@ -9,14 +9,14 @@
   "floor_tolerance_m": 0.2,
   "groups": {
     "entrances": {
-      "total": 1197,
-      "passed": 1197,
-      "clear_length_xy_m": 12818.3
+      "total": 810,
+      "passed": 810,
+      "clear_length_xy_m": 8536.56
     },
     "residential_approaches": {
-      "total": 1044,
-      "passed": 1044,
-      "clear_length_xy_m": 11124.68
+      "total": 657,
+      "passed": 657,
+      "clear_length_xy_m": 6967.33
     },
     "streets": {
       "total": 1653,
@@ -148,29 +148,7 @@
     ]
   },
   "alternative_crossings_m": {
-    "NY_Downtown (0, 9) 1 tower_3": [
-      [
-        20.0,
-        360.0,
-        0.0
-      ],
-      [
-        20.0,
-        366.78,
-        0.106
-      ],
-      [
-        24.0,
-        366.78,
-        0.106
-      ],
-      [
-        24.0,
-        366.88,
-        0.106
-      ]
-    ],
-    "NY_Downtown (1, 4) 1 tower_8": [
+    "NY_Downtown (1, 4) 1 tower_19": [
       [
         68.0,
         160.0,
@@ -214,51 +192,7 @@
         0.106
       ]
     ],
-    "NY_Downtown (2, 4) 1 tower_7": [
-      [
-        116.0,
-        160.0,
-        0.0
-      ],
-      [
-        116.0,
-        166.78,
-        0.106
-      ],
-      [
-        120.0,
-        166.78,
-        0.106
-      ],
-      [
-        120.0,
-        166.88,
-        0.106
-      ]
-    ],
-    "NY_Downtown (2, 9) 1 tower_6": [
-      [
-        116.0,
-        360.0,
-        0.0
-      ],
-      [
-        116.0,
-        366.78,
-        0.106
-      ],
-      [
-        120.0,
-        366.78,
-        0.106
-      ],
-      [
-        120.0,
-        366.88,
-        0.106
-      ]
-    ],
-    "NY_Midtown (2, 13) 1 tower_3": [
+    "NY_Midtown (2, 13) 1 tower_37": [
       [
         116.0,
         520.0,
@@ -280,7 +214,7 @@
         0.106
       ]
     ],
-    "NY_Downtown (4, 5) 1 tower_9": [
+    "NY_Downtown (4, 5) 1 tower_47": [
       [
         212.0,
         200.0,
@@ -302,7 +236,7 @@
         0.106
       ]
     ],
-    "NY_Midtown (4, 13) 1 tower_6": [
+    "NY_Midtown (4, 13) 1 tower_42": [
       [
         212.0,
         520.0,
@@ -324,7 +258,7 @@
         0.106
       ]
     ],
-    "NY_Harlem (5, 30) 1 row_5": [
+    "NY_Harlem (5, 30) 1 row_36": [
       [
         279.21,
         1240.0,
@@ -336,7 +270,7 @@
         0.106
       ]
     ],
-    "NY_Downtown (6, 5) 1 tower_4": [
+    "NY_Downtown (6, 5) 1 tower_8": [
       [
         308.0,
         200.0,
@@ -358,7 +292,7 @@
         0.106
       ]
     ],
-    "NY_Downtown (6, 9) 1 tower_9": [
+    "NY_Downtown (6, 9) 1 tower_41": [
       [
         308.0,
         360.0,
@@ -377,28 +311,6 @@
       [
         312.0,
         366.88,
-        0.106
-      ]
-    ],
-    "NY_Midtown (6, 13) 1 tower_6": [
-      [
-        308.0,
-        520.0,
-        0.0
-      ],
-      [
-        308.0,
-        526.78,
-        0.106
-      ],
-      [
-        312.0,
-        526.78,
-        0.106
-      ],
-      [
-        312.0,
-        526.88,
         0.106
       ]
     ],
@@ -470,7 +382,7 @@
         0.106
       ]
     ],
-    "NY_Queens (18, 9) 1 house_2": [
+    "NY_Queens (18, 9) 1 house_14": [
       [
         884.959,
         360.0,
@@ -482,31 +394,7 @@
         0.106
       ]
     ],
-    "NY_Queens (18, 9) 2 house_2": [
-      [
-        898.48,
-        360.0,
-        0.0
-      ],
-      [
-        901.48,
-        380.169,
-        0.106
-      ]
-    ],
-    "NY_Brooklyn (23, 4) 1 row_3": [
-      [
-        1122.506,
-        200.0,
-        0.0
-      ],
-      [
-        1119.506,
-        193.296,
-        0.106
-      ]
-    ],
-    "NY_Queens (24, 15) 1 row_8": [
+    "NY_Queens (24, 15) 1 row_27": [
       [
         1165.612,
         600.0,
@@ -1161,27 +1049,66 @@
   "housing": {
     "total": 1166,
     "historic": 63,
-    "destroyed": 233,
-    "standing": 933,
+    "destroyed": 566,
+    "standing": 600,
+    "city_buildings": {
+      "before": 1160,
+      "removed": 387,
+      "standing": 773,
+      "removed_offices": 54,
+      "removed_homes": 333,
+      "districts": {
+        "Bronx": {
+          "before": 188,
+          "removed": 63,
+          "standing": 125
+        },
+        "Brooklyn": {
+          "before": 338,
+          "removed": 112,
+          "standing": 226
+        },
+        "Downtown": {
+          "before": 58,
+          "removed": 20,
+          "standing": 38
+        },
+        "Harlem": {
+          "before": 70,
+          "removed": 23,
+          "standing": 47
+        },
+        "Midtown": {
+          "before": 103,
+          "removed": 34,
+          "standing": 69
+        },
+        "Queens": {
+          "before": 403,
+          "removed": 135,
+          "standing": 268
+        }
+      }
+    },
     "nearby_pairs": 6009,
     "minimum_projected_gap_m": 1.2,
     "destroyed_by_district": {
-      "Bronx": 45,
-      "Brooklyn": 76,
-      "Harlem": 14,
-      "Queens": 98
+      "Bronx": 108,
+      "Brooklyn": 188,
+      "Harlem": 37,
+      "Queens": 233
     },
     "standing_nonhistoric_shapes": {
-      "corner": 69,
-      "court": 86,
-      "gable": 115,
-      "gambrel": 52,
-      "hip": 76,
-      "mansard": 63,
-      "sawtooth": 95,
-      "split": 55,
-      "terrace": 102,
-      "wing": 157
+      "corner": 35,
+      "court": 50,
+      "gable": 79,
+      "gambrel": 33,
+      "hip": 39,
+      "mansard": 38,
+      "sawtooth": 58,
+      "split": 34,
+      "terrace": 66,
+      "wing": 105
     }
   },
   "street_layout": {
@@ -1198,15 +1125,55 @@
     "length_m": 72569.6
   },
   "room_layouts": {
-    "0": 125,
-    "1": 94,
-    "2": 142,
-    "3": 107,
-    "4": 100,
-    "5": 80,
-    "6": 100,
-    "7": 114,
-    "8": 89,
-    "9": 93
+    "0": 32,
+    "1": 35,
+    "2": 35,
+    "3": 14,
+    "4": 15,
+    "5": 13,
+    "6": 9,
+    "7": 15,
+    "8": 13,
+    "9": 12,
+    "10": 11,
+    "11": 15,
+    "12": 12,
+    "13": 7,
+    "14": 10,
+    "15": 9,
+    "16": 13,
+    "17": 9,
+    "18": 21,
+    "19": 11,
+    "20": 16,
+    "21": 5,
+    "22": 10,
+    "23": 14,
+    "24": 17,
+    "25": 7,
+    "26": 14,
+    "27": 14,
+    "28": 13,
+    "29": 10,
+    "30": 12,
+    "31": 8,
+    "32": 11,
+    "33": 9,
+    "34": 11,
+    "35": 13,
+    "36": 8,
+    "37": 9,
+    "38": 10,
+    "39": 11,
+    "40": 8,
+    "41": 11,
+    "42": 14,
+    "43": 15,
+    "44": 14,
+    "45": 8,
+    "46": 11,
+    "47": 11,
+    "48": 18,
+    "49": 14
   }
 }

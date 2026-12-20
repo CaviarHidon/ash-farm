@@ -1,0 +1,129 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "original fields",
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "check": "maturity 0",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rows 0",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maturity 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rows 1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "plant Corn",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maturity 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rows 2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "plant Beet",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maturity 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rows 3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "plant Cabbage",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maturity 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rows 4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "plant Potato",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "maturity 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "rows 5",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "harvest",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "cleared field",
+      "actual": 0,
+      "expected": 0
+    }
+  ],
+  "screenshots": [
+    "Opening",
+    "Plan",
+    "Mill",
+    "Lane",
+    "Gate",
+    "Nursery",
+    "View",
+    "Pump",
+    "Yard",
+    "Porch",
+    "Dock",
+    "Court",
+    "Fans",
+    "House",
+    "Workshop",
+    "Shutter",
+    "Silos",
+    "Relief",
+    "Meters",
+    "Night"
+  ],
+  "lighting": {},
+  "result": "PASS"
+}

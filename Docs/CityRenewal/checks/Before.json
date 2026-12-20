@@ -1,0 +1,284 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "street instances",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "screenshots": [],
+  "lighting": {},
+  "instances": 131336,
+  "max_fps": 0.0,
+  "tracks": {
+    "farm": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.66,
+        "median_ms": 16.64,
+        "p95_ms": 17.96,
+        "p99_ms": 18.47,
+        "max_ms": 22.64,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.84,
+        "median_ms": 16.63,
+        "p95_ms": 17.87,
+        "p99_ms": 18.92,
+        "max_ms": 56.59,
+        "over_33ms": 1,
+        "over_50ms": 1
+      }
+    },
+    "north_shops": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.68,
+        "median_ms": 16.74,
+        "p95_ms": 17.76,
+        "p99_ms": 18.4,
+        "max_ms": 18.43,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.68,
+        "median_ms": 16.64,
+        "p95_ms": 17.98,
+        "p99_ms": 18.33,
+        "max_ms": 18.38,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    },
+    "south_yard": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.68,
+        "median_ms": 16.65,
+        "p95_ms": 17.66,
+        "p99_ms": 18.07,
+        "max_ms": 21.17,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.67,
+        "median_ms": 16.67,
+        "p95_ms": 17.63,
+        "p99_ms": 18.02,
+        "max_ms": 18.18,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    },
+    "sidewalk": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.67,
+        "median_ms": 16.63,
+        "p95_ms": 17.62,
+        "p99_ms": 18.34,
+        "max_ms": 19.04,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.66,
+        "median_ms": 16.64,
+        "p95_ms": 17.74,
+        "p99_ms": 18.08,
+        "max_ms": 18.17,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    },
+    "train": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.68,
+        "median_ms": 16.66,
+        "p95_ms": 17.88,
+        "p99_ms": 18.68,
+        "max_ms": 21.16,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.66,
+        "median_ms": 16.67,
+        "p95_ms": 17.68,
+        "p99_ms": 17.98,
+        "max_ms": 18.07,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    },
+    "bridge": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.67,
+        "median_ms": 16.64,
+        "p95_ms": 17.69,
+        "p99_ms": 19.96,
+        "max_ms": 19.99,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.76,
+        "median_ms": 16.57,
+        "p95_ms": 18.0,
+        "p99_ms": 19.93,
+        "max_ms": 42.33,
+        "over_33ms": 1,
+        "over_50ms": 0
+      }
+    },
+    "tunnel": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.67,
+        "median_ms": 16.66,
+        "p95_ms": 17.42,
+        "p99_ms": 18.15,
+        "max_ms": 18.36,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.67,
+        "median_ms": 16.6,
+        "p95_ms": 17.92,
+        "p99_ms": 18.61,
+        "max_ms": 18.87,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    },
+    "midtown": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.68,
+        "median_ms": 16.58,
+        "p95_ms": 18.21,
+        "p99_ms": 19.41,
+        "max_ms": 20.48,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.68,
+        "median_ms": 16.65,
+        "p95_ms": 18.2,
+        "p99_ms": 18.53,
+        "max_ms": 18.63,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    },
+    "queens": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.68,
+        "median_ms": 16.65,
+        "p95_ms": 17.6,
+        "p99_ms": 18.63,
+        "max_ms": 29.35,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.67,
+        "median_ms": 16.67,
+        "p95_ms": 17.65,
+        "p99_ms": 18.42,
+        "max_ms": 18.97,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    },
+    "bronx": {
+      "off": {
+        "frames": 180,
+        "mean_ms": 16.7,
+        "median_ms": 16.71,
+        "p95_ms": 17.47,
+        "p99_ms": 25.12,
+        "max_ms": 28.78,
+        "over_33ms": 0,
+        "over_50ms": 0
+      },
+      "on": {
+        "frames": 180,
+        "mean_ms": 16.67,
+        "median_ms": 16.65,
+        "p95_ms": 17.6,
+        "p99_ms": 18.03,
+        "max_ms": 18.43,
+        "over_33ms": 0,
+        "over_50ms": 0
+      }
+    }
+  },
+  "order": [
+    "off",
+    "on",
+    "on",
+    "off"
+  ],
+  "outliers_ms": [
+    [
+      "farm",
+      "on",
+      14,
+      56.59
+    ],
+    [
+      "bridge",
+      "on",
+      36,
+      42.33
+    ]
+  ],
+  "total": {
+    "off": {
+      "frames": 1800,
+      "mean_ms": 16.67,
+      "median_ms": 16.66,
+      "p95_ms": 17.76,
+      "p99_ms": 18.52,
+      "max_ms": 29.35,
+      "over_33ms": 0,
+      "over_50ms": 0
+    },
+    "on": {
+      "frames": 1800,
+      "mean_ms": 16.7,
+      "median_ms": 16.65,
+      "p95_ms": 17.84,
+      "p99_ms": 18.4,
+      "max_ms": 56.59,
+      "over_33ms": 2,
+      "over_50ms": 1
+    }
+  },
+  "result": "PASS"
+}

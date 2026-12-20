@@ -247,7 +247,7 @@ def make_material(key, spec, textures):
     color = node(ue.MaterialExpressionConstant3Vector, -850, -280)
     slug = spec.get("texture")
     tint = [srgb_to_linear(v) for v in spec["color"][:3]]
-    if key == "alluvium":
+    if key in ("alluvium","park_loam"):
         # UV0 covers 22.5 m. A non-integer ratio keeps the pebbles out of phase with larger marks.
         attr = node(ue.MaterialExpressionVertexColor, -1360, -570)
         uv = node(ue.MaterialExpressionTextureCoordinate, -1540, 450)
@@ -266,7 +266,8 @@ def make_material(key, spec, textures):
             connect(attr, "R", blend, "Alpha")
             return blend
 
-        color.set_editor_property("constant", ue.LinearColor(1.14,1.17,1.32,1))
+        soil_tint=(.89,1.07,.74) if key=="park_loam" else (1.14,1.17,1.32)
+        color.set_editor_property("constant", ue.LinearColor(*soil_tint,1))
         light = node(ue.MaterialExpressionMultiply, -530, -280)
         connect(attr, "G", light, "A")
         connect(color, "", light, "B")
@@ -296,7 +297,31 @@ def make_material(key, spec, textures):
         MAT.recompile_material(mat)
         save(mat)
         return mat
-    if key=="dune_sand":
+    if key=="park_crust":
+        tint=[1.36,1.31,1.33]
+    elif key=="park_silt":
+        tint=[.96,.79,.61]
+    elif key=="park_bole":
+        tint=[.41,.33,.28]
+    elif key=="road_sand":
+        # Powder on asphalt is darker than the exposed dune. The storm left
+        # coarse, intermittent fringes of sand over paint, grates and gutters.
+        tint=[1.72,1.28,.84]
+        attr=node(ue.MaterialExpressionVertexColor,-1460,880)
+        grain=node(ue.MaterialExpressionTextureSample,-1410,1160)
+        grain.set_editor_property("texture",textures["spall","data"])
+        grain.set_editor_property("sampler_type",ue.MaterialSamplerType.SAMPLERTYPE_MASKS)
+        coarse=scale(grain,.64,-1050,1180,"R")
+        streak=scale(grain,.27,-1050,1430,"B")
+        dust=pair(ue.MaterialExpressionAdd,coarse,streak,-827,1180)
+        amount=pair(ue.MaterialExpressionAdd,attr,offset(dust,-.655,-617,1180),-390,887,"R")
+        # No pinholes on the steep portions of the drift.
+        core=offset(scale(attr,2.4,-829,790,"R"),-1.58,-596,790)
+        coverage=pair(ue.MaterialExpressionMax,amount,core,-150,887)
+        mat.set_editor_property("blend_mode",ue.BlendMode.BLEND_MASKED)
+        mat.set_editor_property("opacity_mask_clip_value",.48)
+        prop(coverage,"",ue.MaterialProperty.MP_OPACITY_MASK)
+    elif key=="dune_sand":
         # The soil scan is quite dark. Preserve its microrelief, lift its
         # albedo for the sun-bleached, wind-sorted grains along the gutters.
         tint=[2.9,2.16,1.30]
@@ -363,6 +388,19 @@ def make_material(key, spec, textures):
     return mat
 
 
+def surface_for_slot(slot, group):
+    # UE preserves artist-facing slot names during reimport even when FBX
+    # replaces a material. Use the current file's identity first. A retained
+    # but unused slot may still refer to a retired finish.
+    key = str(slot.get_editor_property("imported_material_slot_name"))
+    declared = group.get("materials", ())
+    if key not in declared:
+        key = str(slot.material_slot_name)
+    if group["name"]=="NY_Streets" and key in ("tarmac","floor","old_paint","paper"):
+        return "spall_"+key
+    return key
+
+
 def import_meshes(groups, materials, scenery=False, source=None, folder=None, smooth=False):
     # Legacy FBX puts each combined mesh into the verified x,-y,z coordinate system.
     ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
@@ -403,13 +441,9 @@ def import_meshes(groups, materials, scenery=False, source=None, folder=None, sm
         # Commit one slot array per mesh. set_material for every slot forces
         # UE to rebuild distance fields repeatedly on large architectural parts.
         for slot in slots:
-            key = str(slot.material_slot_name)
-            if key not in materials:
-                key = str(slot.imported_material_slot_name)
+            key = surface_for_slot(slot,group)
             if key not in materials:
                 raise RuntimeError("Unmapped FBX material on " + group["name"] + ": " + key)
-            if group["name"]=="NY_Streets" and "spall_"+key in materials:
-                key="spall_"+key
             slot.set_editor_property("material_interface", materials[key])
         mesh.set_editor_property("static_materials", slots)
         for i,slot in enumerate(slots):
@@ -614,13 +648,16 @@ def install_basin(editor, floor, ground):
         support.static_mesh_component.set_visibility(False, False)
         support.static_mesh_component.set_editor_property("cast_shadow", False)
     actors = main_actors()
+    groups=basin_spec()["groups"]
+    rooms={"Greyline_"+g["name"] for g in groups if g["name"].startswith("NY_Room_")}
     for old in list(actors):
-        if old.get_actor_label() in ("Greyline_NY_Harbor","Greyline_NY_Staten"):
+        if (old.get_actor_label() in ("Greyline_NY_Harbor","Greyline_NY_Staten") or
+                (old.actor_has_tag("GreylineRoomTile") and old.get_actor_label() not in rooms)):
             if not isinstance(old,ue.StaticMeshActor) or not editor.destroy_actor(old):
                 raise RuntimeError("Unable to retire former coastal scenery")
             actors.remove(old)
     # Fill the old southern settlement's footprint with the same soil tile.
-    for group in basin_spec()["groups"]+[dict(name="SouthSalt")]:
+    for group in groups+[dict(name="SouthSalt")]:
         name = group["name"]
         label = "Greyline_" + name
         mesh = load(PACKAGE + "/Meshes/SM_" + ("Basin" if name=="SouthSalt" else name))
@@ -629,7 +666,7 @@ def install_basin(editor, floor, ground):
             raise RuntimeError("Conflicting scenery actor " + label)
         motion = group.get("motion")
         kind = ue.GreylineMovingMesh if motion else ue.StaticMeshActor
-        x,y,z = motion["position"] if motion else (0,0,0)
+        x,y,z = motion["position"] if motion else group.get("position",(0,0,0))
         if not name.startswith("NY_") and name not in ("Basin","Windbreak","Meridian","Meteors","Starport"):
             x,y,z = ny_plan.basin_world(x,y,z)
         loc = ue.Vector(y,x,z)
@@ -662,6 +699,12 @@ def install_basin(editor, floor, ground):
             comp.set_editor_property("affect_distance_field_lighting",False)
         if name in ("Meridian","Meteors","NY_Dust","NY_Erosion"):
             comp.set_editor_property("cast_shadow",False)
+        if name.startswith("NY_Room_"):
+            actor.set_folder_path("Greyline/New York/Interiors")
+            actor.set_editor_property("tags",["GreylineRoomTile"])
+            comp.set_cull_distance(float(group["cull_cm"]))
+            comp.set_editor_property("cast_shadow",False)
+            comp.set_editor_property("affect_distance_field_lighting",False)
     install_site_lights(editor,actors,ny_plan)
     install_hall_lights(editor,actors,ny_plan)
     tune_light(actors)
@@ -928,13 +971,17 @@ def run():
         else:
             materials[key] = make_material(key,mat,textures)
     def importing(g):
-        return not parts or g["name"] in parts or not LIB.does_asset_exist(PACKAGE + "/Meshes/SM_" + g["name"])
+        return (not parts or g["name"] in parts or ("Rooms" in parts and g["name"].startswith("NY_Room_"))
+                or not LIB.does_asset_exist(PACKAGE + "/Meshes/SM_" + g["name"]))
     meshes = import_meshes([g for g in spec["groups"] if importing(g)], materials, smooth=True)
     for group in spec["groups"]:
         if group["name"] not in meshes:
             meshes[group["name"]] = load(PACKAGE + "/Meshes/SM_" + group["name"])
     if basin:
-        import_meshes([g for g in basin["groups"] if importing(g)], materials, scenery=True)
+        selected = [g for g in basin["groups"] if importing(g)]
+        for i in range(0,len(selected),6):
+            import_meshes(selected[i:i+6],materials,scenery=True)
+            ue.log(f"BASIN_IMPORTED {min(i+6,len(selected))} / {len(selected)}")
     if os.environ.get("ASHFARM_STATION_ASSETS_ONLY") != "1":
         if parts and not parts.intersection(meshes):
             install_on_main(load(BP_PATH))

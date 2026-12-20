@@ -14,9 +14,15 @@ try:
     import ny_access
     import ny_plan
     from ny_views import EXTERIORS, INTERIORS
-    outside = os.environ.get("ASHFARM_ROOM_TOUR")=="facades" or globals().get("exterior_tour",False)
+    # LaunchPreview selects only the first tour. Later scripts run in the
+    # same editor process and must be free to choose a different route.
+    route = os.environ.pop("ASHFARM_ROOM_TOUR",None)
+    streets = route=="streets" or globals().get("street_tour",False)
+    outside = streets or route=="facades" or globals().get("exterior_tour",False)
     if not outside:
         doors, _ = ny_access.entrances()
+        from ny_trade_tour import catalog
+        trades = catalog()
 finally:
     sys.path.pop(0)
 
@@ -38,6 +44,12 @@ for i,(view,title) in enumerate((
     stops.append((kind,title))
     anchors[kind] = INTERIORS[view][0][:2]
 
+if not outside:
+    for trade in trades[10:]:
+        kind = trade["kind"]
+        stops.append((kind,trade["name"]))
+        anchors[kind] = trade["door"][:2]
+
 
 def exterior_stops():
     # Only the camera uses UE axes. City plans are in metres, basin plans in
@@ -45,6 +57,11 @@ def exterior_stops():
     def location(convert, point):
         e,n,z = convert(*point)
         return ue.Vector(n,e,z)
+    if streets:
+        for name in labels:
+            eye,aim = frames[name]
+            yield name,location(ny_plan.world,eye),location(ny_plan.world,aim)
+        return
     for name,(eye,aim) in EXTERIORS.items():
         yield name, location(ny_plan.world,eye), location(ny_plan.world,aim)
     for district in ("Farmstead","Caldera"):
@@ -56,7 +73,12 @@ def exterior_stops():
                 yield name, location(ny_plan.basin_world,eye), location(ny_plan.basin_world,aim)
 
 
-if outside:
+if streets:
+    views = runpy.run_path(str(root/"Tools/M04/Warehouse/street_views.py"))
+    frames = {k:v for group in views["GROUPS"].values() for k,v in group.items()}
+    labels = views["TOUR"]
+    stops = list(exterior_stops())
+elif outside:
     stops = list(exterior_stops())
     labels = {
         "CityEmpireDoor":"帝国大厦 · 第五大道入口", "CityMotors":"克莱斯勒大厦 · 汽车饰带",
@@ -74,8 +96,12 @@ if outside:
 
 
 def key(name):
+    # FKey has a custom text serializer. Resolve the actual keyboard name
+    # before polling the viewport so an unknown key cannot fail silently.
     k = ue.Key()
-    k.import_text("(KeyName="+name+")")
+    k.import_text(name)
+    if not ue.InputLibrary.key_is_valid(k):
+        raise ValueError(f"Unknown preview key {name}")
     return k
 
 
@@ -90,14 +116,15 @@ def show(game, pc, pawn, index):
         pawn.set_actor_location(eye-ue.Vector(0,0,68),False,True)
         boom = pawn.get_component_by_class(ue.SpringArmComponent)
         boom.set_world_rotation(ue.MathLibrary.find_look_at_rotation(eye,aim),False,True)
-        ue.SystemLibrary.print_string(game,f"{index+1} / {len(stops)}   {labels.get(name,name)}    PgUp / PgDn 切换立面",
+        hint="PgUp / PgDn 换站    Home 时段    End 近看" if streets else "PgUp / PgDn 切换立面"
+        ue.SystemLibrary.print_string(game,f"{index+1} / {len(stops)}   {labels.get(name,name)}    {hint}",
                                       True,True,ue.LinearColor(1,.7,.32,1),5.)
         ue.log("ASHFARM_FACADE_VISIT "+name)
         return
     kind,label = stops[index]
     east,north = anchors.get(kind,(624,-380))
     def distance(item):
-        x,y,z = item[0]
+        x,y,z = item[1]
         return (x-east)**2+(y-north)**2
     start,door,_ = min((p for name,p in doors.items() if name.endswith(" "+kind)),key=distance)
     x,y,z = ny_plan.world(*start)
@@ -114,7 +141,7 @@ def show(game, pc, pawn, index):
     ue.log(f"ASHFARM_ROOM_VISIT {kind} {x} {y}")
 
 
-def tour():
+def tour(poll=None):
     levels = ue.get_editor_subsystem(ue.LevelEditorSubsystem)
     ed = ue.get_editor_subsystem(ue.UnrealEditorSubsystem)
     if levels.is_in_play_in_editor() or ed.get_editor_world().get_path_name()!="/Game/0_/Maps/Main.Main":
@@ -133,18 +160,45 @@ def tour():
         yield
     pc = ue.GameplayStatics.get_player_controller(game,0)
     pawn = ue.GameplayStatics.get_player_pawn(game,0)
+    if poll is None:
+        poll = pc.is_input_key_down
     if outside:
         ue.GameplayStatics.get_game_state(game).set_editor_property("minute",695)
     index = 0
     show(game,pc,pawn,index)
     held = 0
+    if streets:
+        shift,lens = key("Home"),key("End")
+        shift_held,lens_held,close = False,False,False
+        camera = pawn.get_component_by_class(ue.CameraComponent)
+        normal = camera.get_editor_property("field_of_view")
+    hours = ((695,"日间"),(1088,"落日"),(1270,"夜间"),(392,"清晨"))
+    current = 0
     while levels.is_in_play_in_editor() and ed.get_game_world()==game:
-        move = int(pc.is_input_key_down(next_stop))-int(pc.is_input_key_down(back))
+        move = int(poll(next_stop))-int(poll(back))
+        if streets and close and ((move and not held) or not pc.is_first_person()):
+            camera.set_field_of_view(normal)
+            close = False
         if move and not held:
             index = (index+move)%len(stops)
             show(game,pc,pawn,index)
         held = move
-        yield
+        if streets:
+            pressed = poll(shift)
+            if pressed and not shift_held:
+                current = (current+1)%len(hours)
+                minute,label = hours[current]
+                ue.GameplayStatics.get_game_state(game).set_editor_property("minute",minute)
+                ue.SystemLibrary.print_string(game,label,True,True,ue.LinearColor(1,.7,.32,1),2.)
+            shift_held = pressed
+            # Change the lens in place. Keep the viewpoint and ray origin
+            # fixed so the same pane stays under the crosshair.
+            pressed = poll(lens)
+            if pressed and not lens_held and pc.is_first_person():
+                close = not close
+                camera.set_field_of_view(38. if close else normal)
+            lens_held = pressed
+        yield index
 
 
 def tick(delta):
@@ -160,6 +214,7 @@ def tick(delta):
     ue.unregister_slate_post_tick_callback(handle)
 
 
-ue.EditorPythonScripting.set_keep_python_script_alive(True)
-visits = tour()
-handle = ue.register_slate_post_tick_callback(tick)
+if not globals().get("manual_tick",False):
+    ue.EditorPythonScripting.set_keep_python_script_alive(True)
+    visits = tour()
+    handle = ue.register_slate_post_tick_callback(tick)

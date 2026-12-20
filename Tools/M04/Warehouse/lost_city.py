@@ -7,6 +7,7 @@ from math import cos, hypot, radians, sin, tau
 from random import Random
 
 import ny_plan as plan
+import ny_aprons
 from station_geometry import Station
 
 
@@ -90,7 +91,7 @@ def approach(s):
             u = x+side*5.23
             d.beam("concrete",(u,y,z+.23),(u,v,t+.23),.44,.64)
             d.beam("rust",(u,y,z+.92),(u,v,t+.92),.19,.19)
-            d.strip("old_paint",(x+side*3.52,y,z+.032),(x+side*3.52,v,t+.032),.16)
+            d.strip("old_paint",(x+side*3.52,y,z+.004),(x+side*3.52,v,t+.004),.16)
             count = max(1,round((v-y)/8))
             for i in range(count):
                 j,l = y+(v-y)*i/count,z+(t-z)*i/count
@@ -102,8 +103,8 @@ def approach(s):
                     d.block("warm",(u-side*2,j,l+7.27),(1,.31,.12))
                     d.block("concrete_dark",(x+side*3.2,j,l/2-54),(1.5,2.3,l+107))
         for i in range(2,round(v-y)-2,8):
-            d.strip("paper",(x,y+i,z+(t-z)*i/(v-y)+.026),
-                    (x,y+i+3,z+(t-z)*(i+3)/(v-y)+.026),.155)
+            d.strip("paper",(x,y+i,z+(t-z)*i/(v-y)+.004),
+                    (x,y+i+3,z+(t-z)*(i+3)/(v-y)+.004),.155)
     for y,z,word,sub in ((-937,-93.15,"04    /    NEW YORK","CITY GATE    .    370 M"),
                          (-584,0,"B R O O K L Y N","SOUTH YARD    /    SOUTH")):
         for sign in (-1,1):
@@ -189,7 +190,7 @@ def _span(d,name,a,b,style):
         girder("rust",(6,t,-.77),(length-6,t,-.77),.49,.89)
         girder("concrete",(6,t,.3),(length-6,t,.3),.53,.67)
         girder("steel",(6,t,1.12),(length-6,t,1.12),.14)
-        d.strip("old_paint",p(6,side*3.77,.03),p(length-6,side*3.77,.03),.18)
+        d.strip("old_paint",p(6,side*3.77,.003),p(length-6,side*3.77,.003),.18)
         for i in range(7,int(length)-6,6):
             box("steel",i,t,.71,.16,.2,1.17)
             if i%18==7:
@@ -217,7 +218,7 @@ def _span(d,name,a,b,style):
                     if i:
                         girder("rust",(s,t,.45),(s,t,z),.107)
     for s in range(8,int(length)-9,9):
-        d.strip("paper",p(s,0,.025),p(s+4,0,.025),.22)
+        d.strip("paper",p(s,0,.003),p(s+4,0,.003),.22)
     # Both directions can read the span name from their approach.
     if style!="truss":
         for sign in (1,-1):
@@ -226,24 +227,11 @@ def _span(d,name,a,b,style):
 
 
 def _wreck(d,r,x,y,horizontal):
-    # Burned-out taxis, some still wearing the yellow enamel of the door panels.
-    def block(mat,a,b,z,l,w,h,rot=0):
-        if horizontal:
-            d.block(mat,(x+a,y+b,z),(l,w,h),rot=(0,0,rot))
-        else:
-            d.block(mat,(x-b,y+a,z),(w,l,h),rot=(0,0,rot))
+    # Preserve the shared road-furniture and rubble streams, including when
+    # the access survey discards a lot's old street geometry.
+    from ny_autos import wreck
     colour = r.choice(("yellow","oxblood","rust","concrete_dark","old_paint"))
-    block("rubber",0,0,.32,3.6,1.72,.48)
-    block(colour,0,0,.64,4.39,1.84,.51)
-    block("ink",-.13,0,1.1,2.42,1.69,.57)
-    block("rust",-.13,0,1.42,2.44,1.73,.13,r.uniform(-7,6))
-    block("steel",2.23,0,.51,.16,1.73,.15)
-    for t in (-.73,.73):
-        block("ceramic",2.2,t,.79,.08,.31,.15)
-        block("rust",0,t*1.16,1.1,.15,.09,.6)
-    if r.random()<.5:
-        block("dark",-.14,0,1.62,.49,.64,.24)
-        block("old_paint",-.11,0,1.74,.46,.63,.06)
+    wreck(d,x,y,horizontal,colour,r.uniform(-7,6),r.random()<.5)
 
 
 def _furniture(d,r,a,b,stations):
@@ -254,17 +242,19 @@ def _furniture(d,r,a,b,stations):
     def p(s,t,z):
         return (x+s,y+t,z) if horizontal else (x+t,y+s,z)
     # Mark worn double yellows on through routes and crossing stripes on major intersections.
-    main = (a[1] in (-6,3,5,9,15,17,21,35) if horizontal else a[0] in (2,5,6,14,20,24))
+    main = ny_aprons.faces(a,b)
+    # Keep the paint beneath the broken lips, windblown sand and stress cracks
+    # from ny_erosion. The two elevations separate the overlapping stripes.
     if main:
         for t in (-.16,.16):
-            d.strip("old_paint",p(6,t,.031),p(length-6,t,.031),.095)
+            d.strip("old_paint",p(6,t,.004),p(length-6,t,.004),.095)
         for s in (6.91,length-7.12):
             for k in range(-3,4):
                 if r.random()<.91:
-                    d.strip("paper",p(s-.8,k*1.24,.038),p(s+.8,k*1.24,.038),.48)
+                    d.strip("paper",p(s-.8,k*1.24,.007),p(s+.8,k*1.24,.007),.48)
     elif r.random()<.66:
         for s in range(8,length-8,9):
-            d.strip("ceramic",p(s,0,.024),p(s+3,0,.024),.14)
+            d.strip("ceramic",p(s,0,.004),p(s+3,0,.004),.14)
     if ((a[0]+b[0])/2,(a[1]+b[1])/2) in stations:
         return
     if 4<=a[1]<=20 and abs(a[0]-6+(a[1]-4)/4)<1.1:
@@ -352,14 +342,15 @@ def _streets(d,cells,parcels,edges,stations):
             ny_courtyards.build(d,(i,j),houses[i,j])
             continue
         x,y=plan.metres((i+w/2,j+h/2))
-        d.block("floor" if kind!="park" else "gravel",(x,y,.046),
-                (plan.DX*w-10,plan.DY*h-10,.12))
+        mat="floor" if kind!="park" else "gravel"
+        if not ny_aprons.pave(d,(i,j),w,h,mat):
+            d.block(mat,(x,y,.046),(plan.DX*w-10,plan.DY*h-10,.12))
     for a,b in zip(plan.BROADWAY,plan.BROADWAY[1:]):
         x,y=plan.metres(a)
         u,v=plan.metres(b)
         d.strip("concrete_dark",(x,y,.049),(u,v,.049),10.42)
         for s in (-1,1):
-            d.strip("old_paint",(x+s*4.36,y,.079),(u+s*4.36,v,.079),.27)
+            d.strip("old_paint",(x+s*4.36,y,.053),(u+s*4.36,v,.053),.27)
             # Granite planters picking out the triangular pedestrian plazas.
             for k in (1,2,3):
                 f=(.75+.5*k)/4
@@ -421,7 +412,7 @@ def _tunnel(d,caption,a,b):
             v=y+side*4
             d.beam("concrete",(l,v,z+1.9),(r,v,t+1.9),.55,4.34)
             d.beam("rust",(l,v,z+1),(r,v,t+1),.68,.26)
-            d.strip("old_paint",(l,y+side*2.93,z+.03),(r,y+side*2.93,t+.03),.21)
+            d.strip("old_paint",(l,y+side*2.93,z+.006),(r,y+side*2.93,t+.006),.21)
     d.block("concrete_dark",((x+u)/2,y,-2.45),(u-x-66,8.72,.68))
     for n,s in enumerate(range(x+34,u-33,9)):
         for side in (-1,1):

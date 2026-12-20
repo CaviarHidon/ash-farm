@@ -33,19 +33,20 @@ def save(slug,colour,height,occlusion,roughness,metallic):
 
 
 def masonry():
-    # Staggered courses of kiln-fired brick. Separate relief from colour so
-    # that the sun catches the spalled lips even on pale mineral deposits.
+    # Eight 220 mm stretchers and 32 courses of 75 mm per tile. These
+    # dimensions must agree with the moulded courses and UVs in ny_architecture.
     r = np.random.default_rng(4212)
     n = 1024
     y,x = np.indices((n,n),dtype='f')
-    sand,pores,flaking,base = [field(r,n,p) for p in (1,3,13,64)]
-    a = y + pores*.53 + .27*sand + .85*flaking
+    sand,pores,flaking,base = [field(r,n,p) for p in (1,2,8,64)]
+    a = y + pores*.31 + .13*sand + .44*flaking
     i = np.floor(a/32).astype(int)
-    b = x+(i%2)*64+field(r,n,4)*.73+.33*sand+base*1.07
+    b = x+(i%2)*64+field(r,n,4)*.5+.18*sand+base*.68
     j = np.floor(b/128).astype(int)
-    edge = np.minimum(16-abs(a%32-16),64-abs(b%128-64))
-    edge -= np.maximum(0,pores*.9-flaking-1.19)*2.54
-    depth = ((edge-.4)/2.8).clip(0,1)
+    edge = np.minimum(16-abs(a%32-16),.74*(64-abs(b%128-64)))
+    edge -= np.clip((pores*.55-flaking-1.47)*1.75,0,4.3)
+    lip = np.clip((edge-.92)/2.18,0,1)
+    depth = lip*lip*(3-2*lip)
     tint = r.normal(size=(32,8,3)).astype('f')[i%32,j%8]
     # Keep variation on the bricks themselves. A bright patch of efflorescence
     # on this small repeat would form a visible grid across multi-storey walls.
@@ -53,12 +54,21 @@ def masonry():
     cement = np.array((144,135,119),dtype='f')
     dust = np.maximum(base+flaking*.37+pores*.27-.36,0)
     cloud = np.clip(.67*field(r,n,128)+.31*flaking+pores*.19+base*.39-1.08,0,1)
-    streak = cv2.resize(r.standard_normal((4,192),dtype='f'),(n,n))
+    # Wrapped soot runs, broken clay inclusions and exposed joint sand.
+    streak = cv2.remap(r.standard_normal((6,192),dtype='f'),x*(192/n),y*(6/n),
+                       cv2.INTER_CUBIC,borderMode=cv2.BORDER_WRAP)
+    pits = ((pores+.34*sand+.47*base-1.32)*1.49).clip(0,1)
+    chip = ((-pores+.76*flaking+base*.45-1.71)*1.31).clip(0,1)*depth
     colour = cement+(red-cement)*depth[:,:,None]
-    colour += (5*base+2*streak+8*pores+5*flaking+8*sand+5*dust)[:,:,None]
+    colour += (4*base+2*streak+8*pores+5*flaking+8*sand+5*dust-19*pits-16*chip)[:,:,None]
     colour += (np.array((202,197,169))-colour)*cloud[:,:,None]*.2
-    height = depth*2.4+.08*sand+.16*pores+.24*flaking+.19*cloud
-    save("NY_brick",colour,height,170+depth*82+pores*9,214+flaking*12+pores*12,depth*0)
+    # A deep recess with a softly rounded arris. Keep peaks finite so steep
+    # normals don't sparkle on brick sides or on a distant grazing view.
+    height = depth*(1.92+.14*tint[:,:,0])+.065*sand+.13*pores+.23*flaking-.34*chip-.27*pits
+    height = .59*height+.41*(np.roll(height,1,1)+np.roll(height,-1,1)+
+                            np.roll(height,1,0)+np.roll(height,-1,0))*.25
+    save("NY_brick",colour,height,163+depth*87-34*pits-27*chip,
+         201+flaking*11+pores*9+chip*22+24*(1-depth),depth*0)
 
 
 @lru_cache(None)

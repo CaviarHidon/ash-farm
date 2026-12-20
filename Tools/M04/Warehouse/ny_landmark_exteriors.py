@@ -5,6 +5,8 @@ district meshes and the ornamental work on the non-colliding detail tiles.
 """
 from math import cos, pi, sin, tau
 
+from ny_glazing import triangle
+import ny_landmark_glazing
 from ny_landmarks import _rect, _sheet, _wall
 
 
@@ -50,25 +52,25 @@ def _empire(d, x, y):
     # bars lean back towards the building; a few are torn off at their knees.
     for side, (edge, w) in enumerate(_sides(_rect(x, y, 19.12, 13.84))):
         n = round(w/.56)
-        d.beam("concrete", edge(0,111.28), edge(w,111.28), .38, .47)
+        d.beam("face_concrete", edge(0,111.28), edge(w,111.28), .38, .47)
         for z, off in ((111.58, 0), (112.54, 0), (113.19, -.34)):
-            d.beam("steel", edge(0,z,off), edge(w,z,off), .086)
+            d.beam("face_steel", edge(0,z,off), edge(w,z,off), .086)
         for j in range(n):
             u = w*j/n
             d.beam("dark", edge(u,111.45), edge(u,112.54), .064)
             if (j+side*5) % 27 != 8:
-                d.beam("zinc", edge(u,112.54), edge(u,113.19,-.34), .066)
+                d.beam("face_zinc", edge(u,112.54), edge(u,113.19,-.34), .066)
         for j in range(1,4):
             u = w*j/4
-            d.beam("steel", edge(u,111,-.44), edge(u,112.17,-.44), .122)
-            d.tube("zinc", edge(u,112.19,-.64), edge(u,112.24,-.11), .205)
+            d.beam("face_steel", edge(u,111,-.44), edge(u,112.17,-.44), .122)
+            d.tube("face_zinc", edge(u,112.19,-.64), edge(u,112.24,-.11), .205)
     # Ribbed lantern and circular galleries around the mooring mast.
     for z, r in ((137,3.4), (146.86,2.65), (149.02,2.54), (152,2.03)):
-        d.tube("steel", (x,y,z), (x,y,z+.11), r, 24)
+        d.tube("face_steel", (x,y,z), (x,y,z+.11), r, 24)
         for j in range(24):
             u,v = x+(r-.08)*cos(j*tau/24), y+(r-.08)*sin(j*tau/24)
-            d.beam("zinc", (u,v,z), (u,v,z+.78), .07)
-            d.beam("zinc", (u,v,z+.78),
+            d.beam("face_zinc", (u,v,z), (u,v,z+.78), .07)
+            d.beam("face_zinc", (u,v,z+.78),
                    (x+(r-.08)*cos((j+1)*tau/24), y+(r-.08)*sin((j+1)*tau/24), z+.78), .076)
 
 
@@ -87,11 +89,11 @@ def _chrysler(d, x, y):
         d.beam("enamel", p(0,6.87,.775), p(u,10.79,.775), .066)
     for i in (-1,1):
         for k in range(5):
-            d.beam("zinc", p(i*.42,6.16+.23*k,.82),
+            d.beam("face_zinc", p(i*.42,6.16+.23*k,.82),
                    p(i*(1.32+.47*k),6.24+.36*k,.82), .11,.148)
-    d.tube("zinc",p(0,6.69,.59),p(0,6.69,.92),.83,24)
+    d.tube("face_zinc",p(0,6.69,.59),p(0,6.69,.92),.83,24)
     _boss(d,p,0,6.69,.68,.94,"ink",24)
-    _boss(d,p,0,6.69,.53,.96,"steel",24)
+    _boss(d,p,0,6.69,.53,.96,"face_steel",24)
 
     # Machine-age masonry frieze. Each wheel has a separate steel hubcap.
     for edge, w in _sides(_rect(x,y,20,16.5)):
@@ -99,7 +101,7 @@ def _chrysler(d, x, y):
         pitch = w/n
         _sheet(d,"ceramic",edge,0,w,38.73,40.63,.43)
         for z in (38.73,40.63):
-            d.beam("steel",edge(0,z,.33),edge(w,z,.33),.47,.105)
+            d.beam("face_steel",edge(0,z,.33),edge(w,z,.33),.47,.105)
         for j in range(n):
             u = (j+.5)*pitch
             for k in range(3):
@@ -110,18 +112,18 @@ def _chrysler(d, x, y):
                     (-.2,40.34),(-.94,40.34),(-1.18,39.88))]
             d.surface("dark",pts,[(0,1,2,3,6),(3,4,5,6)])
             for c in (u-1.16,u+1.18):
-                for mat,r,t in (("ink",.48,.515),("zinc",.34,.54),("white",.13,.555)):
+                for mat,r,t in (("ink",.48,.515),("face_zinc",.34,.54),("white",.13,.555)):
                     _boss(d,edge,c,39.33,r,t,mat)
     # Winged radiator ornaments below the eagles on all four corners.
     for sx in (-1,1):
         for sy in (-1,1):
             def pt(u,v,z):
                 return x+sx*(9.95+u-v), y+sy*(8.21+u+v), z
-            d.tube("steel",pt(0,0,39.72),pt(1.45,0,40.52),.495,12)
+            d.tube("face_steel",pt(0,0,39.72),pt(1.45,0,40.52),.495,12)
             for j in range(4):
                 t = 40.02+.238*j
                 for s in (-1,1):
-                    d.beam("zinc" if j%2 else "white",pt(.86,0,t),
+                    d.beam("face_zinc" if j%2 else "white",pt(.86,0,t),
                            pt(-.59,s*(1.08+.39*j),t+.33),.28,.206)
     # Folded bright-metal ribs run up the seven graduated sunbursts.
     for k in range(7):
@@ -133,11 +135,11 @@ def _chrysler(d, x, y):
                 a = i*pi/n
                 def ray(t,u,depth):
                     return edge(w/2+t*r*cos(a)+u, z+1.29*t*r*sin(a), depth)
-                d.surface("enamel" if i%2 else "zinc",
+                d.surface("enamel" if i%2 else "face_zinc",
                           [ray(.05,0,.1),ray(.49,.085,.1),ray(.49,-.085,.1)],
                           [(0,1,2)])
     for z, r in ((135,1.36),(139,.91),(143,.6),(147,.38)):
-        d.tube("steel",(x,y,z),(x,y,z+.24),r,16)
+        d.tube("face_steel",(x,y,z),(x,y,z+.24),r,16)
 
 
 def _trade(d, x, y):
@@ -154,7 +156,7 @@ def _trade(d, x, y):
                 if side == 3 and i in (24,25) and j == 2:
                     continue
                 delta = .17*wave
-                d.surface("blue" if wave<-.29 else "zinc" if wave<.34 else "steel",
+                d.surface("blue" if wave<-.29 else "face_zinc" if wave<.34 else "face_steel",
                           [p(u-.14,h+.053,.225),p(u+.123,h+.053,.225),
                            p(u+.123,h+2.947,.225),p(u-.14,h+2.947,.225),
                            p(u+delta,h+.053,.685),p(u+delta,h+2.947,.685)],
@@ -162,7 +164,7 @@ def _trade(d, x, y):
         # Perforated louver bands and parapet reveal.
         for j in range(5):
             h = 5.08+.186*j
-            d.beam("zinc" if j==0 else "steel",p(0,h,.41),p(w,h,.41),.365,.094)
+            d.beam("face_zinc" if j==0 else "face_steel",p(0,h,.41),p(w,h,.41),.365,.094)
         for h in (18.09,18.43):
             d.beam("enamel",p(.056,h,.15),p(w-.056,h,.15),.41,.12)
     # Three circular communications platforms around the foot of the spire.
@@ -171,8 +173,8 @@ def _trade(d, x, y):
             a = tau*i/24
             return x+(r+off)*cos(a), y+(r+off)*sin(a), z+h
         for i in range(24):
-            d.beam("zinc",pt(i,.29),pt(i,1.26),.085)
-            d.beam("zinc",pt(i,1.26),pt(i+1,1.26),.094)
+            d.beam("face_zinc",pt(i,.29),pt(i,1.26),.085)
+            d.beam("face_zinc",pt(i,1.26),pt(i+1,1.26),.094)
             d.beam("dark",pt(i,.36),pt(i+1,1.23),.076)
             if (i+2*n)%6 == 1:
                 d.tube("white",pt(i,.83,-.11),pt(i,.84,.32),.419,12)
@@ -188,7 +190,7 @@ def _flatiron(d, x, y):
         # Return both ledges around the bend rather than leaving open joints.
         extra = .078 if side < 8 else .18
         for z in (11.21,38.18,43.19,48.23):
-            d.beam("sandstone",p(-extra,z,.28),p(w+extra,z,.28),.437,.35)
+            d.beam("face_ashlar",p(-extra,z,.28),p(w+extra,z,.28),.437,.35)
             d.beam("paper",p(-extra,z-.17,.325),p(w+extra,z-.17,.325),.498,.076)
             for j in range(n):
                 u = (j+.5)*bay
@@ -224,6 +226,7 @@ def _flatiron(d, x, y):
                    (1.61,tau/24-.006),(1.14,tau/24-.006))],[(0,1,2,3)])
         if i%3 == 0:
             d.beam("brass",edge(0,7.39,.57),pt(1.14,a),.062)
+            triangle(d,[pt(1.101,a+.022),pt(1.101,a+pi/4-.022),pt(0,a)],3)
     _boss(d,edge,0,7.39,.21,.63,"brass")
 
 
@@ -236,7 +239,7 @@ def _times(d, x, y):
             d.beam("rust",(u,front-.86,z-.93),(u,front-3.32,z),.122)
         d.block("hatch",(x,front-2.88,z),(20.27,1.27,.132))
         for h in (0,.71):
-            d.block("steel",(x,front-3.51,z+h),(20.27,.079,.103))
+            d.block("face_steel",(x,front-3.51,z+h),(20.27,.079,.103))
         for i in range(-6,7):
             u = x+1.65*i
             d.beam("rust",(u,front-3.51,z),(u,front-3.51,z+.71),.062)
@@ -246,11 +249,11 @@ def _times(d, x, y):
                         (.44,.06,.171),rot=(-21,0,0))
     # The old New Year's Eve ball is stranded halfway down a braced mast.
     v = front+1.3
-    d.block("steel",(x,v,58.29),(4.8,2.52,.63))
-    d.tube("zinc",(x,v,58.5),(x,v,74.82),.174,12)
+    d.block("face_steel",(x,v,58.29),(4.8,2.52,.63))
+    d.tube("face_zinc",(x,v,58.5),(x,v,74.82),.174,12)
     for s in (-1,1):
         d.beam("rust",(x+s*5,v,58),(x,v,66.92),.168)
-        d.beam("steel",(x+s*8.92,front-.9,66.73),(x,v,66.73),.27)
+        d.beam("face_steel",(x+s*8.92,front-.9,66.73),(x,v,66.73),.27)
     def point(i,j):
         a = i*tau/16+j*pi/16
         b = j*pi/8
@@ -268,5 +271,6 @@ def _times(d, x, y):
 
 
 def build(d, kind, x, y):
+    ny_landmark_glazing.build(d,kind,x,y)
     {"empire":_empire, "chrysler":_chrysler, "wtc":_trade,
      "flatiron":_flatiron, "times":_times}[kind](d,x,y)

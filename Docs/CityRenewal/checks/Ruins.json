@@ -1,0 +1,12 @@
+{
+  "ruins": 620,
+  "doors": 810,
+  "layouts": 50,
+  "checked": {
+    "thresholds_and_interiors": 1620,
+    "room_lights": 1682,
+    "street_fittings": 12250,
+    "window_banks": 65666,
+    "brick_panels": 39185
+  }
+}

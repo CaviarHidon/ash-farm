@@ -1,0 +1,48 @@
+{
+  "before": {
+    "layer_fbx_bytes": 219195052,
+    "layer_fbx_files": 41,
+    "fit_triangles": 3018896,
+    "gridded_panes": 352316,
+    "grid_load_radius_m": 163,
+    "cold_pane_candidates": {
+      "FarmPlatform": 19034,
+      "NorthStreet": 16434,
+      "CityShopRow": 17136,
+      "CityEmpireDoor": 43636
+    },
+    "district_triangles": {
+      "NY_Bronx": 551568,
+      "NY_Brooklyn": 925424,
+      "NY_Downtown": 229066,
+      "NY_Harlem": 193874,
+      "NY_Midtown": 568107,
+      "NY_Queens": 918698
+    },
+    "room_tile_triangles": 0,
+    "layer_total_triangles": 6405633
+  },
+  "after": {
+    "layer_fbx_bytes": 162360520,
+    "layer_fbx_files": 130,
+    "fit_triangles": 1924918,
+    "gridded_panes": 237641,
+    "grid_load_radius_m": 110,
+    "cold_pane_candidates": {
+      "FarmPlatform": 8914,
+      "NorthStreet": 7254,
+      "CityShopRow": 6794,
+      "CityEmpireDoor": 17761
+    },
+    "district_triangles": {
+      "NY_Bronx": 381502,
+      "NY_Brooklyn": 610502,
+      "NY_Downtown": 165146,
+      "NY_Harlem": 130854,
+      "NY_Midtown": 448094,
+      "NY_Queens": 589235
+    },
+    "room_tile_triangles": 363283,
+    "layer_total_triangles": 4613534
+  }
+}

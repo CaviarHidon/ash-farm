@@ -38,7 +38,7 @@ def parapet(d,plan,z,trim):
                                ring(.065,height),ring(-.2,height),ring(-.2,-.022))
     faces = [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
     d.surface(trim,bottom+lip,faces)
-    d.surface("zinc" if trim=="steel" else "concrete",lip+top,faces)
+    d.surface("face_zinc" if trim=="steel" else "face_concrete",lip+top,faces)
     d.surface("floor",top+inner,faces)
     d.surface("concrete_dark",inner+heel,faces)
 
@@ -48,7 +48,7 @@ def _bracket(d,mat,x,front,z,w):
     pts = [(x+off,front-v,z+t) for off in (-w,w) for v,t in
            ((.08,-.80),(.29,-.80),(.54,-.36),(.08,-.36))]
     d.surface(mat,pts,[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2)])
-    _strip(d,"steel",front-.326,x-w,x+w,z-.784,z-.744)
+    _strip(d,"face_steel",front-.326,x-w,x+w,z-.784,z-.744)
 
 
 def cornice(d,group,x,y,w,h,z,historic):
@@ -56,13 +56,13 @@ def cornice(d,group,x,y,w,h,z,historic):
     front = y-h/2
     l,r = x-w/2,x+w/2
     wear = Random(round(x*63+y*311))
-    stone = wear.choice(("sandstone","concrete","concrete_dark"))
-    d.block("steel",(x,front-.243,z-.33),(w+.13,.486,.147))
+    stone = wear.choice(("face_ashlar","face_concrete","concrete_dark"))
+    d.block("face_steel",(x,front-.243,z-.33),(w+.13,.486,.147))
     d.block(stone,(x,front-.28,z-.166),(w+.16,.56,.182))
-    d.block("zinc",(x,front-.33,z-.062),(w+.18,.57,.064))
+    d.block("face_zinc",(x,front-.33,z-.062),(w+.18,.57,.064))
     for s in (-1,1):
         d.block(stone,(x+s*(w/2+.102),y,z-.171),(.249,h,.207))
-    d.block("steel",(x,y+h/2+.205,z-.132),(w+.43,.24,.19))
+    d.block("face_steel",(x,y+h/2+.205,z-.132),(w+.43,.24,.19))
     bays = 4 if historic else max(2,round(w/4.6))
     if group=="NY_Bronx" and not historic:
         # Grand Concourse brick ribs rise along existing window piers.
@@ -74,8 +74,8 @@ def cornice(d,group,x,y,w,h,z,historic):
             d.block(stone,(u,front-.146,(z+3.76)/2),(.63,.21,z-3.76))
             for s in (-1,1):
                 _strip(d,"rust",front-.264,u+s*.203-.056,u+s*.203+.056,3.82,z-.37)
-            d.block("sandstone",(u,front-.396,z-.292),(.8,.524,1.02))
-            d.block("concrete",(u,front-.433,z+.206),(.52,.427,.4))
+            d.block("face_ashlar",(u,front-.396,z-.292),(.8,.524,1.02))
+            d.block("face_concrete",(u,front-.433,z+.206),(.52,.427,.4))
             for t in (-.46,-.19):
                 for s in (-1,1):
                     pts = [(u,z+t),(u+s*.34,z+t+.2),(u+s*.34,z+t+.292),(u,z+t+.092)]
@@ -86,7 +86,7 @@ def cornice(d,group,x,y,w,h,z,historic):
     # frieze panels. Recover a few bare patches where brackets have fallen.
     count = max(4,round(w/wear.uniform(1.3,1.94)))
     step = (w-.68)/count
-    mat = wear.choice(("rust","grease","steel"))
+    mat = wear.choice(("rust","grease","face_steel"))
     for i in range(count+1):
         u = l+.34+i*step
         if i in (0,count) or wear.random()>.1:
@@ -98,7 +98,7 @@ def cornice(d,group,x,y,w,h,z,historic):
         for i in range(bays):
             u = l+(i+.5)*w/bays
             # Flared keystones are entirely above the last window band.
-            _face(d,"concrete",front-.238,[(u-.158,z-.89),(u+.158,z-.89),
+            _face(d,"face_concrete",front-.238,[(u-.158,z-.89),(u+.158,z-.89),
                                          (u+.27,z-.429),(u-.27,z-.429)])
 
 
@@ -118,7 +118,7 @@ def _courses(d,a,b,c,f,step=1.1,patch=False):
         for i in wear.sample(range(1,n-1),min(3,n//3)):
             u = wear.uniform(.08,.73)
             run = wear.uniform(.067,.176)
-            mat = wear.choice(("concrete_dark","rust","steel","dark"))
+            mat = wear.choice(("concrete_dark","rust","face_steel","dark"))
             def point(s,t):
                 l,r = at(a,f,t+i),at(b,c,t+i)
                 return tuple(v+(w-v)*(u+s*run) for v,w in zip(l,r))
@@ -128,24 +128,25 @@ def _courses(d,a,b,c,f,step=1.1,patch=False):
 
 def mansard(d,x,y,w,h,z,rise,bays):
     """Folded roof seams and projecting pediments over the existing dormers."""
+    from ny_glazing import window
     def ring(inset,t):
         return [(x+s*(w/2-inset),y+k*(h/2-inset),t)
                 for s,k in ((-1,-1),(1,-1),(1,1),(-1,1))]
     foot,head = ring(0,z),ring(1.7,z+rise)
     for i in range(4):
         _courses(d,foot[i-1],foot[i],head[i],head[i-1],.61)
-        d.beam("zinc",foot[i],head[i],.091)
+        d.beam("face_zinc",foot[i],head[i],.091)
     front = y-h/2
     for i in range(bays):
         u = x+w*((i+.5)/bays-.5)
         bottom = z+2.075
         # The front of the existing metal hood projects 18.5 cm.
         roof = [(u-.936,bottom),(u,bottom+.432),(u+.936,bottom)]
-        _face(d,"concrete",front-.167,roof[::-1])
+        _face(d,"face_concrete",front-.167,roof[::-1])
         _face(d,"dark",front-.179,[(u-.57,bottom+.042),(u+.57,bottom+.042),
                                   (u,bottom+.311)])
         for (l,t),(r,k) in zip(roof,roof[1:]):
-            d.surface("zinc",[(l,front-.214,t),(r,front-.214,k),
+            d.surface("face_zinc",[(l,front-.214,t),(r,front-.214,k),
                               (r,front+1.436,k),(l,front+1.436,t)],[(0,1,2,3)])
         for s in (-1,1):
             _strip(d,"concrete",front-.053,u+s*.676-.051,u+s*.676+.051,z+.24,z+1.94)
@@ -161,13 +162,18 @@ def mansard(d,x,y,w,h,z,rise,bays):
         tail = rear-1.7*1.659/rise
         pts = [(v,t,k) for v in (u-.79,u+.79)
                for t,k in ((rear,z),(rear,top),(tail,top))]
-        d.surface("concrete",pts,[(0,1,4,3),(0,2,1),(3,4,5)])
-        d.block("steel",(u,(rear+tail)/2,top),(1.84,rear-tail+.32,.138))
+        d.surface("face_concrete",pts,[(0,1,4,3),(0,2,1),(3,4,5)])
+        d.block("face_steel",(u,(rear+tail)/2,top),(1.84,rear-tail+.32,.138))
         _strip(d,"ink",rear+.022,u-.612,u+.612,z+.21,top-.145,True)
         _strip(d,"zinc",rear+.042,u-.04,u+.04,z+.224,top-.14,True)
         _strip(d,"zinc",rear+.056,u-.62,u+.62,z+.916,z+.99,True)
+        # The yard side is generated entirely by the detail pass. Seat
+        # each pair inside the original mullions and under the salvage board.
+        for low,high in ((z+.21,z+.953),(z+.953,top-.145)):
+            window(d,[(u+dx,rear+.062,t) for dx,t in
+                      ((.612,low),(-.612,low),(-.612,high),(.612,high))],2,1,3)
         if i%4==2:
-            _face(d,"wood",rear+.076,[(u-.7,z+.29),(u+.7,z+1.12),
+            _face(d,"face_wood",rear+.076,[(u-.7,z+.29),(u+.7,z+1.12),
                                        (u+.7,z+1.33),(u-.7,z+.5)],True)
 
 
@@ -217,9 +223,9 @@ def gable(d,profile,front,back,glazed):
             _strip(d,"dark",v+side*.013,x-.635,x+.635,z+.29,z+.51*(peak-z),True)
             for i in range(1,5):
                 h = z+.22+(.51*(peak-z)-.22)*i/5
-                _strip(d,"wood",v+side*.028,x-.64,x+.64,h,h+.064,True)
+                _strip(d,"face_wood",v+side*.028,x-.64,x+.64,h,h+.064,True)
         else:
-            d.block("wood",(x,v,z+.481+min(1.49,.41*(peak-z))),(2.62,.27,.15))
+            d.block("face_wood",(x,v,z+.481+min(1.49,.41*(peak-z))),(2.62,.27,.15))
 
 
 def hip(d,corners,left,right,x,y,low,high):
@@ -231,21 +237,21 @@ def hip(d,corners,left,right,x,y,low,high):
         def near(v):
             return tuple(.91*u+.09*w for u,w in zip(p,v))
         _courses(d,start,end,near(end),near(start),.75)
-    d.block("wood",(x,y-.06,high),(2.95,.3,.136))
+    d.block("face_wood",(x,y-.06,high),(2.95,.3,.136))
     for s in (-1,1):
         d.block("grease",(x+s*1.092,y-.039,(low+high)/2),(.164,.126,high-low))
         _strip(d,"zinc",y-.086,x+s*.411-.025,x+s*.411+.025,low+.277,high-.281)
-        d.beam("steel",(x+s*1.11,y-.185,high-.059),(x+s*1.11,y-.051,high-.535),.09)
+        d.beam("face_steel",(x+s*1.11,y-.185,high-.059),(x+s*1.11,y-.051,high-.535),.09)
 
 
 def stack(d,x,y,z):
     """Projecting brick courses, cap flashing and two clay pots."""
     d.block("shale",(x,y,z-.284),(.946,.803,.147))
-    d.block("steel",(x,y,z-.447),(.902,.794,.074))
+    d.block("face_steel",(x,y,z-.447),(.902,.794,.074))
     for s in (-1,1):
         u = x+s*.188
         height = z+.39+.045*s
-        d.block("sandstone",(u,y,(z+height)/2),(.261,.308,height-z))
+        d.block("face_ashlar",(u,y,(z+height)/2),(.261,.308,height-z))
         d.block("rust",(u,y,height-.025),(.322,.355,.094))
         d.surface("fissure",[(u+i*.102,y+j*.126,height+.029)
                              for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))],[(0,1,2,3)])

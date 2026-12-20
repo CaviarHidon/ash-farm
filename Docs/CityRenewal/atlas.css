@@ -1,0 +1,214 @@
+:root {
+  color-scheme: dark;
+  --ink: #221f1c;
+  --umber: #4a3e36;
+  --paper: #f6ecd8;
+  --mist: #cbc1ae;
+  --sand: #dfd2b9;
+  --amber: #f2b361;
+  --rule: #4e463e;
+  --serif: "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0 auto;
+  width: min(94%, 1620px);
+  background: var(--ink);
+  color: var(--paper);
+  font: 15px/1.5 "Microsoft YaHei UI", "PingFang SC", sans-serif;
+}
+h1, h2, p { margin: 0 }
+button, input { font: inherit; color: inherit }
+button, a { cursor: pointer; color: inherit; text-decoration: none }
+button { border: 0; background: transparent; padding: 0 }
+:focus-visible { outline: 3px solid #93cada; outline-offset: 2px }
+header, .home, .caption, .identity, .turn, .line, #address, footer, dialog div {
+  display: flex;
+  align-items: center;
+}
+header { padding: clamp(12px, 2.3vh, 28px) 0; gap: 24px }
+.home { gap: 14px }
+.home svg { width: 43px; color: var(--amber) }
+h1 { font: bold clamp(21px, 2.1vw, 30px)/1.4 var(--serif); letter-spacing: .11em }
+.edition, #sign { font: 13px/1.5 var(--mono); letter-spacing: .12em }
+.edition { color: var(--mist) }
+.map { margin-left: auto; font-size: 14px }
+a:hover { color: var(--amber) }
+main {
+  display: grid;
+  grid-template-columns: clamp(232px, 19vw, 293px) minmax(0, 1fr);
+  grid-template-areas: "nav image";
+  gap: clamp(16px, 2vw, 34px);
+}
+article { grid-area: image; min-width: 0 }
+.stage { position: relative; aspect-ratio: 1014 / 550; background: #141210 }
+#enlarge {
+  display: block;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+}
+#enlarge:disabled { cursor: default }
+#photo { width: 100%; height: 100%; display: block; object-fit: contain }
+#enlarge svg {
+  position: absolute;
+  bottom: 13px;
+  right: 13px;
+  background: #221f1cbd;
+  padding: 9px;
+  width: 38px;
+  border-radius: 2px;
+}
+#enlarge:disabled svg { display: none }
+#enlarge:hover svg { background: var(--amber); color: var(--ink) }
+#missing, noscript {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mist);
+}
+.caption { justify-content: space-between; gap: 12px; padding: 17px 0 }
+.identity { gap: 18px }
+#number {
+  min-width: 2ch;
+  font: 500 clamp(32px, 3.6vw, 52px)/1 var(--mono);
+  letter-spacing: -.03em;
+  color: var(--amber);
+}
+#name { font: 700 clamp(22px, 1.9vw, 28px)/1.35 var(--serif); letter-spacing: .06em }
+#sign { color: var(--mist); margin-top: 2px }
+.turn { gap: 8px }
+.turn button, dialog button {
+  width: 49px;
+  height: 42px;
+  border: 1px solid #877461;
+  border-radius: 3px;
+  font: 22px Arial, sans-serif;
+}
+.turn button:hover, dialog button:hover { color: var(--ink); background: var(--amber) }
+#address {
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--mist);
+  font-variant-numeric: tabular-nums;
+}
+#range { color: var(--amber) }
+nav {
+  grid-area: nav;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  contain: size;
+  color: var(--ink);
+  background: var(--sand);
+  color-scheme: light;
+}
+nav :focus-visible { outline: 2px solid #236074; outline-offset: -3px }
+.lookup { padding: 14px 15px; border-bottom: 1px solid #ae9d81 }
+.line { justify-content: space-between; gap: 6px; margin-bottom: 11px }
+.line h2 { font-size: 16px; letter-spacing: .1em }
+#total { font-size: 13px; color: var(--umber) }
+input {
+  display: block;
+  width: 100%;
+  border: 1px solid #ab9a7e;
+  background: #f5ecd6;
+  padding: 7px 10px;
+  border-radius: 2px;
+  font-size: 14px;
+}
+input::placeholder { color: #746047 }
+#list {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8c7962 transparent;
+  overscroll-behavior: contain;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  gap: 11px;
+  font-size: 14px;
+  border-bottom: 1px solid #675b4738;
+}
+.entry span { min-width: 28px; font: 14px var(--mono); color: var(--umber) }
+.entry:hover { background: var(--paper); color: var(--ink) }
+.entry[aria-current] { background: var(--umber); color: var(--paper) }
+.entry[aria-current] span { color: var(--amber) }
+.entry[aria-current]::after { content: "➝"; margin-left: auto; color: var(--amber) }
+#empty { padding: 16px; font-size: 14px }
+footer {
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 14px 0 20px;
+  border-top: 1px solid var(--rule);
+  color: var(--mist);
+  font-size: 12px;
+}
+.keys { margin-left: auto }
+dialog {
+  color: var(--paper);
+  background: transparent;
+  margin: auto;
+  padding: 0;
+  border: none;
+  max-width: 100%;
+  max-height: 100%;
+}
+dialog::backdrop { background: #120f0df7 }
+dialog img { width: 99vw; height: calc(100dvh - 78px); object-fit: contain; display: block }
+dialog div { justify-content: center; gap: 15px; padding: 10px }
+dialog a { text-align: center; font-size: 14px }
+body:has(dialog[open]) { overflow: hidden }
+@media (min-width: 851px) and (min-aspect-ratio: 17/10) {
+  header { padding: 10px 0 }
+  .caption { padding: 10px 0 }
+  #address { padding-top: 7px }
+  footer { margin-top: 11px; padding: 9px 0 }
+}
+@media (max-width: 850px) {
+  body { width: 94% }
+  .edition, .keys { display: none }
+  main { grid-template-areas: "image" "nav"; grid-template-columns: minmax(0, 1fr) }
+  nav { contain: none }
+  .lookup { display: flex; align-items: center; gap: 12px; padding: 10px }
+  .line { margin: 0; white-space: nowrap }
+  #search { margin-left: auto; max-width: 300px; min-width: 0; font-size: 16px }
+  #list { max-height: 300px; display: grid; grid-template-columns: 1fr 1fr }
+  .entry { padding: 10px; gap: 7px; min-height: 44px }
+  .entry span { min-width: 21px }
+  .entry:nth-child(odd) { border-right: 1px solid #675b4738 }
+  #address { justify-content: flex-start; font-size: 13px }
+}
+@media (max-width: 510px) {
+  header { gap: 8px }
+  .home { gap: 9px }
+  .home svg { width: 34px }
+  .map, #sign, .entry { font-size: 12px }
+  .lookup { display: block }
+  .line { margin-bottom: 7px }
+  #search { max-width: none }
+  #sign { letter-spacing: .04em; text-wrap: balance; word-break: keep-all }
+  .caption { padding: 12px 0 }
+  .identity { gap: 10px }
+  #name { font-size: 19px; letter-spacing: .03em }
+  .turn button, dialog button { width: 42px; height: 44px; flex-shrink: 0 }
+  .entry[aria-current]::after { display: none }
+  #enlarge svg { bottom: 6px; right: 6px; width: 30px; padding: 6px }
+  dialog div { gap: 8px }
+  dialog a { font-size: 12px }
+  footer { margin-top: 12px; gap: 3px }
+}

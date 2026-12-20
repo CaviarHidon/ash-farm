@@ -15,6 +15,10 @@ from build_station import (ART, PALETTE, Station, bake_labels, build_material, c
 
 
 LAND = {
+    'park_loam': finish('a7956b',.95,texture='dirt_aerial_03'),
+    'park_bole': finish('6b4e3f',.94,texture='cliff_side'),
+    'park_silt': finish('c99765',.97,texture='dry_ground_rocks'),
+    'park_crust': finish('e0cba8',.96,texture='dry_ground_rocks'),
     'dune_sand': finish('f2c074',.97,texture='dirt_aerial_03'),
     'soot': finish('44352e',.97), 'fissure':finish('201c1d',.96),
     'fault_warm':finish('ffdf9d',.38,.06,5.4),
@@ -31,6 +35,7 @@ LAND = {
     'alluvium': finish('dbc59e', .91, texture='dirt_aerial_03'),
     'gravel': finish('e8ccac', .9, texture='dry_ground_rocks'),
     'tarmac': finish('aca395', .87, texture='worn_asphalt'),
+    'road_sand': finish('c39460', .92, texture='dirt_aerial_03'),
     'sandstone': finish('c69771', .90, texture='cliff_side'),
     'shale': finish('886d5e', .92, texture='cliff_side'),
     'basalt': finish('51504f', .95, texture='cliff_side'),
@@ -56,15 +61,37 @@ def main():
     groups = []
     for name,g in s.groups.items():
         spec = dict(name=name,file=name+'.fbx',materials=g.slots)
+        if name.startswith("NY_Room_"):
+            # With the camera at a far corner, keep at least 80 m of
+            # neighbouring interiors visible beyond the tile boundary.
+            import ny_plan
+            side,i,j=map(int,name.split("_")[2:])
+            centre=((i+.5)*side,(j-7+.5)*side)
+            spec["position"]=ny_plan.world(*ny_plan.metres(centre))
+            spec["cull_cm"]=15000 if side==2 else 21500
+            spec["triangles"]=sum(len(f)-2 for f in g.faces)
         if name in motion:
             xyz,axis,speed,lift,period = motion[name]
             spec['motion'] = dict(position=xyz,axis=axis,speed=speed,lift=lift,period=period)
         groups.append(spec)
         city = name.startswith("NY_") or name=="Starport"
-        if args.parts and name not in args.parts and not ("NewYork" in args.parts and city):
+        if (args.parts and name not in args.parts and not ("NewYork" in args.parts and city)
+                and not ("Rooms" in args.parts and name.startswith("NY_Room_"))):
             continue
-        obj = make_part(name,g,(0,0,0),coll,mats,{'alluvium':2250, 'dune_sand':1180, 'sandstone':500,
-                        'shale':3460 if name=='Caldera' else 500,'basalt':500})
+        obj = make_part(name,g,spec.get("position",(0,0,0)),coll,mats,{'alluvium':2250, 'dune_sand':1180, 'sandstone':500,
+                        'shale':3460 if name=='Caldera' else 500,'basalt':500,
+                        'park_loam':2250,'park_bole':94,'park_silt':185,'park_crust':265})
+        if 'park_loam' in g.slots:
+            from math import sin, cos
+            mesh=obj.data
+            color=mesh.color_attributes.new(name="Salinity",type="FLOAT_COLOR",domain="POINT")
+            def park_soil(p):
+                x,y=p[0]/100,p[1]/100
+                a=sin(.61*x-.41*y+1.8*cos(.36*y))
+                b=cos(.28*x+.21*y-2.1*sin(.16*x))
+                return (.47+.21*a+.17*b,.76+.12*a-.096*b,0,1)
+            color.data.foreach_set("color",[v for p in g.vertices for v in park_soil(p)])
+            mesh.color_attributes.active_color_index=0
         if name.startswith('Basin') or name in ('Meridian','NY_Farm','NY_Desert','NY_Streets'):
             # FBX takes linear vertex data. UE reads it with VertexColorImportOption.REPLACE.
             mesh = obj.data
@@ -100,7 +127,17 @@ def main():
             attr = mesh.color_attributes.new(name="Density",type="FLOAT_COLOR",domain="POINT")
             attr.data.foreach_set("color",[c for a in g.density for c in (a,a,a,1.)])
             mesh.color_attributes.active_color_index=0
+        if name=="NY_Erosion":
+            mesh=obj.data
+            attr=mesh.color_attributes.new(name="Coverage",type="FLOAT_COLOR",domain="POINT")
+            attr.data.foreach_set("color",[v for i in range(len(g.vertices))
+                                            for v in (g.coverage.get(i,1.),0.,0.,1.)])
+            mesh.color_attributes.active_color_index=0
         export_part(obj,[],folder)
+        mesh=obj.data
+        bpy.data.objects.remove(obj,do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+        print("BASIN_PART", name, flush=True)
     (folder/'basin.json').write_text(json.dumps(dict(units="cm",groups=groups,materials=LAND),indent=2),
                                      encoding='utf-8')
     print(f'BASIN_READY {len(groups)} meshes')

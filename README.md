@@ -8,6 +8,12 @@
 
 [新版农庄](Docs/Farmstead/README.md) · [可进入的建筑](Docs/Farmstead/Interiors/README.md) · [玩家住所](Docs/Farmstead/Lodge/README.md)　按 Play 后装配农庄、六块田和遗种研究室。用 `-ClassicFarm` 启动可切回原农场布局。队友的城区内饰和旧盆地三座领地在两种布局中都保留。
 
+**[街景巡览与实机对照](Docs/Streetworks/index.html)**　双击 [查看街道细节.cmd](查看街道细节.cmd) 从农庄南门出发。点一下画面，用 `Page Down` 和 `Page Up` 在 32 个机位间切换，`Home` 切换日间、落日、夜间和清晨。按 `End` 原地放大看细节，再按一次或换站恢复。第 25 站对准候车亭玻璃按 `H` 击碎。
+
+工程已经打开时，启动器只唤回原窗口。先在 Main 停止游玩，再用“工具 → 执行 Python 脚本”运行 [preview_streets.py](Tools/M04/Warehouse/preview_streets.py)。如果菜单里没有这一项，请启用 Python Editor Script Plugin 并重启编辑器。[重建说明](M04_仓库接入.md#街景与设施) · [验证记录](Docs/Streetworks/checks.html)
+
+**[门窗与墙面实录](Docs/Glazing/index.html)**　在 Main 按 `F` 进入第一人称，对准 45 米内的窗玻璃，出现提示后按 `H`。每次只击碎准星下的一格，离开街区再回来仍能看见破口。重新开局会恢复玻璃。可从木屋前窗、育苗棚和布鲁克林沿街商铺开始查看。
+
 **遗种研究室**　沿南侧蓄水罐、北门货棚和东北高架寻找三只样本箱。靠近按 E 取样，回到研究室投递并鉴定，分别解锁土豆、玉米和红甜菜。鉴定前请给整批种子留足仓容。
 
 [合并后的主地图检查记录](Docs/Integration/Main.json) · [新版南门车位](Docs/Rover/SouthGate.png) · [复测脚本](Tools/Integration/verify_main.py)　这次在 UE 5.8.3 的 Win64 编辑器中分两轮完成 7 组、568 项检查。第一轮验证运输车、飞行、六块田、住宅和遗种研究。修复农庄替换地形时误关盆地地面的问题并重编后，复测旧盆地、城区和动物。原有模块文档保留各自的测试版本与截图。
@@ -71,27 +77,35 @@
 
 [山谷月色](Docs/Look/Moon.png) · [逆光山谷](Docs/Look/Valley.png) · [沙暴](Docs/Look/Storm.png) · [种植床与终端](Docs/Look/Farm.png) · [晴天折光门](Docs/Look/Gate.png)
 
-## 建筑内饰巡览
+## 农庄北街和建筑巡览
+
+从[农庄上空](Docs/Look/FarmQuarter.png)向北看，沿西侧货运路走到[商业街](Docs/Look/NorthStreet.png)。从[杂货铺前的雨棚](Docs/Look/NorthCanopy.png)沿街向东，经过宿舍和断墙，就能看到[净水站的补水柜](Docs/Look/Refill.png)。入夜可沿[街灯和门楣灯](Docs/Look/NorthNight.png)找回农庄。
+
+[打开 50 套街屋实机图册](Docs/CityRenewal/index.html) · [查看各区废墟分布与实测结果](Docs/CityRenewal/Checks.md)
 
 Windows 下双击 [查看建筑内饰.cmd](查看建筑内饰.cmd) 会打开 Main 并启动游玩。工程已打开时，启动器只切回原窗口。请在 Main 停止游玩，启用 Python Editor Script Plugin，从 **工具 → 执行 Python 脚本** 运行 [preview_rooms.py](Tools/M04/Warehouse/preview_rooms.py)。
 
-巡览共 **20 站**。点一下游戏画面，用鼠标转向，按 WASD 从街边走进建筑。**Page Down** 和 **Page Up** 在各站门前循环切换。点击编辑器的停止按钮可结束巡览。平时游玩也能按 F 切到第一人称，自行从街上进门。高楼开放首层，上层保留外景。
+巡览共 **60 站**。点一下游戏画面，用鼠标转向，按 WASD 从街边走进建筑。**Page Down** 和 **Page Up** 在各站门前循环切换。点击编辑器的停止按钮可结束巡览。平时游玩也能按 F 切到第一人称，自行从街上进门。高楼开放首层，上层保留外景。
 
 | 站次 | 可以看到什么 |
 | --- | --- |
 | 1–5 | [帝国大厦的飞艇撤离厅](Docs/Look/CityEmpireHall.png)、[克莱斯勒大厦的车辆检修间](Docs/Look/CityChryslerHall.png)、[世贸一号的通信中继站](Docs/Look/CityTradeHall.png)、[熨斗大厦的报纸印刷间](Docs/Look/CityFlatironHall.png)、[时代广场的 42 台演播室](Docs/Look/CityStudio.png) |
 | 6–10 | [剧院观众席](Docs/Look/CityAuditorium.png)、[医院急诊分流区](Docs/Look/CityTriage.png)、[车站大厅](Docs/Look/CityConcourse.png)、[市政厅](Docs/Look/CityCouncil.png)、[机场航站楼](Docs/Look/CityTerminal.png) |
 | 11–20 | [洗衣铺](Docs/Look/CityLaundry.png)、[杂货铺](Docs/Look/CityMarket.png)、[药房](Docs/Look/CityPharmacy.png)、[无线电工坊](Docs/Look/CityRadio.png)、[家庭食堂](Docs/Look/CityKitchen.png)、[旧书室](Docs/Look/CityLibrary.png)、[宿舍](Docs/Look/CityDorm.png)、[休息厅](Docs/Look/CityLounge.png)、[育苗间](Docs/Look/CitySeedlings.png)、[净水站](Docs/Look/CityPurifier.png) |
+| 21–30 | [面包房](Docs/CityRenewal/index.html#Trade10)、咖啡馆、磨坊、罐头铺、制冰铺、裁缝铺、鞋匠铺、理发店、钟表铺、眼镜店 |
+| 31–40 | [自行车行](Docs/CityRenewal/index.html#Trade20)、轮胎铺、蓄电站、焊接铺、工具铺、陶艺坊、织布坊、木工坊、涂料铺、玻璃工坊 |
+| 41–50 | 邮政所、印刷铺、测绘室、照相馆、报刊亭、[钢琴房](Docs/CityRenewal/index.html#Trade35)、唱片行、放映室、拳击馆、健身房 |
+| 51–60 | 牙科诊所、兽医站、浴室、社区教室、祈祷室、蜂蜜工坊、堆肥站、泵机房、气象站、[太阳能维修站](Docs/CityRenewal/index.html#Trade49) |
 
-四区共有 **1,044 栋普通建筑**开放首层，其中住宅 933 栋、办公塔楼 111 栋。站在[街对面](Docs/Look/CityShopRow.png)能从褪色的店招认出杂货铺和宿舍，抬头可以看到[碎裂的窗格和封窗木板](Docs/Look/CityUpperWindows.png)。走近[街边入口](Docs/Look/CityEntrance.png)，门框旁留着[旧门牌与对讲机](Docs/Look/CityDoorbell.png)。进门后可以查看货架上的配给箱、工作台上的仪表和后间的铺位。
+四区共有 **657 栋普通建筑**开放首层，其中住宅 600 栋、办公塔楼 57 栋。站在[街对面](Docs/Look/CityShopRow.png)能从褪色的店招认出杂货铺和宿舍，抬头可以看到[碎裂的窗格和封窗木板](Docs/Look/CityUpperWindows.png)。走近[街边入口](Docs/Look/CityEntrance.png)，门框旁留着[旧门牌与对讲机](Docs/Look/CityDoorbell.png)。进门后可以查看货架上的配给箱、工作台上的仪表和后间的铺位。
 
-生成街区时按地块坐标从十套内饰中随机选取，带固定招牌的店铺按用途布置。重新开局，同一栋房子的布局保持不变。
+50 套街屋按首层用途区分，店招、工位和陈设相互对应，楼体沿用各区原有的住宅与办公楼造型。农庄附近的 35 栋普通建筑能找到其中 31 种。各栋用途按坐标固定，重新开局仍在原址。
 
 离开巡览路线后，可以沿[营地的折返坡道](Docs/Look/CityCamp.png)上到[观察岗亭](Docs/Look/CityLookout.png)，也可以去旧盆地，从粮仓南侧沿装货坡道进入[料斗下方的检修间](Docs/Look/GrainRefuge.png)。
 
 ## 纽约废城与南部旱谷
 
-[查看居民区.cmd](查看居民区.cmd) 可以俯瞰[布鲁克林的连续弯道](Docs/Look/CityBrooklynBends.png)。街巷在院落前分岔，楼门朝向不同街面。沿街能看到[错落的楼群](Docs/Look/CityBrooklynRoofs.png)和[皇后区的折返支路](Docs/Look/CityQueensLanes.png)。向北可见[皇后区的低层坡屋](Docs/Look/CityQueensRoofs.png)、[哈莱姆的阁楼](Docs/Look/CityHarlemRoofs.png)和[布朗克斯的内院住宅](Docs/Look/CityBronxCourts.png)。1,166 栋住宅中有 233 栋已[完全坍塌](Docs/Look/CityRuin.png)，在[交通图](Docs/Look/NYC.svg)上以赭色标出。
+[查看居民区.cmd](查看居民区.cmd) 可以俯瞰[布鲁克林的连续弯道](Docs/Look/CityBrooklynBends.png)。街巷在院落前分岔，楼门朝向不同街面。沿街能看到[错落的楼群](Docs/Look/CityBrooklynRoofs.png)和[皇后区的折返支路](Docs/Look/CityQueensLanes.png)。向北可见[皇后区的低层坡屋](Docs/Look/CityQueensRoofs.png)、[哈莱姆的阁楼](Docs/Look/CityHarlemRoofs.png)和[布朗克斯的内院住宅](Docs/Look/CityBronxCourts.png)。全城原有 233 处废墟。本轮将 1,160 栋在用主建筑中的 387 栋改为[断墙与瓦砾](Docs/Look/CityRuin.png)，保留 773 栋。合计 620 处废墟在[交通图](Docs/Look/NYC.svg)上以赭色标出。
 
 [查看纽约地标.cmd](查看纽约地标.cmd) 从中城高处打开。沿途可查看[帝国大厦](Docs/Look/CityEmpire.png)、[克莱斯勒大厦](Docs/Look/CityChrysler.png)、[世贸一号](Docs/Look/CityTrade.png)、[熨斗大厦](Docs/Look/CityFlatiron.png)与[布鲁克林桥](Docs/Look/CityArch.png)。[夜间实录](Docs/Look/CityPower.mp4)展示时代广场的故障灯牌和街面投光。
 

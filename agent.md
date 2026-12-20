@@ -75,7 +75,15 @@
 | 低层与高层 | 从街口分辨坡顶、老虎窗和高低错落的楼翼。内院凹口能看见侧窗与阴影 | [皇后区](Docs/Look/CityQueensRoofs.png) · [哈莱姆](Docs/Look/CityHarlemRoofs.png) · [布朗克斯](Docs/Look/CityBronxCourts.png) |
 | 全毁住宅 | 只剩残墙、倒伏楼板、钢筋和碎砖，轮廓明显低于邻楼。夜间原房间没有工作灯，邻楼入口仍可辨 | [街边](Docs/Look/CityRuin.png) · [连片坍塌](Docs/Look/CityRuinBlock.png) · [同机位夜景](Docs/Look/CityRuinNight.png) |
 
-[住宅清单](Tools/M04/Warehouse/ny_housing.py)按栋数分配约五分之一全毁。当前 1,166 栋住宅中有 233 栋全毁，保留 63 栋老街住宅和十套巡览房间。办公塔楼、地标、公共设施和农庄不计入。全毁地块仅生成[瓦砾和断墙](Tools/M04/Warehouse/ny_ruins.py)，移除相应门位、室内陈设、灯光和窗带。修改清单后同步更新街区、近景、室内痕迹、灯位、[交通图](Docs/Look/NYC.svg)和[净空报告](ArtSource/Greyline/Checks/ny_clearance.json)。
+[住宅清单](Tools/M04/Warehouse/ny_housing.py)保留原有的 233 处坍塌宅地。按六个城区分件的在用主建筑数分配新增废墟，1,160 栋中有 387 栋改为废墟，包括 333 栋住宅和 54 栋办公楼。全城共 620 处废墟，保留 773 栋主建筑。保持各片区约三分之一的新增战损比例，优先改造低层重复建筑，同一地块最多新增一处。保护农庄周边、63 栋老街住宅、公共设施、地标和 70 米以上办公主楼。用[曼哈顿清晨远景](Docs/Look/CitySunrise.png)复查塔冠和桥群轮廓。全毁地块仅生成[瓦砾和断墙](Tools/M04/Warehouse/ny_ruins.py)，移除相应门位、室内陈设、灯光和窗带。修改清单后同步更新街区、近景、室内痕迹、灯位、[交通图](Docs/Look/NYC.svg)和[净空报告](ArtSource/Greyline/Checks/ny_clearance.json)。
+
+### 农庄与北侧商业街
+
+![沿农庄北街望向高架](Docs/Look/NorthStreet.png)
+
+[农庄周边](Docs/Look/FarmQuarter.png)在 288 × 320 米范围内覆盖 44 个城市网格。沿货运路转入北街时，要能从侧面辨认竖招。面向[杂货铺和宿舍](Docs/Look/NorthCorner.png)时，能从雨棚下看进各自的工作区。货箱、储物柜和[补水设备](Docs/Look/Refill.png)靠墙放置，保持入户小径、人行道和通向 Q 线的坡道畅通。
+
+[面包房](Docs/Look/CityEastBakery.png)、[咖啡馆](Docs/Look/CityNorthCafe.png)、[自行车行](Docs/Look/CityCycleShop.png)和[邮政所](Docs/Look/CityPost.png)分别用麦穗、杯碟、车架和信封图案识别。用[门前视角](Docs/Look/NorthCanopy.png)核对破窗边、店招与门楣灯的层次。对照[黄昏](Docs/Look/NorthSunset.png)和[夜间](Docs/Look/NorthNight.png)，让路灯、窗光和门头保留亮度差异。外围从远处先读出高低错落的楼体与废墟，背巷减少冷凝机、阳台和突出管线。
 
 ### 战后建筑与室内
 
@@ -87,7 +95,7 @@
 
 | 机位 | 画面目标 | 实机基准 |
 | --- | --- | --- |
-| 街屋立面 | 砖墙保留剥蚀和积灰，门牌、招牌文字朝向正确，窗框与阳台不遮住入口 | [整排店面](Docs/Look/CityShopRow.png) · [门边对讲机](Docs/Look/CityDoorbell.png) · [上层窗带](Docs/Look/CityUpperWindows.png) |
+| 街屋立面 | 砖墙保留剥蚀和积灰，门牌、招牌文字朝向正确，窗框与阳台不遮住入口 | [整排店面](Docs/Glazing/CityShopRow.png) · [门边对讲机](Docs/Glazing/BrickDetail.png) · [上层窗带](Docs/Glazing/CityUpperWindows.png) |
 | 街屋夜景 | 从街上能找得到门，室内能分清前后铺位和两盏工作灯 | [街边](Docs/Look/CityShopNight.png) · [宿舍](Docs/Look/CityHomeNight.png) |
 | 普通街屋 | 门头与室内用途相符，铺位、货架、修理台避开中央通道。冷暖灯指引工作区和后间 | [洗衣铺](Docs/Look/CityLaundry.png) · [杂货铺](Docs/Look/CityMarket.png) · [药房](Docs/Look/CityPharmacy.png) · [无线电](Docs/Look/CityRadio.png) · [食堂](Docs/Look/CityKitchen.png) |
 | 住所与补给 | 床架、书本、旧屏幕、幼苗和水表按人物尺度布置，留出磨损和使用痕迹 | [旧书室](Docs/Look/CityLibrary.png) · [宿舍](Docs/Look/CityDorm.png) · [休息厅](Docs/Look/CityLounge.png) · [育苗间](Docs/Look/CitySeedlings.png) · [净水站](Docs/Look/CityPurifier.png) |
@@ -95,9 +103,39 @@
 | 公共设施 | 沿地面导向线和灯列可以辨认舞台、病床、窗口和柜台 | [剧院](Docs/Look/CityAuditorium.png) · [急诊](Docs/Look/CityTriage.png) · [车站](Docs/Look/CityConcourse.png) · [市政厅](Docs/Look/CityCouncil.png) · [航站楼](Docs/Look/CityTerminal.png) |
 | 营地与旧盆地 | 岗亭坡道转角和粮仓门槛留出净空。新建避难屋的四个角舱之间可双向通行 | [营地](Docs/Look/CityCamp.png) · [岗亭](Docs/Look/CityLookout.png) · [粮仓](Docs/Look/GrainRefuge.png) · [避难屋](Docs/Look/FieldShelter.png) |
 
-[十套普通内饰](Tools/M04/Warehouse/ny_rooms.py)按建筑坐标固定随机分配，保留原有店铺标识。[地标](Tools/M04/Warehouse/ny_grand_halls.py)和[公共设施](Tools/M04/Warehouse/ny_civic_rooms.py)单独布置。门位、照明和通行路线共用 [ny_access.py](Tools/M04/Warehouse/ny_access.py) 的数据。重新布置时同步生成 `NY_Erosion` 的室内痕迹。近距离工作灯随距离淡出，远景依靠窗内自发光和街道灯列。用[建筑巡览](查看建筑内饰.cmd)在第一人称下复查室内，用 [verify_shelter.py](Tools/M04/Warehouse/verify_shelter.py) 单独检查建成的避难屋。
+[普通街屋](Tools/M04/Warehouse/ny_rooms.py)共有 [50 套用途与工位](Docs/CityRenewal/index.html)，店招与[用途清单](Tools/M04/Warehouse/ny_trades.py)共用编号。农庄附近按街段固定用途，其他街屋按坐标分配。[地标](Tools/M04/Warehouse/ny_grand_halls.py)和[公共设施](Tools/M04/Warehouse/ny_civic_rooms.py)单独布置。门位、照明和通行路线共用 [ny_access.py](Tools/M04/Warehouse/ny_access.py) 的数据。重新布置时同步生成 `NY_Erosion` 的室内痕迹。近距离工作灯随距离淡出，远景依靠窗内自发光和街道灯列。用[建筑巡览](查看建筑内饰.cmd)在第一人称下复查室内，用 [verify_shelter.py](Tools/M04/Warehouse/verify_shelter.py) 单独检查建成的避难屋。
 
-[近景细节](Tools/M04/Warehouse/ny_architecture.py)分成 35 个 `NY_Fit_*` 网格，按距离隐藏，保留原楼体的碰撞和阴影。调整地块、门窗或室内工位时，按[近距离建筑细节](M04_仓库接入.md#近距离建筑细节)同步重建。标识、窗格和砖墙贴图由 [ny_surface_maps.py](Tools/M04/Warehouse/ny_surface_maps.py) 生成。
+[近景细节](Tools/M04/Warehouse/ny_architecture.py)分成 35 个 `NY_Fit_*` 网格，最远绘制 325 米，不阻挡行走。657 栋普通街屋的隔墙和家具分成 89 个 `NY_Room_*` 网格，农庄附近 150 米、外围 215 米后隐藏，保留碰撞。楼体和地标保留原有阴影与远景轮廓。调整地块、门窗或室内工位时，按[近距离建筑细节](M04_仓库接入.md#近距离建筑细节)同步重建。门牌、标识和印刷品由 [ny_surface_maps.py](Tools/M04/Warehouse/ny_surface_maps.py) 生成。
+
+### 实体窗格与墙面起伏
+
+建筑近景按实物尺度表现。先在街对面看楼层和开间，再贴近窗台侧看砖面错缝、倒角、压条和窗框进深。木屋外墙的板缝跟随 26 厘米的实体排板。石材孔隙、木纹、浇筑痕迹与金属划痕用[表面材质](Tools/M04/Warehouse/build_facade_maps.py)表现，转动视角时让这些细节随光线显现。保留风沙、锈迹和战损，避免重复的深色污斑盖过结构。
+
+每个完整窗格由框、密封边与独立玻璃组成。窗扇、窗棂和完整玻璃不能画在墙面上。玻璃正面透出室内，斜看有反光，积灰集中在压条处。开放的首层和住宅窗后要看得见陈设，家具避开主要视线。封闭高层保留暗色背板和局部百叶。木板封窗、断肋、原有炸缺处保留各自的开口。
+
+| 机位 | 复查内容 | 实机基准 |
+| --- | --- | --- |
+| 木屋与温室 | 窗台与门廊并排可见，斜屋面和温室弧顶有独立分格，风机与门道无遮挡 | [木屋](Docs/Glazing/House.png) · [窗前](Docs/Glazing/HouseIntact.png) · [两座育苗棚](Docs/Glazing/Fans.png) |
+| 纽约街区 | 砖块侧边、横档、百叶和分层窗框随视角分开。玻璃打碎后相邻窗扇仍完整 | [店面](Docs/Glazing/ShopGlass.png) · [击中前](Docs/Glazing/CityIntact.png) · [击中后](Docs/Glazing/CityBroken.png) |
+| 帝国大厦入口 | 大堂灯光透过玻璃，破窗后露出亮度更高的室内，框内留下不规则碎边 | [完整](Docs/Glazing/EmpireIntact.png) · [击中瞬间](Docs/Glazing/EmpireImpact.png) · [落定](Docs/Glazing/EmpireBroken.png) |
+| 旧盆地 | 斜天窗沿屋顶坡度布置，扇窗避开断肋，侧窗避开立柱 | [闸室](Docs/Glazing/Clerestory.png) · [扇窗](Docs/Glazing/Fanlight.png) · [净水院](Docs/Glazing/ServiceBay.png) |
+
+在 Main 游玩模式按 `F`，将准星对准 45 米内的玻璃，看到提示后按 `H`。用[破窗检查](Tools/M04/Warehouse/verify_glazing.py)和[同机位实录](Docs/Glazing/index.html)确认命中只移除目标格，碎片会下落，墙体会遮挡射线，离开街区后再回来仍保留破口。建筑主体和固定框架保持原位。检查玻璃时要进入游玩模式，静态编辑视口不显示按街区加载的实例。
+
+### 路面、屋顶与公共设施
+
+用[街景巡览](Docs/Streetworks/index.html)对照 Main 游玩画面，按[街景机位](Tools/M04/Warehouse/street_views.py)从人眼高度看，再降到路缘、贴近设备或移到楼顶。轮廓、接缝、落脚和阴影应随视角分开。长管、泛水和铺板按实际跨度控制纹理密度。风沙在墙根、沟边和低处堆积，主通道保留磨损与车辙。报警柱、铸铁格栅和标线占小面积，沿用现有色板。夜里只让少量应急灯、门廊和引导标志保持可读。
+
+| 机位 | 近看与通行要求 | 实机基准 |
+| --- | --- | --- |
+| 农庄 | 门扇落轨，排水沟压住铺板边缘，风机前留空，管线贴着苗床走 | [南门](Docs/Streetworks/shots/Gatehouse.png) · [北门](Docs/Streetworks/shots/PalletGate.png) · [温室](Docs/Streetworks/shots/GlassShelf.png) |
+| 城区街角 | 斜坡、提示板和路面相接，板缝与固定件贴合坡度。投信箱和树池避开过街带，砂土可遮住部分格栅 | [路口](Docs/Streetworks/shots/Junction.png) · [坡口](Docs/Streetworks/full/CurbRise.png) · [平地](Docs/Streetworks/full/Tactile.png) · [雨水口](Docs/Streetworks/shots/Grate.png) · [投信箱](Docs/Streetworks/shots/Post.png) |
+| 楼体 | 收边沿屋面和台座铺设，落水管接入下层，检修设备避开窗洞。断楼保留破口 | [公寓楼顶](Docs/Streetworks/shots/MachineRoof.png) · [接水斗](Docs/Streetworks/shots/FeltSump.png) · [医院](Docs/Streetworks/shots/WardWall.png) |
+| 高架与桥隧 | 先看柱脚、检修道和梁下管路，再检查车端、站牌与桥面。隧道入口昼夜可辨 | [钢柱](Docs/Streetworks/shots/PierDrainClose.png) · [站台](Docs/Streetworks/shots/Metro.png) · [桥面](Docs/Streetworks/shots/BrookWalkSunset.png) · [隧道](Docs/Streetworks/shots/BatteryMouthNight.png) |
+| 车站与机场 | 候车亭三个方向的玻璃均可单独击碎，边框保留。廊桥和车辆的连接件不压住登机梯 | [候车亭](Docs/Streetworks/shots/BusBay.png) · [棚顶破裂](Docs/Streetworks/shots/BusTopImpact.png) · [廊桥](Docs/Streetworks/shots/ApronSide.png) · [牵引车](Docs/Streetworks/shots/ApronTug.png) |
+| 户外空间 | 枯树和喷泉保持干燥，球场看台分区清晰。应急标记与住所窗光使用不同亮度 | [中央公园](Docs/Streetworks/shots/ParkGateSunset.png) · [球场](Docs/Streetworks/shots/BallQueens.png) · [剧院](Docs/Streetworks/shots/TheatreNight.png) |
+
+沿用[街景与设施重建方法](M04_仓库接入.md#街景与设施)，重点复查 4 项结果。坡口按实际行走碰撞取样，灯杆和长椅不侵入门前路线，玻璃击碎后相邻窗格保留，经典农场中不出现新版农庄的配件。
 
 ### 地图与通行检查
 
@@ -177,7 +215,7 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 1. 默认地图为 `/Game/0_/Maps/Main`。环境参数和材质节点由 [import_station.py](Tools/M04/Warehouse/import_station.py) 的 `tune_light`、`make_material` 维护。改动这些参数时同步保存地图或对应材质资产，确保重新生成后画面一致。正常打开项目无需重导。
 2. [FarmSeason.cpp](Source/AshFarm/Private/FarmSeason.cpp) 的 `InitializeLighting()` 读取地图基准值并在游戏中创建月光。`Lighting()` 按农场时钟驱动日月、天光、大气和雾。保留可移动的太阳和实时捕获天光、雾体的 `GreylineDust` 标签。天空大气分别以索引 0 和 1 绘制日月，游戏中隐藏只绘制太阳的模板天空球。沙暴时雾密度为正午的 5 倍。酸雨与辐射分别带轻微灰绿和灰紫色偏，灾害结束后按当前时刻恢复，避免累乘。
 3. 需要重建时使用独立的 UE 5.8 编辑器进程，启用 `PythonScriptPlugin` 和 `EditorScriptingUtilities`。仅调环境时，给该进程设置 `ASHFARM_LOOK_ONLY=1` 后执行 `import_station.py`。它会保存 Main、`M_alluvium`、`M_sidereal`。未设置该变量时脚本默认执行整站导入。避免在另一个编辑器有未保存改动时覆盖资产。
-4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入 100 张截图和 `main-pie.json`。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、纽约四区、逆光地面、沙暴和月亮。城市另有跨谷桥、站台、隧道、机场、天际线和街区机位。用 [ny_views.py](Tools/M04/Warehouse/ny_views.py) 中的居民区、街面与室内机位核对楼体、门窗、照明和战损。报告记录各机位的时刻、日月角度和强度，检查分块、时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
+4. 用渲染模式打开 Main，停止 PIE 后在 UE Python 控制台执行下方命令。脚本临时启动一局，在 `Saved/Look/` 写入固定机位截图和 `main-pie.json`。为编辑器进程设置 `ASHFARM_TRADE_VIEWS=1` 可额外拍摄 50 个街屋工位。对照同一机位的清晨、正午、黄昏、暮光和夜间，检查种植床、折光门、仓库、住宅、纽约四区、逆光地面、沙暴和月亮。城市另有跨谷桥、站台、隧道、机场、天际线和街区机位。用 [ny_views.py](Tools/M04/Warehouse/ny_views.py) 中的居民区、街面与室内机位核对楼体、门窗、照明和战损。报告记录各机位的时刻、日月角度和强度，检查分块、时钟、暂停、倍速、视角和跨日雾效恢复。颜色和可读性仍需看图。
 
 ```python
 import unreal

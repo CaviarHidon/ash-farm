@@ -94,9 +94,8 @@ def _parcel(lot, district):
         yield Home(u,v,width,depth,floors,wall,styles[(start_style+index)%3],unit_seed,detached)
 
 
-@lru_cache(maxsize=1)
-def inventory():
-    """Count buildings, not parcels. Keep all three shops in historic rows."""
+def _original_housing():
+    """Keep the previous losses and their neighbours in precisely the same places."""
     cells,parcels = plan.lots()
     homes = {}
     candidates = defaultdict(list)
@@ -128,7 +127,120 @@ def inventory():
             homes[lot][n] = replace(homes[lot][n],ruined=True)
         assigned += quota
     assert assigned==losses
-    return {lot:tuple(units) for lot,units in homes.items()},historic
+    return homes,historic
+
+
+def farm_neighbourhood(lot):
+    i,j = lot
+    return 10 <= i < 16 and -14 <= j < -6
+
+
+# Photographed stoops, roof fittings and street corners outside the farm.
+_KEEP = {(10,-6),(19,-7),(2,27),(11,12),(26,21),(8,28),(14,10),(4,33),
+         (12,37),(0,11),(0,22),(7,24),(5,25),(0,21),(1,12),(1,11)}
+
+
+def _office_heights(cells,parcels):
+    """Replay the original podium and damage rolls before selecting low offices."""
+    import ny_access
+    import ny_blocks
+
+    class Profile(ny_access._Surveyor):
+        def office(self,area,x,y,w,h,base,u,v,a,b,z,floors,collapse):
+            self.height = z
+
+    for lot,(_,_,kind) in sorted(parcels.items()):
+        if kind!="block" or cells[lot] in STOCK:
+            continue
+        i,j=lot
+        survey=Profile(None,"NY_"+cells[lot])
+        survey.lot=lot
+        x,y=plan.metres((i+.5,j+.5))
+        ny_blocks._tower(survey,Random(7761+453*i+j),x,y,plan.DX-18,plan.DY-18,cells[lot])
+        yield lot,survey.height
+
+
+def _distribute(candidates,quota):
+    """Balance neighbouring 4×4 street groups before taking a second unit on a lot."""
+    areas=defaultdict(list)
+    for priority,lot,n in candidates:
+        areas[lot[0]//4,lot[1]//4].append((priority,lot,n))
+    shares={k:len(rows)*quota for k,rows in areas.items()}
+    occupied=set()
+    def cost(row):
+        rank,(i,j),n=row
+        adjacent=sum((i+a,j+b) in occupied for a,b in ((1,0),(-1,0),(0,1),(0,-1)))
+        return (i,j) in occupied,adjacent,rank,i,j,n
+    for _ in range(quota):
+        # Neighbourhood with the greatest outstanding share first, then
+        # the least adjacent new damage. Prefer a lower building on ties.
+        key=max(areas,key=shares.get)
+        selected=min(areas[key],key=cost)
+        _,lot,n=selected
+        areas[key].remove(selected)
+        occupied.add(lot)
+        shares[key]-=len(candidates)
+        if not areas[key]:
+            del areas[key]
+        yield lot,n
+
+
+@lru_cache(maxsize=1)
+def _damage():
+    cells,parcels=plan.lots()
+    homes,historic=_original_housing()
+    before=Counter()
+    candidates=defaultdict(list)
+    offices=dict(_office_heights(cells,parcels))
+    for lot,(_,_,kind) in sorted(parcels.items()):
+        district=cells[lot]
+        if kind in ("park","farm","plaza"):
+            continue
+        if lot in homes:
+            group=homes[lot]
+            for n,unit in enumerate(group):
+                if unit.ruined:
+                    continue
+                before[district]+=1
+                if not farm_neighbourhood(lot) and lot not in _KEEP:
+                    # Scatter losses across both small homes and apartments.
+                    rank=(any(u.ruined for u in group),
+                          unit.floors*.07+Random(unit.seed+109).random())
+                    candidates[district].append((rank,lot,n))
+        else:
+            # Historic rows contain three separate homes. Count each public
+            # or landmark campus once, without outbuildings and service doors.
+            before[district]+=3 if kind=="tenement" else 1
+            if lot in offices and lot not in _KEEP and offices[lot]<70:
+                candidates[district].append((offices[lot],lot,None))
+
+    fallen=set()
+    cumulative=assigned=0
+    districts={}
+    for district,count in sorted(before.items()):
+        cumulative+=count
+        quota=round(cumulative/3)-assigned
+        assert quota<=len(candidates[district]),district
+        for lot,n in _distribute(candidates[district],quota):
+            if n is None:
+                fallen.add(lot)
+            else:
+                homes[lot][n]=replace(homes[lot][n],ruined=True)
+        assigned+=quota
+        districts[district]=dict(before=count,removed=quota,standing=count-quota)
+    assert assigned==round(sum(before.values())/3)
+    report=dict(before=sum(before.values()),removed=assigned,standing=sum(before.values())-assigned,
+                removed_offices=len(fallen),removed_homes=assigned-len(fallen),
+                districts=districts)
+    return ({lot:tuple(units) for lot,units in homes.items()},historic),frozenset(fallen),report
+
+
+def inventory():
+    return _damage()[0]
+
+
+def fallen_offices():
+    return _damage()[1]
 
 
 def _separation(home,other):
@@ -152,7 +264,8 @@ def survey():
     units = [u for group in homes.values() for u in group]
     losses = sum(u.ruined for u in units)
     total = len(units)+historic
-    assert losses==round(total/5)
+    report=_damage()[2]
+    assert losses==round(total/5)+report["removed_homes"]
     assert not any(u.ruined for lot in TOUR for u in homes[lot])
     gaps=[]
     for lot,group in homes.items():
@@ -173,6 +286,7 @@ def survey():
     assert set(by_district)==set(STOCK)
     assert set(shapes)=={style for stock in STOCK.values() for row in stock for style in row}
     return dict(total=total, historic=historic, destroyed=losses, standing=total-losses,
+                city_buildings=report,
                 nearby_pairs=len(gaps),minimum_projected_gap_m=round(min(gaps),3),
                 destroyed_by_district=dict(sorted(by_district.items())),
                 standing_nonhistoric_shapes=dict(sorted(shapes.items())))

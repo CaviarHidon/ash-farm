@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>灰线街屋图册 · 灰烬农场</title>
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="trades.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="#NorthStreet" aria-label="回到北街封面">
+      <svg aria-hidden="true" viewBox="0 0 54 44" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 41h52M8 41V22m38 0v19M18 41V28h8v13m5-13h10v7H31zM9 10V3h36v7M6 11h42l4 8H2zM13 19l3-8m6 8 1-8m8 8-1-8m10 8-3-8"/>
+        <path d="M2 19q5 9 10 0 5 9 10 0 5 9 10 0 5 9 10 0 5 9 10 0M16 7h22"/>
+      </svg>
+      <h1>灰线街屋图册</h1>
+    </a>
+    <span class="edition">ASH FARM &nbsp; / &nbsp; NEW YORK</span>
+    <a class="map" href="../Look/NYC.svg" target="_blank" rel="noopener">四区交通图 ↗</a>
+  </header>
+  <main>
+    <article aria-label="当前机位">
+      <div class="stage">
+        <button id="enlarge" type="button" aria-label="放大实机图" disabled>
+          <img id="photo" alt="" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
+          </svg>
+        </button>
+        <p id="missing" role="status" hidden></p>
+        <noscript>请启用 JavaScript 浏览这本离线图册。</noscript>
+      </div>
+      <div class="caption">
+        <div class="identity" aria-live="polite" aria-atomic="true">
+          <span id="number"></span>
+          <div><h2 id="name"></h2><p id="sign" lang="en"></p></div>
+        </div>
+        <div class="turn">
+          <button type="button" id="prev" aria-label="上一张" title="上一张（←）">←</button>
+          <button type="button" id="next" aria-label="下一张" title="下一张（→）">→</button>
+        </div>
+      </div>
+      <div id="address">
+        <p id="area"></p>
+        <p id="door"></p>
+        <p id="range"></p>
+      </div>
+    </article>
+    <nav aria-label="场景索引">
+      <div class="lookup">
+        <div class="line"><h2>场景索引</h2><output id="total" for="search"></output></div>
+        <input type="search" id="search" autocomplete="off" aria-label="查找街屋" placeholder="搜店名、区域或第几站">
+      </div>
+      <div id="list"></div>
+      <p id="empty" hidden>没有匹配的街屋。</p>
+    </nav>
+  </main>
+  <footer>
+    <span>灰烬农场 · Main 游玩画面</span>
+    <span>门位采用城市平面坐标，距离按农庄原点直线计算。</span>
+    <span class="keys">← → 翻页　Home 封面　Esc 退出放大</span>
+  </footer>
+  <dialog aria-label="查看大图">
+    <img alt="">
+    <div>
+      <button type="button" id="zoomPrev" aria-label="上一张">←</button>
+      <a id="original" target="_blank" rel="noopener"></a>
+      <button type="button" id="zoomNext" aria-label="下一张">→</button>
+      <button type="button" id="close" aria-label="退出放大">×</button>
+    </div>
+  </dialog>
+</body>
+</html>

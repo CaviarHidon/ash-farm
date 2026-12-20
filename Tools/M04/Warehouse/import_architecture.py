@@ -4,6 +4,8 @@ Use the same UE Python environment as import_station. For partial updates set
 ASHFARM_FIT_TILES to exported tile names and ASHFARM_FIT_MAPS=1 when maps change.
 For geometry-only updates with unchanged pivots and room lights, set
 ASHFARM_FIT_ASSETS_ONLY=1 to keep the existing Main actors and materials.
+Brick and face_* slots use the same graph on full and partial refreshes.
+For Farmstead and Caldera bindings run import_facade_finishes separately.
 """
 import json
 import os
@@ -15,6 +17,7 @@ ROOT=Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
 sys.path.insert(0,str(ROOT/"Tools/M04/Warehouse"))
 try:
     import import_station as imp
+    import import_facade_finishes as surfaces
 finally:
     sys.path.pop(0)
 
@@ -40,7 +43,9 @@ def place(editor,actors,groups,meshes):
         comp.set_collision_enabled(ue.CollisionEnabled.NO_COLLISION)
         comp.set_editor_property("cast_shadow",False)
         comp.set_editor_property("affect_distance_field_lighting",False)
-        comp.set_cull_distance(38500.)
+        # 288 m tile half-diagonal plus the 100 m glazing range and an
+        # allowance for the fitting extending past its building's anchor.
+        comp.set_cull_distance(32500.)
     # Only previously generated tiles carry this dedicated tag.
     for actor in old.values():
         if isinstance(actor,ue.StaticMeshActor) and actor.get_actor_label().startswith("Greyline_NY_Fit_"):
@@ -67,7 +72,10 @@ def main():
     for key in sorted({m for g in groups for m in g["materials"]}):
         path=imp.PACKAGE+"/Materials/M_"+key
         if key in palette and (refresh or not imp.LIB.does_asset_exist(path)):
-            mats[key]=imp.make_material(key,palette[key],maps)
+            if key.startswith("face_") or key in ("kiln","limewash"):
+                mats[key]=surfaces.material(surfaces.CITY,key,palette[key],maps)
+            else:
+                mats[key]=imp.make_material(key,palette[key],maps)
         else:
             mats[key]=imp.load(path)
     parts=[g for g in groups if not selected or g["name"] in selected

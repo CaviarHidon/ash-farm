@@ -39,8 +39,22 @@ def exercise():
     check("detail tiles do not block movement", all(
         c.get_collision_enabled() == unreal.CollisionEnabled.NO_COLLISION for c in tiles), True)
     check("detail tiles have bounded draw distance", all(
-        0 < c.get_editor_property("ld_max_draw_distance") <= 38500 for c in tiles), True)
+        0 < c.get_editor_property("ld_max_draw_distance") <= 32500 for c in tiles), True)
     check("detail tiles do not cast shadows", any(c.get_editor_property("cast_shadow") for c in tiles), False)
+    basin_path = root/"ArtSource/Greyline/Basin/basin.json"
+    rooms = {"SM_"+g["name"]: g for g in json.loads(basin_path.read_text(encoding="utf8"))["groups"]
+             if g["name"].startswith("NY_Room_")}
+    fitted = [a.static_mesh_component for a in actors(world,unreal.StaticMeshActor)
+              if a.actor_has_tag("GreylineRoomTile")]
+    check("interior tiles and inventory agree",
+          bool(rooms) and sorted(c.static_mesh.get_name() for c in fitted)==sorted(rooms),True)
+    check("interiors retain collision",all(c.get_collision_enabled()!=unreal.CollisionEnabled.NO_COLLISION
+          for c in fitted),True)
+    check("interior draw distances",all(
+          c.get_editor_property("ld_max_draw_distance")==rooms[c.static_mesh.get_name()]["cull_cm"]
+          and not c.get_editor_property("cast_shadow") for c in fitted),True)
+    report["interiors"] = dict(tiles=len(fitted),
+                               triangles=sum(c.static_mesh.get_num_triangles(0) for c in fitted))
     check("real seconds per day at 1x", mode.get_editor_property("day_seconds"), 3600.0)
     lights = {a.root_component.get_editor_property("atmosphere_sun_light_index"): a.root_component
               for a in actors(world, unreal.DirectionalLight)}
@@ -118,6 +132,11 @@ def exercise():
     try:
         import ny_plan
         from ny_views import EXTERIORS, INTERIORS, RESIDENTIAL
+        if os.environ.get("ASHFARM_TRADE_VIEWS")=="1":
+            import ny_trade_tour
+            trade_views = ny_trade_tour.views()
+        else:
+            trade_views = {}
     finally:
         sys.path.pop(0)
 
@@ -151,6 +170,8 @@ def exercise():
     for name,(eye,aim) in RESIDENTIAL.items():
         yield from city(name,eye,aim)
     for name,(eye,aim) in INTERIORS.items():
+        yield from city(name,eye,aim)
+    for name,(eye,aim) in trade_views.items():
         yield from city(name,eye,aim)
     if os.environ.get("ASHFARM_FACADES")=="1":
         for name,(eye,aim) in EXTERIORS.items():
@@ -232,6 +253,7 @@ def exercise():
     yield from city("CityDusk", *bridge)
     yield from city("CityEmpireDusk", (152,428,148), (216,500,134))
     yield from city("CitySunset", (535,-83,126), (178,247,36))
+    yield from city("NorthSunset", *RESIDENTIAL["NorthCorner"])
     view(*basin)
     yield from shot("Dusk")
     dusk = sample(sun)
@@ -250,6 +272,7 @@ def exercise():
     yield from city("CityLaneNight", *RESIDENTIAL["CityBendStreet"])
     yield from city("CityHallNight", *INTERIORS["CityEmpireHall"])
     yield from city("CityShopNight", *INTERIORS["CityShopRow"])
+    yield from city("NorthNight", *RESIDENTIAL["NorthStreet"])
     yield from city("CityHomeNight", *INTERIORS["CityDorm"])
     if os.environ.get("ASHFARM_FACADES")=="1":
         yield from city("CityBallNight", *EXTERIORS["CityTimesBall"])

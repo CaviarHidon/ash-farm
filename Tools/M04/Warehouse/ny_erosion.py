@@ -1,7 +1,7 @@
 """Surface detail for the dry city's streets. All distances in local metres.
 
-NY_Erosion is visual only. The roadway supplies the walking surface. Marks sit
-under the existing paint, while the three-dimensional debris starts outside
+NY_Erosion is visual only. The roadway supplies the walking surface. Cracks
+and sand interrupt the lane paint. Three-dimensional debris starts outside
 the two-metre strip on each side of the street centreline.
 """
 from math import copysign, cos, hypot, sin, tau
@@ -48,12 +48,34 @@ class _Road:
             pts=[(self.x-v,self.y+u,z) for u,v,z in points]
         self.d.surface(mat,pts,faces)
 
+    def windblown(self,points,faces,density):
+        # Keep the coverage independent of UV0. A bank and the feathered
+        # streak leaving it may lie in different projection planes.
+        self.surface("road_sand",points,faces)
+        groups=getattr(self.d.s,"groups",None)
+        if groups and self.d.group in groups:
+            g=groups[self.d.group]
+            if not hasattr(g,"coverage"):
+                g.coverage={}
+            first=len(g.vertices)-len(points)
+            g.coverage.update((first+i,v) for i,v in enumerate(density))
+
     def ribbon(self,mat,knots,z):
         """Monotone tapered strip. Displace both edges together at a bend."""
         u,v,_=knots[0]
         dx,dy,_=knots[-1]
         dx,dy=dx-u,dy-v
         scale=.5/hypot(dx,dy)
+        if mat=="dune_sand":
+            pts=[]
+            weights=[]
+            for i,(u,v,w) in enumerate(knots):
+                core=(.61 if not i else .14 if i==len(knots)-1 else .81)
+                for s in (-1,0,1):
+                    pts.append((u-s*dy*w*scale,v+s*dx*w*scale,z))
+                    weights.append(0. if s else core)
+            self.windblown(pts,[(i,i+3,i+4,i+1) for i in range(len(pts)-3) if i%3!=2],weights)
+            return
         pts=[(u-s*dy*w*scale,v+s*dx*w*scale,z) for u,v,w in knots for s in (-1,1)]
         self.surface(mat,pts,[(i,i+2,i+3,i+1) for i in range(0,len(pts)-2,2)])
 
@@ -151,7 +173,9 @@ class _Road:
                 i=j*5+k
                 f=(i,i+5,i+6,i+1)
                 faces.append(f if side>0 else f[::-1])
-        self.surface("dune_sand",vertices,faces)
+        # At the foot of a bank allow coarse grains of asphalt to show through.
+        # Hold the crest solid, even from a grazing first-person angle.
+        self.windblown(vertices,faces,[min(1.,max(0.,(p[2]+.018)*11.2)) for p in vertices])
         # Long ribbons of grains mark where crosswinds pull sand off the crest.
         for k in range(r.randint(2,3)):
             x=u+half*r.uniform(-.82,.15)
@@ -194,7 +218,7 @@ class _Road:
         if focus and not sensitive:
             self.drift(L*.69,-side,5.28,.18)
         if r.random()<dust*.63 or focus:
-            # Flat tongues at crosswalks, buried by any intact paint.
+            # Flat tongues crossing the ends of the paint at crosswalks.
             u=r.choice((7,L-7))
             extent=r.uniform(3.1,7.8)
             for k in range(3 if main or focus else 2):

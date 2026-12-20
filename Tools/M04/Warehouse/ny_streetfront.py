@@ -3,6 +3,34 @@ from math import cos, sin, tau
 from random import Random
 
 import ny_rooms
+from ny_trades import NAMES
+
+
+# Preserve the established ten walk-throughs. Neighbouring units on the
+# freight road handle mechanical work, the east side handles food and water.
+# Keys are building centres in plan metres, before frontage rotation.
+FARM_TRADES = {
+    (500,-461):21,(517,-456):23,(496,-423):5,(513,-418):27,
+    (550,-461):20,(552,-419):3,(545,-383):24,(542,-341):30,(559,-341):7,
+    (545,-255):11,(593,-498):13,(608,-495):12,
+    (592,-302):1,(609,-302):6,(592,-258):0,(609,-261):2,(648,-301):9,
+    (688,-458):41,(705,-459):45,(687,-420):10,(704,-422):8,(696,-378):4,
+    (688,-340):34,(705,-337):2,(701,-260):15,(742,-505):22,
+    (754,-463):48,(735,-461):47,(739,-414):49,(749,-380):14,
+    (734,-262):31,(752,-261):32,
+}
+
+# Keep the detached canteen in Queens on the walking survey.
+FIXED_TRADES = {**FARM_TRADES, (1069,450):4}
+
+
+def room_tile(lot):
+    # Two blocks across in the farm neighbourhood, four elsewhere. Keep
+    # room collision resident when the furniture is no longer drawn.
+    from ny_housing import farm_neighbourhood
+    i,j=lot
+    side=2 if farm_neighbourhood(lot) else 4
+    return f"NY_Room_{side}_{i//side:02}_{j//side+7:02}"
 
 
 def _breach(d, rng, x, front, side, width):
@@ -79,10 +107,11 @@ def _fascia(d, r, x, front, w, shade, style, house, special):
         u = x+side*(length-.2)
         d.beam("steel",(u,front+.03,2.28),(u,front-reach,2.88),.074)
     if not special and not house and r.random()<.16:
-        label = ("LAUNDRY","MARKET","PHARMACY","REPAIR","DINER","BOOKS","HOTEL","OPEN","SEEDS","SUPPLY")[style]
+        label = NAMES[style]
         u = x+r.choice((-1,1))*length*.46
         d.block("ink",(u,front-1.46,3.12),(4.36,.15,.9))
-        d.sign(r.choice(("paper","fault_amber","fault_warm","old_paint")),label,(u,front-1.56,3.1),.54)
+        d.sign(r.choice(("paper","fault_amber","fault_warm","old_paint")),label,(u,front-1.56,3.1),
+               min(.54,4.15/len(label)))
         d.block("rust",(u,front-1.58,2.64),(4.5,.1,.09))
         return u
 
@@ -134,9 +163,14 @@ def ground_floor(d, rng, kind, wall, x, y, w, h, z, style=None):
         # The old canopy drew two rotations on the shared parcel stream.
         rng.choice((0,0,0,12))
         rng.choice((0,0,0,-4))
-    r = Random(round(x*100)*1000003+round(y*100))
+    seed = round(x*100)*1000003+round(y*100)
+    r = Random(seed)
     if style is None:
-        style = r.randrange(10)
+        # Preserve the original display damage and the city_boroughs replay.
+        r.randrange(10)
+        style = FIXED_TRADES.get((round(x),round(y)),Random(seed ^ 2057).randrange(len(NAMES)))
+        if not house and style>=10:
+            shade = ("oxblood","canvas","painted","olive","rust","brass")[(style//5+style)%6]
     roof = 4.85 if kind=="times" else 3.18
     d.block(wall,(x,y,(z+roof)/2),(w,h,z-roof))
     d.block("shop_floor" if kind in ("tenement","tower","times") else "floor",
@@ -153,6 +187,9 @@ def ground_floor(d, rng, kind, wall, x, y, w, h, z, style=None):
     d.block("steel",(x,rear-.12,2.205),(.12,.23,.89))
     d.block(wall,(x,front+.12,(2.65+roof)/2),(w,.24,roof-2.65))
     blown = r.choice((-1,1))
+    if hasattr(d,"residential_tile"):
+        import ny_glazing
+        ny_glazing.shop(d.residential_tile(x,y),x,y,w,h,kind,blown)
     pier = min(a*.3,2.45)
     for s in (-1,1):
         u = x+s*(a-.12)
@@ -192,7 +229,14 @@ def ground_floor(d, rng, kind, wall, x, y, w, h, z, style=None):
         detail = None
         if hasattr(d,"shopfront"):
             detail = d.shopfront(kind,style,x,y,w,h,z,blown,old_sign,wall)
-        ny_rooms.furnish(d,style,x,y,w,h,detail)
+        # The survey and doorway label stay in the district. Furniture and
+        # partitions use their own draw distance and no long-range shadows.
+        shell=d.group
+        try:
+            d.group=room_tile(d.lot)
+            ny_rooms.furnish(d,style,x,y,w,h,detail)
+        finally:
+            d.group=shell
         _shutter(d,r,x+blown*(gap+.29),front,2.67,blown,min(span-.25,5.68))
         if r.random()<.71:
             _panel_box(d,x-blown*(a-pier*.47),front,r)

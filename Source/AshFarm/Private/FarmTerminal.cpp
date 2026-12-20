@@ -838,7 +838,7 @@ void UFarmTerminal::Refresh()
         const FName Hint=PC->InteractionHint();
         if (!Hint.IsNone())
         {
-            const auto* Tip=Hint=="Lab"?TEXT("E    遗种鉴定台"):Hint=="Hatch"?TEXT("E    样本投递窗"):
+            const auto* Tip=Hint=="BreakWindow"?TEXT("H    击碎玻璃"):Hint=="Lab"?TEXT("E    遗种鉴定台"):Hint=="Hatch"?TEXT("E    样本投递窗"):
                 Hint=="Sample"?TEXT("E    野外样本箱"):Hint=="Dwelling"?TEXT("E    床头控制台"):Hint=="Annex"?TEXT("E    周转仓调度台"):TEXT("E    操作");
             Put(HAlign_Center,VAlign_Center,FMargin(0,112,0,0),Plate(Label(Tip,15,Amber),Ink,9));
         }

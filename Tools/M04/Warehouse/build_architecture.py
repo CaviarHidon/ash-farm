@@ -8,17 +8,19 @@ import bpy
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from build_basin import LAND
+from facade_finishes import brick_finishes, finishes
 from build_station import (ART,PALETTE,Station,bake_labels,build_material,
                            collection,export_part,finish,make_part)
 import ny_architecture
+import ny_glazing
 
 
 FINISHES = {
-    "kiln":finish("f5d9c8",.88,texture="NY_brick"),
-    "limewash":finish("bacbd8",.85,texture="NY_brick"),
+    **brick_finishes(finish),
     "sash":finish("ffe9db",.47,texture="NY_print"),
     "street_print":finish("fff7ed",.67,emission=.22,texture="NY_print")
 }
+FINISHES.update(finishes(finish))
 
 
 def main():
@@ -28,6 +30,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system="METRIC"
     scene=Station()
+    scene.glazing=ny_glazing.Schedule()
     ny_architecture.build(scene)
     bake_labels(scene)
     palette={**PALETTE,**LAND,**FINISHES}
@@ -66,6 +69,7 @@ def main():
         bpy.data.meshes.remove(mesh)
     manifest=dict(units="cm",tile_metres=ny_architecture.TILE,groups=groups,materials=FINISHES)
     manifest_path.write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
+    ny_glazing.finish(scene)
     print("ARCHITECTURE_READY",len(groups),sum(g["triangles"] for g in groups))
 
 

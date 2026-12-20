@@ -1,4 +1,4 @@
-"""Ten street-level homes and live/work spaces, in ny_plan metres.
+"""Fifty street-level homes and live/work spaces, in ny_plan metres.
 
 The caller builds the shell and selects the style. Keep furniture human-sized
 even when a shop occupies an entire lot. Both wings open onto a 2.4 m aisle.
@@ -6,6 +6,8 @@ Stock labels, book spines and instrument faces use single outward-facing quads.
 """
 from math import cos, sin, tau
 from random import Random
+
+import ny_trades
 
 
 class _Bay:
@@ -273,7 +275,8 @@ def _purifier(p, q):
 
 
 _PLANS = (_laundry, _market, _pharmacy, _radio, _kitchen, _library,
-          _dorm, _lounge, _nursery, _purifier)
+          _dorm, _lounge, _nursery, _purifier) + ny_trades.PLANS
+assert len(_PLANS) == len(ny_trades.NAMES) == len(set(_PLANS)) == 50
 
 
 def _partition(p, left, right, material):
@@ -318,12 +321,12 @@ def furnish(d, style, x, y, w, h, detail=None):
     seat = min(4.56, (edge+1.43)*.5)
     handed = rng.choice((-1,1))
     material = ("patina","oxblood","ceramic","painted","olive",
-                "wood","patina","brass","olive","painted")[style]
+                "wood","patina","brass","olive","painted")[style%10]
     # Across the entrance for a walk-up counter, or facing the aisle for
     # long rows of lockers, reading desks, and the TV opposite the sofa.
     facing = ((False,False), (True,False), (False,True), (False,False),
               (True,True), (False,True), (True,True), (True,True),
-              (True,False), (False,True))[style]
+              (True,False), (False,True))[style%10]
     bays = []
     for index,side in enumerate((handed,-handed)):
         if facing[index]:

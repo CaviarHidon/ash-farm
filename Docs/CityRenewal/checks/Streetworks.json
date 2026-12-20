@@ -1,0 +1,136 @@
+{
+  "passed": true,
+  "modules": [
+    "city_pavement",
+    "city_municipal",
+    "city_crossings",
+    "city_railworks",
+    "city_stationworks",
+    "city_houseworks",
+    "city_marketworks",
+    "city_gridworks",
+    "city_skyline",
+    "city_causeway",
+    "city_reserve",
+    "city_farmstead",
+    "city_lamps",
+    "city_airside",
+    "city_boroughs",
+    "city_furniture",
+    "city_ballparks",
+    "city_officeworks",
+    "city_highways",
+    "city_parks",
+    "city_enclosure",
+    "city_storefronts",
+    "city_overhead",
+    "city_streetlife",
+    "city_publicwalls",
+    "city_apronworks",
+    "city_roadwork",
+    "city_glasshouse",
+    "city_roofing",
+    "city_viaduct"
+  ],
+  "models": 560,
+  "checks": {
+    "instances": 124593,
+    "segment_pairs": 4377,
+    "opening_pairs": 1637,
+    "instances_after_pruning": 3831,
+    "street_panes": 327,
+    "street_pane_suspects": 0
+  },
+  "routes": {
+    "groups": {
+      "entrances": {
+        "total": 810,
+        "passed": 810,
+        "variants": 810,
+        "viable_before": 810,
+        "viable_after": 810
+      },
+      "residential_approaches": {
+        "total": 657,
+        "passed": 657,
+        "variants": 3266,
+        "viable_before": 3179,
+        "viable_after": 3179
+      },
+      "streets": {
+        "total": 1653,
+        "passed": 1653,
+        "variants": 1653,
+        "viable_before": 1653,
+        "viable_after": 1653
+      },
+      "bridges": {
+        "total": 10,
+        "passed": 10,
+        "variants": 10,
+        "viable_before": 10,
+        "viable_after": 10
+      },
+      "avenues": {
+        "total": 1,
+        "passed": 1,
+        "variants": 1,
+        "viable_before": 1,
+        "viable_after": 1
+      },
+      "approach": {
+        "total": 1,
+        "passed": 1,
+        "variants": 1,
+        "viable_before": 1,
+        "viable_after": 1
+      },
+      "tunnels": {
+        "total": 2,
+        "passed": 2,
+        "variants": 2,
+        "viable_before": 2,
+        "viable_after": 2
+      },
+      "platforms": {
+        "total": 68,
+        "passed": 68,
+        "variants": 68,
+        "viable_before": 68,
+        "viable_after": 68
+      },
+      "frontages": {
+        "total": 170,
+        "passed": 170,
+        "variants": 1144,
+        "viable_before": 1011,
+        "viable_after": 1011
+      },
+      "park_walks": {
+        "total": 132,
+        "passed": 132,
+        "variants": 924,
+        "viable_before": 877,
+        "viable_after": 877
+      }
+    },
+    "total": 3504,
+    "passed": 3504,
+    "mandatory": [],
+    "optional": [],
+    "baseline_failures": []
+  },
+  "glass": {
+    "panes": 237641,
+    "by_kind": {
+      "0": 236496,
+      "1": 383,
+      "4": 738,
+      "5": 24
+    },
+    "suspects": []
+  },
+  "coordinates": "ny_plan metres, UE centimetres. Indices are zero-based.",
+  "method": "Packed Streetworks transforms, source faces, frameless panes, continuous ny_clearance sweeps. Only viable base alternatives count. Optional routes retain another clear path.",
+  "limits": "Visual intersections before text baking. Streetworks has no Pawn collision. Glass flags are advisory for world-space Windows.bin panes before breakage. Pane-to-own-frame, warehouse components and runtime farm windows are excluded."
+}

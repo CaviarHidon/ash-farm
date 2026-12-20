@@ -40,7 +40,7 @@ def bridge(d,a,b):
         box("dark",u,0,-1.23,.36,12.3,.92)
         for v in (-1.67,1.67):
             if rng.random()<.89:
-                d.strip("old_paint",p(u,v,.023),p(u+2.94,v,.023),.133)
+                d.strip("old_paint",p(u,v,.004),p(u+2.94,v,.004),.133)
 
     for u in towers:
         # A broad caisson supports staggered sandstone courses. An elevated

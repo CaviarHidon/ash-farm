@@ -1,0 +1,289 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "stations",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "locked Potato",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "E selected SeedLab_2",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "carried Potato",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "E selected SeedLab_1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "submitted Potato",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "E selected SeedLab_0",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "no partial",
+      "actual": [
+        2,
+        0
+      ],
+      "expected": [
+        2,
+        0
+      ]
+    },
+    {
+      "check": "single award Potato",
+      "actual": [
+        3,
+        3
+      ],
+      "expected": [
+        3,
+        3
+      ]
+    },
+    {
+      "check": "locked Corn",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "E selected SeedLab_3",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "carried Corn",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "E selected SeedLab_1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "submitted Corn",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "E selected SeedLab_0",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "single award Corn",
+      "actual": [
+        3,
+        3
+      ],
+      "expected": [
+        3,
+        3
+      ]
+    },
+    {
+      "check": "locked Beet",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "E selected SeedLab_4",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "carried Beet",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "E selected SeedLab_1",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "submitted Beet",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "E selected SeedLab_0",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "single award Beet",
+      "actual": [
+        3,
+        3
+      ],
+      "expected": [
+        3,
+        3
+      ]
+    },
+    {
+      "check": "sow Potato",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "mature Potato",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "sow Corn",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "mature Corn",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "sow Beet",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "mature Beet",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "yield Potato",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "yield Corn",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "yield Beet",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "sale Potato",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "sale Corn",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "sale Beet",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "E selected SeedLab_0",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "research page",
+      "actual": "SeedLab",
+      "expected": "SeedLab"
+    },
+    {
+      "check": "reserve once",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "walk up ramp",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "screenshots": [
+    "Exterior",
+    "Inside",
+    "Potato",
+    "Archive",
+    "Corn",
+    "Beet",
+    "Recovered",
+    "Harvest",
+    "Facade",
+    "Night"
+  ],
+  "lighting": {},
+  "walk_end": "<Struct 'Vector' (0x00000277425F0A10) {x: -7513.912973, y: 2490.000000, z: 111.149997}>",
+  "result": "PASS"
+}

@@ -20,7 +20,7 @@ def _flute(d,x,y,colour):
          for dx,depth in ((-w,0),(-w,v*.69),(-w*.66,v),(w*.66,v),(w,v*.69),(w,0))]
     d.surface(colour,pts,[(i,i+1,i+7,i+6) for i in range(30) if i%6!=5])
     for s in (-1,1):
-        _face(d,"zinc",x+.065*s,y-.173,1.425,.021,1.57)
+        _face(d,"face_zinc",x+.065*s,y-.173,1.425,.021,1.57)
     for z in (.44,2.48):
         _face(d,"brass",x,y-.246,z,.33,.041)
 
@@ -30,16 +30,16 @@ def frontage(d,kind,style,x,y,w,h,roof,blown):
     front=y-h/2
     a=w/2
     pier=min(.3*a,2.45)
-    trim=("painted","rust","steel","grease","oxblood")[style%5]
+    trim=("painted","rust","face_steel","grease","oxblood")[style%5]
     for s in (-1,1):
         u=x+s*(a-.28)
         if kind=="house":
             # Timber cornerboards and a painted skirt on the detached houses.
-            d.block("wood",(u,front-.066,1.49),(.2,.16,2.83))
-            _face(d,"concrete",u,front-.153,1.52,.083,2.71)
+            d.block("face_wood",(u,front-.066,1.49),(.2,.16,2.83))
+            _face(d,"face_concrete",u,front-.153,1.52,.083,2.71)
         else:
             _flute(d,u,front,trim)
-            d.block("steel",(x+s*(a-pier*.5),front-.142,2.655),(pier,.32,.17))
+            d.block("face_steel",(x+s*(a-pier*.5),front-.142,2.655),(pier,.32,.17))
         # Recessed kick panels under the unbroken shop window. All hardware
         # remains within the sill and outside the poster pair on the other side.
         if s!=blown:
@@ -70,7 +70,7 @@ def _escape(d,x,y,levels):
         z=4.12+3.2*i
         for s in (-1,1):
             u=x+s*2.25
-            d.beam("steel",(u,y-.06,z+.95),(u,y-1.52,z+.95),.07)
+            d.beam("face_steel",(u,y-.06,z+.95),(u,y-1.52,z+.95),.07)
             d.beam("rust",(u,y-.14,z-.87),(u,y-1.4,z-.076),.094)
         if not i:
             continue
@@ -80,17 +80,17 @@ def _escape(d,x,y,levels):
         d.beam("rust",p(0,.82,1.28),p(1,.82,1.28),.071)
         for j in range(1,12):
             t=j/12
-            d.block("steel",p(t,.09,.84),(.297,.88,.067))
+            d.block("face_steel",p(t,.09,.84),(.297,.88,.067))
             if j%3==0:
-                d.beam("steel",p(t,.1,1.28),p(t,.82,1.28),.059)
+                d.beam("face_steel",p(t,.1,1.28),p(t,.82,1.28),.059)
 
 
 def office(d,area,x,y,w,h,base,u,v,a,b,z,floors,collapse):
     """Two period treatments using the actual five-bay office elevations."""
     r=Random(round(x*173+y*379))
     modern=r.random() < (.74 if area=="Midtown" else .23)
-    trim=r.choice(("steel","grease","rust")) if modern else r.choice(("concrete","ceramic"))
-    accent="zinc" if modern else "sandstone"
+    trim=r.choice(("face_steel","grease","rust")) if modern else r.choice(("face_concrete","ceramic"))
+    accent="face_zinc" if modern else "face_ashlar"
     # The storefront portal and faded shop fascia are centred on the podium,
     # while the shaft often stands several metres to one side.
     for s in (-1,1):
@@ -123,7 +123,7 @@ def office(d,area,x,y,w,h,base,u,v,a,b,z,floors,collapse):
             if not modern:
                 for k in range(2):
                     span=width*(1.35-.29*k)
-                    strip("sandstone" if k else "concrete_dark",q-span,q+span,
+                    strip("face_ashlar" if k else "concrete_dark",q-span,q+span,
                           stop-.43+k*.24,stop-.24+k*.24,lip+.047)
         if modern:
             for j in range(floors):
@@ -157,14 +157,14 @@ def tank(d,x,y,z):
     def ring(radius,height):
         return [(x+radius*cos(i*tau/10),y+radius*sin(i*tau/10),z+height) for i in range(10)]
     faces=[(i,(i+1)%10,(i+1)%10+10,i+10) for i in range(10)]
-    d.surface("wood",ring(1.67,1.61)+ring(1.67,5.15),faces)
+    d.surface("face_wood",ring(1.67,1.61)+ring(1.67,5.15),faces)
     for t in (1.65,1.96,2.46,3.12,3.95,4.99):
         d.surface("dark",ring(1.708,t)+ring(1.708,t+.076),faces)
-    d.block("steel",(x,y,z+1.56),(3.32,3.32,.14))
+    d.block("face_steel",(x,y,z+1.56),(3.32,3.32,.14))
     for s in (-1,1):
         for k in (-1,1):
             d.beam("rust",(x+1.37*s,y+1.37*k,z),(x+1.37*s,y+1.37*k,z+1.56),.113)
-            d.beam("steel",(x+1.37*s,y+1.37*k,z+.07),(x-1.37*s,y+1.37*k,z+1.52),.079)
-        d.beam("steel",(x+s*.35,y-1.748,z),(x+s*.35,y-1.748,z+5.37),.07)
+            d.beam("face_steel",(x+1.37*s,y+1.37*k,z+.07),(x-1.37*s,y+1.37*k,z+1.52),.079)
+        d.beam("face_steel",(x+s*.35,y-1.748,z),(x+s*.35,y-1.748,z+5.37),.07)
     for j in range(14):
         d.beam("rust",(x-.35,y-1.748,z+.32+j*.37),(x+.35,y-1.748,z+.32+j*.37),.05)

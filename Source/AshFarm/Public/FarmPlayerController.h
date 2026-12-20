@@ -41,6 +41,9 @@ public:
     UFUNCTION(Exec)
     void FarmFirstPerson();
 
+    UFUNCTION(BlueprintCallable, Category="Farm|Glazing")
+    bool StrikeWindow();
+
     UFUNCTION(Exec)
     void FarmBasin();
 
@@ -218,6 +221,8 @@ private:
     void HandleSelect();
     void HandleContext();
     void HandleInteract();
+    void HandleStrikeWindow();
+    bool AimAtWindow(bool bPreview) const;
     void HandleBuild();
     void HandleUpgrade();
     void HandleCancelBuild();

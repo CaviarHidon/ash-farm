@@ -193,7 +193,10 @@ def exercise():
     inventory = station.get_inventory()
     bed = next(b for b in actors(world, unreal.PlantBed) if b.get_editor_property("bed_id") == 0)
     check("fresh construction world wood", inventory.get_quantity("Wood"), 12)
-    dock = unreal.Vector(600, -600, 0)
+    # Same local apron probe as the M04/M07 test station. Main's warehouse
+    # moved 5.6 m since that fixture. Follow its actual transform on the map.
+    dock = station.get_actor_transform().transform_location(unreal.Vector(600, 920, -16))
+    report["loading_apron_cm"] = [round(dock.x), round(dock.y), round(dock.z)]
     check("loading apron rejects shelter", pc.build_at(dock, "Shelter") is None, True)
     check("rejected dock keeps wood", inventory.get_quantity("Wood"), 12)
     yield from build_in_viewport(world, pc, inventory)

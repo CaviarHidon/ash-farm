@@ -94,7 +94,7 @@ def walks():
                  "airport","quarantine","station","school","power","police","shelter",
                  "water","waste","cityhall","market","depot","repairs","control_tower",
                  "camp","stadium","fire","house_4","tower_8","tenement_2","lookout",
-                 *(f"row_{n}" for n in range(10))):
+                 *(f"row_{n}" for n in range(50))):
         route = next(path for name,path in entries.items() if name.endswith(" "+kind))
         yield "Interior_"+kind,route+route[-2::-1]
 

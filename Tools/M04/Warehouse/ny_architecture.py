@@ -9,6 +9,8 @@ from random import Random
 import lost_city
 import ny_access
 import ny_commercial
+import ny_glazing
+import ny_northstreet
 import ny_plan
 
 
@@ -63,6 +65,8 @@ def _brick(d,wall,pts,width,height,u=0,v=0):
     # Eight stretchers and 32 courses per texture. Keep mortar joints at
     # the same height across returns, relief piers and patched party walls.
     tone = "kiln" if wall in ("rust","oxblood","shale","wood") else "limewash"
+    if pts[0][2]<3 and min(width,height)>.18:
+        ny_glazing.brickwork(d,pts,tone=="limewash")
     mapped(d,tone,pts,[((u+i)/1.76,(v+j)/2.4) for i,j in
                        ((0,0),(width,0),(width,height),(0,height))])
 
@@ -159,13 +163,25 @@ class Survey(ny_access._Surveyor):
             for i in range(1,bays):
                 l,rgt=(i-.14)*e.w/bays,(i+.14)*e.w/bays
                 _brick(d,wall,e.rect(l,rgt,low,roof,.113),rgt-l,roof-low,offset+l,low)
+                if low<18:
+                    ny_glazing.brickwork(d,e.rect(l,rgt,low,min(roof,18),.113),
+                                         wall not in ("rust","oxblood","shale","wood"))
+            if low<18:
+                for i in range(min(6,round((roof-base)/pitch))):
+                    z=base+i*pitch
+                    for bottom,top in ((z,z+.2*pitch),(z+.80*pitch,z+pitch)):
+                        if top>low+.15:
+                            ny_glazing.brickwork(d,e.rect(0,e.w,max(bottom,low),top,.014),
+                                                 wall not in ("rust","oxblood","shale","wood"))
         if base>4.1 or e.w<7:
             return
         for h,mat,k in ((low+.035,"concrete_dark",.15),(roof-.15,"grease",.13)):
             if h+.12<roof:
                 d.surface(mat,e.rect(0,e.w,h,h+.11,k),[(0,1,2,3)])
         r=Random(round(a[0]*97+a[1]*47+side*349))
-        if roof-low>2.95 and e.w>8:
+        # Outside the farm circuit retain street silhouettes, but leave
+        # back courts without another row of fans and projecting balconies.
+        if roof-low>2.95 and e.w>8 and (side==0 or ny_northstreet.local(self.lot)):
             if r.random()<(.58 if side==0 else .28):
                 _condenser(d,e,e.w*r.choice((.21,.78)),low+1.6,r)
             if base==3.6 and r.random()<(.43 if side==0 else .19):
@@ -184,13 +200,15 @@ class Survey(ny_access._Surveyor):
         for i in range(spans):
             l=(i+.14)*e.w/spans-.01 if i else .065*e.w
             end=(i+.86)*e.w/spans+.01 if i+1<spans else .935*e.w
-            count=max(1,round((end-l)/3.9))
-            step=(end-l)/count
-            for j in range(count):
-                variant=r.randrange(8)
-                printed(d,e.rect(l+step*j,l+step*(j+1),lo,hi,.064),
-                        (512*(variant%4),720+352*(variant//4),512,352),"sash")
-            if side==0 and z<14 and end-l>1:
+            # The old district's dark recess and interior lights sit behind
+            # individually framed, breakable panes. No window art on the wall.
+            count=max(1,round((end-l)/1.38))
+            # Two operating sashes in tall openings. The upper half and the
+            # lower half have separate seals and can break independently.
+            style = r.randrange(8)
+            rows = 2 if hi-lo>1.62 and (pitch<3.55 or style in (1,4,6)) else 1
+            ny_glazing.window(d,e.rect(l,end,lo,hi,.147),count,rows,32|style)
+            if side==0 and z<(14 if ny_northstreet.local(self.lot) else 7) and end-l>1:
                 # Returned jambs and a splayed header. Leave the glass,
                 # surviving light panels and the fractured opening visible.
                 for u,sign in ((l,1),(end,-1)):
@@ -202,7 +220,7 @@ class Survey(ny_access._Surveyor):
                      ((l-.09,hi,.203),(end+.09,hi,.203),(end+.19,hi+.19,.203),
                       (l-.19,hi+.19,.203),(l-.09,hi,.017),(end+.09,hi,.017))]
                 d.surface("concrete" if pitch<3.5 else "zinc",pts,[(0,1,2,3),(4,5,1,0)])
-        if z<17:
+        if z<17 and (side==0 or ny_northstreet.local(self.lot)):
             # Deep projecting sill and continuous drip edge.
             l,rgt=.058*e.w,.942*e.w
             d.surface("concrete_dark",e.rect(l,rgt,lo-.117,lo+.02,.239),[(0,1,2,3)])
@@ -211,12 +229,16 @@ class Survey(ny_access._Surveyor):
 
     def shopfront(self,kind,style,x,y,w,h,z,blown,old_sign,wall):
         d = self._detail(x,y)
-        _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall)
-        ny_commercial.frontage(d,kind,style,x,y,w,h,z,blown)
+        nearby = ny_northstreet.local(self.lot)
+        _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall,nearby)
+        if nearby or kind in ("tenement","tower"):
+            ny_commercial.frontage(d,kind,style,x,y,w,h,z,blown)
+        if nearby:
+            ny_northstreet.shop(d,self.lot,kind,style,x,y-h/2,w,blown)
         return d
 
 
-def _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall):
+def _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall,nearby):
     front=y-h/2
     e=_Elevation((x,front),(x+1,front))
     r=Random(round(x*7319+y*77))
@@ -235,13 +257,16 @@ def _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall):
         u,b,t,l=(old_sign-x,1.655,3.13,4.31) if old_sign else (0,1.546,3.24,5.64)
         if old_sign is None:
             box("dark",u,b-.098,t,l+.16,.164,.842)
-        face(u,b,t,l,.745,(style%2*1024,style//2*144,1024,144))
+        if style<10:
+            face(u,b,t,l,.745,(style%2*1024,style//2*144,1024,144))
+        else:
+            ny_northstreet.sign(d,style,x+u,front-b,t,l)
         for s in (-1,1):
             plate("brass",u,b+.014,t+.396*s,l+.14,.042)
             k=u+s*l*.421
             d.beam("steel",(x+k,front-.03,3.94),(x+k,front-b+.12,t+.17),.065)
         # An articulated picture light, directed down the sign.
-        if not old_sign:
+        if not old_sign and nearby:
             for k in (-1.68,1.68):
                 d.beam("rust",(x+k,front-1.46,3.58),(x+k,front-1.97,3.78),.058)
                 box("ink",k,1.97,3.75,.64,.23,.122)
@@ -251,7 +276,7 @@ def _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall):
     for s in (-1,1):
         u=s*1.44
         plate("zinc",u,.207,1.51,.062,2.07)
-        for k in (.66,1.9,2.34):
+        for k in ((.66,1.9,2.34) if nearby else ()):
             plate("steel",u,.216,k,.217,.132)
             for i in (-1,1):
                 plate("brass",u+i*.072,.229,k,.027,.044)
@@ -305,7 +330,10 @@ def _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall):
     for s in (-1,1):
         u=s*2.08
         face(u,.365,2.518,.68,.254,(1600,1664,448,216),"sash")
-    if house:
+    if house and style>=10:
+        box("wood",0,1.62,3.151,3.96,.14,.794)
+        ny_northstreet.sign(d,style,x,front-1.702,3.151,3.82)
+    elif house:
         box("wood",0,1.62,3.151,2.43,.14,.649)
         face(0,1.699,3.16,1.063,.55,(r.randrange(8)*256,1904,256,144))
     # Exposed alley plumbing also breaks up the blank rear and side walls.
@@ -314,6 +342,8 @@ def _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall):
         for u,v in ((.24,h*.222-.24),(h*.389+.24,h*.611-.24),(h*.778+.24,h-.24)):
             _brick(d,wall,ex.rect(u,v,.115,2.611,.017),v-u,2.496)
         _brick(d,wall,ex.rect(.02,h-.02,.12,1.21,.021),h,1.09)
+        if not nearby:
+            continue
         for k in (.25,.75):
             u=k*h
             d.surface("steel",ex.rect(u-1.71,u+1.71,1.17,1.31,.109),[(0,1,2,3)])
@@ -323,6 +353,8 @@ def _shop(d,kind,style,x,y,w,h,z,blown,old_sign,wall):
         d.beam("steel",ex.at(u+.89,2.5,.147),ex.at(u+.89,2.5,-.04),.101)
     rear=_Elevation((x+a,y+h/2),(x-a,y+h/2))
     _brick(d,wall,rear.rect(.02,w-.02,.13,1.74,.017),w,1.61)
+    if not nearby:
+        return
     for i in range(1,round(w/2.55)):
         k=w*i/round(w/2.55)
         d.surface("steel",rear.rect(k-.043,k+.043,1.74,2.66,.059),[(0,1,2,3)])
@@ -333,6 +365,7 @@ def build(scene):
     import ny_landmark_detail
     cells,parcels,_ = ny_plan.network()
     lost_city.buildings(scene,cells,parcels,Survey)
+    ny_northstreet.salvage(scene,district)
     for name,points in ny_access.entrances()[0].items():
         kind=name.split()[-1]
         if kind.startswith(("row_","house_","tower_","tenement_")):

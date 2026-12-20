@@ -7,6 +7,7 @@ from math import cos, sin, tau
 from random import Random
 
 from ny_rooms import _Bay
+from ny_trades import COOL
 
 
 def _ribbon(p, mat, points, double=False):
@@ -118,7 +119,7 @@ def _wall_fittings(room, p, q, style, w, h, rng):
     back=h*.5-.24
     span=w-.52
     tint=("patina","oxblood","painted","steel","olive","wood","patina",
-          "brass","olive","painted")[style]
+          "brass","olive","painted")[style%10]
     # Guard rail and a line of individually divided panes. The bunk and
     # scorched impact on the rear wall are kept clear of the notice board.
     room.panel(tint,0,back-.009,1.506,span,.145)
@@ -367,7 +368,7 @@ def decorate(detail, style, x, y, w, h, first, second, home):
     """Share placement only. This pass never advances the parcel random stream."""
     rng = Random(1000003*round(509*x)+round(109*y))
     p,q,home = (_Bay(detail,b.x,b.y,b.side) for b in (first,second,home))
-    _fixtures(p,"frost" if style in (0,2,8,9) else "warm")
+    _fixtures(p,"frost" if style in COOL else "warm")
     _fixtures(q,"warm")
     # The bedding, cabinet pull and quilt over the foot of the survivor cot
     # remain legible through the second opening even in the deepest rooms.
@@ -383,6 +384,17 @@ def decorate(detail, style, x, y, w, h, first, second, home):
     room.box("steel",0,run-.143,2.928,w-.48,.103,.119)
     room.box("dark",0,run-.126,2.82,1.789,.269,.123)
     room.panel("warm",0,run-.269,2.809,1.542,.058)
+    if style >= len(_PLANS):
+        # The workstations carry collision. Their small contents only need
+        # the non-blocking close-up pass, independent of the parcel RNG.
+        if style < 25:
+            import ny_trade_goods as fittings
+        elif style < 40:
+            import ny_trade_studio as fittings
+        else:
+            import ny_trade_services as fittings
+        fittings.dress(style,p,q)
+        return
     plan = _PLANS[style]
     if plan is _shop:
         plan(p,q,rng,clinic=style==2)

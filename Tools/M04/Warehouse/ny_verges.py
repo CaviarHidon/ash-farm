@@ -72,7 +72,7 @@ def furnish(d,a,b):
 
     def stripe(lo,hi,t,w,mat):
         n=max(1,round((hi-lo)/1.6))
-        verts=[pos(lo+(hi-lo)*i/n,t+off,.037) for i in range(n+1) for off in (-w/2,w/2)]
+        verts=[pos(lo+(hi-lo)*i/n,t+off,.004) for i in range(n+1) for off in (-w/2,w/2)]
         d.surface(mat,verts,[(i,i+2,i+3,i+1) for i in range(0,2*n,2)])
 
     # Through routes retain twin ochre lines. Lanes have a worn broken
@@ -89,7 +89,7 @@ def furnish(d,a,b):
         stripe(start+.7,end-.7,(half-.36)*r.choice((-1,1)),.113,"old_paint")
     if half>3.6 and a not in elbows and r.random()<.22:
         for k in range(-2,3):
-            d.strip("paper",pos(5.7,1.22*k,.046),pos(7.32,1.22*k,.046),.44)
+            d.strip("paper",pos(5.7,1.22*k,.007),pos(7.32,1.22*k,.007),.44)
 
     side=r.choice((-1,1))
     # A lamp base just behind the start of a doorway sweep still catches

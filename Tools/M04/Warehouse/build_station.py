@@ -149,7 +149,7 @@ def bake_labels(station):
         bpy.data.curves.remove(curve)
 
 
-def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False):
+def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False, projection=(1,1,1)):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata([tuple((v[i]-pivot[i])/100 for i in range(3)) for v in geo.vertices],[],geo.faces)
     mesh.update()
@@ -169,7 +169,7 @@ def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False):
     local_tiles = name in {"NY_Brooklyn","NY_Queens","NY_Midtown","NY_Downtown",
                            "NY_Bronx","NY_Harlem","Starport","Relics"}
     face_uvs = getattr(geo,"face_uvs",{})
-    local_tiles = local_tiles or name.startswith("NY_Fit_")
+    local_tiles = local_tiles or name=="NY_Erosion" or name.startswith("NY_Fit_")
     for poly in mesh.polygons:
         if poly.index in face_uvs:
             coords = face_uvs[poly.index]
@@ -191,10 +191,10 @@ def make_part(name, geo, pivot, coll, materials, tiles=None, smooth=False):
         u0 = v0 = 0
         if local_tiles:
             origin = geo.vertices[mesh.loops[poly.loop_start].vertex_index]
-            u0,v0 = round(origin[first]/tile),round(origin[second]/tile)
+            u0,v0 = round(origin[first]*projection[first]/tile),round(origin[second]*projection[second]/tile)
         for loop in poly.loop_indices:
             v = geo.vertices[mesh.loops[loop].vertex_index]
-            uv.data[loop].uv = (v[first]/tile-u0,v[second]/tile-v0)
+            uv.data[loop].uv = (v[first]*projection[first]/tile-u0,v[second]*projection[second]/tile-v0)
     obj = bpy.data.objects.new(name,mesh)
     obj.location = Vector(pivot)/100
     coll.objects.link(obj)

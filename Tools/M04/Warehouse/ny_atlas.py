@@ -172,6 +172,7 @@ def base(m,cells,lots,edges):
     streets = {(a,b):[project(*p) for p in ny_lanes.line(a,b)] for a,b in edges}
     grouped,roofs = defaultdict(list),defaultdict(list)
     housing,_ = ny_housing.inventory()
+    offices = ny_housing.fallen_offices()
     for (i,j),(w,h,k) in lots.items():
         x,y = pt(i,j+h)
         color = {"park":MOSS,"farm":"#7c6039"}.get(k,LAND[cells[i,j]])
@@ -184,7 +185,8 @@ def base(m,cells,lots,edges):
                 roofs[color].append("M"+points(footprint(unit))+"Z")
             continue
         # Roof inset follows the actual parcel edges, including multi-block campuses.
-        roofs["#3c3531" if k=="block" else "#48392e"].append(
+        roof_color = "#b36e4c" if (i,j) in offices else "#3c3531" if k=="block" else "#48392e"
+        roofs[roof_color].append(
             f"M{x+7} {y+7}h{w*plan.DX-14}v{h*plan.DY-14}h{-w*plan.DX+14}Z")
     for color,paths in (*grouped.items(),*roofs.items()):
         m.rows.append(f'<path fill="{color}" d="{"".join(paths)}"/>')
@@ -449,7 +451,7 @@ def lines_key(m):
             m.dot(99,y,8,AMBER,INK,3)
         m.text(158,y+7,s,21)
     m.box(84,1650,31,21,"#b36e4c")
-    m.text(158,1668,"全毁住宅",21)
+    m.text(158,1668,"全毁住宅与办公楼",21)
     m.text(64,1721,"悬停查看线路和站名。",20,MIST)
 
 

@@ -6,6 +6,7 @@ class APlantBed;
 namespace Farmstead
 {
     bool Install(UWorld* World);
+    void LabWindows(AActor* Owner);
     void Refresh(APlantBed* Bed,UStaticMesh* Mesh);
     constexpr double HalfLength=850, HalfWidth=670;
     inline FVector WorkingExtent(const AActor* Bed)

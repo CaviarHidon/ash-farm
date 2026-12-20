@@ -1,4 +1,5 @@
 #include "FarmPlayerController.h"
+#include "FarmGlazing.h"
 #include "SeedLab.h"
 #include "FarmTerminal.h"
 #include "EclipseBasin.h"
@@ -118,6 +119,7 @@ void AFarmPlayerController::SetupInputComponent()
     Input->BindAction(CancelBuildAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleCancelBuild);
     Input->BindAction(ExploreAction, ETriggerEvent::Started, this, &AFarmPlayerController::FarmExplore);
     Input->BindAction(AddAction(TEXT("FarmFirstPersonView"), EKeys::F), ETriggerEvent::Started, this, &AFarmPlayerController::FarmFirstPerson);
+    Input->BindAction(AddAction(TEXT("FarmStrikeWindow"), EKeys::H), ETriggerEvent::Started, this, &AFarmPlayerController::HandleStrikeWindow);
     Input->BindAction(AddAction(TEXT("FarmInventory"), EKeys::I), ETriggerEvent::Started, this, &AFarmPlayerController::OpenInventory);
     Input->BindAction(AddAction(TEXT("FarmRover"), EKeys::G), ETriggerEvent::Started, this, &AFarmPlayerController::ToggleRover);
     auto* Space = AddAction(TEXT("FarmBrake"), EKeys::SpaceBar);
@@ -136,6 +138,27 @@ void AFarmPlayerController::SetupInputComponent()
         ++Number;
     }
     Subsystem->AddMappingContext(FarmMapping, 0);
+}
+
+bool AFarmPlayerController::AimAtWindow(bool bPreview) const
+{
+    if (!bFirstPerson || bBuildMode || IsDriving() || GetViewTarget()!=GetPawn() ||
+        (Terminal && !Terminal->GetPage().IsNone())) return false;
+    FVector Eye;
+    FRotator Aim;
+    GetPlayerViewPoint(Eye,Aim);
+    auto* Windows=GetWorld()->GetSubsystem<UFarmWindowSystem>();
+    return Windows && Windows->Strike(Eye,Eye+Aim.Vector()*4500.,GetPawn(),bPreview);
+}
+
+bool AFarmPlayerController::StrikeWindow()
+{
+    return AimAtWindow(false);
+}
+
+void AFarmPlayerController::HandleStrikeWindow()
+{
+    StrikeWindow();
 }
 
 bool AFarmPlayerController::TraceFarmActor(FHitResult& Hit) const
@@ -754,13 +777,15 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
     UpdateExploreView(DeltaSeconds);
     // Only redraw the prompt when the target changes. Interaction itself
     // always uses a fresh trace at the instant E is pressed.
-    if (bFirstPerson && !bJetpackActive && Terminal && GetWorld()->GetRealTimeSeconds()>=NextAimCheck)
+    if (bFirstPerson && Terminal && GetWorld()->GetRealTimeSeconds()>=NextAimCheck)
     {
         NextAimCheck=GetWorld()->GetRealTimeSeconds()+.10;
         FHitResult Hit;
         AActor* Focus = !bBuildMode && TraceFarmActor(Hit) ? Hit.GetActor() : nullptr;
         FName Hint;
-        if (const auto* Lab=Cast<ASeedLab>(Focus))
+        if (AimAtWindow(true))
+            Hint="BreakWindow";
+        else if (const auto* Lab=Cast<ASeedLab>(Focus))
         {
             if (Lab->CanUse(this)) Hint=Lab->SiteIndex>=0?"Sample":Lab->bHatch?"Hatch":"Lab";
         }

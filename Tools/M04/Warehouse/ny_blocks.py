@@ -334,6 +334,11 @@ def _crown(d,r,style,wall,x,y,w,h,base,levels,damage,historic=False):
             front = y-h/2
             d.block(trim,(u,front+.79,z+.96),(1.63,1.46,1.93))
             d.block("ink",(u,front+.03,z+1.04),(1.21,.12,1.38))
+            if detail:
+                from ny_glazing import window
+                for low,high in ((.35,1.209),(1.209,1.73)):
+                    window(detail,[(u+dx,front-.08,z+dz) for dx,dz in
+                                  ((-.605,low),(.605,low),(.605,high),(-.605,high))],4,1,3)
             d.block("zinc",(u,front+.66,z+2),(1.89,1.69,.15))
             d.block("steel",(u,front-.046,z+1.04),(.081,.09,1.45))
         if damage:
@@ -426,6 +431,14 @@ def _tower(d, r, x, y, w, h, district):
         d.block(crown,(u,v,z), (a+.8,b+.8,.9))
         a, b = .78*a,.78*b
         d.block(glass,(u,v,z+4), (a,b,8))
+        if hasattr(d,"residential_tile"):
+            from ny_glazing import window
+            from ny_architecture import _Elevation
+            plan=_walls(u,v,a,b)
+            for left,right in zip(plan,plan[1:]+plan[:1]):
+                e=_Elevation(left,right)
+                window(d.residential_tile(*left),e.rect(.12,e.w-.12,z+.38,z+7.8,.09),
+                       max(1,round(e.w/1.55)),3,5)
         z += 8
     d.block(crown,(u,v,z+.26), (a+.25,b+.25,.56))
     _roof(d,r,u,v,a,b,z+.54)
@@ -562,7 +575,12 @@ def build(d, rng, district, x, y, w, h, kind):
     """Fill a parcel around (x,y). The south-facing edge is at y-h/2."""
     if kind == "block":
         if district in ("Downtown","Midtown"):
-            _tower(d,rng,x,y,w-4,h-4,district)
+            import ny_housing
+            if d.lot in ny_housing.fallen_offices():
+                import ny_ruins
+                ny_ruins.build(d,x,y,w-4,h-4,"concrete_dark",office=True)
+            else:
+                _tower(d,rng,x,y,w-4,h-4,district)
         else:
             _residences(d)
     elif kind == "tenement":

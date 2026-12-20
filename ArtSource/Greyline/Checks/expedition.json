@@ -355,10 +355,10 @@
     "NY_Approach": {
       "samples": 1677,
       "sweeps": 1676,
-      "step_rechecks": 31,
-      "max_rise_cm": 11.91,
+      "step_rechecks": 1,
+      "max_rise_cm": 9.71,
       "max_slope_deg": 20.42,
-      "length_cm": 43588.61,
+      "length_cm": 43577.93,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -372,9 +372,9 @@
       "samples": 1345,
       "sweeps": 1344,
       "step_rechecks": 210,
-      "max_rise_cm": 8.4,
+      "max_rise_cm": 6.4,
       "max_slope_deg": 0.0,
-      "length_cm": 33616.09,
+      "length_cm": 33607.97,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -385,10 +385,10 @@
     "NY_South": {
       "samples": 3489,
       "sweeps": 3488,
-      "step_rechecks": 70,
+      "step_rechecks": 1,
       "max_rise_cm": 6.0,
       "max_slope_deg": 0.0,
-      "length_cm": 87221.38,
+      "length_cm": 87201.42,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -399,10 +399,10 @@
     "NY_Financial": {
       "samples": 2657,
       "sweeps": 2656,
-      "step_rechecks": 48,
-      "max_rise_cm": 3.8,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.7,
       "max_slope_deg": 0.0,
-      "length_cm": 66414.82,
+      "length_cm": 66400.49,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -413,10 +413,10 @@
     "NY_Park": {
       "samples": 3073,
       "sweeps": 3072,
-      "step_rechecks": 27,
-      "max_rise_cm": 3.8,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.7,
       "max_slope_deg": 0.0,
-      "length_cm": 76813.79,
+      "length_cm": 76800.43,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -428,9 +428,9 @@
       "samples": 321,
       "sweeps": 320,
       "step_rechecks": 0,
-      "max_rise_cm": 2.6,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 8001.89,
+      "length_cm": 8000.05,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -442,10 +442,10 @@
     "NY_Harlem": {
       "samples": 3329,
       "sweeps": 3328,
-      "step_rechecks": 62,
+      "step_rechecks": 0,
       "max_rise_cm": 4.9,
       "max_slope_deg": 0.0,
-      "length_cm": 83218.05,
+      "length_cm": 83201.07,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -456,10 +456,10 @@
     "NY_Bronx": {
       "samples": 3329,
       "sweeps": 3328,
-      "step_rechecks": 24,
-      "max_rise_cm": 2.4,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 83208.74,
+      "length_cm": 83200.24,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -470,10 +470,10 @@
     "NY_JFK": {
       "samples": 4673,
       "sweeps": 4672,
-      "step_rechecks": 48,
-      "max_rise_cm": 2.4,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 116813.79,
+      "length_cm": 116800.38,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -484,10 +484,10 @@
     "NY_LGA": {
       "samples": 4321,
       "sweeps": 4320,
-      "step_rechecks": 35,
-      "max_rise_cm": 3.8,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.7,
       "max_slope_deg": 0.0,
-      "length_cm": 108016.09,
+      "length_cm": 108000.48,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -518,7 +518,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 5.51,
       "max_slope_deg": 13.99,
-      "length_cm": 11048.58,
+      "length_cm": 11047.69,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -581,10 +581,10 @@
     "NY_Manhattan": {
       "samples": 577,
       "sweeps": 576,
-      "step_rechecks": 30,
-      "max_rise_cm": 2.6,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 14404.04,
+      "length_cm": 14400.09,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -596,10 +596,10 @@
     "NY_Williamsburg": {
       "samples": 769,
       "sweeps": 768,
-      "step_rechecks": 40,
-      "max_rise_cm": 2.6,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 19205.39,
+      "length_cm": 19200.13,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -611,10 +611,10 @@
     "NY_Queensboro": {
       "samples": 577,
       "sweeps": 576,
-      "step_rechecks": 30,
-      "max_rise_cm": 2.6,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 14404.04,
+      "length_cm": 14400.09,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -626,10 +626,10 @@
     "NY_RFK": {
       "samples": 769,
       "sweeps": 768,
-      "step_rechecks": 40,
-      "max_rise_cm": 2.6,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 19205.39,
+      "length_cm": 19200.13,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -641,10 +641,10 @@
     "NY_MacombsDam": {
       "samples": 193,
       "sweeps": 192,
-      "step_rechecks": 8,
-      "max_rise_cm": 2.6,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 4801.08,
+      "length_cm": 4800.03,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -656,10 +656,10 @@
     "NY_UniversityHeights": {
       "samples": 385,
       "sweeps": 384,
-      "step_rechecks": 18,
-      "max_rise_cm": 2.6,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 9602.43,
+      "length_cm": 9600.06,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -672,9 +672,9 @@
       "samples": 641,
       "sweeps": 640,
       "step_rechecks": 0,
-      "max_rise_cm": 2.6,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 16004.32,
+      "length_cm": 16000.1,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -687,9 +687,9 @@
       "samples": 1441,
       "sweeps": 1440,
       "step_rechecks": 0,
-      "max_rise_cm": 2.6,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 36010.51,
+      "length_cm": 36000.25,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -731,10 +731,10 @@
     "NY_Lanes_Brooklyn": {
       "samples": 468,
       "sweeps": 467,
-      "step_rechecks": 5,
-      "max_rise_cm": 3.7,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 11230.06,
+      "length_cm": 11225.58,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -745,10 +745,10 @@
     "NY_Lanes_Queens": {
       "samples": 637,
       "sweeps": 636,
-      "step_rechecks": 587,
-      "max_rise_cm": 3.7,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 15356.6,
+      "length_cm": 15356.05,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -759,10 +759,10 @@
     "NY_Lanes_Harlem": {
       "samples": 507,
       "sweeps": 506,
-      "step_rechecks": 16,
-      "max_rise_cm": 3.7,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 12113.01,
+      "length_cm": 12107.4,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -773,10 +773,10 @@
     "NY_Lanes_Bronx": {
       "samples": 640,
       "sweeps": 639,
-      "step_rechecks": 162,
-      "max_rise_cm": 3.7,
+      "step_rechecks": 0,
+      "max_rise_cm": 0.4,
       "max_slope_deg": 0.0,
-      "length_cm": 15482.51,
+      "length_cm": 15476.94,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -790,7 +790,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -805,7 +805,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -820,7 +820,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -835,7 +835,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -850,7 +850,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -865,7 +865,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -880,7 +880,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -970,7 +970,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -985,7 +985,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1000,7 +1000,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1015,7 +1015,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 8.23,
       "max_slope_deg": 18.26,
-      "length_cm": 3833.19,
+      "length_cm": 3833.91,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1060,7 +1060,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.35,
       "max_slope_deg": 29.91,
-      "length_cm": 4045.22,
+      "length_cm": 4045.94,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1090,7 +1090,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.35,
       "max_slope_deg": 29.91,
-      "length_cm": 4045.22,
+      "length_cm": 4045.94,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1105,7 +1105,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.35,
       "max_slope_deg": 29.91,
-      "length_cm": 4045.22,
+      "length_cm": 4045.94,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1180,7 +1180,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.87,
       "max_slope_deg": 30.78,
-      "length_cm": 5398.26,
+      "length_cm": 5398.98,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1195,7 +1195,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.87,
       "max_slope_deg": 30.78,
-      "length_cm": 5398.26,
+      "length_cm": 5398.98,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1210,7 +1210,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.87,
       "max_slope_deg": 30.78,
-      "length_cm": 5398.26,
+      "length_cm": 5398.98,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1225,7 +1225,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.87,
       "max_slope_deg": 30.78,
-      "length_cm": 5398.26,
+      "length_cm": 5398.98,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1480,7 +1480,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.87,
       "max_slope_deg": 30.78,
-      "length_cm": 5398.26,
+      "length_cm": 5398.98,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1495,7 +1495,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.87,
       "max_slope_deg": 30.78,
-      "length_cm": 5398.26,
+      "length_cm": 5398.98,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1525,7 +1525,7 @@
       "step_rechecks": 0,
       "max_rise_cm": 14.87,
       "max_slope_deg": 30.78,
-      "length_cm": 5398.26,
+      "length_cm": 5398.98,
       "issue_count": 0,
       "issues": [],
       "floor_actors": [
@@ -1808,9 +1808,9 @@
   "passed": true,
   "sweeps": 58213,
   "doorways": {
-    "total": 1197,
-    "passed": 1197,
-    "sweeps": 105008,
+    "total": 810,
+    "passed": 810,
+    "sweeps": 69972,
     "issues": {}
   }
 }

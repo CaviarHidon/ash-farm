@@ -5,6 +5,7 @@ from math import atan2, cos, degrees, dist, hypot, radians, sin
 import lost_city
 import ny_housing
 import ny_plan
+from ny_trades import COOL, NAMES
 from station_geometry import Station
 
 
@@ -56,10 +57,13 @@ def entrances():
             expected.remove((lot,round(threshold[0],7),round(threshold[1],7)))
         if category in ("row","tower","house","tenement"):
             layouts[int(style)] += 1
-    assert set(layouts)==set(range(10)), layouts
+    assert len(NAMES)==len(set(NAMES))==50 and set(layouts)==set(range(len(NAMES))), layouts
     assert not expected, expected
     for lot,(_,_,kind) in parcels.items():
         if kind in ("farm","plaza","park"):
+            continue
+        if lot in ny_housing.fallen_offices():
+            assert not counts[lot], lot
             continue
         if lot not in homes:
             assert counts[lot] >= (3 if kind=="tenement" else 1), (lot,kind)
@@ -88,7 +92,7 @@ def practicals():
             style = int(kind.rsplit("_",1)[1])
             # Light the two opposing work bays from above the central aisle.
             # The dimmer lamp falls on the bedding behind their partitions.
-            tint = cool if style in (0,2,8,9) else warm
+            tint = cool if style in COOL else warm
             lights = [lamp(0,min(4.15,mid*.55),2.53,1010,995,tint),
                       lamp(0,mid*1.57,2.36,920,585,warm)]
         elif kind in ("empire","chrysler","flatiron","wtc","times"):

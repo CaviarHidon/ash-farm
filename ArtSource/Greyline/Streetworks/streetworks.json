@@ -1,0 +1,7772 @@
+{
+  "units": "cm",
+  "groups": [
+    {
+      "name": "AirDolly",
+      "file": "AirDolly.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "brass",
+        "olive",
+        "rust",
+        "canvas"
+      ],
+      "triangles": 1520,
+      "profile": "3975d5af25e806bce73a8d7fd1f23a0660dd26a24cd68f9906ea4d0f2083a56f"
+    },
+    {
+      "name": "AirEdge",
+      "file": "AirEdge.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "old_paint",
+        "dark",
+        "enamel",
+        "face_zinc"
+      ],
+      "triangles": 236,
+      "profile": "4067f3455ef327a679ef7dc81e6aef7fbc2c948f413783fdaef8ed0e8236700b"
+    },
+    {
+      "name": "AirGate",
+      "file": "AirGate.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "dark",
+        "rubber",
+        "face_steel",
+        "face_zinc",
+        "tread",
+        "old_paint"
+      ],
+      "triangles": 704,
+      "profile": "74b1fa4ad7e52d4949f2330f1d20adc721db81d57f3db52effedf66f8a0d9be9"
+    },
+    {
+      "name": "AirMarker",
+      "file": "AirMarker.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "rubber",
+        "orange",
+        "enamel"
+      ],
+      "triangles": 140,
+      "profile": "fbf48e1a10b8413c4dfcb2366df1bf0c72d44014dc21e973ac482bbde338406d"
+    },
+    {
+      "name": "AirRadar",
+      "file": "AirRadar.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "enamel",
+        "signal"
+      ],
+      "triangles": 488,
+      "profile": "1ab3d4d1b0dc5de79abbd486f5c5262edf83c1935143fe396fd450f4fb6ea72a"
+    },
+    {
+      "name": "AirSteps",
+      "file": "AirSteps.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "tread"
+      ],
+      "triangles": 1568,
+      "profile": "a4c1beeb7af685c126095c60f53d1804d59bbc1b38cef02dac1715fd3822a15e"
+    },
+    {
+      "name": "AirTrunk",
+      "file": "AirTrunk.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rubber"
+      ],
+      "triangles": 548,
+      "profile": "b90f57a4a602db48266f1757c3a3b5c4534bc2ecda2d1117217b501145417899"
+    },
+    {
+      "name": "AirTug",
+      "file": "AirTug.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "enamel"
+      ],
+      "triangles": 1836,
+      "profile": "303f7404d732f3ada651e743d9bdc3d79d193c994edb802f4fed99a9d42be068"
+    },
+    {
+      "name": "AirTurbine",
+      "file": "AirTurbine.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "rubber",
+        "old_paint"
+      ],
+      "triangles": 1756,
+      "profile": "60f0b7f1f587ec039406cfa854f6f6b36ff82d91d05fbcffe041efe61f9c6895"
+    },
+    {
+      "name": "AirWind",
+      "file": "AirWind.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_concrete",
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "signal",
+        "orange",
+        "white"
+      ],
+      "triangles": 1340,
+      "profile": "1d356d2835ea073de2d23be2291c92ea242c4192016aa6c82f082b8588a4b1e0"
+    },
+    {
+      "name": "ApronBay",
+      "file": "ApronBay.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "old_paint"
+      ],
+      "triangles": 32,
+      "profile": "30b9ab885615a81a67094be3fa4727ac844d1208d62221174c7612bbe81ec117"
+    },
+    {
+      "name": "ApronLead",
+      "file": "ApronLead.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "old_paint"
+      ],
+      "triangles": 10,
+      "profile": "ca19881201d13ea6f327e5e2ae90e83282c858865a7470836a6f41277eb6e0fe"
+    },
+    {
+      "name": "ApronPole",
+      "file": "ApronPole.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "tread",
+        "zinc",
+        "grease",
+        "sunset",
+        "old_paint",
+        "ink",
+        "rust"
+      ],
+      "triangles": 2036,
+      "profile": "928cbc6603afc0837da7ff6b83b86f8d9daa65eef357fbcf4497e018f636deda"
+    },
+    {
+      "name": "ApronRoad",
+      "file": "ApronRoad.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "old_paint",
+        "white"
+      ],
+      "triangles": 10,
+      "profile": "efdca5aa134d2620907595a66bda983e8330b43a9d2eba38f3d9e5005f99d5b8"
+    },
+    {
+      "name": "ApronWalk",
+      "file": "ApronWalk.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "white"
+      ],
+      "triangles": 20,
+      "profile": "37e20e0a72880438f87ca01dd74db4b73e2008a18e1e346f16000d478bb1f313"
+    },
+    {
+      "name": "BoreBallast",
+      "file": "BoreBallast.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint"
+      ],
+      "triangles": 360,
+      "profile": "77588e832ad569e9beac5b0c024baf9a233b8a31a513bddacb1ccb1639eab6dd"
+    },
+    {
+      "name": "BoreBattery",
+      "file": "BoreBattery.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "jade",
+        "enamel"
+      ],
+      "triangles": 24,
+      "profile": "71e5d351906aa24b16a76f7efdb5ff66625bcc49e6444b6e9c2932ae343528b6"
+    },
+    {
+      "name": "BoreCallBox",
+      "file": "BoreCallBox.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "dark",
+        "oxblood",
+        "enamel",
+        "rubber",
+        "face_zinc",
+        "old_paint",
+        "face_steel"
+      ],
+      "triangles": 564,
+      "profile": "3177dbca752f51b29b015c95dca888d8a23094a9b8a93cc5291e6d0db7a49323"
+    },
+    {
+      "name": "BoreConduit",
+      "file": "BoreConduit.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "rubber",
+        "face_zinc",
+        "rust",
+        "face_steel"
+      ],
+      "triangles": 228,
+      "profile": "181631a8708d15c630546d87442d85f701b3b6cbe87dc2a06a25ffb208edc58e"
+    },
+    {
+      "name": "BoreDrain",
+      "file": "BoreDrain.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "concrete_dark",
+        "face_steel",
+        "rubber",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 256,
+      "profile": "cd7411d03e99dd74e1fac66437f66cdc0b4b4c46f37445f69b02ff51eaf179ca"
+    },
+    {
+      "name": "BoreFan",
+      "file": "BoreFan.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint"
+      ],
+      "triangles": 1068,
+      "profile": "34b779dd9393be8d91f57f916f506dc2bfec3b211a5645d39902bd11d5a91a01"
+    },
+    {
+      "name": "BoreIntake",
+      "file": "BoreIntake.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_concrete",
+        "dark",
+        "face_steel",
+        "face_zinc",
+        "old_paint"
+      ],
+      "triangles": 748,
+      "profile": "801e15f750647802f4c48614ddd4b96e782e9d96520b657b36651d2d54139de3"
+    },
+    {
+      "name": "BoreMidtown",
+      "file": "BoreMidtown.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "old_paint",
+        "enamel"
+      ],
+      "triangles": 24,
+      "profile": "a5cb733f1f7db51d365a06e10a263cf7e775398221f0cfb6bfd739ade805b23b"
+    },
+    {
+      "name": "BorePortal",
+      "file": "BorePortal.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "concrete_dark",
+        "dark",
+        "old_paint"
+      ],
+      "triangles": 828,
+      "profile": "d4caca6685d5aacebcca07141eaf992c3bd2ae38ccf3f563b29ee6e5a8fbe26d"
+    },
+    {
+      "name": "BoreRiser",
+      "file": "BoreRiser.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "oxblood",
+        "face_steel",
+        "face_zinc",
+        "brass",
+        "dark",
+        "enamel"
+      ],
+      "triangles": 840,
+      "profile": "abfdf9fe922f4db1fd69dd68926bb0635554a5ce81770b943726726332684cd0"
+    },
+    {
+      "name": "BoreTile",
+      "file": "BoreTile.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "concrete_dark",
+        "ceramic",
+        "face_concrete",
+        "face_steel"
+      ],
+      "triangles": 312,
+      "profile": "2af8d84a00ac16092b5869298382c01c81cbc26aeb701dce2abf42a5a8a6bf1f"
+    },
+    {
+      "name": "BoroughCoal",
+      "file": "BoroughCoal.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "concrete_dark",
+        "steel",
+        "dark",
+        "face_steel"
+      ],
+      "triangles": 496,
+      "profile": "cfdb2c33eef913ec184405be760a488bd52fdeaf050759d0eacda8cc57964b6b"
+    },
+    {
+      "name": "BoroughDeco",
+      "file": "BoroughDeco.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_concrete",
+        "face_ashlar",
+        "ceramic",
+        "dark",
+        "brass",
+        "steel",
+        "rust"
+      ],
+      "triangles": 504,
+      "profile": "5e6821190911c47d391e28eb652d9b94b2710808c372a1a47c9ce965af37905a"
+    },
+    {
+      "name": "BoroughGuard",
+      "file": "BoroughGuard.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "steel",
+        "brass"
+      ],
+      "triangles": 432,
+      "profile": "e8c7cc3128f79bfd7781a61acb930b937b335d7c85cea8f2965f9ee8422be2af"
+    },
+    {
+      "name": "BoroughLyre",
+      "file": "BoroughLyre.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_steel",
+        "brass",
+        "steel",
+        "concrete",
+        "dark",
+        "rust"
+      ],
+      "triangles": 2576,
+      "profile": "0b5bfe0f2afef052f6a309a86fe7081656736ca38f73bd225a7318477e6c2627"
+    },
+    {
+      "name": "BoroughMail",
+      "file": "BoroughMail.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_wood",
+        "steel",
+        "painted",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "brass",
+        "rust",
+        "oxblood"
+      ],
+      "triangles": 250,
+      "profile": "ddb1c0fb0bd9e4d29e2be9adbea7b16ce205e9ac14a9dbe0d6352d8a4b201cf2"
+    },
+    {
+      "name": "BoroughMint",
+      "file": "BoroughMint.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "canvas",
+        "patina",
+        "steel",
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 156,
+      "profile": "5b28308c8b5d2b99c668e3e44e5fed1d629b21cef9404ec3191ba208f7696c3e"
+    },
+    {
+      "name": "BoroughOchre",
+      "file": "BoroughOchre.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "canvas",
+        "rust",
+        "steel",
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 156,
+      "profile": "03b99af88c833122de2b10606b65a8da244fff8cd50002782e4dd8a5b02bc664"
+    },
+    {
+      "name": "BoroughOpenGate",
+      "file": "BoroughOpenGate.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_steel",
+        "dark",
+        "steel",
+        "rust",
+        "brass"
+      ],
+      "triangles": 372,
+      "profile": "0979d02f3a29c72029e0baf5b466fad80b1f32a0b210091b7eeaeb314ff651d6"
+    },
+    {
+      "name": "BoroughPicket",
+      "file": "BoroughPicket.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_wood",
+        "face_zinc",
+        "canvas",
+        "rust"
+      ],
+      "triangles": 384,
+      "profile": "7ef75d7960704a846f168c96df4ef698c62fdfdb64e119ea1c9b6dc23694d988"
+    },
+    {
+      "name": "BoroughPorch",
+      "file": "BoroughPorch.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_wood",
+        "canvas",
+        "rust",
+        "steel"
+      ],
+      "triangles": 324,
+      "profile": "e194f3db4cea1379b0bac6fd4c36d28defae2b89674c2beaa919529c289b176b"
+    },
+    {
+      "name": "BoroughSpear",
+      "file": "BoroughSpear.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_ashlar",
+        "concrete_dark",
+        "concrete",
+        "steel",
+        "rust",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 1328,
+      "profile": "74e08e32a8ba583b022f50c4ccd884f841ee7df0981fb3272ac92c0a8c486f7e"
+    },
+    {
+      "name": "BoroughSplitPicket",
+      "file": "BoroughSplitPicket.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_wood",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 352,
+      "profile": "4e7967ae1eb88e9e4517be6d44b14734a771d3dd89343a1234e965610de00453"
+    },
+    {
+      "name": "BoroughStoop",
+      "file": "BoroughStoop.fbx",
+      "layer": "city_boroughs",
+      "materials": [
+        "face_ashlar",
+        "concrete",
+        "steel",
+        "rust"
+      ],
+      "triangles": 344,
+      "profile": "81d9ed3de88404ef403ccf0427fee63989fcbeddc1c18547bbda5132e84749fe"
+    },
+    {
+      "name": "BowlBats",
+      "file": "BowlBats.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_wood",
+        "wood",
+        "brass",
+        "rubber"
+      ],
+      "triangles": 852,
+      "profile": "ee798e6f7299c9e1cde8c4f20849165aa3dc0dccae9e545e61582b24527c3f8b"
+    },
+    {
+      "name": "BowlBronxLower",
+      "file": "BowlBronxLower.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "painted"
+      ],
+      "triangles": 456,
+      "profile": "694c911c125411b048063ed99c5327b8cad3eb3109b61aaebb5aaddfe0aed800"
+    },
+    {
+      "name": "BowlBronxLowerLoss",
+      "file": "BowlBronxLowerLoss.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "painted",
+        "rust",
+        "wood"
+      ],
+      "triangles": 348,
+      "profile": "0638f963902346c64e7731cffd76af75c865c598dbf816eaa08b5dc473d291e3"
+    },
+    {
+      "name": "BowlBronxUpper",
+      "file": "BowlBronxUpper.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "painted"
+      ],
+      "triangles": 636,
+      "profile": "3c32f8ec8168c4861d6ef18a9cd426e2bddc2824b0ef70e3fc39d92edb7e4e6b"
+    },
+    {
+      "name": "BowlBronxUpperLoss",
+      "file": "BowlBronxUpperLoss.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "painted",
+        "rust",
+        "wood"
+      ],
+      "triangles": 528,
+      "profile": "763003b9ca5df090219d19a645121ddd3b92277252b7aab7579bd9ec90adaecf"
+    },
+    {
+      "name": "BowlChalk",
+      "file": "BowlChalk.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "paper",
+        "ochre",
+        "road_sand"
+      ],
+      "triangles": 296,
+      "profile": "c1a9f74ea04296097b714ff5f86f3864f3d32a5c78547f511c55ea5e3ee9a7c0"
+    },
+    {
+      "name": "BowlCooler",
+      "file": "BowlCooler.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "orange",
+        "enamel",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 292,
+      "profile": "2f135cb0031d21584ffa554baa725a7e9d137ebaae1a090db2860bc650605e16"
+    },
+    {
+      "name": "BowlFoulBronx",
+      "file": "BowlFoulBronx.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "old_paint",
+        "face_steel"
+      ],
+      "triangles": 480,
+      "profile": "60efdeb0ca6b4745556d921d86314e53824d85a7f279ccad42925ddf57d4d1df"
+    },
+    {
+      "name": "BowlFoulQueens",
+      "file": "BowlFoulQueens.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "orange",
+        "face_steel"
+      ],
+      "triangles": 480,
+      "profile": "8a2b5862d2d45cf43e4e729fb6c8d64afff6b0be228fbd4fb0c0729f547d5c5b"
+    },
+    {
+      "name": "BowlGate",
+      "file": "BowlGate.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 788,
+      "profile": "aa63dbddffc8330f4f68b63e968a545049044bdcf6377efdbd97284bea34ff8c"
+    },
+    {
+      "name": "BowlLights",
+      "file": "BowlLights.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "enamel",
+        "face_steel",
+        "grease",
+        "tread"
+      ],
+      "triangles": 3332,
+      "profile": "c00998bcf5c9faf6aaa3ce073746b02573a8a998965de5ff3e8c44d30e453972"
+    },
+    {
+      "name": "BowlPadBronx",
+      "file": "BowlPadBronx.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "painted",
+        "dark",
+        "face_zinc",
+        "ceramic",
+        "face_steel"
+      ],
+      "triangles": 312,
+      "profile": "f5fe92dbe5a5c22e3963c714598aa28aad290b762c7a2f3b4eb7f00c718719be"
+    },
+    {
+      "name": "BowlPadQueens",
+      "file": "BowlPadQueens.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "jade",
+        "dark",
+        "face_zinc",
+        "orange",
+        "face_steel"
+      ],
+      "triangles": 312,
+      "profile": "0cec29a856abc2724a4271a8bdf482d61bbccd2871c08b5df7d503d0ea8f4884"
+    },
+    {
+      "name": "BowlQueensLower",
+      "file": "BowlQueensLower.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "jade"
+      ],
+      "triangles": 456,
+      "profile": "b5f01042f13834b73d882640ca29887dca17133ad97d8523fc9c13ab668be2a4"
+    },
+    {
+      "name": "BowlQueensLowerLoss",
+      "file": "BowlQueensLowerLoss.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "jade",
+        "rust",
+        "wood"
+      ],
+      "triangles": 348,
+      "profile": "7444bd74c01a05eec1ba4196a3cdb4294080801496100212ceea4a0e9fa93a6c"
+    },
+    {
+      "name": "BowlQueensUpper",
+      "file": "BowlQueensUpper.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "jade"
+      ],
+      "triangles": 636,
+      "profile": "27d7838f09ab4f0b9d77d1b5d4af37598a42eb03700f809e2bc3252e251f441d"
+    },
+    {
+      "name": "BowlQueensUpperLoss",
+      "file": "BowlQueensUpperLoss.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "dark",
+        "face_steel",
+        "jade",
+        "rust",
+        "wood"
+      ],
+      "triangles": 528,
+      "profile": "f8ec2e87bda59e05979e18731d6f55f13db8c571858a6c4255b6252b05fdda97"
+    },
+    {
+      "name": "BowlScore",
+      "file": "BowlScore.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "ink",
+        "rust",
+        "tread",
+        "paper",
+        "old_paint"
+      ],
+      "triangles": 2481,
+      "profile": "8d04a01877e10cfa7703adaf63474857a8d4b4df22d5211d0e120dfbaca0a77f"
+    },
+    {
+      "name": "BowlScorePier",
+      "file": "BowlScorePier.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_steel",
+        "face_concrete",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 120,
+      "profile": "9d807283e326026664ec073094455692a374e3ff8449ccf18222718c5634c283"
+    },
+    {
+      "name": "BowlScreen",
+      "file": "BowlScreen.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_steel",
+        "face_concrete",
+        "painted",
+        "steel",
+        "old_paint"
+      ],
+      "triangles": 396,
+      "profile": "ac0e8bdecf63d6a53bb7f99da3dd406aca191c10320f2f18784eef042e9cce90"
+    },
+    {
+      "name": "BowlStairs",
+      "file": "BowlStairs.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_concrete",
+        "old_paint",
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 192,
+      "profile": "70d82638207341ea92f396bd0ad117b9df23b86802d376a7b62c352b9480e559"
+    },
+    {
+      "name": "BowlTurn",
+      "file": "BowlTurn.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_steel",
+        "tread",
+        "dark",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "face_zinc"
+      ],
+      "triangles": 348,
+      "profile": "dcf8ecb846c6d3d197d82a0c9bb18d15f4ee006bc257745a028f198c80b2ccf0"
+    },
+    {
+      "name": "BowlWalk",
+      "file": "BowlWalk.fbx",
+      "layer": "city_ballparks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc"
+      ],
+      "triangles": 156,
+      "profile": "e382337c4bafe7904b73c9178e34002b015c74313523524e628fe53ab488b1f2"
+    },
+    {
+      "name": "CallBox",
+      "file": "CallBox.fbx",
+      "layer": "city_streetlife",
+      "materials": [
+        "face_steel",
+        "dark",
+        "oxblood",
+        "brass",
+        "steel",
+        "paper",
+        "old_paint"
+      ],
+      "triangles": 1679,
+      "profile": "c2fec923432682fc0862121b2e7e403ecb5ce2935a19f1d274efab040b292d47"
+    },
+    {
+      "name": "CauseBearing",
+      "file": "CauseBearing.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "rubber",
+        "face_zinc"
+      ],
+      "triangles": 596,
+      "profile": "b63f86aba363a9051eef54b84886979b82c3d63d45642936b76e815f7a58c93d"
+    },
+    {
+      "name": "CauseDrain",
+      "file": "CauseDrain.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "tread",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 488,
+      "profile": "5ac2a79090fb822205ad57e95d09b434499b858e42bb3a757e42a17f1b507399"
+    },
+    {
+      "name": "CauseJoint",
+      "file": "CauseJoint.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "rubber",
+        "face_steel",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 820,
+      "profile": "e836dc1ba4db9d1f397c9426409c98c686fd80486e3591e7f372a6500e84186e"
+    },
+    {
+      "name": "CauseLamp",
+      "file": "CauseLamp.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "yellow",
+        "rubber"
+      ],
+      "triangles": 496,
+      "profile": "8bd4ea0dae84d8ec6b0597f06ab654cb8bbc87e5900a63f157bab8197686e633"
+    },
+    {
+      "name": "CausePost",
+      "file": "CausePost.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_zinc",
+        "tread",
+        "old_paint"
+      ],
+      "triangles": 304,
+      "profile": "1e5659091b5ba713c00b4c9901c34dab6ad9aa0ceeef911fe3127a934e947784"
+    },
+    {
+      "name": "CauseRail",
+      "file": "CauseRail.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "rust"
+      ],
+      "triangles": 84,
+      "profile": "bd9aa5c54c1996358034677fb9f81bde7414331eff211f7b67db5fef3d6d1b56"
+    },
+    {
+      "name": "CauseRib",
+      "file": "CauseRib.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 164,
+      "profile": "d7a049c0d4955d47105ee045ff26412c5ba7e1c14339152327d8fdd8ac71ac7f"
+    },
+    {
+      "name": "CheckAerial",
+      "file": "CheckAerial.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "rubber"
+      ],
+      "triangles": 460,
+      "profile": "ea5864241fbc67659b76194722b3abfdc715c4cc2cab34450fe4a141979b1d20"
+    },
+    {
+      "name": "CheckConsole",
+      "file": "CheckConsole.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "ink",
+        "enamel",
+        "oxblood",
+        "brass",
+        "rubber",
+        "steel"
+      ],
+      "triangles": 700,
+      "profile": "f3576004cb08e50b61fa7519d5a3ab4179fa1c2241630c4768e6fc2443fc7c31"
+    },
+    {
+      "name": "CheckCounter",
+      "file": "CheckCounter.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "face_steel",
+        "oxblood",
+        "steel"
+      ],
+      "triangles": 448,
+      "profile": "af9cee96be70223b0d71f201eb4f5359be3eb73187cd25d9fe32c97badc26cf3"
+    },
+    {
+      "name": "CheckDispatch",
+      "file": "CheckDispatch.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "oxblood",
+        "face_zinc",
+        "enamel",
+        "paper"
+      ],
+      "triangles": 261,
+      "profile": "d2bfa050efde3b0bb4d5ffa96f694e63116a58d7da2c278504777adaf8fb3bdd"
+    },
+    {
+      "name": "CheckDrum",
+      "file": "CheckDrum.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "rubber",
+        "oxblood",
+        "enamel",
+        "dark"
+      ],
+      "triangles": 344,
+      "profile": "9e850b4ad7f977dd1b59cf207a789dac701fc98c8b571c1b95e4cae9615d896a"
+    },
+    {
+      "name": "CheckEntry",
+      "file": "CheckEntry.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "tread",
+        "face_zinc",
+        "rust",
+        "dark",
+        "ink",
+        "brass",
+        "steel"
+      ],
+      "triangles": 1096,
+      "profile": "635ec81be83231f684ec79faa8dba5da5ed364b8c118e6673ce6e7c677c08277"
+    },
+    {
+      "name": "CheckFrame",
+      "file": "CheckFrame.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "rubber"
+      ],
+      "triangles": 328,
+      "profile": "503a2b60aa44ffc788d3821a59f5f109d299dccc99bfe41428e3b3783d1531d3"
+    },
+    {
+      "name": "CheckIntake",
+      "file": "CheckIntake.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "painted",
+        "face_zinc",
+        "enamel",
+        "paper"
+      ],
+      "triangles": 161,
+      "profile": "903448bba13bdbf5170078087bff979db7bd35ee83cc931d06ece14ad69e1ea5"
+    },
+    {
+      "name": "CheckIntakeFan",
+      "file": "CheckIntakeFan.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 188,
+      "profile": "8a8b5aa83e33caba7865e144315e90e187171f22032ebe994c18e2ebffca998f"
+    },
+    {
+      "name": "CheckReceiver",
+      "file": "CheckReceiver.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "ink",
+        "paper",
+        "oxblood",
+        "brass"
+      ],
+      "triangles": 608,
+      "profile": "0d9a5bbb959307a73ccfdae1238ce9d45a4e5d4090e9e5ca88091428f916c279"
+    },
+    {
+      "name": "CheckRoof",
+      "file": "CheckRoof.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "rubber",
+        "brass",
+        "steel"
+      ],
+      "triangles": 1468,
+      "profile": "2ffcf0339dd15339cf50c4778650e65b3f37751799bf8ba009c99d3456d5cdf1"
+    },
+    {
+      "name": "CheckSamples",
+      "file": "CheckSamples.fbx",
+      "layer": "city_causeway",
+      "materials": [
+        "hatch",
+        "paper",
+        "painted",
+        "brass",
+        "dark",
+        "oxblood",
+        "face_steel",
+        "rust",
+        "canvas",
+        "olive",
+        "ink"
+      ],
+      "triangles": 1130,
+      "profile": "17dbcd788635d7bcacd72745673107f7305b1b104b9deb79a6f38a699d876891"
+    },
+    {
+      "name": "CityHydrant",
+      "file": "CityHydrant.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_zinc",
+        "steel",
+        "zinc"
+      ],
+      "triangles": 1903,
+      "profile": "507b74852f0cb5a8178a407b4e0013309f42a8d8af7bc0663b3194c4ddfaa62f"
+    },
+    {
+      "name": "CivicCallBox",
+      "file": "CivicCallBox.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "painted",
+        "ink",
+        "dark",
+        "brass",
+        "rubber",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 567,
+      "profile": "626f3d45cafeef3b1ff7565ba484163a1c9a7007d5271d84433c680b30fd881b"
+    },
+    {
+      "name": "CivicClock",
+      "file": "CivicClock.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "ink",
+        "brass",
+        "patina",
+        "face_ashlar",
+        "ceramic",
+        "face_concrete",
+        "dark",
+        "painted",
+        "paper"
+      ],
+      "triangles": 1868,
+      "profile": "c9a782bb966828c44f1b6e99f13ba8d64cc56399cedc3ca791b5d1136184b5fd"
+    },
+    {
+      "name": "CivicPier",
+      "file": "CivicPier.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_concrete",
+        "face_ashlar",
+        "brass"
+      ],
+      "triangles": 84,
+      "profile": "768316a6cdf865ca34d0cb5340fe1e2e87396d65c7a6383aa342235664a0cd76"
+    },
+    {
+      "name": "CivicShelter",
+      "file": "CivicShelter.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "rust",
+        "face_zinc",
+        "dark",
+        "olive",
+        "brass",
+        "face_wood",
+        "canvas",
+        "grease",
+        "oxblood",
+        "face_steel",
+        "paper"
+      ],
+      "triangles": 550,
+      "profile": "f395e3136338842bb1dd2f3e48b85d71c1868a7c7ae7765d44b7fda861f5a504"
+    },
+    {
+      "name": "CrossingApron",
+      "file": "CrossingApron.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "rust",
+        "brass",
+        "old_paint",
+        "face_steel",
+        "yellow",
+        "concrete_dark"
+      ],
+      "triangles": 2190,
+      "profile": "06a751ab3f7be8986c5b4d21bf3adfabfb56b093c607efa73f213462393232a2"
+    },
+    {
+      "name": "CurbCut",
+      "file": "CurbCut.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "concrete",
+        "concrete_dark"
+      ],
+      "triangles": 38,
+      "profile": "dbbfaeddc67976a1ab73b556a6c00293c8733bb46f1ac3fa280f47dcc53fd49e"
+    },
+    {
+      "name": "CurbInlet",
+      "file": "CurbInlet.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "ink",
+        "face_steel",
+        "face_zinc",
+        "steel",
+        "dark"
+      ],
+      "triangles": 685,
+      "profile": "4dc291e047c1ee8d2de71ff8004c225ebc01c12f40bc2508595adc845af31e00"
+    },
+    {
+      "name": "CurbOld",
+      "file": "CurbOld.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "floor",
+        "concrete_dark",
+        "concrete"
+      ],
+      "triangles": 38,
+      "profile": "5f75ae2a44e214c07083652e1f87c1510075b65c136049eec5b2e73a9d8284d8"
+    },
+    {
+      "name": "CurbReturn",
+      "file": "CurbReturn.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "floor",
+        "concrete_dark"
+      ],
+      "triangles": 10,
+      "profile": "9f2d99f912968852d5efaa86bb7a8f58edb76de753cf7bb22dd9da529bc82351"
+    },
+    {
+      "name": "CurbScore",
+      "file": "CurbScore.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "concrete"
+      ],
+      "triangles": 4,
+      "profile": "ab19a10b24254ff865a062e4d976a60e624d775589ef1f4275ec0fc5a92de65e"
+    },
+    {
+      "name": "CurbSettled",
+      "file": "CurbSettled.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "concrete_dark",
+        "concrete"
+      ],
+      "triangles": 38,
+      "profile": "878e7316d026d923f7c7dc707a70a58599eecfd274567659b3ff57589d135f98"
+    },
+    {
+      "name": "CurbShoulder",
+      "file": "CurbShoulder.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "floor",
+        "concrete_dark"
+      ],
+      "triangles": 34,
+      "profile": "b4e01ed0885914da1a14dde0d1d169b94415e2799449ee820240dbd1bbc6e973"
+    },
+    {
+      "name": "DepotExtract",
+      "file": "DepotExtract.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "face_steel",
+        "old_paint"
+      ],
+      "triangles": 2420,
+      "profile": "cdc197559eaeab7ffc2323fa8b8080f0faf7638af5e810b466fa4592da44df89"
+    },
+    {
+      "name": "DepotHub",
+      "file": "DepotHub.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "brass"
+      ],
+      "triangles": 380,
+      "profile": "559139e3808e131052599b1ed0b5f122d6e44c6bdd576a807fb187fd994e2f63"
+    },
+    {
+      "name": "DepotMotor",
+      "file": "DepotMotor.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "rubber",
+        "face_zinc",
+        "rust",
+        "old_paint"
+      ],
+      "triangles": 1100,
+      "profile": "c2a43bf2d925c4b7f13326b07eb67ead789102ab3dab23dd428da72c5bb8e8a3"
+    },
+    {
+      "name": "DepotRack",
+      "file": "DepotRack.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "rust",
+        "old_paint"
+      ],
+      "triangles": 2068,
+      "profile": "30984800d4cdcab485fb647d7c6dcfccbb7e9e5b84035f52c2f670d9da0c3a4a"
+    },
+    {
+      "name": "EngineArch",
+      "file": "EngineArch.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "ceramic",
+        "face_concrete",
+        "dark",
+        "face_steel",
+        "old_paint",
+        "oxblood",
+        "brass",
+        "paper"
+      ],
+      "triangles": 421,
+      "profile": "15c49c70c8d9cb763f89d288cc80255fbf8e45fcd0ce0206a586684545a85a3a"
+    },
+    {
+      "name": "EngineBell",
+      "file": "EngineBell.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "dark",
+        "rust",
+        "face_steel",
+        "brass",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 474,
+      "profile": "60761046c21558abea20e956fbe15551560e666174964bcb8ade50e529c48199"
+    },
+    {
+      "name": "EngineShutter",
+      "file": "EngineShutter.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "oxblood",
+        "rust",
+        "face_steel",
+        "brass",
+        "dark",
+        "enamel"
+      ],
+      "triangles": 1519,
+      "profile": "75054eef146bc0dcfcb761e1ac607770b939595eb37431223cae6dbe1b54f8e6"
+    },
+    {
+      "name": "FeltCollar",
+      "file": "FeltCollar.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "rubber",
+        "face_steel"
+      ],
+      "triangles": 24,
+      "profile": "af541ec4f7cf5b86d33774e79d8d5be2f70fa859ce30104074a7d222b15d35b8"
+    },
+    {
+      "name": "FeltDownpipe",
+      "file": "FeltDownpipe.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 148,
+      "profile": "a809551f0b6feb8b1bd377ffa2bc34823fd805567a3bd297f2bc8f890a5b5101"
+    },
+    {
+      "name": "FeltElbow",
+      "file": "FeltElbow.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "face_steel"
+      ],
+      "triangles": 28,
+      "profile": "9e0b8f8132911c09fd301093c0acbb8ecebb3556324b8b33fae989dde8a33b66"
+    },
+    {
+      "name": "FeltPlinth",
+      "file": "FeltPlinth.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "basalt",
+        "face_concrete"
+      ],
+      "triangles": 24,
+      "profile": "27fe3e56af59f718669ae2b53de904da351909ad3802f3ba689e34c6a9cea8ab"
+    },
+    {
+      "name": "FeltReglet",
+      "file": "FeltReglet.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "basalt",
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 58,
+      "profile": "09b282adf2cb829c0b6fd63d8722eb433433ac1be07cb0df23c904c5ebf2e652"
+    },
+    {
+      "name": "FeltRepair",
+      "file": "FeltRepair.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "basalt",
+        "concrete_dark",
+        "grease"
+      ],
+      "triangles": 31,
+      "profile": "de4e2eb9ffb9c01e4c06f6461ad827e0b0d751f6955c455e1ccc3ba5aa9afc85"
+    },
+    {
+      "name": "FeltRolls11",
+      "file": "FeltRolls11.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "concrete_dark",
+        "basalt",
+        "tarmac"
+      ],
+      "triangles": 78,
+      "profile": "391e94ec1988e9f9df8c50027b3ac4089230f5eb9c3525eeb6509bb6e5ea3a92"
+    },
+    {
+      "name": "FeltRolls16",
+      "file": "FeltRolls16.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "concrete_dark",
+        "basalt",
+        "tarmac"
+      ],
+      "triangles": 112,
+      "profile": "48e953efbf7850ff24ff9a464d4708adb71382a1158642a43d46ebd255d3ab8a"
+    },
+    {
+      "name": "FeltRolls4",
+      "file": "FeltRolls4.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "concrete_dark",
+        "basalt",
+        "tarmac"
+      ],
+      "triangles": 22,
+      "profile": "db2db3017e84f89cb4fa6760dd904c0fba675b38cbb7d9c5f4afe608410358fd"
+    },
+    {
+      "name": "FeltRolls7",
+      "file": "FeltRolls7.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "concrete_dark",
+        "basalt",
+        "tarmac"
+      ],
+      "triangles": 42,
+      "profile": "a68a71a6761cd450c6f931bf895d2a239e1bd427ca21fbe3b0e939ffdd162355"
+    },
+    {
+      "name": "FeltScupper",
+      "file": "FeltScupper.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "face_zinc",
+        "rubber",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 196,
+      "profile": "42c74dc560daa6fc7e07c952fcb5f4226fb59d35f7754c2891a0eada569d18ad"
+    },
+    {
+      "name": "FeltSump",
+      "file": "FeltSump.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "ink"
+      ],
+      "triangles": 108,
+      "profile": "e965785d17edd87e6fc4a408ed441dbe813550e54e4333d8974e173ba8e239f6"
+    },
+    {
+      "name": "FeltWalk",
+      "file": "FeltWalk.fbx",
+      "layer": "city_roofing",
+      "materials": [
+        "basalt",
+        "floor",
+        "face_concrete"
+      ],
+      "triangles": 232,
+      "profile": "b268d4b260e8351cb0d0346976760ae10e70abc221e564e1f0bc24a71e79cdd8"
+    },
+    {
+      "name": "FilterStack",
+      "file": "FilterStack.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "tread",
+        "face_zinc",
+        "face_steel",
+        "signal"
+      ],
+      "triangles": 728,
+      "profile": "3f662c1e00401c5678b227acea7fa8dc225eca393767afe50a8dad4a85f4de13"
+    },
+    {
+      "name": "FilterWalk",
+      "file": "FilterWalk.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "tread",
+        "old_paint",
+        "dark"
+      ],
+      "triangles": 2496,
+      "profile": "f3bf00444555aa2e14787f6fc7e5a0aa6f03b4b465dea608042ab929819bb264"
+    },
+    {
+      "name": "FreightHoist",
+      "file": "FreightHoist.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "rust",
+        "face_steel",
+        "old_paint",
+        "brass",
+        "ochre",
+        "face_zinc",
+        "dark",
+        "oxblood",
+        "paper",
+        "ink"
+      ],
+      "triangles": 938,
+      "profile": "3a4af46bf76039eadfd759f48c5bd192d819a5e88d2e602aae863babdcdca182"
+    },
+    {
+      "name": "FreightHose",
+      "file": "FreightHose.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "oxblood",
+        "brass",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 548,
+      "profile": "92b2b7fc141e2253b36d634b522b2ba5b59c55f1854d9959bc50b979be0547f9"
+    },
+    {
+      "name": "FreightPallet",
+      "file": "FreightPallet.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_wood",
+        "wood",
+        "canvas",
+        "grease",
+        "paper",
+        "rust",
+        "olive",
+        "old_paint"
+      ],
+      "triangles": 896,
+      "profile": "607c03a89a0fcebd98da7c1df4f1e33c5c194be5a55c10710f8d939179296a57"
+    },
+    {
+      "name": "FreightShutter",
+      "file": "FreightShutter.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "dark",
+        "old_paint",
+        "face_zinc",
+        "rust",
+        "painted",
+        "brass",
+        "patina",
+        "fault_amber",
+        "paper"
+      ],
+      "triangles": 1438,
+      "profile": "8ed7b0acc5bcdbccd952a295c5ca103feb7149fb2885fbd4e1871d67ad869a49"
+    },
+    {
+      "name": "GateArrival",
+      "file": "GateArrival.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "enamel",
+        "old_paint",
+        "face_concrete",
+        "paper"
+      ],
+      "triangles": 618,
+      "profile": "2401ee9ef1590016b82639a3a72dcbf205aaa73ebb28033ffe46a2d45af6cde8"
+    },
+    {
+      "name": "GateCab",
+      "file": "GateCab.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rubber",
+        "enamel",
+        "dark",
+        "orange",
+        "old_paint",
+        "steel",
+        "tread"
+      ],
+      "triangles": 2080,
+      "profile": "07fcb862067251c06965ef54e874ac401c321d895b90dff9462f11bb5d722281"
+    },
+    {
+      "name": "GateFreight",
+      "file": "GateFreight.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "face_steel",
+        "old_paint",
+        "rubber",
+        "oxblood",
+        "enamel",
+        "paper"
+      ],
+      "triangles": 875,
+      "profile": "99334257da64208f754d3753545ef0f80e1f46070f98d272e0f6c9bd50a0b128"
+    },
+    {
+      "name": "GateHose",
+      "file": "GateHose.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "oxblood",
+        "old_paint",
+        "jade",
+        "rubber",
+        "brass"
+      ],
+      "triangles": 1044,
+      "profile": "2808c0155a11de28bbc23925cf1f67b253ab4a784051da4ade92007ddc35b7ae"
+    },
+    {
+      "name": "GatePier",
+      "file": "GatePier.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "face_concrete",
+        "dark"
+      ],
+      "triangles": 276,
+      "profile": "34a97b9e0f9f587d86141407c958f285389dc6c55a4512ee5afa84d8b8d4abec"
+    },
+    {
+      "name": "GateRamp",
+      "file": "GateRamp.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "enamel",
+        "old_paint",
+        "face_concrete"
+      ],
+      "triangles": 571,
+      "profile": "4e02b63997bbc6d35206ab4b29b9c9167f5f6184f37501a28fc6acade5b02573"
+    },
+    {
+      "name": "GateRib",
+      "file": "GateRib.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_concrete",
+        "face_zinc",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 352,
+      "profile": "e71751e2c93bb2a0be37d721ca4c437c00c7f1b54713a85590542ee2e81551e7"
+    },
+    {
+      "name": "GateSleeve",
+      "file": "GateSleeve.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "old_paint",
+        "dark"
+      ],
+      "triangles": 1412,
+      "profile": "ee17042852094036fffb01b72eb71bc13c90d00590d90b692e674fcaa7a39661"
+    },
+    {
+      "name": "GateSpandrel",
+      "file": "GateSpandrel.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "face_concrete"
+      ],
+      "triangles": 404,
+      "profile": "9b073ac59d8155148b153ea9a94a923840461c581c369c4ba64f5a06155d4f72"
+    },
+    {
+      "name": "GateUtility",
+      "file": "GateUtility.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint"
+      ],
+      "triangles": 668,
+      "profile": "46f8ac8f6cdd0268bb89692390d6aec1ccb226889ab8d9a14f86ba53fd5c9563"
+    },
+    {
+      "name": "GridBushing",
+      "file": "GridBushing.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "ceramic",
+        "face_steel",
+        "face_zinc",
+        "brass"
+      ],
+      "triangles": 1060,
+      "profile": "62ad996c465786340d34b3cd9b8f0472e34f079aea27ca0b203021265c0a8f40"
+    },
+    {
+      "name": "GridControl",
+      "file": "GridControl.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_zinc",
+        "enamel",
+        "oxblood",
+        "old_paint"
+      ],
+      "triangles": 552,
+      "profile": "8e575e208115a4b94efede530025bf5f00f95a690a6e3eb07424c72ab9dd4377"
+    },
+    {
+      "name": "GridCrossarm",
+      "file": "GridCrossarm.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 660,
+      "profile": "f43dfcf84c1c71b2adccb661326c5c020f561224a1921e8906b7079bdda952e7"
+    },
+    {
+      "name": "GridJumper",
+      "file": "GridJumper.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "rubber"
+      ],
+      "triangles": 28,
+      "profile": "403aaf27d1c0d95052a88d9286d1200297ab09e000efc06d80bc11f87d33410a"
+    },
+    {
+      "name": "GridRadiator",
+      "file": "GridRadiator.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 292,
+      "profile": "bf6ddbe0f707e5d2f4cea25acc65692424c4bfdc5c782895b719505cade543c6"
+    },
+    {
+      "name": "GridTank",
+      "file": "GridTank.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "steel",
+        "rust",
+        "enamel",
+        "dark",
+        "oxblood"
+      ],
+      "triangles": 1224,
+      "profile": "6d40bd05f324abda7ed08c50848ac398f1edf2ee2b75e38f93febc43ee53657a"
+    },
+    {
+      "name": "HouseAerial",
+      "file": "HouseAerial.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_concrete",
+        "rust",
+        "face_zinc",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 208,
+      "profile": "dd6f7bf9cde26e51c08b9f9f77714b265fd44c6dbe54e0fe8150f0660e697f1b"
+    },
+    {
+      "name": "HouseBrickStairs",
+      "file": "HouseBrickStairs.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_ashlar",
+        "face_concrete",
+        "face_zinc",
+        "dark",
+        "oxblood",
+        "face_steel",
+        "brass",
+        "rust",
+        "enamel"
+      ],
+      "triangles": 791,
+      "profile": "0fcb67f97f7f98a6c73d0da225db8343683150c40b675cf2b5a561305063ed17"
+    },
+    {
+      "name": "HouseClayFlue",
+      "file": "HouseClayFlue.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_ashlar",
+        "shale",
+        "face_steel",
+        "rust",
+        "face_concrete",
+        "fissure"
+      ],
+      "triangles": 1068,
+      "profile": "db8b03e8811c88c91aa2290b09f27818459944305d3e8669a62004c11da7c0d2"
+    },
+    {
+      "name": "HouseCoolingBank",
+      "file": "HouseCoolingBank.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "rust",
+        "old_paint"
+      ],
+      "triangles": 1224,
+      "profile": "733cfe883c09d3bc2766acb0260c4dc22164b325af294bda4dc6556e4aae6e92"
+    },
+    {
+      "name": "HouseCowl",
+      "file": "HouseCowl.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc"
+      ],
+      "triangles": 280,
+      "profile": "cf4d94447b1e63ee25facd91c6e6545db64eff3644a63be17c5816fdb84b312e"
+    },
+    {
+      "name": "HouseFanApron",
+      "file": "HouseFanApron.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 324,
+      "profile": "1b8445a74bfc1853bbc683d948bdab7dcb307ffd2c40f3fc64804091824ccea3"
+    },
+    {
+      "name": "HouseFanTop",
+      "file": "HouseFanTop.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_zinc",
+        "dark",
+        "face_steel",
+        "rust"
+      ],
+      "triangles": 312,
+      "profile": "9d3e106a7a365f363c49a0642f148bb16dc23bfbba01579f073da993aa3051c2"
+    },
+    {
+      "name": "HouseFlightEast",
+      "file": "HouseFlightEast.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "rust",
+        "face_steel"
+      ],
+      "triangles": 276,
+      "profile": "39b26569a7ffd63fdeed641ba2871b28416b69aa37b794eb83ed4e154439bad9"
+    },
+    {
+      "name": "HouseFlightWest",
+      "file": "HouseFlightWest.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "rust",
+        "face_steel"
+      ],
+      "triangles": 276,
+      "profile": "51cdd9124c43a8e879e1f7f065ccc305fa25d5455848cb8337aa47642a8d8bf2"
+    },
+    {
+      "name": "HouseGasMeter",
+      "file": "HouseGasMeter.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "enamel",
+        "oxblood",
+        "rust",
+        "brass",
+        "old_paint"
+      ],
+      "triangles": 676,
+      "profile": "4a11e7d2c65bbffbd0febe0c60e5d48bea9c722e560c9b5cf711d26778b7635a"
+    },
+    {
+      "name": "HouseGutter",
+      "file": "HouseGutter.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 60,
+      "profile": "22d96230fcfddbbc5a14fb07491dfe8a6ec5e1b3763f318f3d996dc895c594a1"
+    },
+    {
+      "name": "HouseIntake",
+      "file": "HouseIntake.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "rust",
+        "face_steel"
+      ],
+      "triangles": 144,
+      "profile": "2e147a14f7db9a414936e53baa7d2992a0fc1c5e0d536c4b5dfc42ad42ab3327"
+    },
+    {
+      "name": "HouseLanding",
+      "file": "HouseLanding.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "rust",
+        "face_steel",
+        "zinc"
+      ],
+      "triangles": 812,
+      "profile": "a291d49a3bdad06cd275b78fc8e47d759e135042f5efa5268b2fbbf3ffe3e848"
+    },
+    {
+      "name": "HouseLeaderHead",
+      "file": "HouseLeaderHead.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 60,
+      "profile": "559c71f9b015144e72c4c1aa92d930bac06642616d88c650152ed6f39f6c86d9"
+    },
+    {
+      "name": "HouseLeaderIron",
+      "file": "HouseLeaderIron.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "rust",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 252,
+      "profile": "1271e24e25ad4a48dff927b55ad2acbed051c65d0b3e136496c3c33a86d11b97"
+    },
+    {
+      "name": "HouseLeaderShoe",
+      "file": "HouseLeaderShoe.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "rust",
+        "dark"
+      ],
+      "triangles": 144,
+      "profile": "9042a746a954685b80d66afc4d3bedcecf239276d35526cd669edda096fb1583"
+    },
+    {
+      "name": "HouseLeaderZinc",
+      "file": "HouseLeaderZinc.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 252,
+      "profile": "ade6ed9cd53839d23b5e4748bd5b90f833d70deb97a1a1864b970b9b7bd6ab2a"
+    },
+    {
+      "name": "HouseParapetFold",
+      "file": "HouseParapetFold.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_zinc",
+        "rust",
+        "face_steel"
+      ],
+      "triangles": 60,
+      "profile": "9927273c47cf7b8d6708b030bdf314000ce6c3e42026ba45378cdb5c067abe51"
+    },
+    {
+      "name": "HousePowerMeter",
+      "file": "HousePowerMeter.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "painted",
+        "dark",
+        "face_zinc",
+        "enamel",
+        "oxblood",
+        "face_steel",
+        "rust",
+        "rubber"
+      ],
+      "triangles": 640,
+      "profile": "d0f9d79a7f7cd00429c997573ebe44bfae791332322bb2cdb27f8e7d195d9764"
+    },
+    {
+      "name": "HouseRetracted",
+      "file": "HouseRetracted.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "rust",
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 212,
+      "profile": "39f41480bdd17829b6efdf36052322e8b8d88ac3f0bfd0508f7ba2df9e9a42b2"
+    },
+    {
+      "name": "HouseRoofDoor",
+      "file": "HouseRoofDoor.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "dark",
+        "oxblood",
+        "face_zinc",
+        "face_steel",
+        "brass",
+        "rust",
+        "enamel",
+        "face_concrete"
+      ],
+      "triangles": 279,
+      "profile": "e2db9c4333508f085fa91ca0cdd6a2466d903ea2c361bd780536f7159d71697c"
+    },
+    {
+      "name": "HouseRoofIsolator",
+      "file": "HouseRoofIsolator.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "old_paint",
+        "dark",
+        "rust",
+        "face_zinc",
+        "rubber"
+      ],
+      "triangles": 196,
+      "profile": "0dfb95f4d247b33421d348014230bf04cad511e9006ee5bbad30ebd22228ccaf"
+    },
+    {
+      "name": "HouseRoofLadder",
+      "file": "HouseRoofLadder.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "rust",
+        "face_steel",
+        "dark",
+        "face_zinc"
+      ],
+      "triangles": 372,
+      "profile": "e098065edb10dce211efb0418c4d1785426de0d6a149c7c8fde7ea6d6c27843d"
+    },
+    {
+      "name": "HouseScrollIron",
+      "file": "HouseScrollIron.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "rust",
+        "brass"
+      ],
+      "triangles": 364,
+      "profile": "3e742c178a8aad4a743f1fad18134b9513e26bd05ece45cc4783827ab4eb312c"
+    },
+    {
+      "name": "HouseSiamese",
+      "file": "HouseSiamese.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "dark",
+        "oxblood",
+        "brass",
+        "rust",
+        "enamel"
+      ],
+      "triangles": 730,
+      "profile": "785de533217a2abd281fa167519e36f55c52fbdc3bfe98941a4e38d93019b1c0"
+    },
+    {
+      "name": "HouseTimberKnee",
+      "file": "HouseTimberKnee.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_wood",
+        "rust",
+        "brass"
+      ],
+      "triangles": 124,
+      "profile": "67eadd906c9ff3692da1c781bc371bd30f7cb9dcc25ec8997dd7094132ba0754"
+    },
+    {
+      "name": "HouseTinStairs",
+      "file": "HouseTinStairs.fbx",
+      "layer": "city_houseworks",
+      "materials": [
+        "face_steel",
+        "face_concrete",
+        "face_zinc",
+        "dark",
+        "oxblood",
+        "brass",
+        "rust",
+        "enamel"
+      ],
+      "triangles": 767,
+      "profile": "aa1f895adbc3ab0d8a05a3408b232e2b5a1cae0383a80327b1496f2e25605b2d"
+    },
+    {
+      "name": "HydroFlange",
+      "file": "HydroFlange.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "rubber"
+      ],
+      "triangles": 420,
+      "profile": "45334df5b335ae3adc9a50ffa9d032aba7d8474c29400071b51074c9d42552b2"
+    },
+    {
+      "name": "HydroGallery",
+      "file": "HydroGallery.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "tread",
+        "face_zinc"
+      ],
+      "triangles": 3908,
+      "profile": "f53bb271fbf16be53df5ed66c2bf50556322808b55c4ab769cbafbf465bb08a9"
+    },
+    {
+      "name": "HydroWheel",
+      "file": "HydroWheel.fbx",
+      "layer": "city_gridworks",
+      "materials": [
+        "face_steel",
+        "patina",
+        "face_zinc",
+        "brass",
+        "oxblood",
+        "enamel",
+        "dark",
+        "face_concrete"
+      ],
+      "triangles": 1204,
+      "profile": "682aff3c99d4d601009bc7adf1d43db84a68c536bfe1bfef2af45e446ba46ed7"
+    },
+    {
+      "name": "LampBeacon",
+      "file": "LampBeacon.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "ink",
+        "old_paint",
+        "rust",
+        "rubber"
+      ],
+      "triangles": 1216,
+      "profile": "79ee83d625b3c273f09c502662c14e763c3a3e5dffc27e31249789c50840da26"
+    },
+    {
+      "name": "LampCobra",
+      "file": "LampCobra.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 386,
+      "profile": "30b0d79c94b2e487b6bac106edf00549493f32b311c4d9462af2118eda656242"
+    },
+    {
+      "name": "LampCobraStripped",
+      "file": "LampCobraStripped.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "rust",
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "rubber"
+      ],
+      "triangles": 462,
+      "profile": "04a48f99ef7a97e6ea003c9d085647fa1344aaca3b5bac2a453d60485450ec03"
+    },
+    {
+      "name": "LampFoot",
+      "file": "LampFoot.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "ink",
+        "paper"
+      ],
+      "triangles": 465,
+      "profile": "9ee97dc45972da760c4520af1259db3c420da47929bd503494703ff7ee2d1ee8"
+    },
+    {
+      "name": "LampGalvanized",
+      "file": "LampGalvanized.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark"
+      ],
+      "triangles": 256,
+      "profile": "79550b3ffa18c480fe1899773f6d0f7cc76c8ba48fb54bac6192832302895b47"
+    },
+    {
+      "name": "LampMastArm",
+      "file": "LampMastArm.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "face_zinc",
+        "dark",
+        "face_steel"
+      ],
+      "triangles": 196,
+      "profile": "99b257de726f43982dbab0cb5a37131afee3d3a0471212e97b494d02db7551cb"
+    },
+    {
+      "name": "LampSpliced",
+      "file": "LampSpliced.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "rust",
+        "face_steel",
+        "dark",
+        "face_zinc"
+      ],
+      "triangles": 296,
+      "profile": "824d8e443fd3591ff446f2613a178b9e504cfc03b092238290da9bc5af577020"
+    },
+    {
+      "name": "LampStay",
+      "file": "LampStay.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "face_steel",
+        "rust"
+      ],
+      "triangles": 84,
+      "profile": "19c5b5e0e0dbe74f49a9ba26fdba3da284e43871a4e91f0ff85c3593c09860db"
+    },
+    {
+      "name": "LampWire",
+      "file": "LampWire.fbx",
+      "layer": "city_lamps",
+      "materials": [
+        "rubber"
+      ],
+      "triangles": 20,
+      "profile": "3a37cba2cb883d84fbab3cb7ef32afa8eebb2da60578aaf1dc64dd374a50f92d"
+    },
+    {
+      "name": "LaneArrow",
+      "file": "LaneArrow.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "spall_paper"
+      ],
+      "triangles": 5,
+      "profile": "aa2f00238824321fc2b604b257f41a1cb60ed913801c1cbc54c2f5206b7ec7f4"
+    },
+    {
+      "name": "LineStop",
+      "file": "LineStop.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "spall_paper"
+      ],
+      "triangles": 2,
+      "profile": "1a5607848a7298b586a0f333e4dc74d4d28fae263ba44d103e1fe84a80da3bf6"
+    },
+    {
+      "name": "MailBox",
+      "file": "MailBox.fbx",
+      "layer": "city_streetlife",
+      "materials": [
+        "painted",
+        "face_steel",
+        "zinc",
+        "blue",
+        "steel",
+        "ink",
+        "face_zinc",
+        "dark",
+        "brass",
+        "paper"
+      ],
+      "triangles": 1368,
+      "profile": "0b04b84045b530a3e0bf957fa87e22c1ab4a35287a64e37efd0cbd6aa75b0551"
+    },
+    {
+      "name": "MarketCropBin",
+      "file": "MarketCropBin.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_wood",
+        "rust",
+        "face_steel",
+        "face_zinc",
+        "paper",
+        "oxblood",
+        "dark",
+        "olive",
+        "ink",
+        "zinc"
+      ],
+      "triangles": 2776,
+      "profile": "15043c5ed83e9f9e013f168b0ec36c54c57f81663e4c67fa10bb8347b911eb1c"
+    },
+    {
+      "name": "MarketCropCard",
+      "file": "MarketCropCard.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "dark",
+        "ink",
+        "brass",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 185,
+      "profile": "88c609ced5f5633ef11408ef1fc5751dfa3de7e30e01bb5e3ef1cc314e3f0cf4"
+    },
+    {
+      "name": "MarketCropSign",
+      "file": "MarketCropSign.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "olive",
+        "brass",
+        "face_wood",
+        "paper"
+      ],
+      "triangles": 324,
+      "profile": "86a37fbd4159ad6433c459e6933605f506291713dd5bd99850205ccf1f0e2ac2"
+    },
+    {
+      "name": "MarketFruitBin",
+      "file": "MarketFruitBin.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_wood",
+        "rust",
+        "face_steel",
+        "face_zinc",
+        "paper",
+        "oxblood",
+        "dark",
+        "straw",
+        "ochre",
+        "bark"
+      ],
+      "triangles": 2832,
+      "profile": "605f9c7dd43cd31082d7b41be5c24771a686db638ac4cccd0f22abf80fde44ba"
+    },
+    {
+      "name": "MarketFruitCard",
+      "file": "MarketFruitCard.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "dark",
+        "ink",
+        "brass",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 207,
+      "profile": "b68135bc2410848ebfb1956b4eec203684264280ba30ad6cb94c912730e8354d"
+    },
+    {
+      "name": "MarketFruitSign",
+      "file": "MarketFruitSign.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "oxblood",
+        "brass",
+        "face_wood",
+        "paper"
+      ],
+      "triangles": 293,
+      "profile": "02e324f21ad861856ee317ee6b8c73d10b69e0df03f640c8368d7dd414b54e7a"
+    },
+    {
+      "name": "MarketScale",
+      "file": "MarketScale.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "brass",
+        "painted",
+        "paper",
+        "dark",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 504,
+      "profile": "7e8eccb8c1b8781058f5b3b3063cc4d03057e4af2cafa9675238266c2d49da97"
+    },
+    {
+      "name": "MarketSeedBin",
+      "file": "MarketSeedBin.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_wood",
+        "rust",
+        "face_steel",
+        "face_zinc",
+        "paper",
+        "oxblood",
+        "dark",
+        "olive",
+        "straw",
+        "canvas"
+      ],
+      "triangles": 1528,
+      "profile": "1b14a1c3c6cbd0cff6971de91b41f34c338fe32470b48863bb4a48ad72b16bb2"
+    },
+    {
+      "name": "MarketSeedCard",
+      "file": "MarketSeedCard.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "dark",
+        "ink",
+        "brass",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 210,
+      "profile": "f0ee24a4222b1c45c0f9d8efd3ac72427c14d7a149be409c4667454877537730"
+    },
+    {
+      "name": "MarketSeedSign",
+      "file": "MarketSeedSign.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "dark",
+        "painted",
+        "brass",
+        "face_wood",
+        "paper"
+      ],
+      "triangles": 276,
+      "profile": "e5fe46d17d3029cd1ac6a2aae24d1e92088cf36bbf41df2ac45d318b38b6e0cd"
+    },
+    {
+      "name": "MarketTruss",
+      "file": "MarketTruss.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "brass",
+        "dark",
+        "warm"
+      ],
+      "triangles": 636,
+      "profile": "11b4f0298e0ebefde9b3bda0ad229cba7a68f83e2a2a6686fe79c3c01b68bd3c"
+    },
+    {
+      "name": "OfficeBlower",
+      "file": "OfficeBlower.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_ashlar",
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "dark",
+        "steel",
+        "painted"
+      ],
+      "triangles": 444,
+      "profile": "6a6667ddc32f0739c4e61c5a039a1ca57657f708e64d83c6d62e2939342c32f3"
+    },
+    {
+      "name": "OfficeCabinet",
+      "file": "OfficeCabinet.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_concrete",
+        "grease",
+        "olive",
+        "face_zinc",
+        "dark",
+        "face_steel",
+        "old_paint",
+        "rust"
+      ],
+      "triangles": 448,
+      "profile": "54400348b34c36724473972b1edf2ae59e301e3cdd86912b9c1c4d1c11abde6e"
+    },
+    {
+      "name": "OfficeCells",
+      "file": "OfficeCells.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_concrete",
+        "rust",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "steel",
+        "grease",
+        "painted",
+        "tread",
+        "old_paint"
+      ],
+      "triangles": 2300,
+      "profile": "e34e7a65bc1221e0664cfa73575698d2dcff8a3e5963c2e4c59a418ecfe8e6f1"
+    },
+    {
+      "name": "OfficeConduit",
+      "file": "OfficeConduit.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "grease",
+        "rust",
+        "steel",
+        "rubber"
+      ],
+      "triangles": 484,
+      "profile": "915fc153788d386521f7d86a3705542025e53f837b37d04b34e770f598a60cab"
+    },
+    {
+      "name": "OfficeCrossover",
+      "file": "OfficeCrossover.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "grease",
+        "face_concrete",
+        "rust",
+        "steel",
+        "old_paint",
+        "tread"
+      ],
+      "triangles": 628,
+      "profile": "1d5357d62edee3b403157d29534c7d6208dccd1022a37853a449f068c5ab2965"
+    },
+    {
+      "name": "OfficeDuct",
+      "file": "OfficeDuct.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_zinc",
+        "steel",
+        "grease",
+        "rust",
+        "face_concrete"
+      ],
+      "triangles": 192,
+      "profile": "205aeadf4fbf9837422965609024957f096b9b8db808dd35c72d6da214e28867"
+    },
+    {
+      "name": "OfficeIntake",
+      "file": "OfficeIntake.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "grease",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "steel",
+        "rust"
+      ],
+      "triangles": 428,
+      "profile": "666d18e3660aa64c2ad4abf06ac74303e459f1428bda0084166176e582e2ce80"
+    },
+    {
+      "name": "OfficeMonitor",
+      "file": "OfficeMonitor.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_ashlar",
+        "face_steel",
+        "dark",
+        "patina",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 434,
+      "profile": "211f964178e8a2964c4e0a6c480a584e960713eaf0bdbb200f2dc3f9b4331ef8"
+    },
+    {
+      "name": "OfficeRisers",
+      "file": "OfficeRisers.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_concrete",
+        "rust",
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "steel"
+      ],
+      "triangles": 732,
+      "profile": "2a5418cec6fc4d2bcd3ef12a0cd485f5e15a4dd5d9af12b47b2ab82e38b4fb45"
+    },
+    {
+      "name": "OfficeStackHead",
+      "file": "OfficeStackHead.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "steel",
+        "face_zinc",
+        "dark",
+        "rust",
+        "face_steel"
+      ],
+      "triangles": 264,
+      "profile": "94089d39a77e7a707f58cd4700fe371ce3be160f7c3a516c9f828e3301617f35"
+    },
+    {
+      "name": "OfficeTerminal",
+      "file": "OfficeTerminal.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "grease",
+        "rust",
+        "face_zinc",
+        "dark",
+        "face_steel"
+      ],
+      "triangles": 372,
+      "profile": "19f3a7de1cb21071bc64e4f56af0f511ad0b2f14a019a98089186194f739dff0"
+    },
+    {
+      "name": "OfficeValves",
+      "file": "OfficeValves.fbx",
+      "layer": "city_officeworks",
+      "materials": [
+        "face_concrete",
+        "rust",
+        "face_zinc",
+        "grease",
+        "brass",
+        "steel",
+        "oxblood",
+        "painted"
+      ],
+      "triangles": 904,
+      "profile": "45a89a12bc4cdfbea43363bf33bbd64a22c64732011e7130ce8332b8ed60f014"
+    },
+    {
+      "name": "OverheadBreak",
+      "file": "OverheadBreak.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_steel",
+        "ceramic",
+        "dark",
+        "rubber",
+        "brass",
+        "rust"
+      ],
+      "triangles": 372,
+      "profile": "3a630edaee08fa7eb890746613105ec95998fdc568227f3abc05955e0b829cd1"
+    },
+    {
+      "name": "OverheadBundle",
+      "file": "OverheadBundle.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "rubber"
+      ],
+      "triangles": 90,
+      "profile": "c4be2d24708afd62fe2ef0da08e9db929d4a8cc356f51a1c970bfd18b44b2c43"
+    },
+    {
+      "name": "OverheadCan",
+      "file": "OverheadCan.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "steel",
+        "ink",
+        "old_paint",
+        "ceramic",
+        "dark",
+        "rubber",
+        "paper"
+      ],
+      "triangles": 982,
+      "profile": "52045904e4fd744a8f8f523b6db04a9035164be01b354789627df7af6b4429ae"
+    },
+    {
+      "name": "OverheadCedar",
+      "file": "OverheadCedar.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_wood"
+      ],
+      "triangles": 96,
+      "profile": "072bc843a162f7eaa7fbfc5d5ab589ac8e53254a367bfc3ccfbd0a5f2614315f"
+    },
+    {
+      "name": "OverheadCreosote",
+      "file": "OverheadCreosote.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "wood"
+      ],
+      "triangles": 96,
+      "profile": "9829f757069bc4d6eef011936e1d28134469049777b06511113009153bebcd03"
+    },
+    {
+      "name": "OverheadEnd",
+      "file": "OverheadEnd.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_steel",
+        "ceramic",
+        "dark",
+        "rubber"
+      ],
+      "triangles": 896,
+      "profile": "1a1a71876d4ca12fd3e05b1f9c2f87da951cb6495d77e55ef1ce94974d913315"
+    },
+    {
+      "name": "OverheadEye",
+      "file": "OverheadEye.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "concrete_dark",
+        "face_steel",
+        "rust"
+      ],
+      "triangles": 84,
+      "profile": "59f81ac1df6b89bcd5b2a3b9f584f4ef56548038fb5bb25af1418018cc07c501"
+    },
+    {
+      "name": "OverheadFoot",
+      "file": "OverheadFoot.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "concrete_dark",
+        "rust",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "ink"
+      ],
+      "triangles": 553,
+      "profile": "e2b53a3065b37668b38b4b3611e7e17a2a74d3fba86d5360f867a459ca20e723"
+    },
+    {
+      "name": "OverheadGuy",
+      "file": "OverheadGuy.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "steel",
+        "old_paint",
+        "dark"
+      ],
+      "triangles": 92,
+      "profile": "b5ab8108e7fa59776e325d11a17937ea996bd314cfaec04eeafd80cadc48501b"
+    },
+    {
+      "name": "OverheadLine",
+      "file": "OverheadLine.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "rubber"
+      ],
+      "triangles": 80,
+      "profile": "2c8569be2f6c56d70bf47739a1f35858b5545d6288ce25ff638b9fe6e80d1e3a"
+    },
+    {
+      "name": "OverheadLoose",
+      "file": "OverheadLoose.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "rubber"
+      ],
+      "triangles": 110,
+      "profile": "c53b27ab227eb3b498f607fbd113923f77b26658269fa8d0c7abbdf1a895025f"
+    },
+    {
+      "name": "OverheadRepair",
+      "file": "OverheadRepair.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 304,
+      "profile": "46233c27a4e35b1f7a3bdadb5f24d6e5af4e9aad3e664dbd098ddca17de78bf0"
+    },
+    {
+      "name": "OverheadRiser",
+      "file": "OverheadRiser.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_steel",
+        "rust"
+      ],
+      "triangles": 76,
+      "profile": "70cb9eb6781145fed8b65ea306faeab2a42c316b43a19b670732c2bb1226baea"
+    },
+    {
+      "name": "OverheadSpool",
+      "file": "OverheadSpool.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_steel",
+        "ceramic",
+        "dark",
+        "rubber"
+      ],
+      "triangles": 300,
+      "profile": "a03ebae97e5bcfbc7ed663bb0382350c1ca1a4eb98bb1be3fe07ad5e5ce7c5ad"
+    },
+    {
+      "name": "OverheadSteel",
+      "file": "OverheadSteel.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "ceramic",
+        "dark",
+        "steel"
+      ],
+      "triangles": 1128,
+      "profile": "9e1e1a353f065e81c985432eb3b4e4e425ad9a209fcf2873aaf732d09193c68b"
+    },
+    {
+      "name": "OverheadTap",
+      "file": "OverheadTap.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "rubber"
+      ],
+      "triangles": 70,
+      "profile": "3d1facf405ce08b54c840201fca3284ecd554ef925b05b4642f214b801aae237"
+    },
+    {
+      "name": "OverheadTimber",
+      "file": "OverheadTimber.fbx",
+      "layer": "city_overhead",
+      "materials": [
+        "face_wood",
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "ceramic",
+        "dark",
+        "steel"
+      ],
+      "triangles": 1104,
+      "profile": "5eca5ced19eb659e6729b7a66f5740093f79c553d84ad6bf2afd55e164978593"
+    },
+    {
+      "name": "ParkArch",
+      "file": "ParkArch.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_ashlar",
+        "ceramic",
+        "face_concrete",
+        "face_steel"
+      ],
+      "triangles": 652,
+      "profile": "65ac93eab3a657535679b27c16543be9c9d3fdf55af213658925f68420dae7f7"
+    },
+    {
+      "name": "ParkBasin",
+      "file": "ParkBasin.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_ashlar",
+        "gravel",
+        "face_concrete",
+        "bark",
+        "face_zinc",
+        "dark",
+        "face_steel",
+        "patina",
+        "brass"
+      ],
+      "triangles": 3660,
+      "profile": "fe8786c1017935f671c205867b92e43aace0bc5c0ecbe26e9a2d1df7a99626e8"
+    },
+    {
+      "name": "ParkBroken",
+      "file": "ParkBroken.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_concrete",
+        "rust"
+      ],
+      "triangles": 260,
+      "profile": "e3b6dc18f27df99d8d8d14be800d27583f181d642d8d1dd93b236f7c1c1e7244"
+    },
+    {
+      "name": "ParkBronx",
+      "file": "ParkBronx.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_concrete",
+        "brass",
+        "paper",
+        "old_paint"
+      ],
+      "triangles": 292,
+      "profile": "b9a17dffd83a9b87d1591e9d25fcfc43f9dc9ce23d213db32e27a43044c3c850"
+    },
+    {
+      "name": "ParkBubbler",
+      "file": "ParkBubbler.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_concrete",
+        "dark",
+        "face_steel",
+        "face_zinc",
+        "ink",
+        "steel",
+        "brass",
+        "paper"
+      ],
+      "triangles": 1004,
+      "profile": "f2c318dac867281886b4eda939d7631dfbdb97498129c662751cbb1fdb255e4e"
+    },
+    {
+      "name": "ParkCanvas",
+      "file": "ParkCanvas.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "olive",
+        "canvas",
+        "dark",
+        "brass",
+        "steel",
+        "paper"
+      ],
+      "triangles": 3291,
+      "profile": "739c3a40bd2843ef09c3edc83087d26e67c0d10f4a518df27fa61ed066a8532e"
+    },
+    {
+      "name": "ParkCentral",
+      "file": "ParkCentral.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_concrete",
+        "brass",
+        "paper",
+        "old_paint"
+      ],
+      "triangles": 277,
+      "profile": "9f74130e7127247ae7c6905212136459ede738024649552caf75e961c00f1a40"
+    },
+    {
+      "name": "ParkChess",
+      "file": "ParkChess.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_concrete",
+        "ceramic",
+        "dark",
+        "brass",
+        "ink",
+        "face_ashlar"
+      ],
+      "triangles": 592,
+      "profile": "838377c3173ea4fdeda71f35a359fd5bb74c034c5e836027048dee1ed4f813d3"
+    },
+    {
+      "name": "ParkColumn",
+      "file": "ParkColumn.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_ashlar",
+        "face_concrete"
+      ],
+      "triangles": 460,
+      "profile": "832d41ccc5d0b6ed24a1547d6a20dc212885ae6aded5aab184b3b755e1493c46"
+    },
+    {
+      "name": "ParkCourse",
+      "file": "ParkCourse.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "concrete_dark",
+        "face_concrete",
+        "rust",
+        "dark"
+      ],
+      "triangles": 492,
+      "profile": "bd8edb7e6d2b59c14423834c234771040bac99b371a333d1db1161ab93cb45b2"
+    },
+    {
+      "name": "ParkCrate",
+      "file": "ParkCrate.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_wood",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "paper",
+        "ink"
+      ],
+      "triangles": 323,
+      "profile": "b94aad1c18e5f56520f730bd50b480c1d53b7ace6b77bf1562537d2c7ffc66a2"
+    },
+    {
+      "name": "ParkLantern",
+      "file": "ParkLantern.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "canvas",
+        "brass",
+        "old_paint"
+      ],
+      "triangles": 492,
+      "profile": "aa8ccc0c91fd6946320cec503aba5da65355882e7f42bf90240d6fde5a3f09ad"
+    },
+    {
+      "name": "ParkPalisade",
+      "file": "ParkPalisade.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_concrete"
+      ],
+      "triangles": 348,
+      "profile": "10fe599c10e753d6fdae21c8422d0bf42b849847030227f1cdf2650ace6c8283"
+    },
+    {
+      "name": "ParkPier",
+      "file": "ParkPier.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_ashlar",
+        "face_concrete",
+        "dark",
+        "face_steel",
+        "brass",
+        "paper",
+        "old_paint"
+      ],
+      "triangles": 740,
+      "profile": "16567e168873fa10eb0c5e7ccef32b13fd18eb98a06c1b07e05d98aa2bba84e8"
+    },
+    {
+      "name": "ParkProspect",
+      "file": "ParkProspect.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_concrete",
+        "brass",
+        "paper",
+        "old_paint"
+      ],
+      "triangles": 348,
+      "profile": "fa46f19c232528c2a549cb232562f1343157245aabb9bcaa5e402ef37c1d66f8"
+    },
+    {
+      "name": "ParkRations",
+      "file": "ParkRations.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "wood",
+        "olive",
+        "paper",
+        "dark",
+        "face_steel",
+        "canvas",
+        "oxblood"
+      ],
+      "triangles": 360,
+      "profile": "5ab1f233d49a3daf375c5c9c6e49b7645ba9d1a5d4f719a99e7151a5fc847b5a"
+    },
+    {
+      "name": "ParkRim",
+      "file": "ParkRim.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_concrete",
+        "dark",
+        "face_steel",
+        "ceramic",
+        "oxblood",
+        "rust",
+        "orange",
+        "canvas"
+      ],
+      "triangles": 884,
+      "profile": "74a422d8cab8723d1f3f502978231608e038c5de29fa4353afa4ae9c14f015e8"
+    },
+    {
+      "name": "ParkSettee",
+      "file": "ParkSettee.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_wood",
+        "brass",
+        "dark",
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 596,
+      "profile": "0014699b71b6863516b71ead806decf716e8f2006651c1bfa914b2532dde9b17"
+    },
+    {
+      "name": "ParkShreds",
+      "file": "ParkShreds.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "canvas",
+        "olive"
+      ],
+      "triangles": 1020,
+      "profile": "af1f3bd7f7f0fec60c8de1ac8c12637e9e89b75a88b6507973fbecf7e8e2b351"
+    },
+    {
+      "name": "ParkTablet",
+      "file": "ParkTablet.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 432,
+      "profile": "13c4c8e8da1a08cdf6cb8156f22f4c47a0316841a9c30b20b2a1e1cce9017f48"
+    },
+    {
+      "name": "ParkTie",
+      "file": "ParkTie.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_steel",
+        "rust",
+        "brass",
+        "canvas",
+        "dark"
+      ],
+      "triangles": 528,
+      "profile": "32eedddbc512e98b74f693e2463bd580cce2927b0aa0f8708a9ca018614f92fd"
+    },
+    {
+      "name": "ParkWallEnd",
+      "file": "ParkWallEnd.fbx",
+      "layer": "city_parks",
+      "materials": [
+        "face_ashlar",
+        "face_concrete",
+        "dark",
+        "face_steel",
+        "brass"
+      ],
+      "triangles": 356,
+      "profile": "5c20395315547301d6d58c2a50262e9ec2ec4b4938ead40866eb76509d3d3eb9"
+    },
+    {
+      "name": "PavementCut0",
+      "file": "PavementCut0.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "tarmac"
+      ],
+      "triangles": 56,
+      "profile": "a55777e3f586fd8ced17e998005ada4efc046d3b7823f6ed1ef10fd5533f3233"
+    },
+    {
+      "name": "PavementCut1",
+      "file": "PavementCut1.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "tarmac",
+        "face_steel",
+        "tread",
+        "dark"
+      ],
+      "triangles": 322,
+      "profile": "3187e983e0f9feb0dfbd1121820246202a9895e8767d526a0a09570c834be3fb"
+    },
+    {
+      "name": "PavementCut2",
+      "file": "PavementCut2.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "tarmac"
+      ],
+      "triangles": 58,
+      "profile": "34b4bc4690aa3aaf15074b6bbde44cd2505d0f8889d19dcaeb013fd952803541"
+    },
+    {
+      "name": "PublicAid",
+      "file": "PublicAid.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_steel",
+        "olive",
+        "face_concrete",
+        "rust"
+      ],
+      "triangles": 468,
+      "profile": "4efc3c2d4edb1f1f030f26eb8f0bfd2234db5053dd20f6e2f147fc5519545309"
+    },
+    {
+      "name": "PublicApron",
+      "file": "PublicApron.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "concrete_dark",
+        "face_concrete"
+      ],
+      "triangles": 84,
+      "profile": "91da5423ace1f719d971500ba13d6d4c556f7837a5a98e9b6f502b41a248a300"
+    },
+    {
+      "name": "PublicBalustrade",
+      "file": "PublicBalustrade.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "ceramic",
+        "face_concrete"
+      ],
+      "triangles": 768,
+      "profile": "b53d171b736811612889898d6a180bc4a0aa29785d087de104aadf996991ee3b"
+    },
+    {
+      "name": "PublicBrow",
+      "file": "PublicBrow.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_concrete",
+        "concrete_dark",
+        "ceramic"
+      ],
+      "triangles": 96,
+      "profile": "8e6156f05aa693c2f1c9d205a8b3bf1ff865be308c5f0f9b514fba26fa78db31"
+    },
+    {
+      "name": "PublicClass",
+      "file": "PublicClass.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_steel",
+        "ceramic",
+        "face_concrete",
+        "face_ashlar",
+        "rust",
+        "concrete_dark"
+      ],
+      "triangles": 396,
+      "profile": "e8140e10479f9048cb650372b33f387f5cc50f8485f6e0d005a1d3115fd51792"
+    },
+    {
+      "name": "PublicCompressor",
+      "file": "PublicCompressor.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "ink",
+        "steel",
+        "dark",
+        "oxblood",
+        "brass",
+        "rubber"
+      ],
+      "triangles": 632,
+      "profile": "7b97079de2798559f75a3a1c3242f94e63a64445d2fbf25d80c75c8b5c66e5e6"
+    },
+    {
+      "name": "PublicCoping",
+      "file": "PublicCoping.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "concrete_dark",
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 36,
+      "profile": "7ab4c305ca71caf5af9cdaac69a02c67e5c3e8eb6de7c9d824e3c05fd65daaf4"
+    },
+    {
+      "name": "PublicCornice",
+      "file": "PublicCornice.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "ceramic",
+        "face_concrete",
+        "patina"
+      ],
+      "triangles": 276,
+      "profile": "5bf3f9275ee6f49cb925631b759a11960ebaf0a93d063305ffffa4abf761a439"
+    },
+    {
+      "name": "PublicCourt",
+      "file": "PublicCourt.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_steel",
+        "painted",
+        "face_concrete",
+        "concrete_dark"
+      ],
+      "triangles": 360,
+      "profile": "11631e8d0d6bc38a53a3e4d49736563878be16b80693e46a11ede880e0486224"
+    },
+    {
+      "name": "PublicDisconnect",
+      "file": "PublicDisconnect.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "ink",
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "old_paint"
+      ],
+      "triangles": 732,
+      "profile": "f5b28cd367c7457b127b8c1eff11c61b2de29da3902ef8ad89e70d903006e2df"
+    },
+    {
+      "name": "PublicDome",
+      "file": "PublicDome.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "patina",
+        "face_steel",
+        "brass"
+      ],
+      "triangles": 1584,
+      "profile": "1fcf95d1f8f87c2b62b741b8ae879e4842cf467f2615b90e85df8ff6c1eb03f9"
+    },
+    {
+      "name": "PublicEngine",
+      "file": "PublicEngine.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_ashlar",
+        "ink",
+        "face_steel",
+        "face_concrete",
+        "oxblood",
+        "ceramic",
+        "rust"
+      ],
+      "triangles": 336,
+      "profile": "a58a7345d0f3ab716c945ee9ffe3f813208144c598794456499b0832fb77665f"
+    },
+    {
+      "name": "PublicGallery",
+      "file": "PublicGallery.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_concrete",
+        "ceramic",
+        "patina",
+        "brass",
+        "face_steel"
+      ],
+      "triangles": 168,
+      "profile": "8fc0f33ae8d6fd1b30c5d9f4d6d5332fd9a6d233fdd45ff55814215c2e44a27e"
+    },
+    {
+      "name": "PublicHose",
+      "file": "PublicHose.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "ink",
+        "face_steel",
+        "rust",
+        "face_concrete",
+        "ceramic",
+        "face_ashlar"
+      ],
+      "triangles": 480,
+      "profile": "cba7cd2503737529421bcdbb5892e7b231e4451173ccedc6c50a416fd2ba90f3"
+    },
+    {
+      "name": "PublicIntake",
+      "file": "PublicIntake.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "ink",
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 144,
+      "profile": "88da43dfd151ba1069c14ab7329ef7e11a8916456d9162dfe9ea1e51f4767b37"
+    },
+    {
+      "name": "PublicLadder",
+      "file": "PublicLadder.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 1840,
+      "profile": "0edd270f58114186e4b11ba4a73a3210258a969d7fa7a011375747baa5432c4f"
+    },
+    {
+      "name": "PublicLintel",
+      "file": "PublicLintel.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "concrete_dark"
+      ],
+      "triangles": 36,
+      "profile": "39006b3e56f1f0759b288894f111205f82a1e9e9bbb1db89b74aa890ad5116d0"
+    },
+    {
+      "name": "PublicPilaster",
+      "file": "PublicPilaster.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_concrete",
+        "ceramic"
+      ],
+      "triangles": 36,
+      "profile": "2d1a6a50b6a6de7d4118566d84b9710ffa883b3c6ee036c34d50025fc7fa5ea7"
+    },
+    {
+      "name": "PublicRelief",
+      "file": "PublicRelief.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "olive",
+        "old_paint",
+        "ink",
+        "brass",
+        "paper"
+      ],
+      "triangles": 183,
+      "profile": "c9c481afa4f75014dd06da56721b63983a9e67b950ae07acb5db23659106b1a4"
+    },
+    {
+      "name": "PublicRiser",
+      "file": "PublicRiser.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 400,
+      "profile": "b6945d0d22b3c32fddc774c52fa7d0d5c5c33338004bd61f9160c49c031bbc94"
+    },
+    {
+      "name": "PublicSunshade",
+      "file": "PublicSunshade.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "olive",
+        "face_steel",
+        "rust",
+        "canvas"
+      ],
+      "triangles": 180,
+      "profile": "a72a280cc0de45b60dea4057c7c28f690eba6a7969099b2fd237f6978cbb3508"
+    },
+    {
+      "name": "PublicWard",
+      "file": "PublicWard.fbx",
+      "layer": "city_publicwalls",
+      "materials": [
+        "face_steel",
+        "oxblood",
+        "face_concrete",
+        "ceramic"
+      ],
+      "triangles": 288,
+      "profile": "5a62685e5c43de5f34936e2aea6ec6bc6f16f6aa192a4e9e961571ac15f77b8b"
+    },
+    {
+      "name": "RailAwning",
+      "file": "RailAwning.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "dark",
+        "steel"
+      ],
+      "triangles": 388,
+      "profile": "b47c0d648454bb2c8140bf705260e09298dd395f8050b07c156f3f07d18fbdaf"
+    },
+    {
+      "name": "RailBench",
+      "file": "RailBench.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "steel",
+        "dark",
+        "zinc",
+        "wood"
+      ],
+      "triangles": 740,
+      "profile": "a4b15683025d1236d1d0db8ad1e4e2422fa9d33671dd4c78cb3b6db038344516"
+    },
+    {
+      "name": "RailBuffer",
+      "file": "RailBuffer.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "dark",
+        "rust",
+        "steel"
+      ],
+      "triangles": 308,
+      "profile": "032c96bf96fd12fe3e9523cb7476ee01215afcdd7695ad0c1b5be122ea0fea73"
+    },
+    {
+      "name": "RailBullet_1",
+      "file": "RailBullet_1.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "oxblood",
+        "enamel"
+      ],
+      "triangles": 140,
+      "profile": "2213e592873cd1ba7b1b29c9aa5285c8699083de63009f48d7faa191fd1c5182"
+    },
+    {
+      "name": "RailBullet_4",
+      "file": "RailBullet_4.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "jade",
+        "enamel"
+      ],
+      "triangles": 166,
+      "profile": "691bceced16025feaabcdc142337dd9b5a39a4ad5f45e5e342099651c11c6352"
+    },
+    {
+      "name": "RailBullet_7",
+      "file": "RailBullet_7.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "lilac"
+      ],
+      "triangles": 144,
+      "profile": "b203ada4929c649b227529341924a42ec803d198711e9d9b515922cb0b3c5fc3"
+    },
+    {
+      "name": "RailBullet_A",
+      "file": "RailBullet_A.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "painted",
+        "enamel"
+      ],
+      "triangles": 158,
+      "profile": "92e99c9cccd4e9f762e9329ca0d928794b744f5635f9d94cbcc80db92d1ebc1c"
+    },
+    {
+      "name": "RailBullet_AIR",
+      "file": "RailBullet_AIR.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "olive",
+        "enamel"
+      ],
+      "triangles": 224,
+      "profile": "3a5ab9db99d60b79a6c2a20059b4123d5f68c4eac2d89d82d08b27279b1d05d7"
+    },
+    {
+      "name": "RailBullet_L",
+      "file": "RailBullet_L.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "zinc"
+      ],
+      "triangles": 144,
+      "profile": "47745f455ed1c190235d8d9e7cc99580efcdcd70e285a07a83c96f3e07899f33"
+    },
+    {
+      "name": "RailBullet_LIRR",
+      "file": "RailBullet_LIRR.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "orange"
+      ],
+      "triangles": 272,
+      "profile": "3f4aec414f6538d9b98dac5df37e6e1cc5118e46672d5ed52ce1e3449b85cc8b"
+    },
+    {
+      "name": "RailBullet_MNR",
+      "file": "RailBullet_MNR.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "patina",
+        "enamel"
+      ],
+      "triangles": 240,
+      "profile": "c52fd86012836b286e431058b7254f195783672dfd315b4c4094afbfdfcdc4f3"
+    },
+    {
+      "name": "RailBullet_Q",
+      "file": "RailBullet_Q.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "yellow"
+      ],
+      "triangles": 206,
+      "profile": "8d6ff3914824220d257bac4b0468b146058ddc4973bd67664b120c6f1dd33a03"
+    },
+    {
+      "name": "RailCap",
+      "file": "RailCap.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "rust",
+        "steel",
+        "dark"
+      ],
+      "triangles": 760,
+      "profile": "645bbaf0c075fa241b415f0629a058c44ed4b51fc858020ab89a4ab6bbe97b75"
+    },
+    {
+      "name": "RailClamp",
+      "file": "RailClamp.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "steel",
+        "dark",
+        "zinc"
+      ],
+      "triangles": 184,
+      "profile": "dc643f346d3e47cbe01a2f5b7b3628bf1a823c94c4c19b106eaca06458055d41"
+    },
+    {
+      "name": "RailCoach",
+      "file": "RailCoach.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "rubber",
+        "zinc",
+        "steel",
+        "dark",
+        "rust",
+        "paper"
+      ],
+      "triangles": 8474,
+      "profile": "08186c6caa0a0880f79fdbbaa5af5d226d72f1f8aa51c24b3f05fce8d56d5d6a"
+    },
+    {
+      "name": "RailColumn",
+      "file": "RailColumn.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "rust",
+        "steel",
+        "dark",
+        "zinc"
+      ],
+      "triangles": 492,
+      "profile": "a9cb661c8b7b2b1860d51b2412e1a9a47b7f5979044488b02fbf75cbb276b698"
+    },
+    {
+      "name": "RailCoping",
+      "file": "RailCoping.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "dark",
+        "zinc",
+        "grease",
+        "steel",
+        "yellow"
+      ],
+      "triangles": 1520,
+      "profile": "688f0e7fe60abd9792a572931ca6891b05bb53df5717400969982635dd70d433"
+    },
+    {
+      "name": "RailDoorNotice",
+      "file": "RailDoorNotice.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "yellow",
+        "enamel"
+      ],
+      "triangles": 225,
+      "profile": "b42f4e7822ca325f2876977cb00a9234631badacd46744846846d3dbee3c317f"
+    },
+    {
+      "name": "RailExit",
+      "file": "RailExit.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "ink",
+        "steel",
+        "enamel"
+      ],
+      "triangles": 268,
+      "profile": "0b294cc811b0c6a1e971c0b661e81df8af94e0cbd0279eed08274c9b9b9a84a3"
+    },
+    {
+      "name": "RailGateway",
+      "file": "RailGateway.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "dark",
+        "steel",
+        "enamel",
+        "patina",
+        "zinc"
+      ],
+      "triangles": 1148,
+      "profile": "aaf9b56f2d225b3f149657f2cdf9f9eb8f209b748a47dfe5f857f8e6a6f0bd64"
+    },
+    {
+      "name": "RailGuard",
+      "file": "RailGuard.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "steel",
+        "dark",
+        "zinc"
+      ],
+      "triangles": 100,
+      "profile": "147770a3c1b1d8bd9aa6f0fcf9df61119a28f0d007da090f379267a4ab2ae440"
+    },
+    {
+      "name": "RailHandrails",
+      "file": "RailHandrails.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "zinc",
+        "dark",
+        "steel"
+      ],
+      "triangles": 104,
+      "profile": "59c5995e680f7fe9576b3d17bfffbf6d23acab9df2bb66361ddd32cfb6bfbcb6"
+    },
+    {
+      "name": "RailLightGuard",
+      "file": "RailLightGuard.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "steel",
+        "dark"
+      ],
+      "triangles": 200,
+      "profile": "38f2dcef9b375549823623ef09348e3acfd0e4e4b1e1f2bfd78c81b8333ac615"
+    },
+    {
+      "name": "RailRoofStep",
+      "file": "RailRoofStep.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "zinc",
+        "steel"
+      ],
+      "triangles": 252,
+      "profile": "534f96775b5d1ad860117e65ee753cba11bd6c486b2ad5a3ed6094d1a7c8dcc7"
+    },
+    {
+      "name": "RailSignal",
+      "file": "RailSignal.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "steel",
+        "dark",
+        "oxblood",
+        "grease"
+      ],
+      "triangles": 452,
+      "profile": "7a4ae7728c8a3551ff33196b2ddc6ab91fcaef5537263d50c7b35b52e4c95b11"
+    },
+    {
+      "name": "RailSleepers",
+      "file": "RailSleepers.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "grease",
+        "rust",
+        "dark",
+        "steel"
+      ],
+      "triangles": 528,
+      "profile": "b320d19b6306af56c6ad50c95982a476ace87ce789033647de006185509ade41"
+    },
+    {
+      "name": "RailStringer",
+      "file": "RailStringer.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "steel",
+        "dark",
+        "rust"
+      ],
+      "triangles": 228,
+      "profile": "9c848846eac27d09fdf8db01602035043850c9bf3ef3e3f178019c09ae38515f"
+    },
+    {
+      "name": "RailSuspension",
+      "file": "RailSuspension.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "steel",
+        "dark"
+      ],
+      "triangles": 36,
+      "profile": "1f9f8553bac532175c7edb9655403e57630f30b3288e4aaa8b3c7782cb5af4cf"
+    },
+    {
+      "name": "RailTreads",
+      "file": "RailTreads.fbx",
+      "layer": "city_railworks",
+      "materials": [
+        "dark"
+      ],
+      "triangles": 72,
+      "profile": "6c7208663ac34b097b752cb1b15d8c1ce03eb21bf9271565a0f81a4a0948ca68"
+    },
+    {
+      "name": "ReserveAnchor",
+      "file": "ReserveAnchor.fbx",
+      "layer": "city_enclosure",
+      "materials": [
+        "concrete_dark",
+        "grease",
+        "face_zinc"
+      ],
+      "triangles": 184,
+      "profile": "5a25d1fb2e88e66ee07473fa94e3bad38ab98b1672256a459767968340ebae8f"
+    },
+    {
+      "name": "ReserveArchive",
+      "file": "ReserveArchive.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "oxblood",
+        "brass",
+        "paper"
+      ],
+      "triangles": 270,
+      "profile": "50f8af42a6e4151ec9d56251ee2a04b7cdea0bd5462e60d25d284171bde8a793"
+    },
+    {
+      "name": "ReserveBaffles",
+      "file": "ReserveBaffles.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 72,
+      "profile": "4c95cc24d1055fbb2e9f717b968ecdaced950d15db509b80bbf35eac7ccbe509"
+    },
+    {
+      "name": "ReserveBay",
+      "file": "ReserveBay.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 576,
+      "profile": "0f52d51d346d0bcee7d7da1c2213a94f59a6d812c57918283a1f1431c4618ca5"
+    },
+    {
+      "name": "ReserveBenchBay",
+      "file": "ReserveBenchBay.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_steel",
+        "face_concrete",
+        "face_zinc",
+        "dark",
+        "rubber",
+        "painted",
+        "brass"
+      ],
+      "triangles": 672,
+      "profile": "a3b5dd2512bb6bfab8892b2cfc3610e0a536a0f77b41f549217f96ad3de8db96"
+    },
+    {
+      "name": "ReserveBenchJoint",
+      "file": "ReserveBenchJoint.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_steel",
+        "brass",
+        "dark"
+      ],
+      "triangles": 96,
+      "profile": "6ac2d0b1ae29f55b59cb2e971d4dd8a6ca6e8b2c0ebe4997b5c79169cabff728"
+    },
+    {
+      "name": "ReserveBenchLeft",
+      "file": "ReserveBenchLeft.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "brass",
+        "painted",
+        "enamel",
+        "ink",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 1606,
+      "profile": "ab9af82c4046ffe8c0ebd0f58222f5c8d89490731e4bc6e75b820dfd2b50936e"
+    },
+    {
+      "name": "ReserveBenchPost",
+      "file": "ReserveBenchPost.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "brass"
+      ],
+      "triangles": 388,
+      "profile": "b0f66641cece316aea739da6a46fdfd80c913eee48c0eb391de842701af6dd9e"
+    },
+    {
+      "name": "ReserveBenchRight",
+      "file": "ReserveBenchRight.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "brass",
+        "painted",
+        "enamel",
+        "ink",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 1606,
+      "profile": "75d7dc017b77f92e64c0b9e071712fed0fb6b3fdab0e179fca7758d897870e8f"
+    },
+    {
+      "name": "ReserveBin",
+      "file": "ReserveBin.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "face_zinc",
+        "steel",
+        "dark",
+        "face_steel",
+        "rust",
+        "zinc"
+      ],
+      "triangles": 7340,
+      "profile": "77dcda6ed642206683b72940234b6088c5adb9152c83f52e68deb722c0eee42a"
+    },
+    {
+      "name": "ReserveBunks",
+      "file": "ReserveBunks.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "painted",
+        "brass",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 291,
+      "profile": "43843d9706abf3efc35a942f226cd1b495f2fdaeea9038f79f49c377d04720a1"
+    },
+    {
+      "name": "ReserveChimney",
+      "file": "ReserveChimney.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "steel",
+        "dark"
+      ],
+      "triangles": 564,
+      "profile": "eae2e26dcdf515fb5ac020382f133105ef74a4376e9584d57317d4127cdc23c0"
+    },
+    {
+      "name": "ReserveClinic",
+      "file": "ReserveClinic.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "oxblood",
+        "brass",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 184,
+      "profile": "9dd953bb4e1af1dcfa7069d0b2dc7ee62d5b2dfbbc50166a5c6fdd7a0493d7aa"
+    },
+    {
+      "name": "ReserveConveyor",
+      "file": "ReserveConveyor.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 108,
+      "profile": "8e432d7eba354a76395ca6d0dda9b661f4218536265cf531e688e7d47df6d331"
+    },
+    {
+      "name": "ReserveDispatch",
+      "file": "ReserveDispatch.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "ink",
+        "brass",
+        "face_steel",
+        "paper"
+      ],
+      "triangles": 241,
+      "profile": "fe7acbe1e9a61aebf2a7ed2e7085b50e07c480a769d8f4ceb3e205a37089bd9f"
+    },
+    {
+      "name": "ReserveDowel",
+      "file": "ReserveDowel.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "face_zinc",
+        "rust",
+        "old_paint"
+      ],
+      "triangles": 88,
+      "profile": "ef38c46f7a3222a46957e29e250052a1299d6b1bbf9ffee060ff7c0b6d61a2e8"
+    },
+    {
+      "name": "ReserveDrift0",
+      "file": "ReserveDrift0.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "road_sand",
+        "tarmac",
+        "sandstone",
+        "shale",
+        "gravel"
+      ],
+      "triangles": 505,
+      "profile": "36e834dc1868bcb59df976a3bd23d44735a58e0e7d44f36b68346b0f4a206770"
+    },
+    {
+      "name": "ReserveDrift1",
+      "file": "ReserveDrift1.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "road_sand",
+        "tarmac",
+        "sandstone",
+        "gravel",
+        "shale"
+      ],
+      "triangles": 505,
+      "profile": "5b443dd7fa159621314494f97f187edb81d4f3845accef1de6a1efa3f9cb4638"
+    },
+    {
+      "name": "ReserveDrift2",
+      "file": "ReserveDrift2.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "road_sand",
+        "shale",
+        "gravel",
+        "sandstone",
+        "tarmac"
+      ],
+      "triangles": 505,
+      "profile": "fdff680c1ef9f846907cd8b5624d7677513d011e5bf091b140106362451a82ab"
+    },
+    {
+      "name": "ReserveDrift3",
+      "file": "ReserveDrift3.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "road_sand",
+        "tarmac",
+        "sandstone",
+        "gravel",
+        "shale"
+      ],
+      "triangles": 505,
+      "profile": "45f360bea30d5aec36af7be52fd81cb21dff4a6b07c4852e1740df5149e1f238"
+    },
+    {
+      "name": "ReserveDrift4",
+      "file": "ReserveDrift4.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "road_sand",
+        "shale",
+        "gravel",
+        "sandstone",
+        "tarmac"
+      ],
+      "triangles": 505,
+      "profile": "0d8cfae780ed7738313174ef72b87661c89c2521e10ce19d95b3bf68e67bddd6"
+    },
+    {
+      "name": "ReserveDrive",
+      "file": "ReserveDrive.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "yellow",
+        "steel",
+        "brass",
+        "face_steel",
+        "oxblood",
+        "rust",
+        "rubber",
+        "old_paint",
+        "ink"
+      ],
+      "triangles": 838,
+      "profile": "b4ba4b9023bb2702c39d6ff0e0332494e70f2b7fbe97cf83f69f0eab091c8dde"
+    },
+    {
+      "name": "ReserveEyebrow",
+      "file": "ReserveEyebrow.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_zinc",
+        "steel",
+        "brass"
+      ],
+      "triangles": 184,
+      "profile": "66713ab4afbe2d55c098f60e2c902bd07d54bd8a193d6a818cddb59ee358c0c1"
+    },
+    {
+      "name": "ReserveFeed",
+      "file": "ReserveFeed.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_steel",
+        "steel",
+        "rubber",
+        "face_zinc"
+      ],
+      "triangles": 288,
+      "profile": "ba9c1c235c2b81b65c4a9950818951989dc8554a30cc84ae408952d6e07ad3aa"
+    },
+    {
+      "name": "ReserveGallery",
+      "file": "ReserveGallery.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "ink",
+        "brass",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 740,
+      "profile": "9a37cd8dbd0a837a7c3e47455c1d6c312b9f3d3e5de1bf555cceee10a75631bd"
+    },
+    {
+      "name": "ReserveGateBed",
+      "file": "ReserveGateBed.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "floor",
+        "concrete_dark",
+        "tread",
+        "dark",
+        "old_paint"
+      ],
+      "triangles": 600,
+      "profile": "9110931f28ad4a8813e2add6889a32f75dffb9a8cdd71321a1674a323b1216ac"
+    },
+    {
+      "name": "ReserveGrowLight",
+      "file": "ReserveGrowLight.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "brass",
+        "old_paint",
+        "rubber"
+      ],
+      "triangles": 384,
+      "profile": "4d64543750c6747f67098a79bf6174cff19bcfc6d0ad7fca144b6275238c5f1d"
+    },
+    {
+      "name": "ReserveGuard",
+      "file": "ReserveGuard.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "face_zinc",
+        "face_steel",
+        "brass",
+        "dark"
+      ],
+      "triangles": 2584,
+      "profile": "0dfcb2b9907aa14d57311abdb706dd08c81d57fe4ae6c0de6458d2b874763595"
+    },
+    {
+      "name": "ReserveHerbs",
+      "file": "ReserveHerbs.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "rust",
+        "grease",
+        "leaf",
+        "olive"
+      ],
+      "triangles": 848,
+      "profile": "be53007e26e8fc3497e58591a802723493abaa710cccbf241bf8058ade4c58e0"
+    },
+    {
+      "name": "ReserveHome",
+      "file": "ReserveHome.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "olive",
+        "brass",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 263,
+      "profile": "500b6acea32e5fea7997d4935a25d7c9ef16f57d491b441af1601f99c064e183"
+    },
+    {
+      "name": "ReserveJoint",
+      "file": "ReserveJoint.fbx",
+      "layer": "city_enclosure",
+      "materials": [
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 380,
+      "profile": "13faeab53342bd4b1c67c9cfe96fb4d10ce48cf190b5f035288a4e58e8692d8d"
+    },
+    {
+      "name": "ReserveKit",
+      "file": "ReserveKit.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "olive",
+        "face_steel",
+        "brass",
+        "dark",
+        "paper"
+      ],
+      "triangles": 140,
+      "profile": "ec0d07d510c029c377ccdd43fc8624a6d5469831c93e4fcb4c07ab43a17130eb"
+    },
+    {
+      "name": "ReserveLamp",
+      "file": "ReserveLamp.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "zinc",
+        "old_paint",
+        "rubber",
+        "steel"
+      ],
+      "triangles": 720,
+      "profile": "7e2a29d2fd7f5e8bc345cb949ae1f60eaba81f0efeb398e8e9d17a280fcc432a"
+    },
+    {
+      "name": "ReserveLintel",
+      "file": "ReserveLintel.fbx",
+      "layer": "city_enclosure",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "concrete_dark",
+        "concrete",
+        "face_concrete"
+      ],
+      "triangles": 108,
+      "profile": "278ca9765b656a4930be3056d9e4cd845be44a361ec9261cc0f321542a349670"
+    },
+    {
+      "name": "ReserveMess",
+      "file": "ReserveMess.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "painted",
+        "steel",
+        "enamel"
+      ],
+      "triangles": 1416,
+      "profile": "63736afde2e45eff59c52f4f417fb0286400834e6adcf587131886ae20c71825"
+    },
+    {
+      "name": "ReserveMillDeck",
+      "file": "ReserveMillDeck.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "tread",
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "steel",
+        "brass"
+      ],
+      "triangles": 684,
+      "profile": "d3f7981d00cd8375135d83957319d22f09c0bda1c0f98c33e5b4bcf8db2cdb7d"
+    },
+    {
+      "name": "ReserveMillRear",
+      "file": "ReserveMillRear.fbx",
+      "layer": "city_enclosure",
+      "materials": [
+        "face_steel",
+        "painted",
+        "face_zinc",
+        "dark",
+        "steel",
+        "zinc",
+        "oxblood",
+        "yellow",
+        "ceramic",
+        "rubber",
+        "white",
+        "ink"
+      ],
+      "triangles": 2683,
+      "profile": "70c1b6e785e7ffd221fef2afcfcea00920790cf0b1d3acb12d55e49f37c58a69"
+    },
+    {
+      "name": "ReserveMillStack",
+      "file": "ReserveMillStack.fbx",
+      "layer": "city_enclosure",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "steel",
+        "dark",
+        "rubber",
+        "oxblood",
+        "rust",
+        "brass",
+        "painted",
+        "paper",
+        "white"
+      ],
+      "triangles": 7007,
+      "profile": "856e6449508bb123176e65ff8aad3c324daab67035a00cfaf5ea90a2af73c139"
+    },
+    {
+      "name": "ReserveNorthMarker",
+      "file": "ReserveNorthMarker.fbx",
+      "layer": "city_enclosure",
+      "materials": [
+        "face_steel",
+        "white",
+        "jade",
+        "face_zinc",
+        "enamel",
+        "paper"
+      ],
+      "triangles": 465,
+      "profile": "3bf08f0b5c6db96a3dbb0c26ee15f507d045e73952bf5925b9d5fb16ecb28753"
+    },
+    {
+      "name": "ReserveNursery0",
+      "file": "ReserveNursery0.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "ink",
+        "patina",
+        "face_zinc",
+        "oxblood",
+        "olive",
+        "painted",
+        "brass",
+        "paper"
+      ],
+      "triangles": 653,
+      "profile": "db964428bf0397d5c63c570649aa430136dfd9e633f4915bfbf871b3640e1b86"
+    },
+    {
+      "name": "ReserveNursery1",
+      "file": "ReserveNursery1.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "ink",
+        "patina",
+        "face_zinc",
+        "oxblood",
+        "olive",
+        "painted",
+        "brass",
+        "paper"
+      ],
+      "triangles": 701,
+      "profile": "0e3d216383471b687ebe4f59c0966c211b3c06aa3bb0591288567f6194b0aaee"
+    },
+    {
+      "name": "ReservePillar",
+      "file": "ReservePillar.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "steel",
+        "paper"
+      ],
+      "triangles": 526,
+      "profile": "e6db73b8760f9e39e17c3565249187bf081e88021052c87f21281dfaaff860a0"
+    },
+    {
+      "name": "ReservePostCap",
+      "file": "ReservePostCap.fbx",
+      "layer": "city_enclosure",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "zinc"
+      ],
+      "triangles": 224,
+      "profile": "3876ad6c57f84badf1688a4366e82452c02294a49578637d2279f9d7379e3b26"
+    },
+    {
+      "name": "ReservePullChain",
+      "file": "ReservePullChain.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "rust",
+        "steel",
+        "brass",
+        "face_zinc"
+      ],
+      "triangles": 664,
+      "profile": "936a9ca04d5bc7b07476406887cf29f144c5d533ae35165f75190289992bce92"
+    },
+    {
+      "name": "ReserveRadio",
+      "file": "ReserveRadio.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "rust",
+        "steel",
+        "brass",
+        "white"
+      ],
+      "triangles": 1608,
+      "profile": "936b4df5fd74aec8d2c910bb2eddf5e9b8b81a48ef45c95f4502c1b13cf8f996"
+    },
+    {
+      "name": "ReserveRailShoe",
+      "file": "ReserveRailShoe.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_steel",
+        "steel",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 88,
+      "profile": "73a48a7adca7eba7321746ddafddba3c784c76197a27053d8eed822bc3379a4b"
+    },
+    {
+      "name": "ReserveRoller",
+      "file": "ReserveRoller.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "steel",
+        "ink",
+        "brass",
+        "face_steel",
+        "dark",
+        "old_paint",
+        "paper"
+      ],
+      "triangles": 1372,
+      "profile": "ead887c72baadcf391d31228725f040bfa7b6c83ef2628a06c9dfc5090885a5e"
+    },
+    {
+      "name": "ReserveRunnel",
+      "file": "ReserveRunnel.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "steel",
+        "zinc",
+        "face_zinc"
+      ],
+      "triangles": 276,
+      "profile": "e8fb2521f045c6ccb235a20c33cee5cc145a75466a553d2a0dc6f2e4a940970b"
+    },
+    {
+      "name": "ReserveSconce",
+      "file": "ReserveSconce.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_steel",
+        "rust",
+        "dark",
+        "warm",
+        "brass",
+        "rubber"
+      ],
+      "triangles": 404,
+      "profile": "cf7d9eca7210031625f9ef6d94687f2b6c20add14eee3623f1aea4628269c27f"
+    },
+    {
+      "name": "ReserveShade",
+      "file": "ReserveShade.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "canvas",
+        "steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 208,
+      "profile": "40107d66ad53164114462e176e237d6340379fbf704f2d0699293a362c6e1beb"
+    },
+    {
+      "name": "ReserveShelf",
+      "file": "ReserveShelf.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_wood",
+        "face_steel",
+        "rust",
+        "brass"
+      ],
+      "triangles": 144,
+      "profile": "8af01fb316a73a8e9768509d2ea1f2ea14fd1d55176ef3473001bb60789b6ec5"
+    },
+    {
+      "name": "ReserveShutterDrive",
+      "file": "ReserveShutterDrive.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "dark",
+        "face_steel",
+        "zinc",
+        "rust",
+        "steel",
+        "face_zinc",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "olive"
+      ],
+      "triangles": 684,
+      "profile": "bd455e7e51463001dd5f65a52d7e437e1a13c04722c2d8b8d92d0505ad218f22"
+    },
+    {
+      "name": "ReserveSlide",
+      "file": "ReserveSlide.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "face_steel",
+        "rust",
+        "zinc",
+        "dark",
+        "face_zinc",
+        "steel",
+        "ink",
+        "old_paint",
+        "white",
+        "painted",
+        "paper"
+      ],
+      "triangles": 1631,
+      "profile": "5f9bdb87802dbcf1467633a8b47b5f8ec20ab10be0ded17e84399f4ccf782d7e"
+    },
+    {
+      "name": "ReserveSluice",
+      "file": "ReserveSluice.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "rust",
+        "face_steel",
+        "zinc",
+        "face_zinc",
+        "steel",
+        "brass",
+        "oxblood",
+        "yellow",
+        "ink"
+      ],
+      "triangles": 646,
+      "profile": "ad322e88562fa35341670795ffc3afe2cb7ed2102e3071697ffe48037a61177f"
+    },
+    {
+      "name": "ReserveStudy0",
+      "file": "ReserveStudy0.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_wood",
+        "painted",
+        "steel",
+        "brass",
+        "paper"
+      ],
+      "triangles": 450,
+      "profile": "c85fb4f82d4d4967c8af7949787aec02e04d6a62f3631d25c51d8bf47af8776a"
+    },
+    {
+      "name": "ReserveStudy1",
+      "file": "ReserveStudy1.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_wood",
+        "painted",
+        "steel",
+        "brass",
+        "paper"
+      ],
+      "triangles": 571,
+      "profile": "5ed9e175998d4ef2665ba74ca462557f1e82bdc6004e321e19e32bd6df76a250"
+    },
+    {
+      "name": "ReserveStudy2",
+      "file": "ReserveStudy2.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_wood",
+        "painted",
+        "steel",
+        "brass",
+        "paper"
+      ],
+      "triangles": 482,
+      "profile": "c0eeb782330e2f21acb6e6b26925da32aadd76774028ea2278c48eaf17431314"
+    },
+    {
+      "name": "ReserveSupply",
+      "file": "ReserveSupply.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "painted",
+        "brass",
+        "enamel",
+        "ink",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 1219,
+      "profile": "79fdd3d08e216d22e38e7c9e74f8bc6823b95de3bd1dd478dfe6c851bb4ebc1c"
+    },
+    {
+      "name": "ReserveTank",
+      "file": "ReserveTank.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "concrete_dark",
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "steel",
+        "ink",
+        "paper",
+        "oxblood",
+        "rust",
+        "brass",
+        "yellow",
+        "white"
+      ],
+      "triangles": 4786,
+      "profile": "2fba549592a33ef1ead3f7df6825ad47c73c0eb727f1c0f664c6c13ebcbf8848"
+    },
+    {
+      "name": "ReserveTankID0",
+      "file": "ReserveTankID0.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "dark",
+        "painted",
+        "white"
+      ],
+      "triangles": 113,
+      "profile": "dc42980194c28b3edd59b5e70d4298d90c5b8bf5eeb3a37f9ab82e46a8533158"
+    },
+    {
+      "name": "ReserveTankID1",
+      "file": "ReserveTankID1.fbx",
+      "layer": "city_reserve",
+      "materials": [
+        "dark",
+        "painted",
+        "white"
+      ],
+      "triangles": 135,
+      "profile": "23f9c956cb98739d6c240d80a30c8f7e57c2a7fd7c05d40b55492f4f4814b674"
+    },
+    {
+      "name": "ReserveTaskLamp",
+      "file": "ReserveTaskLamp.fbx",
+      "layer": "city_farmstead",
+      "materials": [
+        "face_zinc",
+        "steel",
+        "face_steel",
+        "warm"
+      ],
+      "triangles": 364,
+      "profile": "e6ed94dfc83682c9ddbc0b5ade6068d7bca85f340d8f723779a38e4e186a9a58"
+    },
+    {
+      "name": "ReserveUnloading",
+      "file": "ReserveUnloading.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "floor",
+        "grease",
+        "face_concrete",
+        "concrete_dark",
+        "face_zinc",
+        "face_steel",
+        "spall_old_paint",
+        "rubber",
+        "steel",
+        "dark",
+        "rust",
+        "spall_paper"
+      ],
+      "triangles": 2769,
+      "profile": "dc547a0587ce66c77890823b4b54ff1800ce1a27d87a1915fab2712764a53d4f"
+    },
+    {
+      "name": "ReserveWallClip",
+      "file": "ReserveWallClip.fbx",
+      "layer": "city_glasshouse",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "brass"
+      ],
+      "triangles": 124,
+      "profile": "751c7b7b1b19e2d1ef4089fff1977144a3c141219c4cca6aab8af8030406580f"
+    },
+    {
+      "name": "RoadBandBattery",
+      "file": "RoadBandBattery.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "concrete_dark",
+        "jade",
+        "enamel",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 60,
+      "profile": "b94b3239e79767fc49b1eba59d7bec3ca994192fe2d82ab7dda80611616139d7"
+    },
+    {
+      "name": "RoadBandMidtown",
+      "file": "RoadBandMidtown.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "concrete_dark",
+        "old_paint",
+        "enamel",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 60,
+      "profile": "e984c9b070f51c07dfc8932c09acee6afb142b4e03fce9f3707b6d8bf5d5cafd"
+    },
+    {
+      "name": "RoadBracket",
+      "file": "RoadBracket.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "dark",
+        "jade",
+        "enamel"
+      ],
+      "triangles": 619,
+      "profile": "fb9484e7860de62a6c310bcfd2592624329ebf1132e2cf3e9f4bf83136f4665f"
+    },
+    {
+      "name": "RoadBridgeBack",
+      "file": "RoadBridgeBack.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "rust"
+      ],
+      "triangles": 252,
+      "profile": "70615b2183064795169e8a8a0d8ce00e33eda7765e97b765c951dce383091abc"
+    },
+    {
+      "name": "RoadClosure",
+      "file": "RoadClosure.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "dark",
+        "old_paint",
+        "ink"
+      ],
+      "triangles": 381,
+      "profile": "b153aee591310fdd8581a9276c5465c773edc8327c59859a5b2ce432dd2d9abf"
+    },
+    {
+      "name": "RoadDepot",
+      "file": "RoadDepot.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 224,
+      "profile": "1c776528b2af707c2b55524f1980d2ec7c3f5fcbb397b1d71447975d4ba8f344"
+    },
+    {
+      "name": "RoadFin",
+      "file": "RoadFin.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "yellow"
+      ],
+      "triangles": 100,
+      "profile": "6239dbbc5beb16faed2139cf96d7f09ecb7edf51e70aaa47f7ccded2c68d49aa"
+    },
+    {
+      "name": "RoadInlet",
+      "file": "RoadInlet.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "rust",
+        "grease",
+        "tread",
+        "dark"
+      ],
+      "triangles": 228,
+      "profile": "a951b2bf60866e5204bf845ec9e69a55ebdf79b7188b392345c1a9e3be3b7eec"
+    },
+    {
+      "name": "RoadKink",
+      "file": "RoadKink.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "rust"
+      ],
+      "triangles": 176,
+      "profile": "48af736905c8f2f4174d5760f43522432c30bdcd7c42042b478481c651db8fa5"
+    },
+    {
+      "name": "RoadLow",
+      "file": "RoadLow.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "dark",
+        "ink",
+        "yellow"
+      ],
+      "triangles": 338,
+      "profile": "95ac7a704e6fa4efdac32cbcb3368812b0dcc393ca1fbab6923d57d15c743984"
+    },
+    {
+      "name": "RoadRail",
+      "file": "RoadRail.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_zinc"
+      ],
+      "triangles": 68,
+      "profile": "b74310da251e12862554a3b9aab7543b823e7182a96b765ece20eb6da265d59e"
+    },
+    {
+      "name": "RoadRef100",
+      "file": "RoadRef100.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "jade",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 135,
+      "profile": "bfbb735c4034c17a63fbf75efa427602eb9bb3d8d6ddf902b977c0abf217a6f8"
+    },
+    {
+      "name": "RoadRef200",
+      "file": "RoadRef200.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "jade",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 157,
+      "profile": "a46c62cd1596f3f26544ff3ccb2b34831bbc695e3fa3144f31f0eef890539fea"
+    },
+    {
+      "name": "RoadRef300",
+      "file": "RoadRef300.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "jade",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 170,
+      "profile": "ad99bb6a1ae9474dcaec1cbe6446e1031f405e4252a40dc6713d7da51047d7e4"
+    },
+    {
+      "name": "RoadRefBasin",
+      "file": "RoadRefBasin.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "jade",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 139,
+      "profile": "24db502c1b21c6ace9684646e3e311a143b3db673e8fce6310eae7576b6f2cdf"
+    },
+    {
+      "name": "RoadRefGate",
+      "file": "RoadRefGate.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "jade",
+        "face_zinc",
+        "paper"
+      ],
+      "triangles": 107,
+      "profile": "fae81f8d648940c46f68a77a34f2359fab99e9545ad382e4f9fedee62b5e3301"
+    },
+    {
+      "name": "RoadShoe",
+      "file": "RoadShoe.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 204,
+      "profile": "2342112328f378864994bd585208c4a1339c56522a14d5f5ba3aac1baf0b4601"
+    },
+    {
+      "name": "RoadSleeve",
+      "file": "RoadSleeve.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "oxblood"
+      ],
+      "triangles": 168,
+      "profile": "e93ac94a016d099285f80fe1d6325d7bd95317b8a49f276b2229d9ec1a1265b1"
+    },
+    {
+      "name": "RoadStake",
+      "file": "RoadStake.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "rust",
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "yellow"
+      ],
+      "triangles": 124,
+      "profile": "652d7b7ff56fac2dc458e3e18b74430f4d599758a487e209c48f66939b57daaa"
+    },
+    {
+      "name": "RoadStud",
+      "file": "RoadStud.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "grease",
+        "face_steel",
+        "enamel",
+        "face_zinc"
+      ],
+      "triangles": 200,
+      "profile": "b6d89a828a9e1611338ee8ac5d600f1ea5efd6f17cc7cf0cc106ba4270235860"
+    },
+    {
+      "name": "RoadTerminalL",
+      "file": "RoadTerminalL.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "old_paint",
+        "ink",
+        "face_zinc",
+        "dark",
+        "rust"
+      ],
+      "triangles": 368,
+      "profile": "48af89802cb27545662aaa5a55d4112c6b0391750cf248502547c873350ab8b4"
+    },
+    {
+      "name": "RoadTerminalR",
+      "file": "RoadTerminalR.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "old_paint",
+        "ink",
+        "face_zinc",
+        "dark",
+        "rust"
+      ],
+      "triangles": 368,
+      "profile": "3061c22797a4a9976a4f0dee48f4d3b7dca4ee4ce24c21c480148de86620033f"
+    },
+    {
+      "name": "RoadTurnArk",
+      "file": "RoadTurnArk.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "concrete_dark",
+        "face_steel",
+        "rust",
+        "ink",
+        "face_zinc",
+        "dark",
+        "jade",
+        "enamel",
+        "paper"
+      ],
+      "triangles": 935,
+      "profile": "f7d1aa9a721bdb633256f8f7ee0c682273e67a5cd654b65626fedfcec0d81afb"
+    },
+    {
+      "name": "RoadTurnCity",
+      "file": "RoadTurnCity.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "concrete_dark",
+        "face_steel",
+        "rust",
+        "ink",
+        "face_zinc",
+        "dark",
+        "jade",
+        "enamel",
+        "paper"
+      ],
+      "triangles": 914,
+      "profile": "e13e88ac35ab2bfb9ec15227ca8a9c013cf90d26081e159a4662ce46df902d3d"
+    },
+    {
+      "name": "RoadWeep",
+      "file": "RoadWeep.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "concrete_dark",
+        "face_zinc",
+        "rubber",
+        "rust"
+      ],
+      "triangles": 232,
+      "profile": "7de39bb2f65b6ac6dfae091e5b4a7ac210cac17e464389a72c2b21401f4f47e0"
+    },
+    {
+      "name": "RoadWestEnd",
+      "file": "RoadWestEnd.fbx",
+      "layer": "city_highways",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "ink",
+        "old_paint",
+        "paper"
+      ],
+      "triangles": 631,
+      "profile": "fb03c7c740ea2bfd341c8165335ea37fb3d4adfd21510068601e624525140e0d"
+    },
+    {
+      "name": "ShelterLocal",
+      "file": "ShelterLocal.fbx",
+      "layer": "city_furniture",
+      "materials": [
+        "face_steel",
+        "zinc",
+        "face_zinc",
+        "steel",
+        "dark",
+        "rubber",
+        "ceramic",
+        "blue",
+        "old_paint",
+        "enamel"
+      ],
+      "triangles": 2573,
+      "profile": "717ddeb5b2aa6f18126232082e520a37e1d6ce9e1d19a582eeb8928e1e881e27"
+    },
+    {
+      "name": "ShelterSign",
+      "file": "ShelterSign.fbx",
+      "layer": "city_furniture",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "white",
+        "blue",
+        "paper",
+        "ink",
+        "old_paint"
+      ],
+      "triangles": 1234,
+      "profile": "bdb3a22dc60f43e5b35df008f21c03036f5027f202f10563472b713b184d585f"
+    },
+    {
+      "name": "ShopBlade0",
+      "file": "ShopBlade0.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "brass",
+        "painted",
+        "enamel"
+      ],
+      "triangles": 540,
+      "profile": "a385445187fd66b7fd4012e9d0c31672c6b09a51d82fef884c18cc9f37258fea"
+    },
+    {
+      "name": "ShopBlade1",
+      "file": "ShopBlade1.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "brass",
+        "oxblood",
+        "enamel"
+      ],
+      "triangles": 564,
+      "profile": "ebf32d50d7beebfe17542b1eb4bf849460f3d7e5ebc04e5e3475ee96370f5dc1"
+    },
+    {
+      "name": "ShopBlade2",
+      "file": "ShopBlade2.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "brass",
+        "patina",
+        "enamel"
+      ],
+      "triangles": 498,
+      "profile": "1e52218cc8e06393f915685feb8f8ab9644a2a14c9e7834f890e9254e0713345"
+    },
+    {
+      "name": "ShopBlade3",
+      "file": "ShopBlade3.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "brass",
+        "enamel"
+      ],
+      "triangles": 588,
+      "profile": "2f421fc3a661419e7b6a14e58821625d46133dac0b3dee97e8d897c006e1d1a7"
+    },
+    {
+      "name": "ShopBlade4",
+      "file": "ShopBlade4.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "brass",
+        "olive",
+        "enamel"
+      ],
+      "triangles": 522,
+      "profile": "ca6f806bcf44026426efb053d4ca95ff05670fddfee866b5c9d9d0ade26bb3d1"
+    },
+    {
+      "name": "ShopBlade5",
+      "file": "ShopBlade5.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "brass",
+        "grease",
+        "enamel"
+      ],
+      "triangles": 662,
+      "profile": "a4467c84261892fbb92775eb2a35ceeab2cb9b806999e20ccf4e208937d42908"
+    },
+    {
+      "name": "ShopClay",
+      "file": "ShopClay.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "canvas",
+        "oxblood",
+        "dark"
+      ],
+      "triangles": 216,
+      "profile": "3e350e76ca8b1a2c4e51b0cb7c313698f7f0f2ec4eb6bc330416eb41d1d04aec"
+    },
+    {
+      "name": "ShopGuide",
+      "file": "ShopGuide.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "dark",
+        "face_zinc",
+        "grease"
+      ],
+      "triangles": 156,
+      "profile": "c83d51374f6b630c90f53b73c376607da57de231d812dadef8c954a168525756"
+    },
+    {
+      "name": "ShopIndigo",
+      "file": "ShopIndigo.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "canvas",
+        "painted",
+        "dark"
+      ],
+      "triangles": 216,
+      "profile": "627cb7db80a3df28220ba448fc18b90730f0fbea57827bf5d3577a1fd6de8fbc"
+    },
+    {
+      "name": "ShopNeonTrim",
+      "file": "ShopNeonTrim.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "brass",
+        "face_zinc",
+        "steel",
+        "rust"
+      ],
+      "triangles": 228,
+      "profile": "8ec7d4a0f51bc2427e4cb7a164e75e55cf09190ed68e5fba6a41991e5939ada8"
+    },
+    {
+      "name": "ShopRoll",
+      "file": "ShopRoll.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "grease",
+        "rust",
+        "steel"
+      ],
+      "triangles": 272,
+      "profile": "35ef4856619484c81b1fbf15ecbc41fc2b1eb21726079f588406c142ee5b36fa"
+    },
+    {
+      "name": "ShopStock0",
+      "file": "ShopStock0.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_zinc",
+        "wood",
+        "dark",
+        "paper",
+        "grease",
+        "canvas",
+        "patina"
+      ],
+      "triangles": 260,
+      "profile": "aacd9597279ac2cdb65611696022cc7c1a4d982b83f9f18c805f26b3ebca6282"
+    },
+    {
+      "name": "ShopStock1",
+      "file": "ShopStock1.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_zinc",
+        "wood",
+        "dark",
+        "paper",
+        "grease",
+        "olive",
+        "steel",
+        "oxblood",
+        "brass"
+      ],
+      "triangles": 564,
+      "profile": "2f43be36bc4b9fb275fb73d9f59a7d54d6cec3c09c81d2e100fa445d06653bf9"
+    },
+    {
+      "name": "ShopStock2",
+      "file": "ShopStock2.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_zinc",
+        "wood",
+        "dark",
+        "paper",
+        "grease",
+        "ceramic",
+        "steel",
+        "patina"
+      ],
+      "triangles": 564,
+      "profile": "44ff014e9ef7f79542b94aaa663e079cadedc5963d94216ef76589fc26eaaf53"
+    },
+    {
+      "name": "ShopStock3",
+      "file": "ShopStock3.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_zinc",
+        "wood",
+        "dark",
+        "paper",
+        "grease",
+        "brass",
+        "old_paint",
+        "steel"
+      ],
+      "triangles": 280,
+      "profile": "d0d74f9c60b14482aa2220433d7d6bbb9a0a340441bb0c91eeb4a0e7f7bf20ef"
+    },
+    {
+      "name": "ShopStock4",
+      "file": "ShopStock4.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_zinc",
+        "wood",
+        "dark",
+        "paper",
+        "grease",
+        "ceramic",
+        "ink"
+      ],
+      "triangles": 636,
+      "profile": "19cdd6fcd1daa5bbf0dd6c90de05a797a29fd020d334e4da8731f95254416c6d"
+    },
+    {
+      "name": "ShopStock5",
+      "file": "ShopStock5.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_zinc",
+        "wood",
+        "dark",
+        "paper",
+        "grease",
+        "patina",
+        "brass",
+        "olive"
+      ],
+      "triangles": 276,
+      "profile": "1170bbaa3692faadaf8211b0e60fc9d3f423752e4a9460c0f8206988514194dd"
+    },
+    {
+      "name": "ShopTinTrim",
+      "file": "ShopTinTrim.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc",
+        "steel"
+      ],
+      "triangles": 228,
+      "profile": "33e03af1dd1768edcf61ff8322b4b236165ffa907c4759f9b73ea9327bebf34e"
+    },
+    {
+      "name": "ShowBoxOffice",
+      "file": "ShowBoxOffice.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "ink",
+        "brass",
+        "rust",
+        "face_steel",
+        "face_zinc",
+        "grease",
+        "warm"
+      ],
+      "triangles": 860,
+      "profile": "44b92cb6f548ac2b6b227a7370429122d07d2bafe1226448d93d6ff71248235d"
+    },
+    {
+      "name": "ShowCrest",
+      "file": "ShowCrest.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_ashlar",
+        "ink",
+        "brass"
+      ],
+      "triangles": 528,
+      "profile": "1a9d7018c0f8118eccb823602cfd27ad7caf89520db7927b6a71c41197fb8149"
+    },
+    {
+      "name": "ShowLamp",
+      "file": "ShowLamp.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "ink",
+        "brass",
+        "old_paint"
+      ],
+      "triangles": 180,
+      "profile": "04e3d81eae9e83b38039e2d6506df64fce7312c35674e18ae6e129c3c9247da7"
+    },
+    {
+      "name": "ShowMarquee",
+      "file": "ShowMarquee.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "brass",
+        "ink",
+        "rust",
+        "steel",
+        "dark"
+      ],
+      "triangles": 3928,
+      "profile": "ece78b67d4445831c6d44c8f5908968ef0dc5a6e38b13f9d23ae1d25f3ee8773"
+    },
+    {
+      "name": "ShowRoundel",
+      "file": "ShowRoundel.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "brass",
+        "steel",
+        "rust",
+        "old_paint"
+      ],
+      "triangles": 1920,
+      "profile": "de4daecb3f56bd6f9cda84bd735b0f0005f1b8ea925d2bd6c67972b4ade771d6"
+    },
+    {
+      "name": "ShowSoffit",
+      "file": "ShowSoffit.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "ink",
+        "brass",
+        "grease",
+        "canvas",
+        "warm",
+        "dark"
+      ],
+      "triangles": 808,
+      "profile": "51fb2f1315660b399c204d9abe46e614d229ee8b57a97ecca86df823d505755b"
+    },
+    {
+      "name": "Sign_5_AV",
+      "file": "Sign_5_AV.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 208,
+      "profile": "7e917cdaa690e44ad4cdd104a457676ac3e33dc79830bf64add437740d1cc0b5"
+    },
+    {
+      "name": "Sign_ATLANTIC_AV",
+      "file": "Sign_ATLANTIC_AV.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 308,
+      "profile": "8b22d6227c8eda79537873b14ebbbd961b235b9bcd07285e02c11e6421f2b658"
+    },
+    {
+      "name": "Sign_BEDFORD_AV",
+      "file": "Sign_BEDFORD_AV.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 454,
+      "profile": "c8e53198d969cb1b6f0eb686867219b7a2a127df68b966b64d8efc87b6d32128"
+    },
+    {
+      "name": "Sign_BRONX",
+      "file": "Sign_BRONX.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 350,
+      "profile": "d5d5ab740f93749ca00c45118b1d427c7d7b175f573dc34e8f51169d55edcaeb"
+    },
+    {
+      "name": "Sign_FORDHAM",
+      "file": "Sign_FORDHAM.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 362,
+      "profile": "1ac66bd03d7f7d6092f230a588e6be22c2fc7b596b0dc100f47e1fa2faadc98b"
+    },
+    {
+      "name": "Sign_FOREST_HLS",
+      "file": "Sign_FOREST_HLS.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 438,
+      "profile": "28e9d06353072e0b0878dc9aa3d9d902bb1ffdd525d29b4415894a77c34c1bb0"
+    },
+    {
+      "name": "Sign_HIGH_ST",
+      "file": "Sign_HIGH_ST.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 304,
+      "profile": "d81e5e3d131ab16c79d06863d68c66e56c049979bd552acd0be7c9eff274fc72"
+    },
+    {
+      "name": "Sign_KINGS_HWY",
+      "file": "Sign_KINGS_HWY.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 342,
+      "profile": "d81662fb2e88db2907ca92f9e566be4fcf982d21147442c06c066c316a042c4b"
+    },
+    {
+      "name": "Sign_MADISON_AV",
+      "file": "Sign_MADISON_AV.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 376,
+      "profile": "3e812aa4f020827a2bf5cc1f32f06a8266a62ba32eab74ead83d1372fc76a325"
+    },
+    {
+      "name": "Sign_MANHATTAN",
+      "file": "Sign_MANHATTAN.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 300,
+      "profile": "82a453e48508ba5d4b2edb504573d11b889a10b68308cd671c9115cdb73dafb7"
+    },
+    {
+      "name": "Sign_PARK_AV",
+      "file": "Sign_PARK_AV.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 306,
+      "profile": "1e6b3fe11102f563131d798b4615623d62919f928abd65ac2e85634920a3df28"
+    },
+    {
+      "name": "Sign_PROSPECT_PK",
+      "file": "Sign_PROSPECT_PK.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 520,
+      "profile": "aa9a7ff6cb30fe957def042715acb7cdea6dc2250253d29b6f153078954efac9"
+    },
+    {
+      "name": "Sign_QUEENS",
+      "file": "Sign_QUEENS.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 362,
+      "profile": "a5ff5d6e73e0c3a6abbb60a24e902647192f3feeb167455ed46fec49814651af"
+    },
+    {
+      "name": "Sign_SOUTH_YARD",
+      "file": "Sign_SOUTH_YARD.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "enamel",
+        "jade",
+        "steel",
+        "white"
+      ],
+      "triangles": 450,
+      "profile": "d87287f98bfd33d6a88da6d3526fdd6e2e89cb723d28327bb4728b468525b0d7"
+    },
+    {
+      "name": "SignalAmber",
+      "file": "SignalAmber.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "concrete_dark",
+        "face_steel",
+        "steel",
+        "face_zinc",
+        "zinc",
+        "rubber",
+        "yellow",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "dark",
+        "fault_amber",
+        "jade",
+        "signal",
+        "white"
+      ],
+      "triangles": 2038,
+      "profile": "d182cc7944514a31bfc6a0707282ec6a36d1f5027dbf6c38a11448750aa3f352"
+    },
+    {
+      "name": "SignalControl",
+      "file": "SignalControl.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "concrete_dark",
+        "face_zinc",
+        "steel",
+        "dark",
+        "yellow",
+        "ink"
+      ],
+      "triangles": 345,
+      "profile": "f2a38e74efe23363e67a26e4bdf289e2d047ac80c8851eb1dceb7395a9e72e1a"
+    },
+    {
+      "name": "SignalDark",
+      "file": "SignalDark.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "concrete_dark",
+        "face_steel",
+        "steel",
+        "face_zinc",
+        "zinc",
+        "rubber",
+        "yellow",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "dark",
+        "jade",
+        "grease",
+        "white"
+      ],
+      "triangles": 2038,
+      "profile": "dab5a43cfb761ccc37bce0289b304f35746267d4bc7896f796e8871ff55b96dd"
+    },
+    {
+      "name": "SkyClock",
+      "file": "SkyClock.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "ink",
+        "brass",
+        "white",
+        "canvas",
+        "steel",
+        "ceramic",
+        "concrete"
+      ],
+      "triangles": 2828,
+      "profile": "09e5b27c8198e7cdde48a77bf41b48146d504b9a35df7ea314039e9be72345f8"
+    },
+    {
+      "name": "SkyComms",
+      "file": "SkyComms.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "face_zinc",
+        "steel",
+        "dark",
+        "zinc"
+      ],
+      "triangles": 176,
+      "profile": "ba3d485943a5b64e68d854ea2634964c33b43907360ea498bd8939f1d52db69f"
+    },
+    {
+      "name": "SkyDipoles",
+      "file": "SkyDipoles.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "steel",
+        "white",
+        "dark"
+      ],
+      "triangles": 168,
+      "profile": "d4168a207eb9ef0ab15370c28e88910e07678d8ddd087d2a349a4af0cffbc32a"
+    },
+    {
+      "name": "SkyEagleEast",
+      "file": "SkyEagleEast.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "concrete",
+        "ceramic",
+        "white",
+        "concrete_dark"
+      ],
+      "triangles": 652,
+      "profile": "c3b344c854b9649adb982b21d687542606ab4ea8ee99423cfb9870f4277c15fa"
+    },
+    {
+      "name": "SkyEagleWest",
+      "file": "SkyEagleWest.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "concrete",
+        "ceramic",
+        "white",
+        "concrete_dark"
+      ],
+      "triangles": 652,
+      "profile": "a8ba24f0458df12eec72a68e38dd329be87749bb22cb69d2f61680bff2e90e14"
+    },
+    {
+      "name": "SkyFlutes",
+      "file": "SkyFlutes.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "ceramic",
+        "concrete"
+      ],
+      "triangles": 652,
+      "profile": "9e9ea0bf60d89918990e346c6b2941edaac1cc35d21a41f5229b3552d787395a"
+    },
+    {
+      "name": "SkyLattice",
+      "file": "SkyLattice.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "face_zinc",
+        "steel"
+      ],
+      "triangles": 84,
+      "profile": "4da71b1aef4db3124f1a84e7f905c053d003342dafa6488f20249a7d83e793ff"
+    },
+    {
+      "name": "SkyLion",
+      "file": "SkyLion.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "concrete",
+        "ceramic",
+        "paper",
+        "concrete_dark"
+      ],
+      "triangles": 610,
+      "profile": "d65427958e9b60d7d1a9d40be12c4dd5dfe4aa3add4e53a0377667b8a4ea3089"
+    },
+    {
+      "name": "SkyMotor",
+      "file": "SkyMotor.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "steel",
+        "face_zinc",
+        "white",
+        "zinc"
+      ],
+      "triangles": 1160,
+      "profile": "4601f8a027ee3517828b8a0d74b8c848f4d135f09b1c9b55eb5b0a9abffff2aa"
+    },
+    {
+      "name": "SkyOculus",
+      "file": "SkyOculus.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "concrete",
+        "ceramic"
+      ],
+      "triangles": 864,
+      "profile": "1b2c494d63beb0df99c541fb997eb5c758ffb6f1cf814ef201f1e48c5f897d06"
+    },
+    {
+      "name": "SkyPressings",
+      "file": "SkyPressings.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "face_zinc",
+        "zinc",
+        "white",
+        "steel"
+      ],
+      "triangles": 3936,
+      "profile": "426fe1117636fc376bc692af9aa24dd11537e7a04e2fce7ae901e1393914008c"
+    },
+    {
+      "name": "SkyRosette",
+      "file": "SkyRosette.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "concrete",
+        "paper",
+        "ceramic"
+      ],
+      "triangles": 200,
+      "profile": "6001e7ab3355cd6dfd07407d3f115aea6eb0fdf2ae47f497766bb1889ecb9d8c"
+    },
+    {
+      "name": "SkySpandrel",
+      "file": "SkySpandrel.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "steel",
+        "zinc"
+      ],
+      "triangles": 47,
+      "profile": "785096fb9870cee0776cb644270c89b9b55d44888e33d889c386e778991ad761"
+    },
+    {
+      "name": "SkyVolutes",
+      "file": "SkyVolutes.fbx",
+      "layer": "city_skyline",
+      "materials": [
+        "ceramic",
+        "concrete_dark",
+        "white"
+      ],
+      "triangles": 844,
+      "profile": "cc0390ec93577709bdaf6424cc27a7dafa21efef4e2e910878b4654994bb4f2e"
+    },
+    {
+      "name": "SpanBrookCornice",
+      "file": "SpanBrookCornice.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_concrete",
+        "brass",
+        "ceramic",
+        "face_ashlar",
+        "dark"
+      ],
+      "triangles": 1748,
+      "profile": "653358d649975bd28d8ac0786fc05a58d6475be93b707b4ebd0521f796be4b12"
+    },
+    {
+      "name": "SpanBrookLintel",
+      "file": "SpanBrookLintel.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "warm",
+        "old_paint"
+      ],
+      "triangles": 1732,
+      "profile": "64f954009d35a9e9fa440891fdb43a016758f6a69c92fe135f6659ba99863e16"
+    },
+    {
+      "name": "SpanBrookSaddle",
+      "file": "SpanBrookSaddle.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 508,
+      "profile": "92731351ecc60af5c2a0428881f106de0b9286414a8a999055c61a3940ff4459"
+    },
+    {
+      "name": "SpanCableBand",
+      "file": "SpanCableBand.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 308,
+      "profile": "6657ea141f81b45d31e59218253b0b5b850657be40dc7523d26eabdfd9acb809"
+    },
+    {
+      "name": "SpanClevis",
+      "file": "SpanClevis.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 272,
+      "profile": "9ab6f51ab38f214e24b1698c355a505cb17410bdb6359e1dffe3870f49f11a63"
+    },
+    {
+      "name": "SpanCrosshead",
+      "file": "SpanCrosshead.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 288,
+      "profile": "bb1cc2a7c074bd8485a8836ee4698f35e281824b1f007e36020e06baee3a220c"
+    },
+    {
+      "name": "SpanDropper",
+      "file": "SpanDropper.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_zinc"
+      ],
+      "triangles": 20,
+      "profile": "ee2cf1b562fafea1586a9a4deebf4db37211b2947dfe2ea6148eee2a3023c20d"
+    },
+    {
+      "name": "SpanExpansion",
+      "file": "SpanExpansion.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "rubber",
+        "face_steel",
+        "face_zinc",
+        "dark"
+      ],
+      "triangles": 1796,
+      "profile": "e8dddc282e36e4c9a85517e3994b3394049c5b1309838da5de373c4d046c92ac"
+    },
+    {
+      "name": "SpanGallery",
+      "file": "SpanGallery.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 228,
+      "profile": "85caf6a4f3fc64d4126057759e702c2f8a9ebb543729966eb61cd518ca109c95"
+    },
+    {
+      "name": "SpanGateway",
+      "file": "SpanGateway.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_concrete",
+        "face_ashlar",
+        "ceramic",
+        "brass",
+        "face_steel",
+        "warm"
+      ],
+      "triangles": 776,
+      "profile": "591a6e5c1a3ab179ed63c3c97c513ff788a5069f3388d6f211b1e66ec0312fcf"
+    },
+    {
+      "name": "SpanGirder",
+      "file": "SpanGirder.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 96,
+      "profile": "aea9856ed9ba1783cb68981848306048ff65812c16ee79b3922b9618a8b92b54"
+    },
+    {
+      "name": "SpanGuard",
+      "file": "SpanGuard.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_zinc",
+        "face_steel"
+      ],
+      "triangles": 48,
+      "profile": "c846ad3a2850217089b84ac321328aec5596bb8feba1238b41b73500c5bfa64b"
+    },
+    {
+      "name": "SpanGuardPost",
+      "file": "SpanGuardPost.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "old_paint"
+      ],
+      "triangles": 152,
+      "profile": "ec7079ee3240940ab83b521bfcccf0296068e551634df316c06f044953e3a38b"
+    },
+    {
+      "name": "SpanGusset",
+      "file": "SpanGusset.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "rust"
+      ],
+      "triangles": 392,
+      "profile": "161f592e1e665d0918ad970de3dc891f2bcb7e46c30ff5f4de184904f82bf1d6"
+    },
+    {
+      "name": "SpanLacing",
+      "file": "SpanLacing.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 144,
+      "profile": "47cee76cc3890b39a616346d5b408c81d340999ce6d7bba951993419bb587563"
+    },
+    {
+      "name": "SpanLadder",
+      "file": "SpanLadder.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "old_paint"
+      ],
+      "triangles": 916,
+      "profile": "9b667a79962b45c8b11032a2643ea3ad7789e8878ff7946a1654bac52c5602f4"
+    },
+    {
+      "name": "SpanLift",
+      "file": "SpanLift.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "rust",
+        "old_paint",
+        "dark",
+        "face_zinc"
+      ],
+      "triangles": 452,
+      "profile": "d66eada42104b1ececf2f7bd3783bf4e7a18b3efdbe797d1097caac3913bf5aa"
+    },
+    {
+      "name": "SpanMainRope",
+      "file": "SpanMainRope.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel"
+      ],
+      "triangles": 36,
+      "profile": "06318e44710fcb77930a4fe2a894ab599def0854750137ef22f52ac38dceef01"
+    },
+    {
+      "name": "SpanPlanks",
+      "file": "SpanPlanks.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_wood",
+        "dark",
+        "wood",
+        "face_steel"
+      ],
+      "triangles": 568,
+      "profile": "6a2252403c83d6fb4a32fec10329dd9b19e750d13745da86cdb3747c00fc44f2"
+    },
+    {
+      "name": "SpanScupper",
+      "file": "SpanScupper.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "rubber",
+        "face_zinc"
+      ],
+      "triangles": 488,
+      "profile": "062c506cde9cb115e82acd2af79c07a9eaa069d19c19e825ef0bdcb2fdf177e8"
+    },
+    {
+      "name": "SpanStanchion",
+      "file": "SpanStanchion.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 548,
+      "profile": "8373a5f0c44f497e0d452c6e2e392bfcc56bd49af36ed08ae08620257e705761"
+    },
+    {
+      "name": "SpanSwage",
+      "file": "SpanSwage.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "brass"
+      ],
+      "triangles": 200,
+      "profile": "bba4da6a223eafa268aeede11b5a361117383df1de1ef7033576723f6b24a88c"
+    },
+    {
+      "name": "SpanTowerShoe",
+      "file": "SpanTowerShoe.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_steel",
+        "dark",
+        "face_zinc",
+        "old_paint",
+        "enamel"
+      ],
+      "triangles": 2208,
+      "profile": "9f3f130ace33c631c5e357f1792d7f72c84511579a4190010a033eed873db0d8"
+    },
+    {
+      "name": "SpanTurntable",
+      "file": "SpanTurntable.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "rust",
+        "face_zinc"
+      ],
+      "triangles": 876,
+      "profile": "b8129662d9af2c58df17f3de4700a2cdd3c3974afffce7b4668c75d2ff23dffa"
+    },
+    {
+      "name": "SpanWatch",
+      "file": "SpanWatch.fbx",
+      "layer": "city_crossings",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "dark",
+        "concrete_dark",
+        "ceramic",
+        "face_zinc",
+        "oxblood",
+        "brass"
+      ],
+      "triangles": 956,
+      "profile": "be35f2bee8d6c340632e6aedf99817cdf5edc22630958f61ec8997ad699e1fb1"
+    },
+    {
+      "name": "StationBrighton",
+      "file": "StationBrighton.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "steel",
+        "paper",
+        "ink",
+        "yellow",
+        "enamel",
+        "jade",
+        "zinc",
+        "lilac",
+        "dark"
+      ],
+      "triangles": 2768,
+      "profile": "5eada5b273ca5f8055207beefedbc047609944083c4c6cdeebd76b6fceec78cd"
+    },
+    {
+      "name": "StationFare",
+      "file": "StationFare.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "dark",
+        "paper",
+        "ink",
+        "rust",
+        "steel",
+        "enamel"
+      ],
+      "triangles": 1467,
+      "profile": "11939822deef3603d37e07218dca8cc0fc9b86b6b764b407d46870d36c4237ae"
+    },
+    {
+      "name": "StationKnee",
+      "file": "StationKnee.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "steel",
+        "dark",
+        "rust"
+      ],
+      "triangles": 204,
+      "profile": "93369e0b5ada11f229bb1e24f898ba47f1efa24ba96b09094c7f11bebc7bee17"
+    },
+    {
+      "name": "StationName_14_ST",
+      "file": "StationName_14_ST.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "zinc",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 625,
+      "profile": "e71ca030e97a95391672238120213d24b16168e593460c2bc62eb9ab989711c1"
+    },
+    {
+      "name": "StationName_5_AV",
+      "file": "StationName_5_AV.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "lilac",
+        "yellow",
+        "paper"
+      ],
+      "triangles": 629,
+      "profile": "cec8f0d61070c4cb36e9e0b780c4ffa9abb5db2a4e96827ebcb2f53239eeeccc"
+    },
+    {
+      "name": "StationName_AQUEDUCT",
+      "file": "StationName_AQUEDUCT.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "olive",
+        "painted",
+        "paper"
+      ],
+      "triangles": 773,
+      "profile": "d5c81c2e8b1008188c7c0e3874785b4496c3c7f3478357a988fb678fa45a2b9c"
+    },
+    {
+      "name": "StationName_ATLANTIC",
+      "file": "StationName_ATLANTIC.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "yellow",
+        "jade",
+        "paper"
+      ],
+      "triangles": 758,
+      "profile": "9d2a04aa3311b35cb39d53e973fbcf2aa6094b9e51b91c66c5db0d75651c6814"
+    },
+    {
+      "name": "StationName_BROADWAY",
+      "file": "StationName_BROADWAY.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "zinc",
+        "yellow",
+        "paper"
+      ],
+      "triangles": 805,
+      "profile": "0495a00aaec398092fee74b6902a52573de0f2d07b78afaf4d19c329f21553b7"
+    },
+    {
+      "name": "StationName_EAST_NY",
+      "file": "StationName_EAST_NY.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "zinc",
+        "painted",
+        "paper"
+      ],
+      "triangles": 693,
+      "profile": "b31f1254bd7d255ef0a909b0b2fa9d10dd2948962faf599a3c3722ca56f049b3"
+    },
+    {
+      "name": "StationName_FULTON",
+      "file": "StationName_FULTON.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "painted",
+        "jade",
+        "paper"
+      ],
+      "triangles": 669,
+      "profile": "d85f7c2cf5377e67cf0f77fb5125244ba1f09e2c16eb68ffad08eaa524e2d865"
+    },
+    {
+      "name": "StationName_GRAND_CENTRAL",
+      "file": "StationName_GRAND_CENTRAL.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "patina",
+        "lilac",
+        "jade",
+        "paper"
+      ],
+      "triangles": 992,
+      "profile": "bcd2606a1571db71c659c3746c6cb5a3666793c65a20633b8548bb849777d46a"
+    },
+    {
+      "name": "StationName_HARLEM",
+      "file": "StationName_HARLEM.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "patina",
+        "jade",
+        "paper"
+      ],
+      "triangles": 756,
+      "profile": "7bcfc3b3369b3bd1a8bb1f213d572f241da95d0a57b71193ba90fb7f3e566abd"
+    },
+    {
+      "name": "StationName_JAMAICA",
+      "file": "StationName_JAMAICA.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "olive",
+        "orange",
+        "paper"
+      ],
+      "triangles": 889,
+      "profile": "a1ede698b51dc42d5323d41bd8c3a5d2b1653eff70d7846f5bfb9b99dfa2715b"
+    },
+    {
+      "name": "StationName_JFK",
+      "file": "StationName_JFK.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "olive",
+        "paper"
+      ],
+      "triangles": 527,
+      "profile": "84fddc2fe1ecc3c8e01662e80040c6e742612564e6db8925b3b28931ce547b8e"
+    },
+    {
+      "name": "StationName_KINGS_HWY",
+      "file": "StationName_KINGS_HWY.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "yellow",
+        "paper"
+      ],
+      "triangles": 580,
+      "profile": "7cc92e0a102a47f06b6d01fe5e3eb2b78a4e92a19994febd8b23e027b42e5489"
+    },
+    {
+      "name": "StationName_PENN",
+      "file": "StationName_PENN.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "orange",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 707,
+      "profile": "52ed90c1c11948996e89b7f7855493390234bb4450557a37efa6f700ddf09734"
+    },
+    {
+      "name": "StationName_SOUTH_YARD",
+      "file": "StationName_SOUTH_YARD.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "yellow",
+        "paper"
+      ],
+      "triangles": 750,
+      "profile": "e574ee1f4af3d5e598d8d436627d121607ae2744955517174be640dbb703e2e3"
+    },
+    {
+      "name": "StationName_TIMES_SQ",
+      "file": "StationName_TIMES_SQ.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "lilac",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 723,
+      "profile": "4dba3cbbfb70a8d8dc8f5d3358d18b3f58ac81c21cf8dd32fba3adc27a86d5b0"
+    },
+    {
+      "name": "StationName_UNION_SQ",
+      "file": "StationName_UNION_SQ.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "zinc",
+        "jade",
+        "paper"
+      ],
+      "triangles": 721,
+      "profile": "7949c4567f5a62074b46e682b514e03c3e9e54d1273ef6f5426446c62f2f2afa"
+    },
+    {
+      "name": "StationName_WOODSIDE",
+      "file": "StationName_WOODSIDE.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "orange",
+        "lilac",
+        "paper"
+      ],
+      "triangles": 803,
+      "profile": "2b4318ebdfe50001e2d8f20ab4dc7c8f90e3d03ebf29db0a4dbae00cf50e467e"
+    },
+    {
+      "name": "StationName_WTC",
+      "file": "StationName_WTC.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "ink",
+        "enamel",
+        "painted",
+        "oxblood",
+        "paper"
+      ],
+      "triangles": 899,
+      "profile": "e8d600849a3423e695da283a87e158609d2bf2ab9c28656d3e4d484b557736c7"
+    },
+    {
+      "name": "StationPortal",
+      "file": "StationPortal.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "dark",
+        "steel",
+        "yellow",
+        "rust",
+        "old_paint",
+        "ink",
+        "enamel"
+      ],
+      "triangles": 1794,
+      "profile": "18b5ae9a0a722ddc4e824b412753f545534cf7096d4bef73066b7983a5604a91"
+    },
+    {
+      "name": "StationService",
+      "file": "StationService.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "dark",
+        "steel",
+        "rust",
+        "zinc",
+        "ink",
+        "paper"
+      ],
+      "triangles": 953,
+      "profile": "ecb8fe960466bf7a9a934c87a28acd9272dcd0e9790405aa1664ab38d7c0de26"
+    },
+    {
+      "name": "StationStraps",
+      "file": "StationStraps.fbx",
+      "layer": "city_stationworks",
+      "materials": [
+        "dark",
+        "steel",
+        "rust",
+        "zinc"
+      ],
+      "triangles": 328,
+      "profile": "e795a423ddcc67cb181ecd5f635ac7dda1cae542d7d560e86c04ceefe1ec9bf6"
+    },
+    {
+      "name": "StopBlade",
+      "file": "StopBlade.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "white",
+        "oxblood",
+        "zinc",
+        "enamel",
+        "paper"
+      ],
+      "triangles": 444,
+      "profile": "387f0662226d0a96f38e87151665aa30ad78810315099141bf6dc970760ba4c4"
+    },
+    {
+      "name": "StopPaint",
+      "file": "StopPaint.fbx",
+      "layer": "city_furniture",
+      "materials": [
+        "spall_old_paint",
+        "spall_paper"
+      ],
+      "triangles": 184,
+      "profile": "00871f8a06c708d3788f312fd57160d1475a89f947974aee36d29213e812a3a1"
+    },
+    {
+      "name": "StreetElectric",
+      "file": "StreetElectric.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "rust",
+        "steel",
+        "ink",
+        "face_steel",
+        "dark",
+        "zinc"
+      ],
+      "triangles": 1230,
+      "profile": "e8e049d6360827efb7d8a12f37a5481670161b48125d1045a682624a72f77051"
+    },
+    {
+      "name": "StreetSewer",
+      "file": "StreetSewer.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "rust",
+        "steel",
+        "ink",
+        "face_steel",
+        "dark",
+        "zinc"
+      ],
+      "triangles": 1211,
+      "profile": "973c69db75faf8459006559385021728ad93eea73acf34774f14ebfd950d4047"
+    },
+    {
+      "name": "StreetValve",
+      "file": "StreetValve.fbx",
+      "layer": "city_pavement",
+      "materials": [
+        "grease",
+        "face_steel",
+        "ink",
+        "steel",
+        "dark"
+      ],
+      "triangles": 220,
+      "profile": "6ec672e5319c71b3ea1765dbcb039bde943a27e985fb2a7803e6ac7b51abe045"
+    },
+    {
+      "name": "StripCode13",
+      "file": "StripCode13.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "white"
+      ],
+      "triangles": 14,
+      "profile": "4f9156a4db061bde82478d38298bf31497feba324673916ffa4cf399666e0681"
+    },
+    {
+      "name": "StripCode31",
+      "file": "StripCode31.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "white"
+      ],
+      "triangles": 14,
+      "profile": "3dfc9ebc88c78709082332d62fb760bee34ebaaed93c8786754994c995a3e2ce"
+    },
+    {
+      "name": "StripCodeL",
+      "file": "StripCodeL.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "white"
+      ],
+      "triangles": 4,
+      "profile": "c185c9b804616f0e8c888d8a91b61a0d351a39a67d3ed3480edd5a8808a2a850"
+    },
+    {
+      "name": "StripCodeR",
+      "file": "StripCodeR.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "white"
+      ],
+      "triangles": 10,
+      "profile": "e8d71bebb380bde91e8274f6d5d66fc0f2e1017168fb58692d8e5d7d367ec898"
+    },
+    {
+      "name": "StripGlideOff",
+      "file": "StripGlideOff.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "old_paint",
+        "dark",
+        "ink",
+        "rubber"
+      ],
+      "triangles": 752,
+      "profile": "2e05eb5e90d57e814293e17722d8b3c7761ab179502d0cde1106478df10cad6b"
+    },
+    {
+      "name": "StripGlideRed",
+      "file": "StripGlideRed.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "old_paint",
+        "dark",
+        "ink",
+        "sunset",
+        "rubber"
+      ],
+      "triangles": 752,
+      "profile": "12f0bdf94b0573453471039bc3944a458250c85f7e89906c0a38469190e2a045"
+    },
+    {
+      "name": "StripGlideWhite",
+      "file": "StripGlideWhite.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "old_paint",
+        "dark",
+        "ink",
+        "warm",
+        "rubber"
+      ],
+      "triangles": 752,
+      "profile": "d54703f13e0d8a376a7de2d475579b02cbf79d73fef15a86da61743a744bcb94"
+    },
+    {
+      "name": "StripLens",
+      "file": "StripLens.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "warm"
+      ],
+      "triangles": 24,
+      "profile": "b1aeb8e485413a1f4882c453ce56c500a43afb3b77470e2d7ab9f33b163f877e"
+    },
+    {
+      "name": "StripPatch",
+      "file": "StripPatch.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "basalt",
+        "fissure",
+        "soot"
+      ],
+      "triangles": 29,
+      "profile": "903bc9efcb1380d8cbad29d14923b7b1e03fe835ece653608c1243478998f87c"
+    },
+    {
+      "name": "StripScuffA",
+      "file": "StripScuffA.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "basalt",
+        "soot"
+      ],
+      "triangles": 190,
+      "profile": "bf690db52e0f8cea1db59e69a932de5153445a4c6b2c063cf252ab3f3c085d50"
+    },
+    {
+      "name": "StripScuffB",
+      "file": "StripScuffB.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "basalt",
+        "soot"
+      ],
+      "triangles": 190,
+      "profile": "7e81a0db8b3e95ef9da4175e4597daa6266e2ef286a888ea7f2234d98d52dca5"
+    },
+    {
+      "name": "StripThreshold",
+      "file": "StripThreshold.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "aether",
+        "sunset",
+        "face_steel"
+      ],
+      "triangles": 204,
+      "profile": "d6563da26556756143dbb2e48c5adf822e3343fd86adbc65c81d06633a737b82"
+    },
+    {
+      "name": "StripThresholdOff",
+      "file": "StripThresholdOff.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "ink",
+        "face_steel"
+      ],
+      "triangles": 204,
+      "profile": "385dd0bebd3392ef7c13699317ee868449a854f38d8a4e8125f5345ce6b5377c"
+    },
+    {
+      "name": "StripTouchdown",
+      "file": "StripTouchdown.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "white"
+      ],
+      "triangles": 44,
+      "profile": "8b615249f7fbd1e8161c45fcf88c778db46bfafdc1469ee1b2b65cfc552d3d0b"
+    },
+    {
+      "name": "StripWeather",
+      "file": "StripWeather.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "white",
+        "rubber"
+      ],
+      "triangles": 752,
+      "profile": "3b65843a6a4188d47d7225fc23e39e80494b836ccfc4bebccce59bd4879e5d42"
+    },
+    {
+      "name": "TactilePlate",
+      "file": "TactilePlate.fbx",
+      "layer": "city_municipal",
+      "materials": [
+        "rust",
+        "brass",
+        "old_paint",
+        "grease",
+        "face_steel",
+        "yellow"
+      ],
+      "triangles": 2192,
+      "profile": "c47563e1c1d024db822166d3eeed232e446418f0a35cbb7fc1d32d14e0a74a44"
+    },
+    {
+      "name": "TaxiBlue",
+      "file": "TaxiBlue.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "dark",
+        "old_paint",
+        "face_zinc",
+        "painted",
+        "aether"
+      ],
+      "triangles": 240,
+      "profile": "1e406d7a243cf82123d8aed481c98d8aafd1518414686252ec615c87ea118b86"
+    },
+    {
+      "name": "TaxiCurveEast",
+      "file": "TaxiCurveEast.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "old_paint"
+      ],
+      "triangles": 96,
+      "profile": "4581ffeecc827fe6529b6cbe3daaad3e02cccbc5d5f996932ecbd6edd6faf393"
+    },
+    {
+      "name": "TaxiCurveWest",
+      "file": "TaxiCurveWest.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "old_paint"
+      ],
+      "triangles": 96,
+      "profile": "36021753a28953b3e5dafb975b17223b92b87408eb26f00d57dd536bee90fa13"
+    },
+    {
+      "name": "TaxiGuard",
+      "file": "TaxiGuard.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "old_paint",
+        "face_steel",
+        "dark",
+        "amber_arc",
+        "brass"
+      ],
+      "triangles": 344,
+      "profile": "dd75783eee2e5619113ff050630b08a65a55b695612cdfb448b26b168384711d"
+    },
+    {
+      "name": "TaxiHold",
+      "file": "TaxiHold.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "yellow"
+      ],
+      "triangles": 48,
+      "profile": "d121861e1fea8297960daea7c73db45021fe72e078c5e33c220520abf401524c"
+    },
+    {
+      "name": "TaxiSignA1",
+      "file": "TaxiSignA1.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "enamel"
+      ],
+      "triangles": 756,
+      "profile": "b3150d902bc9f534265d5b166655de2cb8621cd1fe7f3b01b702b9fae7a0d896"
+    },
+    {
+      "name": "TaxiSignA2",
+      "file": "TaxiSignA2.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "enamel"
+      ],
+      "triangles": 778,
+      "profile": "de3351e9c2452fe132286a4f1e82c3b9a8bf9592531bcf4e0b089dc4e11a5af2"
+    },
+    {
+      "name": "TaxiSignB1",
+      "file": "TaxiSignB1.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "enamel"
+      ],
+      "triangles": 746,
+      "profile": "947a466a2b251ce983586d599142d6765d3889091d7499e3d37dd18fe70f719d"
+    },
+    {
+      "name": "TaxiSignB2",
+      "file": "TaxiSignB2.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_concrete",
+        "face_steel",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "ink",
+        "oxblood",
+        "enamel"
+      ],
+      "triangles": 768,
+      "profile": "02538bfb495b1bef8461a2d6f357e4e388226158cb8817f7c96ff8f749cf3444"
+    },
+    {
+      "name": "TimesBezel",
+      "file": "TimesBezel.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "steel",
+        "face_zinc",
+        "face_steel",
+        "rust"
+      ],
+      "triangles": 636,
+      "profile": "43d37cec890b861ab1a9a84611e6488799fe2dade674e5d630f1f318387dfdb5"
+    },
+    {
+      "name": "TimesBlade",
+      "file": "TimesBlade.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "steel",
+        "face_zinc",
+        "rust",
+        "face_concrete"
+      ],
+      "triangles": 608,
+      "profile": "b6e7f44a3393f332ca029e5795719ecdc2d4b046c6044a6ea1355bea59e6d032"
+    },
+    {
+      "name": "TimesBow",
+      "file": "TimesBow.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_steel"
+      ],
+      "triangles": 144,
+      "profile": "cee1e41fe10eaab58f1f27c61c1937cd6553ea99f34096da885b6f00d037bfa0"
+    },
+    {
+      "name": "TimesBulbRail",
+      "file": "TimesBulbRail.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "grease",
+        "face_zinc"
+      ],
+      "triangles": 660,
+      "profile": "ca6268461605cde7437673d0c948b87e2aa82b4db85eaeee4362fb0016831daf"
+    },
+    {
+      "name": "TimesChannel",
+      "file": "TimesChannel.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_steel",
+        "steel"
+      ],
+      "triangles": 96,
+      "profile": "ab4238bec41eba630e08cd9dfbaeb6f62e504198e710e0a1173edc978df1a775"
+    },
+    {
+      "name": "TimesExtension",
+      "file": "TimesExtension.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "tread",
+        "rust",
+        "face_steel",
+        "old_paint"
+      ],
+      "triangles": 96,
+      "profile": "8d2355298dd4a502c6b930800d41c9f005abf15ec1811b00bfabe62ce559882d"
+    },
+    {
+      "name": "TimesStandOff",
+      "file": "TimesStandOff.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "face_steel",
+        "rust",
+        "steel"
+      ],
+      "triangles": 60,
+      "profile": "baf3a51db3856b33841519f0d4c3e1ce56dfe6311085a5fe89e5e62a4a01a020"
+    },
+    {
+      "name": "TimesSteps",
+      "file": "TimesSteps.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "steel",
+        "face_zinc"
+      ],
+      "triangles": 60,
+      "profile": "01bc0bbdd4a365cc4324a6a3038b151bb632b5b67114bece3ce068ab9940aec0"
+    },
+    {
+      "name": "TimesTie",
+      "file": "TimesTie.fbx",
+      "layer": "city_storefronts",
+      "materials": [
+        "rust",
+        "face_steel",
+        "face_zinc"
+      ],
+      "triangles": 64,
+      "profile": "eedc9946a555dd66a3ccf0c2bf8bc11bb16ec190c3269c6ef921826256ed4744"
+    },
+    {
+      "name": "TrafficLoop0",
+      "file": "TrafficLoop0.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "soot",
+        "grease"
+      ],
+      "triangles": 108,
+      "profile": "7a119a299b10dac95e4152110e1b33154d4c8e41f1178b9a5fd8a64a8d25f79f"
+    },
+    {
+      "name": "TrafficLoop1",
+      "file": "TrafficLoop1.fbx",
+      "layer": "city_roadwork",
+      "materials": [
+        "soot",
+        "grease"
+      ],
+      "triangles": 106,
+      "profile": "dc46149f13b0da76f0cdb1db530d40f7ee10582a0947f475fd1810237d994647"
+    },
+    {
+      "name": "TreeGuard0",
+      "file": "TreeGuard0.fbx",
+      "layer": "city_streetlife",
+      "materials": [
+        "face_steel",
+        "zinc",
+        "dark",
+        "park_silt",
+        "shale",
+        "park_bole",
+        "gravel",
+        "basalt",
+        "face_wood",
+        "wood"
+      ],
+      "triangles": 2105,
+      "profile": "065c917c1a095c3201afb962ab614fa85af0e48045b749a3b545560e28716017"
+    },
+    {
+      "name": "TreeGuard1",
+      "file": "TreeGuard1.fbx",
+      "layer": "city_streetlife",
+      "materials": [
+        "face_steel",
+        "zinc",
+        "dark",
+        "park_silt",
+        "gravel",
+        "park_bole",
+        "basalt",
+        "shale",
+        "face_wood",
+        "wood"
+      ],
+      "triangles": 2105,
+      "profile": "03027fc32600fb43222306f536934ed3e15ad3c30debdc556b0805b53c9c0de8"
+    },
+    {
+      "name": "TreeGuard2",
+      "file": "TreeGuard2.fbx",
+      "layer": "city_streetlife",
+      "materials": [
+        "face_steel",
+        "zinc",
+        "dark",
+        "park_silt",
+        "shale",
+        "gravel",
+        "park_bole",
+        "basalt",
+        "face_wood",
+        "wood"
+      ],
+      "triangles": 2105,
+      "profile": "17c2f62bde600eac1be206461311199180d96f4ded46d5c0e41b8962d5cfbc03"
+    },
+    {
+      "name": "TreeGuard3",
+      "file": "TreeGuard3.fbx",
+      "layer": "city_streetlife",
+      "materials": [
+        "face_steel",
+        "zinc",
+        "dark",
+        "park_silt",
+        "shale",
+        "gravel",
+        "basalt",
+        "park_bole",
+        "face_wood",
+        "wood"
+      ],
+      "triangles": 1605,
+      "profile": "6e3154a118255cee41185f019d8b13568afb41b32ebdaf8d23632e7b1cb0bd42"
+    },
+    {
+      "name": "TugFold",
+      "file": "TugFold.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "olive",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "canvas"
+      ],
+      "triangles": 432,
+      "profile": "77ab6d9ddd6f7fd156c354bfc4097240e630968506727f9c587a9498c138f059"
+    },
+    {
+      "name": "TugGear",
+      "file": "TugGear.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "rubber",
+        "old_paint",
+        "ink",
+        "enamel",
+        "oxblood",
+        "tread",
+        "orange",
+        "paper"
+      ],
+      "triangles": 2917,
+      "profile": "0dae8495fae313ac08a72410f1056efb26a1c375ad321e0f540e8a327ed2f905"
+    },
+    {
+      "name": "TugHitch",
+      "file": "TugHitch.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "dark",
+        "face_steel",
+        "face_zinc",
+        "rust",
+        "old_paint",
+        "rubber",
+        "orange",
+        "enamel",
+        "oxblood",
+        "ink",
+        "paper",
+        "canvas"
+      ],
+      "triangles": 3286,
+      "profile": "f75bf21c3f14def1bcb12be5a889089d82e9129e48121887a2be1026aeabe466"
+    },
+    {
+      "name": "TugTarp",
+      "file": "TugTarp.fbx",
+      "layer": "city_apronworks",
+      "materials": [
+        "painted",
+        "face_zinc",
+        "dark",
+        "old_paint",
+        "canvas",
+        "face_steel"
+      ],
+      "triangles": 696,
+      "profile": "85a60d1e336ef8d7e043b2502614b6f4333b4791cec7e1cd82a272bbf77a5588"
+    },
+    {
+      "name": "ViaductAngles",
+      "file": "ViaductAngles.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "steel",
+        "dark"
+      ],
+      "triangles": 120,
+      "profile": "3a18469e02736a6079f3fb36942de2b1682abfbbaf25801feab84e1b7d57b480"
+    },
+    {
+      "name": "ViaductBatten",
+      "file": "ViaductBatten.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "steel",
+        "rust",
+        "dark"
+      ],
+      "triangles": 168,
+      "profile": "58bd6003afdf6af47b01f96e3644dc20bb895eae857117e482e89cfdff72c0ed"
+    },
+    {
+      "name": "ViaductBoot",
+      "file": "ViaductBoot.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "rust",
+        "steel",
+        "dark"
+      ],
+      "triangles": 124,
+      "profile": "cdb6ab940bac1be4489e32404c666ddaadf26d2ba9d736bb5ea4c3348572972f"
+    },
+    {
+      "name": "ViaductHopper",
+      "file": "ViaductHopper.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "dark",
+        "steel",
+        "rust"
+      ],
+      "triangles": 316,
+      "profile": "2114eaabb72d6d22c6f24e4b3f969ee27a81194f9ee6d5cce83a85babce18935"
+    },
+    {
+      "name": "ViaductKnee",
+      "file": "ViaductKnee.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "steel",
+        "dark",
+        "rust"
+      ],
+      "triangles": 164,
+      "profile": "d43bacfad24d1d37f1f1e98351e7b83e48e6c42a4b9147a3cb1d7f16f44b5044"
+    },
+    {
+      "name": "ViaductLeader",
+      "file": "ViaductLeader.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "dark",
+        "rust",
+        "steel"
+      ],
+      "triangles": 148,
+      "profile": "4fca4b679be53bb50b816d4468141dd161815f41d93cdbd4f3742666711c86a6"
+    },
+    {
+      "name": "ViaductMarker",
+      "file": "ViaductMarker.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "steel",
+        "dark",
+        "old_paint",
+        "ochre"
+      ],
+      "triangles": 108,
+      "profile": "0b9cfca17be71f7e21a38b4684993f2f0e259a5983752d0a5961622fd261772d"
+    },
+    {
+      "name": "ViaductShoe",
+      "file": "ViaductShoe.fbx",
+      "layer": "city_viaduct",
+      "materials": [
+        "concrete_dark",
+        "dark",
+        "steel",
+        "rust"
+      ],
+      "triangles": 612,
+      "profile": "c8cfe5052d2bdc231f442f5bac102a7801cbad534dc305bcb9a7ba417852eb0d"
+    },
+    {
+      "name": "WalkBasket",
+      "file": "WalkBasket.fbx",
+      "layer": "city_furniture",
+      "materials": [
+        "face_steel",
+        "dark",
+        "rubber",
+        "canvas",
+        "paper",
+        "jade",
+        "white"
+      ],
+      "triangles": 1598,
+      "profile": "ab33ec389e7f5ee929e7847194be45435ae3aa6d013ae68cdd7efdd683dce13e"
+    },
+    {
+      "name": "WalkBench",
+      "file": "WalkBench.fbx",
+      "layer": "city_furniture",
+      "materials": [
+        "face_steel",
+        "zinc",
+        "face_zinc",
+        "steel"
+      ],
+      "triangles": 756,
+      "profile": "2d736b9609e7c07be33135a17c3831d61d1eb723422c85f5979bb6204038d716"
+    },
+    {
+      "name": "WalkHoop",
+      "file": "WalkHoop.fbx",
+      "layer": "city_furniture",
+      "materials": [
+        "face_zinc",
+        "face_steel",
+        "steel"
+      ],
+      "triangles": 808,
+      "profile": "1f467d12193a44293ee16f8ebf3228a8fdae7d2a20810e234d9420ee5cd94955"
+    },
+    {
+      "name": "WardAmbulance",
+      "file": "WardAmbulance.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "oxblood",
+        "rust",
+        "dark",
+        "warm",
+        "ceramic",
+        "brass",
+        "painted",
+        "paper"
+      ],
+      "triangles": 708,
+      "profile": "2a9313d74fc573ae520100bc7977e2b55b8abdb126ef95ad35db640969ea9305"
+    },
+    {
+      "name": "WardStretcher",
+      "file": "WardStretcher.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_steel",
+        "patina",
+        "paper",
+        "canvas",
+        "oxblood",
+        "rubber",
+        "face_zinc",
+        "old_paint"
+      ],
+      "triangles": 868,
+      "profile": "98c77d548f59874896d89415bd3374354f1fffdc3d8f0144d14f17190da306c9"
+    },
+    {
+      "name": "WardTower",
+      "file": "WardTower.fbx",
+      "layer": "city_marketworks",
+      "materials": [
+        "face_zinc",
+        "face_concrete",
+        "face_steel",
+        "oxblood",
+        "brass",
+        "paper"
+      ],
+      "triangles": 294,
+      "profile": "30e3c503fc04528bad8284564ea81209eeb135828cb5ce4005c7479bf63cebde"
+    },
+    {
+      "name": "WreckBulkhead",
+      "file": "WreckBulkhead.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "ink",
+        "face_zinc",
+        "rust",
+        "steel",
+        "face_steel",
+        "dark",
+        "canvas",
+        "painted",
+        "rubber"
+      ],
+      "triangles": 1580,
+      "profile": "010f28815faeb3f206d9d012115dd21979fdbabb6e75bec4d054d92342f4da07"
+    },
+    {
+      "name": "WreckCockpit",
+      "file": "WreckCockpit.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "ceramic",
+        "zinc",
+        "painted",
+        "face_zinc",
+        "ink",
+        "face_steel",
+        "grease",
+        "steel",
+        "rubber"
+      ],
+      "triangles": 1444,
+      "profile": "adbd80c8d2c0e16330db7cd7249d58f506bbe6f3b8dc8c19e17475d8848e7696"
+    },
+    {
+      "name": "WreckFin",
+      "file": "WreckFin.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_steel",
+        "face_zinc",
+        "old_paint",
+        "rust"
+      ],
+      "triangles": 264,
+      "profile": "ef0e81f8c581053d95341255c70b32baac5a9b655be5c6b98099835940522858"
+    },
+    {
+      "name": "WreckGear",
+      "file": "WreckGear.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "face_steel",
+        "steel",
+        "face_zinc",
+        "rust",
+        "rubber"
+      ],
+      "triangles": 520,
+      "profile": "3abe7e865d4b9899c1287f7daa59f462902e085366e7ff900009fbf26a837b89"
+    },
+    {
+      "name": "WreckTail",
+      "file": "WreckTail.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "ceramic",
+        "zinc",
+        "painted",
+        "face_zinc",
+        "face_steel",
+        "dark",
+        "ink"
+      ],
+      "triangles": 1232,
+      "profile": "82849cb2e4d6d7c28efe084b4eeb497a307a2949f0ced6c1fc9b302f9bf3a043"
+    },
+    {
+      "name": "WreckWindow",
+      "file": "WreckWindow.fbx",
+      "layer": "city_airside",
+      "materials": [
+        "dark",
+        "face_zinc",
+        "face_steel",
+        "painted"
+      ],
+      "triangles": 280,
+      "profile": "e7b738e5e454a052bc4ec22c68236924dfbfa43e763fa9276e0a7264f552e319"
+    }
+  ]
+}

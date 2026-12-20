@@ -1,0 +1,631 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "clean session",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "no damage in overhead mode",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "intact pane blocks Pawn",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "House center",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "House one hit",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "House gone",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "House neighbor",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "missing pane no longer blocks Pawn",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "neighbor still blocks Pawn",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "greenhouse",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "gallery",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "command",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "archive",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "mill",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "lab",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "warehouse",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25690) {x: -894.000000, y: 391.000000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25B40) {x: -894.000000, y: 294.000000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E256E0) {x: -894.000000, y: 197.000000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25C30) {x: -894.000000, y: 391.000000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E24D80) {x: -894.000000, y: 294.000000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25690) {x: -894.000000, y: 197.000000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25B40) {x: -894.000000, y: -192.500000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E256E0) {x: -894.000000, y: -290.500000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25C30) {x: -894.000000, y: -388.500000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E24D80) {x: -894.000000, y: -192.500000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25690) {x: -894.000000, y: -290.500000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25B40) {x: -894.000000, y: -388.500000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E256E0) {x: 894.000000, y: 391.000000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25C30) {x: 894.000000, y: 294.000000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E24D80) {x: 894.000000, y: 197.000000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25690) {x: 894.000000, y: 391.000000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25B40) {x: 894.000000, y: 294.000000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E256E0) {x: 894.000000, y: 197.000000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25C30) {x: 894.000000, y: -192.500000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E24D80) {x: 894.000000, y: -290.500000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25690) {x: 894.000000, y: -388.500000, z: 319.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25B40) {x: 894.000000, y: -192.500000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E256E0) {x: 894.000000, y: -290.500000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Shell <Struct 'Vector' (0x0000027846E25C30) {x: 894.000000, y: -388.500000, z: 373.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E24D80) {x: -810.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25690) {x: -810.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25B40) {x: -630.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E256E0) {x: -630.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25C30) {x: -450.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E24D80) {x: -450.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25690) {x: -270.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25B40) {x: -270.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E256E0) {x: -90.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25C30) {x: -90.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E24D80) {x: 90.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25690) {x: 90.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25B40) {x: 270.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E256E0) {x: 270.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25C30) {x: 450.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E24D80) {x: 450.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25690) {x: 630.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25B40) {x: 630.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E256E0) {x: 810.000000, y: 77.000000, z: 533.750000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Roof <Struct 'Vector' (0x0000027846E25C30) {x: 810.000000, y: 77.000000, z: 581.250000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "inspection light backing",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "PeopleDoor <Struct 'Vector' (0x0000027846E24D80) {x: 9.000000, y: -96.000000, z: 172.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "DispatchWindows <Struct 'Vector' (0x0000027846E25690) {x: -300.000000, y: 527.250000, z: 158.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "DispatchWindows <Struct 'Vector' (0x0000027846E248D0) {x: -300.000000, y: 425.750000, z: 158.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "DispatchWindows <Struct 'Vector' (0x0000027846E256E0) {x: -300.000000, y: 184.500000, z: 158.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "DispatchWindows <Struct 'Vector' (0x0000027846E25C30) {x: -466.500000, y: 149.000000, z: 158.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "DispatchWindows <Struct 'Vector' (0x0000027846E24D80) {x: -355.500000, y: 149.000000, z: 158.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomEnvelope <Struct 'Vector' (0x0000027846E25690) {x: -834.750000, y: -111.000000, z: 151.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomEnvelope <Struct 'Vector' (0x0000027846E248D0) {x: -744.250000, y: -111.000000, z: 151.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomEnvelope <Struct 'Vector' (0x0000027846E256E0) {x: -476.250000, y: -111.000000, z: 151.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomEnvelope <Struct 'Vector' (0x0000027846E25C30) {x: -358.750000, y: -111.000000, z: 151.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomEnvelope <Struct 'Vector' (0x0000027846E24D80) {x: -300.000000, y: -178.000000, z: 151.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomEnvelope <Struct 'Vector' (0x0000027846E25690) {x: -300.000000, y: -451.250000, z: 151.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomEnvelope <Struct 'Vector' (0x0000027846E248D0) {x: -300.000000, y: -537.750000, z: 151.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedRoomDoor <Struct 'Vector' (0x0000027846E256E0) {x: -76.000000, y: 2.000000, z: 149.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "SeedServiceDoor <Struct 'Vector' (0x0000027846E25C30) {x: -1.000000, y: -80.000000, z: 150.000000}>",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "City center",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "City one hit",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "City gone",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "City neighbor",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wall occludes",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "shop",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Empire center",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Empire one hit",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "Empire gone",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Empire neighbor",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "distant sector released",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Attic center",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Attic one hit",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "Attic gone",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "Attic neighbor",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "clerestory",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "EndTower",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "ServiceBay",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fanlight",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "still gone on return",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "reloaded neighbor",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "farm damage persists",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "previews cause no damage",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "street schedule",
+      "actual": "AFS2",
+      "expected": "AFS2"
+    },
+    {
+      "check": "street glass present",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "all added panes hittable",
+      "actual": 327,
+      "expected": 327
+    },
+    {
+      "check": "all added panes initially block",
+      "actual": 327,
+      "expected": 327
+    },
+    {
+      "check": "BusBack single hit",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "BusBack gone",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "BusBack open",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "BusBack adjacent",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "BusEnd single hit",
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "check": "BusEnd gone",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "BusEnd open",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "BusEnd adjacent",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "BusTop single hit",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "BusTop gone",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "BusTop open",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "BusTop adjacent",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "all unbroken street lights retained",
+      "actual": 324,
+      "expected": 324
+    },
+    {
+      "check": "all probes",
+      "actual": [],
+      "expected": []
+    }
+  ],
+  "screenshots": [
+    "Prompt",
+    "HouseIntact",
+    "HouseImpact",
+    "HouseBroken",
+    "Greenhouse",
+    "StationGlass",
+    "CityIntact",
+    "CityImpact",
+    "CityBroken",
+    "ShopGlass",
+    "BrickDetail",
+    "EmpireIntact",
+    "EmpireImpact",
+    "EmpireBroken",
+    "CityGables",
+    "CityDormers",
+    "AtticIntact",
+    "AtticImpact",
+    "AtticBroken",
+    "Clerestory",
+    "EndTower",
+    "ServiceBay",
+    "Fanlight",
+    "BusBackIntact",
+    "BusBackImpact",
+    "BusBackBroken",
+    "BusEndIntact",
+    "BusEndImpact",
+    "BusEndBroken",
+    "BusTopIntact",
+    "BusTopImpact",
+    "BusTopBroken"
+  ],
+  "lighting": {},
+  "result": "PASS"
+}

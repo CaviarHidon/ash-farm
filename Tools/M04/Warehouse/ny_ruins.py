@@ -1,6 +1,8 @@
-"""Total losses on residential lots. Dimensions in metres, south at -Y."""
+"""Total losses on residential and office lots. Dimensions in metres, south at -Y."""
 from math import cos, hypot, sin, tau
 from random import Random
+
+from ny_housing import farm_neighbourhood
 
 
 def _extrude(d, mat, rim, delta):
@@ -34,7 +36,7 @@ def _wall(d, r, mat, a, b, heights):
         nx,ny=dy*k,-dx*k
         for p,q in zip(rim[2::2],rim[3::2]):
             span=hypot(q[0]-p[0],q[1]-p[1])
-            count=max(1,round(span/.32))
+            count=max(1,round(span/(.32 if farm_neighbourhood(d.lot) else .81)))
             for i in range(count):
                 if wear.random()<.29:
                     continue
@@ -124,8 +126,9 @@ def _heap(d, r, p, mat, u, v, a, b, height):
     if hasattr(d,"ruin_tile"):
         tile = d.ruin_tile(*p(0,0)[:2])
         rubble = Random(round(sum(verts[0])*1087))
-        for face in faces:
-            for _ in range(2):
+        local=farm_neighbourhood(d.lot)
+        for face in (faces if local else faces[::3]):
+            for _ in range(2 if local else 1):
                 # Sample the sloping support triangle, not its bounding box.
                 s,t = sorted((rubble.random(),rubble.random()))
                 point = tuple(sum(k*verts[i][j] for k,i in zip((s,t-s,1-t),face))
@@ -148,8 +151,8 @@ def _fragment(d,r,origin,size):
     d.surface(mat,verts,[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6),(4,6,7)])
 
 
-def build(d, x, y, w, h, wall):
-    """Replace a whole house, including its ground floor. No room or lights."""
+def build(d, x, y, w, h, wall, office=False):
+    """Replace a whole building, including its ground floor. No room or lights."""
     r = Random(round(x*7013+y*3571))
     style = r.randrange(4)
     side = r.choice((-1,1))
@@ -163,6 +166,17 @@ def build(d, x, y, w, h, wall):
     d.block("basalt",p(0,0,.08),(.94*w,.94*h,.16))
     _wall(d,r,brick,p(-.45,-.43),p(r.uniform(-.23,-.04),-.43),(.91,1.34,.48,.69,.29))
     _wall(d,r,"concrete_dark",p(.45,.44),p(.45,-.41),(.88,.46,.65,.3,.72,.43))
+
+    if office:
+        # The lift core and a single bent column line distinguish a sheared
+        # office podium from a low house. All supports end on the slab.
+        top=r.uniform(5.8,9.3)
+        _wall(d,r,"concrete",p(-.15,.38),p(.16,.38),(top*.61,top,top*.79,3.2))
+        _wall(d,r,"basalt",p(-.15,.38),p(-.15,.18),(top*.67,4.2,2.8))
+        for u in (-.36,.36):
+            _pier(d,r,p,u,.325,top*.57)
+            d.beam("rust",p(u,.325,top*.52),p(u*.41,.36,top*.44),.37,.53)
+        d.beam("steel",p(-.36,.325,top*.55),p(-.36,-.28,.21),.32,.53)
 
     if style == 0:
         # Pancake failure. Only the lower courses of the party wall remain.
@@ -204,7 +218,8 @@ def build(d, x, y, w, h, wall):
                     (.03,-.12,.36,.28),(.29,-.28,.17,.19),(-.29,-.25,.18,.21)):
         _heap(d,r,p,r.choice(("shale","basalt","gravel")),u,v,side*a,b,
               r.uniform(.34,.71)*min(a*w,b*h))
-    for i in range(18):
+    local=farm_neighbourhood(d.lot)
+    for i in range(18 if local else 7):
         u = r.uniform(-.41,.41)
         v = r.uniform(-.43,-.32) if i<10 else r.uniform(-.29,.37)
         t = r.uniform(.14,.46) if i<10 else r.uniform(.36,.91)
@@ -224,5 +239,5 @@ def build(d, x, y, w, h, wall):
             bend=p(u,-.414,.43+i*.19)
             tile.beam("steel",p(u,-.414,.12),bend,.047)
             tile.beam("rubber",bend,p(u-.062,-.423,.38),.041)
-        for i in range(28):
+        for i in range(28 if local else 8):
             _fragment(tile,r,p(r.uniform(-.44,.44),r.uniform(-.46,-.33),.16),r.uniform(.07,.26))

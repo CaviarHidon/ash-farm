@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>街景验证记录 · 灰烬农场</title>
+<link rel="stylesheet" href="screen.css">
+<style>
+.wrap{max-width:1100px}
+main{padding:32px 0 44px}
+#intro{max-width:830px;margin-bottom:28px}
+h2{margin:8px 0 12px}
+section+section{margin-top:34px;border-top:1px solid var(--line);padding-top:20px}
+p{color:#c3cdca;margin:8px 0}
+p a,.more{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+strong{color:var(--paper)}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:23px 0 30px}
+.readouts div{border-left:2px solid var(--line);padding-left:16px;color:var(--ash)}
+em{font:normal 30px/1.45 Consolas,monospace;color:var(--gold);display:block}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--ash);font-weight:400}
+tbody tr:hover{background:#242c2c}
+thead,tfoot{background:#1e2626}
+tfoot{color:var(--gold)}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto;margin:18px 0}
+.foot{font-size:14px;color:var(--ash)}
+#details{display:grid;grid-template-columns:1fr 1fr;column-gap:46px;row-gap:6px}
+h3{color:var(--gold);font-size:17px;font-weight:500;margin:14px 0 5px}
+#places{display:flex;gap:10px;margin-top:20px}
+#places img{width:100%;display:block}
+#places a{flex:1;font-size:13px;color:var(--ash)}
+#places a:hover{color:var(--gold)}
+@media(max-width:750px){
+ .readouts{grid-template-columns:1fr 1fr}
+ .readouts div{padding-left:8px;font-size:13px}
+ em{font-size:24px}
+ th,td{padding:7px}
+ #details{display:block}
+ #places{display:grid;grid-template-columns:1fr 1fr}
+}
+</style>
+<header class="wrap">
+  <a class="brand" href="index.html">ASH FARM</a>
+  <h1>验证记录</h1>
+  <div class="links"><a class="more" href="index.html">返回街景巡览</a></div>
+</header>
+<main class="wrap">
+  <section id="intro">
+    <div class="eyebrow">MAIN &nbsp; / &nbsp; UE 5.8.4 &nbsp; / &nbsp; 2026.12.20</div>
+    <h2>从农庄走到地铁站</h2>
+    <p>新增细节分布在纽约四区、灰线农庄和旧盆地引道。验证先检查模型位置和材质，再让角色经过入口、路缘和站台，最后比较同一路线上的帧间隔。</p>
+  </section>
+  <div class="readouts">
+    <div><em>131,336</em>新增场景实例</div>
+    <div><em>560</em>种复用模型</div>
+    <div><em>488</em>处实坡过街口</div>
+    <div><em>327</em>块新增可碎玻璃</div>
+  </div>
+  <div id="places">
+    <a href="index.html?view=Gatehouse"><img src="shots/Gatehouse.png" alt="南门两侧的推门">01 &nbsp; 农庄出口</a>
+    <a href="index.html?view=CurbRise"><img src="shots/CurbRise.png" alt="过街坡口上的提示板">02 &nbsp; 人行道</a>
+    <a href="index.html?view=Junction"><img src="shots/Junction.png" alt="高架下的行人信号">03 &nbsp; 街口</a>
+    <a href="index.html?view=Metro"><img src="shots/Metro.png" alt="地铁列车与站牌">04 &nbsp; 站台</a>
+  </div>
+  <section>
+    <h2>通行、玻璃与材质</h2>
+    <div id="details">
+      <div><h3>整城空间检查</h3>
+      <p>源模型的 4,278 组通行目标全部保留可行路线。筛查新增物件与原有 352,316 格世界坐标玻璃及 327 格候车亭玻璃的候选交点，未发现穿插。此检查排除文字、仓库活动件和运行时农庄玻璃。</p></div>
+      <div><h3>行走碰撞</h3>
+      <p>在 Main 里用半径 42 厘米的角色胶囊检查 120 条路线与 1,197 个入口。坡口逐个检查左右两侧和中间，共 1,464 个采样点，高度误差均在 1.7 毫米内。</p></div>
+      <div><h3>逐片破坏</h3>
+      <p>默认农庄开局时，原有 353,185 格与新增 327 格合计 353,512 格。新增玻璃逐格验证射线命中与阻挡，另对<a href="index.html?view=BusBack">背板</a>、<a href="index.html?view=BusEnd">侧板</a>和<a href="index.html?view=BusTop">顶板</a>各执行一次击碎动作，每次只移除目标格。</p></div>
+      <div><h3>资产与可见性</h3>
+      <p>核对 609 个静态网格、4,612 个在用材质槽，未发现错配。建筑主体保留原有碰撞。新街景配件按距离裁剪，玻璃的损坏状态独立保存到本局结束。</p></div>
+    </div>
+    <p id="walk"></p>
+    <p>点击查看 1080p 近景。对照<a href="full/CurbRise.png">过街坡口</a>、<a href="full/Tactile.png">半阴处的平地提示板</a>和<a href="full/TactileCross.png">向阳的路缘</a>，检查三块板之间的缝隙、固定螺钉和凸点顶面的磨损。全城 488 处坡口和 34 处平地过街点分别贴合各自的路基。</p>
+    <p class="foot">第一次室内往返测试中，角色越过维修棚的目标点 66 厘米。保留原有 40 厘米容差复测，入内和返回的偏差分别为 1 厘米和 11 厘米。另将库存测试里的装卸区探针改为跟随仓库实际变换，复测拒建、空地建造和扣料均通过。</p>
+  </section>
+  <section>
+    <h2>九条路线的帧间隔</h2>
+    <p>每条路线先预热，再按关闭、开启、开启、关闭的顺序重走。每次采集 180 帧，每种状态共 3,240 帧。表中单位为毫秒，P95 表示 95% 的采样间隔不超过该值。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="九条路线的帧间隔，单位为毫秒">
+      <table>
+        <thead><tr><th>路线</th><th>关闭平均</th><th>开启平均</th><th>关闭 P95</th><th>开启 P95</th><th>开启 P99</th><th>开启最慢帧</th></tr></thead>
+        <tbody id="paths"></tbody><tfoot id="total"></tfoot>
+      </table>
+    </div>
+    <p id="slow"></p>
+    <p class="foot">本机使用 RTX 4070 Laptop，编辑器以离屏渲染运行 Main，画面为 1013 × 550，关闭硬件光线追踪。采样来自 Slate 相邻回调的实际时间差，包含编辑器开销。两组都保留当前路基、车辆、建筑窗格和街景资产加载，只切换新增街景的可见性。</p>
+    <p class="foot">最后一轮默认农庄首次装配街景用时 3.069 秒，同一进程后续开局约 0.05 秒。这段时间在预热之前。开局时引擎报告非 Nanite 虚拟阴影贴图队列溢出。四倍速通行检查中也出现过角色移动子步达到上限的警告。两者都可能影响流畅度，表中数据仅代表上述九条预热路线。未验证打包后的帧率和头显表现。</p>
+  </section>
+  <section>
+    <h2>复查范围</h2>
+    <p id="summaryLine"></p>
+    <p>游戏和编辑器均通过 Win64 Development 编译。游戏构建清单包含窗格和街景的二进制数据。建造测试中用于给地板命名的调用只在编辑器内编译。运行时仍用原地面标记判断是否能建造。</p>
+    <p>画面和性能记录来自开发机上的多次游玩。各轮使用同一份实例布置和碰撞。调整长构件纹理比例、细化坡口与平地提示板后，重新检查相关机位、坡度与性能。巡览模拟按键状态，在 Main 中切换机位、收窄视角、执行破窗动作。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>场景</th><th>断言数</th><th>截图数</th><th>结果</th></tr></thead>
+      <tbody id="suites"></tbody>
+    </table></div>
+    <p><a href="../../M04_仓库接入.md#街景与设施">重建与验证说明</a>　<a href="results.js">查看本轮数据</a></p>
+  </section>
+</main>
+<footer class="wrap"><span>GREYLINE &nbsp; / &nbsp; MAIN</span><a href="index.html">回到街景 ↑</a></footer>
+<script src="results.js"></script>
+<script>
+function add(table,values) {
+  const row=document.createElement("tr");
+  for(const value of values) {
+    const cell=document.createElement("td");
+    cell.textContent=value;
+    row.append(cell);
+  }
+  document.getElementById(table).append(row);
+}
+const routeNames={farm:"农庄",south_yard:"南场入口",sidewalk:"人行道",train:"列车与站台",bridge:"跨谷桥",tunnel:"隧道",midtown:"曼哈顿中城",queens:"皇后区机场",bronx:"布朗克斯"};
+function times(name,{on,off},table) {
+  const v=[off.mean_ms,on.mean_ms,off.p95_ms,on.p95_ms,on.p99_ms,on.max_ms];
+  add(table,[name,...v.map(t=>t.toFixed(2))]);
+}
+for (const [name,data] of Object.entries(results.performance.tracks)) times(routeNames[name],data,"paths");
+times("全部帧",results.performance.total,"total");
+const {on,off}=results.performance.total;
+document.getElementById("slow").textContent="开启细节后有 "+on.over_33ms+" 帧超过 33.33 毫秒，关闭时有 "+off.over_33ms+" 帧超过这一时长。";
+const layout=results.walkDetail;
+document.getElementById("walk").textContent="角色在默认农庄走完 "+results.walk.Farmstead+" 条路线，经过 "+layout.Farmstead.goals+" 个目标点。在经典农场走完 "+results.walk.Classic+" 条路线，经过 "+layout.ClassicFarm.goals+" 个目标点。两种布局都检查了走出农场、过街、抵达站台和穿过门槛再返回。";
+for (const s of results.suites) add("suites",[s.name,s.checks,s.photos,s.result==="PASS"?"通过":"需复查"]);
+const checks=results.suites.reduce((n,s)=>n+s.checks,0);
+document.getElementById("summaryLine").textContent="下表列出 "+results.suites.length+" 组实机复测和 "+checks+" 项断言。另在关闭渲染的编辑器中运行了 AshFarm 的 "+results.automation.length+" 项自动化测试，全部通过。";
+</script>
+</html>

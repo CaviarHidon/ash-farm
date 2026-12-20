@@ -25,7 +25,9 @@ bool FM06BuildTest::RunTest(const FString& Parameters)
     UWorld* World = Fixture.GetTestWorld();
     AStaticMeshActor* Floor = World->SpawnActor<AStaticMeshActor>();
     if (!TestNotNull(TEXT("Floor created"), Floor)) return false;
+#if WITH_EDITOR
     Floor->SetActorLabel(TEXT("Floor"));
+#endif
     Floor->Tags.Add(TEXT("FarmGround"));
     UStaticMesh* FloorMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/MapTemplates/SM_Template_Map_Floor.SM_Template_Map_Floor"));
     if (!TestNotNull(TEXT("Engine floor mesh"), FloorMesh)) return false;

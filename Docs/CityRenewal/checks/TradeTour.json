@@ -1,0 +1,740 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "tour stops",
+      "actual": 60,
+      "expected": 60
+    },
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "one stop per trade",
+      "actual": [
+        "row_0",
+        "row_1",
+        "row_2",
+        "row_3",
+        "row_4",
+        "row_5",
+        "row_6",
+        "row_7",
+        "row_8",
+        "row_9",
+        "row_10",
+        "row_11",
+        "row_12",
+        "row_13",
+        "row_14",
+        "row_15",
+        "row_16",
+        "row_17",
+        "row_18",
+        "row_19",
+        "row_20",
+        "row_21",
+        "row_22",
+        "row_23",
+        "row_24",
+        "row_25",
+        "row_26",
+        "row_27",
+        "row_28",
+        "row_29",
+        "row_30",
+        "row_31",
+        "row_32",
+        "row_33",
+        "row_34",
+        "row_35",
+        "row_36",
+        "row_37",
+        "row_38",
+        "row_39",
+        "row_40",
+        "row_41",
+        "row_42",
+        "row_43",
+        "row_44",
+        "row_45",
+        "row_46",
+        "row_47",
+        "row_48",
+        "row_49"
+      ],
+      "expected": [
+        "row_0",
+        "row_1",
+        "row_2",
+        "row_3",
+        "row_4",
+        "row_5",
+        "row_6",
+        "row_7",
+        "row_8",
+        "row_9",
+        "row_10",
+        "row_11",
+        "row_12",
+        "row_13",
+        "row_14",
+        "row_15",
+        "row_16",
+        "row_17",
+        "row_18",
+        "row_19",
+        "row_20",
+        "row_21",
+        "row_22",
+        "row_23",
+        "row_24",
+        "row_25",
+        "row_26",
+        "row_27",
+        "row_28",
+        "row_29",
+        "row_30",
+        "row_31",
+        "row_32",
+        "row_33",
+        "row_34",
+        "row_35",
+        "row_36",
+        "row_37",
+        "row_38",
+        "row_39",
+        "row_40",
+        "row_41",
+        "row_42",
+        "row_43",
+        "row_44",
+        "row_45",
+        "row_46",
+        "row_47",
+        "row_48",
+        "row_49"
+      ]
+    },
+    {
+      "check": "empire index",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "empire approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "chrysler index",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "chrysler approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wtc index",
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "check": "wtc approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "flatiron index",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "flatiron approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "times index",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "times approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "theatre index",
+      "actual": 5,
+      "expected": 5
+    },
+    {
+      "check": "theatre approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hospital index",
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "check": "hospital approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "station index",
+      "actual": 7,
+      "expected": 7
+    },
+    {
+      "check": "station approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "cityhall index",
+      "actual": 8,
+      "expected": 8
+    },
+    {
+      "check": "cityhall approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "airport index",
+      "actual": 9,
+      "expected": 9
+    },
+    {
+      "check": "airport approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_0 index",
+      "actual": 10,
+      "expected": 10
+    },
+    {
+      "check": "row_0 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_1 index",
+      "actual": 11,
+      "expected": 11
+    },
+    {
+      "check": "row_1 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_2 index",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "check": "row_2 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_3 index",
+      "actual": 13,
+      "expected": 13
+    },
+    {
+      "check": "row_3 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_4 index",
+      "actual": 14,
+      "expected": 14
+    },
+    {
+      "check": "row_4 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_5 index",
+      "actual": 15,
+      "expected": 15
+    },
+    {
+      "check": "row_5 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_6 index",
+      "actual": 16,
+      "expected": 16
+    },
+    {
+      "check": "row_6 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_7 index",
+      "actual": 17,
+      "expected": 17
+    },
+    {
+      "check": "row_7 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_8 index",
+      "actual": 18,
+      "expected": 18
+    },
+    {
+      "check": "row_8 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_9 index",
+      "actual": 19,
+      "expected": 19
+    },
+    {
+      "check": "row_9 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_10 index",
+      "actual": 20,
+      "expected": 20
+    },
+    {
+      "check": "row_10 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_11 index",
+      "actual": 21,
+      "expected": 21
+    },
+    {
+      "check": "row_11 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_12 index",
+      "actual": 22,
+      "expected": 22
+    },
+    {
+      "check": "row_12 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_13 index",
+      "actual": 23,
+      "expected": 23
+    },
+    {
+      "check": "row_13 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_14 index",
+      "actual": 24,
+      "expected": 24
+    },
+    {
+      "check": "row_14 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_15 index",
+      "actual": 25,
+      "expected": 25
+    },
+    {
+      "check": "row_15 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_16 index",
+      "actual": 26,
+      "expected": 26
+    },
+    {
+      "check": "row_16 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_17 index",
+      "actual": 27,
+      "expected": 27
+    },
+    {
+      "check": "row_17 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_18 index",
+      "actual": 28,
+      "expected": 28
+    },
+    {
+      "check": "row_18 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_19 index",
+      "actual": 29,
+      "expected": 29
+    },
+    {
+      "check": "row_19 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_20 index",
+      "actual": 30,
+      "expected": 30
+    },
+    {
+      "check": "row_20 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_21 index",
+      "actual": 31,
+      "expected": 31
+    },
+    {
+      "check": "row_21 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_22 index",
+      "actual": 32,
+      "expected": 32
+    },
+    {
+      "check": "row_22 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_23 index",
+      "actual": 33,
+      "expected": 33
+    },
+    {
+      "check": "row_23 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_24 index",
+      "actual": 34,
+      "expected": 34
+    },
+    {
+      "check": "row_24 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_25 index",
+      "actual": 35,
+      "expected": 35
+    },
+    {
+      "check": "row_25 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_26 index",
+      "actual": 36,
+      "expected": 36
+    },
+    {
+      "check": "row_26 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_27 index",
+      "actual": 37,
+      "expected": 37
+    },
+    {
+      "check": "row_27 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_28 index",
+      "actual": 38,
+      "expected": 38
+    },
+    {
+      "check": "row_28 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_29 index",
+      "actual": 39,
+      "expected": 39
+    },
+    {
+      "check": "row_29 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_30 index",
+      "actual": 40,
+      "expected": 40
+    },
+    {
+      "check": "row_30 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_31 index",
+      "actual": 41,
+      "expected": 41
+    },
+    {
+      "check": "row_31 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_32 index",
+      "actual": 42,
+      "expected": 42
+    },
+    {
+      "check": "row_32 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_33 index",
+      "actual": 43,
+      "expected": 43
+    },
+    {
+      "check": "row_33 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_34 index",
+      "actual": 44,
+      "expected": 44
+    },
+    {
+      "check": "row_34 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_35 index",
+      "actual": 45,
+      "expected": 45
+    },
+    {
+      "check": "row_35 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_36 index",
+      "actual": 46,
+      "expected": 46
+    },
+    {
+      "check": "row_36 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_37 index",
+      "actual": 47,
+      "expected": 47
+    },
+    {
+      "check": "row_37 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_38 index",
+      "actual": 48,
+      "expected": 48
+    },
+    {
+      "check": "row_38 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_39 index",
+      "actual": 49,
+      "expected": 49
+    },
+    {
+      "check": "row_39 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_40 index",
+      "actual": 50,
+      "expected": 50
+    },
+    {
+      "check": "row_40 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_41 index",
+      "actual": 51,
+      "expected": 51
+    },
+    {
+      "check": "row_41 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_42 index",
+      "actual": 52,
+      "expected": 52
+    },
+    {
+      "check": "row_42 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_43 index",
+      "actual": 53,
+      "expected": 53
+    },
+    {
+      "check": "row_43 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_44 index",
+      "actual": 54,
+      "expected": 54
+    },
+    {
+      "check": "row_44 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_45 index",
+      "actual": 55,
+      "expected": 55
+    },
+    {
+      "check": "row_45 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_46 index",
+      "actual": 56,
+      "expected": 56
+    },
+    {
+      "check": "row_46 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_47 index",
+      "actual": 57,
+      "expected": 57
+    },
+    {
+      "check": "row_47 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_48 index",
+      "actual": 58,
+      "expected": 58
+    },
+    {
+      "check": "row_48 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "row_49 index",
+      "actual": 59,
+      "expected": 59
+    },
+    {
+      "check": "row_49 approach",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "wrap forward",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "wrap back",
+      "actual": 59,
+      "expected": 59
+    },
+    {
+      "check": "clean exit",
+      "actual": null,
+      "expected": null
+    }
+  ],
+  "screenshots": [],
+  "lighting": {},
+  "result": "PASS"
+}

@@ -1,4 +1,5 @@
 #include "Farmstead.h"
+#include "FarmGlazing.h"
 #include "PlantBed.h"
 #include "PlantBase.h"
 #include "Components/BoxComponent.h"
@@ -121,13 +122,44 @@ struct FKit
         for (int D:{-42,42}) B("dark",E+D,N,Z+43,6,92,88);
         B("paper",E,N-44,Z+49,28,3,13);
     }
-    void Window(int E,int N,int Z,int W,int H)
+    // The dimensions run between the centres of the outer stops. Keep the
+    // glazing and the two-sided rebate on the same axes, including roof lights.
+    void Sash(FVector Centre,FVector Across,FVector Up,int Cols,int Rows,bool Solid,
+              const char* FinishMat="face_zinc",double Bar=5.,double Depth=14.)
     {
-        B("dark",E,N,Z,W+14,13,H+14);
-        B("pane",E,N-8,Z,W,5,H);
-        for (int I=0;I<=W;I+=65) B("steel",E-W/2+I,N-13,Z,5,6,H);
-        B("dark",E,N-13,Z+H/5,W,8,5);
-        B("zinc",E,N-22,Z+H/2+8,W+18,55,7);
+        const FVector U=Across/Cols,V=Up/Rows;
+        const double W=U.Size(),H=V.Size();
+        const FQuat Rotation=FRotationMatrix::MakeFromXY(U,V).ToQuat();
+        auto Stop=[&](const FVector& At,double Width,double Height)
+        {
+            const double Projection=Depth+(Width>Height?1.:0.);
+            Batch("dark")->AddInstance(FTransform(Rotation,At,FVector(Width,Height,Projection)/100.));
+            Batch(FinishMat)->AddInstance(FTransform(Rotation,At,FVector(Width-2,Height-2,Projection+3)/100.));
+        };
+        for(int I=0;I<=Cols;++I)
+            Stop(Centre+U*(I-.5*Cols),Bar,H*Rows+Bar);
+        for(int J=0;J<=Rows;++J)
+            Stop(Centre+V*(J-.5*Rows),W*Cols+Bar,Bar);
+
+        const FTransform& World=Owner->GetActorTransform();
+        const FVector Span=World.TransformVector(U*((W-Bar+1)/W));
+        const FVector Rise=World.TransformVector(V*((H-Bar+1)/H));
+        for(int I=0;I<Cols;++I) for(int J=0;J<Rows;++J)
+        {
+            const FVector At=Centre+U*(I+.5-.5*Cols)+V*(J+.5-.5*Rows);
+            FarmGlazing::Add(Owner,World.TransformPosition(At),Span,Rise,Solid);
+        }
+    }
+    void Window(int E,int N,double Z,double W,double H,int Cols,int Rows)
+    {
+        Sash(P(E,N,Z),P(W,0,0),P(0,0,H),Cols,Rows,true,"face_steel",6,23);
+        B("slate",E,N-8,Z-H/2-6,W+20,41,9);
+        B("face_zinc",E,N-22,Z+H/2+8,W+18,55,7);
+        for(int D:{-1,1})
+        {
+            B("dark",E+D*(W/2+6),N-9,Z,8,20,H+9);
+            for(int J:{-1,1}) B("brass",E+D*(W/2+6),N-20,Z+J*(H/2-8),4,4,4);
+        }
     }
     void Door(int E,int N,int Z)
     {
@@ -150,6 +182,46 @@ struct FKit
         }
     }
 };
+
+void LabWindows(AActor* Owner)
+{
+    FKit K(Owner);
+    // Each rafter runs down the 15 degree slope toward the east wall.
+    // In the laboratory's coordinate system north is local X and east is Y.
+    const double Pitch=FMath::Tan(FMath::DegreesToRadians(15.));
+    K.Sash(P(435,0,291),P(0,780,0),P(-334,0,334*Pitch),6,3,true,"face_zinc",6,10);
+    K.Sash(P(595,0,151),P(0,780,0),P(0,0,196),6,2,true,"face_steel",7,13);
+    K.B("face_zinc",603,0,50,24,807,7);
+    for(int D:{-1,1})
+    {
+        const int N=395*D;
+        K.Sash(P(430,N,129.5),P(330,0,0),P(0,0,153),6,1,true);
+        for(int I=0;I<6;++I)
+        {
+            const double E=265+(I+.5)*55;
+            const double Roof=291+(435-E)*Pitch;
+            const double Head=Roof-13;
+            K.Sash(P(E,N,(206+Head)/2),P(55,0,0),P(0,0,Head-206),1,1,true);
+            K.B("face_steel",E,N,Roof-6,55,15,16);
+        }
+        K.B("face_zinc",430,N+D*7,51,332,22,8);
+        // Folded corner seams, cover strips and fasteners on the insulated
+        // panels. The entire Y=-200..0 route remains open at both ends.
+        for(int E:{-584,-491,-390,-293,-211,11,211,258})
+        {
+            K.B("face_steel",E,N+D*9,166,7,7,321);
+            for(int H:{26,119,287}) K.B("brass",E,N+D*13,H,4,3,5);
+        }
+        K.B("face_zinc",-400,N+D*9,110,392,8,7);
+        K.B("face_zinc",135,N+D*9,110,252,8,7);
+        K.B("face_zinc",-166,N+D*10,324,868,14,15);
+    }
+    for(int I=-3;I<=3;++I)
+    {
+        K.B("face_steel",-604,I*124,165,7,11,326);
+        for(int J:{24,119,296}) K.B("face_zinc",-610,I*124,J,7,7,6);
+    }
+}
 
 void Refresh(APlantBed* Bed,UStaticMesh* Mesh)
 {
@@ -261,11 +333,23 @@ static void Fields(UWorld* World)
 struct FRoom : FKit
 {
     FRoom(UWorld* W,int E,int N,int Z=0):FKit(Assembly(W,P(E,N,Z))) {}
-    void Portal(int E,int N,int Half,int H,const char* Mat,int Gap=105)
+    void Portal(int E,int N,int Half,int H,const char* Mat,int Gap=105,
+                FIntRect Opening=FIntRect(0,0,0,0))
     {
         for(int D:{-1,1})
         {
-            B(Mat,E+D*(Half+Gap)*.5,N,H*.5,Half-Gap,22,H,true);
+            auto Wall=[&](int Left,int Right,int Base,int Top)
+            {
+                B(Mat,E+D*(Left+Right)*.5,N,(Base+Top)*.5,Right-Left,22,Top-Base,true);
+            };
+            if(Opening.Width()>0)
+            {
+                Wall(Gap,Opening.Min.X,0,H);
+                Wall(Opening.Max.X,Half,0,H);
+                Wall(Opening.Min.X,Opening.Max.X,0,Opening.Min.Y);
+                Wall(Opening.Min.X,Opening.Max.X,Opening.Max.Y,H);
+            }
+            else Wall(Gap,Half,0,H);
             B("steel",E+D*Gap,N,130,12,32,260,true);
             B("brass",E+D*Gap,N-17,123,11,3,47);
         }
@@ -365,13 +449,13 @@ static void Porch(FKit& A,int Type)
     {
         A.Beam("dark",P(0,-519,528),P(D*447,-519,357),14,24);
         A.Beam("rust",P(0,-529,528),P(D*447,-529,357),6,8);
-        A.B("steel",D*452,0,351,17,1032,17);
+        A.B("face_steel",D*452,0,351,17,1032,17);
         A.Beam("zinc",P(D*452,-371,352),P(D*430,-371,313),11);
         A.B("zinc",D*430,-371,176,11,11,275);
         for(int Z:{59,196,298}) A.B("dark",D*426,-371,Z,24,21,8);
-        A.B("steel",D*423,0,113,26,456,10);
-        A.B("wood",D*427,0,252,29,463,14);
-        A.B("zinc",D*267,-491,114,204,39,10);
+        A.B("face_steel",D*423,0,113,26,456,10);
+        A.B("face_wood",D*427,0,252,29,463,14);
+        A.B("face_zinc",D*267,-491,114,204,39,10);
         A.B("rust",D*223,-660,31,20,20,49);
         A.Beam("steel",P(D*223,-660,214),P(D*223,-576,304),9);
         A.B("dark",D*122,-479,142,15,18,278);
@@ -405,26 +489,52 @@ static void Lodge(UWorld* W,int N,int Type)
 {
     FRoom A(W,3070,N);
     Porch(A,Type);
-    A.Portal(0,-462,420,376,"wood");
-    if(Type!=0) A.B("wood",0,460,185,840,22,380,true);
+    A.Portal(0,-462,420,376,"face_wood",105,FIntRect(175,123,359,249));
+    if(Type!=0) A.B("face_wood",0,460,185,840,22,380,true);
     for(int J=-11;J<=11;++J) A.B("wood",J*36,0,1,35,910,9,true);
     for(int D:{-1,1})
     {
         A.B("concrete_dark",D*419,0,32,26,934,70,true);
-        A.B("wood",D*410,0,92,20,913,64,true);
-        A.B("wood",D*410,0,305,20,913,139,true);
-        for(int S:{-1,1}) A.B("wood",D*410,S*336,180,20,246,117,true);
-        A.B("glass",D*408,0,180,6,432,115,true);
-        for(int I=-3;I<=3;++I) A.B("steel",D*409,I*72,180,26,5,117);
-        for(int H:{120,180,238}) A.B("dark",D*409,0,H,25,437,6);
-        A.B("zinc",D*215,0,446,491,1030,26,true,FRotator(0,0,D*21));
+        A.B("face_wood",D*410,0,92,20,913,64,true);
+        A.B("face_wood",D*410,0,305,20,913,139,true);
+        for(int S:{-1,1}) A.B("face_wood",D*410,S*336,180,20,246,117,true);
+        A.Sash(P(D*408,0,180),P(0,432,0),P(0,0,116),6,2,true,"face_steel",6,25);
+        A.B("face_zinc",D*215,0,446,491,1030,26,true,FRotator(0,0,D*21));
+        // Staggered laps stop at the window reveals. The bottom of each board
+        // projects outward while the top beds into the timber sheathing.
+        for(int J=0;J<14;++J)
+        {
+            const int Z=16+26*J;
+            const bool AtWindow=Z>=120 && Z<=250;
+            const FRotator FrontLap(-7,0,0),SideLap(0,0,-7*D);
+            if(AtWindow)
+            {
+                A.B("face_wood",D*154,-475,Z,47,6,26,false,FrontLap);
+                A.B("face_wood",D*384,-475,Z,40,6,26,false,FrontLap);
+            }
+            else A.B("face_wood",D*267,-475,Z,273,6,26,false,FrontLap);
+            if(Type==0 && Z>=120 && Z<=276)
+                A.B("face_wood",D*292,473,Z,225,6,26,false,FRotator(7,0,0));
+            else A.B("face_wood",D*203,473,Z,404,6,26,false,FRotator(7,0,0));
+            if(Z>70)
+            {
+                if(AtWindow)
+                    for(int S:{-1,1}) A.B("face_wood",D*422,S*337,Z,6,232,26,false,SideLap);
+                else A.B("face_wood",D*422,0,Z,6,905,26,false,SideLap);
+            }
+        }
         for(int S:{-1,1})
         {
-            A.B("wood",0,S*460,406,590,21,86);
-            A.B("wood",0,S*460,467,304,21,52);
-            A.B("steel",D*408,S*460,188,24,29,376);
+            if(D==1)
+            {
+                A.B("face_wood",0,S*460,406,590,21,86);
+                A.B("face_wood",0,S*460,467,304,21,52);
+            }
+            A.B("face_steel",D*408,S*460,188,24,29,376);
+            A.B("face_zinc",D*421,S*459,184,8,22,365);
+            for(int H:{78,182,282,350}) A.B("brass",D*427,S*459,H,5,7,6);
         }
-        A.Window(D*267,-480,186,183,125);
+        A.Window(D*267,-469,186,184,126,3,2);
         A.C("dark",D*223,-660,142,7,284,true);
     }
     for(int I=-2;I<=2;++I) A.B("dark",0,I*201,366,820,14,19);
@@ -445,17 +555,14 @@ static void Lodge(UWorld* W,int N,int Type)
     if(Type==0)
     {
         // A window above the writing desk looks out over the next porch.
-        A.B("wood",0,460,57,840,22,116,true);
-        A.B("wood",0,460,324,840,22,112,true);
-        A.B("glass",0,460,191,348,10,154,true);
+        A.B("face_wood",0,460,57,840,22,116,true);
+        A.B("face_wood",0,460,324,840,22,112,true);
+        A.Sash(P(0,460,191),P(344,0,0),P(0,0,154),3,2,true,"face_wood",8,27);
         for(int D:{-1,1})
         {
-            A.B("wood",D*296,460,191,248,22,154,true);
-            A.B("steel",D*169,460,190,13,34,161);
-            A.B("dark",D*53,460,190,6,28,162);
-            A.B("wood",0,460,190+D*78,364,42,12);
+            A.B("face_wood",D*296,460,191,248,22,154,true);
+            A.B("face_wood",0,460,190+D*78,364,42,12);
         }
-        A.B("steel",0,460,200,348,29,7);
         A.B("wood",0,460,369,840,24,20);
         A.B("brass",0,437,287,388,7,7);
         for(int I=0;I<7;++I)
@@ -515,8 +622,9 @@ static void Lodge(UWorld* W,int N,int Type)
             A.B("glass",D*234,161,188,24,12,42);
             A.Rack(D*277,-333,182,4,true);
         }
-        for(int D:{0,1}) A.B("bone",284,-483,179,D?20:85,8,D?85:20);
-        A.B("rust",284,-480,179,104,6,104);
+        // Move the second clinic marker off the new window to the path side.
+        A.B("rust",-429,-335,179,9,104,104);
+        for(int D:{0,1}) A.B("bone",-436-D,-335,179,8,D?20:85,D?85:20);
     }
 }
 static void Salvage(UWorld* W)
@@ -532,8 +640,26 @@ static void Salvage(UWorld* W)
         for(int J=0;J<5;++J)
             A.B("straw",D*228,-971,44+J*32,24,6,12,false,FRotator(0,0,-28*D));
         A.Louvres(D*495,-944,387,343,8);
-        for(int I=0;I<4;++I) A.B("steel",D*(288+I*138),-944,140,9,18,267);
+        for(int I=0;I<4;++I)
+        {
+            const int X=D*(288+I*138);
+            A.B("face_steel",X,-944,140,9,18,267);
+            A.B("face_zinc",X,-954,140,4,6,265);
+            for(int Z:{28,110,254}) A.B("brass",X,-958,Z,6,4,6);
+            if(I>0) for(int J=1;J<=3;++J)
+                A.B("face_steel",X-D*J*34,-940,140,4,7,267);
+        }
+        A.B("face_zinc",D*488,-947,279,507,28,11);
         A.B("rust",D*720,-948,250,21,22,489);
+        for(int I=0;I<15;++I)
+        {
+            const int Y=-879+I*125;
+            if(D<0 || FMath::Abs(Y)>414)
+            {
+                A.B("face_steel",D*776,Y,257,12,16,516);
+                for(int H:{47,264,468}) A.B("face_zinc",D*785,Y,H,8,24,13);
+            }
+        }
     }
     A.B("dark",0,-943,518,1551,26,25);
     for(int S:{-1,1})
@@ -619,7 +745,7 @@ static void Salvage(UWorld* W)
 static void Museum(UWorld* W)
 {
     FRoom A(W,-620,3640);
-    A.Portal(0,-815,1080,604,"concrete",152);
+    A.Portal(0,-815,1080,604,"face_concrete",152,FIntRect(354,380,958,522));
     // A riveted entrance hood carries a relief of the bridge in the gallery.
     // Restrict all projecting parts to the central bay, west of the stairs.
     A.B("steel",0,-875,319,486,121,18);
@@ -644,14 +770,32 @@ static void Museum(UWorld* W)
         for(int J=0;J<4;++J) A.B("steel",D*(465+J*155),-836,269,10,22,87);
     }
     A.B("concrete_dark",0,0,0,2160,1630,10,true);
-    A.B("concrete",0,807,296,2160,24,602,true);
-    A.B("concrete",0,0,592,2160,1630,24,true);
+    A.B("face_concrete",0,807,296,2160,24,602,true);
+    A.B("face_concrete",0,0,592,2160,1630,24,true);
     for(int S:{-1,1})
     {
-        A.B("concrete",S*1068,0,296,24,1630,602,true);
+        A.B("face_concrete",S*1068,0,296,24,1630,602,true);
         A.B("oxblood",S*1054,0,271,8,1630,42);
         A.B("rust",S*730,-836,342,540,171,17,false,FRotator(11,0,0));
-        A.Window(S*656,-834,451,604,141);
+        A.Window(S*656,-822,451,604,142,9,2);
+        // Precast piers finish the window ends and flank the bridge relief.
+        for(int E:{306,1013})
+        {
+            A.B("face_ashlar",S*E,-831,311,43,16,553);
+            for(int H:{41,354,557}) A.B("face_concrete",S*E,-833,H,55,15,17);
+        }
+        for(int J=0;J<6;++J)
+        {
+            const int X=S*(386+J*108);
+            A.B("face_concrete",X,-829,173,105,12,108);
+            for(int D:{-1,1}) A.B("slate",X+D*34,-836,206,6,4,6);
+        }
+        for(int J=-3;J<=3;++J)
+        {
+            A.B("face_concrete",S*1088,J*226,282,22,38,566);
+            A.B("face_ashlar",S*1093,J*226,72,29,62,131);
+        }
+        A.B("face_ashlar",S*666,-839,582,816,36,27);
         A.Lamp(S*621,0,397,32000);
         for(int T:{-1,1})
         {
@@ -749,12 +893,18 @@ static void Command(UWorld* W)
     A.B("rust",-288,198,560,391,286,18);
     A.Louvres(-288,59,501,365,6);
     A.B("oxblood",0,0,-46,1520,1040,92,true);
-    A.B("steel",0,0,430,1630,1160,47,true);
+    A.B("face_steel",0,0,430,1630,1160,47,true);
     A.B("painted",0,509,202,1520,22,409,true);
     for(int D:{-1,1})
     {
         A.B("painted",D*748,0,201,24,1030,405,true);
-        A.B("steel",D*741,0,385,33,1032,36);
+        A.B("face_steel",D*741,0,385,33,1032,36);
+        for(int J=-4;J<=4;++J)
+        {
+            if(D>0 && J>=1 && J<=3) continue;
+            A.B("face_zinc",D*763,J*116,204,9,11,381);
+            for(int H:{48,324}) A.B("face_steel",D*768,J*116,H,7,20,14);
+        }
         A.Lamp(D*390,4,365,23500);
         A.B("steel",D*390,0,390,6,6,59);
     }
@@ -763,8 +913,7 @@ static void Command(UWorld* W)
     {
         int L=D<0?-760:-52,R=D<0?-288:760;
         A.B("steel",(L+R)/2,-509,40,R-L,22,80,true);
-        A.B("glass",(L+R)/2,-509,225,R-L,9,291,true);
-        for(int X=L;X<R;X+=135) A.B("dark",X,-509,218,9,22,305);
+        A.Sash(P((L+R)/2.,-509,220),P(R-L,0,0),P(0,0,280),D<0?4:7,2,true,"face_zinc",8,22);
         A.B("steel",-170+D*118,-509,181,12,32,362,true);
         A.B("steel",(L+R)/2,-509,94,R-L,27,12);
     }
@@ -829,11 +978,18 @@ static void Command(UWorld* W)
 static void Utilities(UWorld* W)
 {
     FRoom A(W,2570,3750);
-    A.Portal(0,-795,764,563,"concrete");
+    A.Portal(0,-795,764,563,"face_concrete");
     // Supply and return risers. Keep both gauges outside the clear opening.
     for(int S:{-1,1})
     {
         const int X=S*381;
+        for(int J:{158,574,694})
+        {
+            A.B("face_concrete",S*J,-810,276,23,13,536);
+            for(int H:{42,290,537}) A.B("face_steel",S*J,-820,H,29,9,14);
+        }
+        A.B("face_zinc",X,-817,327,407,28,10);
+        A.B("face_concrete",S*440,-815,40,640,22,64);
         A.Louvres(X,-812,414,365,9);
         A.B("dark",X,-817,187,158,27,171);
         A.B("zinc",X,-838,193,144,18,140);
@@ -845,10 +1001,10 @@ static void Utilities(UWorld* W)
         A.B("steel",X+S*143,-836,166,135,23,21);
         for(int H:{65,179,307,504}) A.B("zinc",X+S*218,-829,H,45,51,15);
     }
-    A.B("concrete",0,784,277,1528,22,568,true);
-    A.B("concrete",752,0,277,24,1590,568,true);
+    A.B("face_concrete",0,784,277,1528,22,568,true);
+    A.B("face_concrete",752,0,277,24,1590,568,true);
     A.B("painted",-752,0,277,24,1590,568,true);
-    A.B("concrete",0,0,563,1528,1590,26,true);
+    A.B("face_concrete",0,0,563,1528,1590,26,true);
     A.B("tread",0,0,1,1528,1590,8,true);
     A.Lamp(0,-250,379,33500);
     A.Lamp(0,450,380,32100);
@@ -867,6 +1023,38 @@ static void Utilities(UWorld* W)
             A.B("warm",X-S*128,Y,124,9,8,96);
         }
         A.B("rust",S*509,62,500,29,1264,25);
+    }
+}
+
+static void ArchLights(FKit& K,int E,int N,bool Fan)
+{
+    // Rectangular lights sit below the twelve chords of the arched truss.
+    // Stepped tin closures fill the sloping heads without extending glass
+    // beyond the arch or placing a breakable pane behind the fan housing.
+    constexpr double X[]={0,107,185,261.63,320.43,357.39,370};
+    constexpr double H[]={635,618,585.43,526.63,450,360.76,265};
+    if(Fan)
+    {
+        K.Sash(P(E,N,318),P(214,0,0),P(0,0,106),2,1,true);
+        K.Sash(P(E,N,601.5),P(214,0,0),P(0,0,33),2,1,true);
+    }
+    else K.Sash(P(E,N,441.5),P(214,0,0),P(0,0,353),2,3,true);
+    for(int D:{-1,1})
+    {
+        for(int I=0;I<6;++I)
+        {
+            const double Width=X[I+1]-X[I],Top=H[I+1];
+            if(I>0 && I<5)
+                K.Sash(P(E+D*(X[I]+Width/2),N,(265+Top)/2),P(Width,0,0),
+                       P(0,0,Top-265),1,Top>490?2:1,true,"face_steel",4,10);
+            const int Count=FMath::CeilToInt((H[I]-Top)/10.);
+            for(int J=0;J<Count;++J)
+            {
+                const double Span=Width*(1.-J/double(Count));
+                const double Step=(H[I]-Top)/Count;
+                K.B("face_steel",E+D*(X[I]+Span*.5),N,Top+(J+.5)*Step,Span,7,Step);
+            }
+        }
     }
 }
 
@@ -917,8 +1105,8 @@ static void Hothouse(FKit& K,int E)
     K.B("concrete",E,N,5,745,L,12,true);
     for (int D:{-1,1})
     {
-        K.B("concrete",E+D*R,N,53,21,L,110,true);
-        K.B("glass",E+D*R,N,177,6,L,179,true);
+        K.B("face_concrete",E+D*R,N,53,21,L,110,true);
+        K.Sash(P(E+D*R,N,186.5),P(0,L,0),P(0,0,157),24,1,true,"face_zinc",5,11);
         K.B("dark",E+D*R,N,265,13,L,13);
         K.B("dark",E+D*199,N,67,136,L-170,126,true);
         for (int H:{134,223})
@@ -934,18 +1122,21 @@ static void Hothouse(FKit& K,int E)
         }
         for (int End:{-1,1})
         {
-            K.B("glass",E+D*249,N+End*L/2,132,241,8,272,true);
+            K.Sash(P(E+D*248,N+End*L/2,167.5),P(244,0,0),P(0,0,195),2,2,true);
             K.B("dark",E+D*126,N+End*L/2,133,13,17,270,true);
-            K.B("zinc",E+D*249,N+End*L/2,35,241,21,70);
+            K.B("face_zinc",E+D*249,N+End*L/2,35,241,21,70,true);
+            for(int J=-2;J<=2;++J)
+                K.B("face_steel",E+D*(249+J*46),N+End*(L/2+11),35,7,7,68);
         }
     }
+    ArchLights(K,E,Front,true);
+    ArchLights(K,E,N+L/2,false);
     for (int I=0;I<12;++I)
     {
-        double A=PI*(I+.5)/12.;
-        K.B("glass",E+R*FMath::Cos(A),N,265+R*FMath::Sin(A),100,L,5,false,FRotator(0,0,90-(I+.5)*15));
-        for (int End:{-1,1})
-            K.B("glass",E+R*FMath::Cos(A),N+End*L/2,265+R*FMath::Sin(A)/2,
-                2*R*FMath::Sin(A)*FMath::Sin(PI/24),6,R*FMath::Sin(A));
+        const double A=I*PI/12.,B=(I+1)*PI/12.;
+        const FVector Start=P(E+R*FMath::Cos(A),N,265+R*FMath::Sin(A));
+        const FVector End=P(E+R*FMath::Cos(B),N,265+R*FMath::Sin(B));
+        K.Sash((Start+End)/2,P(0,L,0),End-Start,12,1,true,"face_steel",7,9);
     }
     for (int J=-6;J<=6;++J)
     {
@@ -1163,8 +1354,7 @@ static void Archive(UWorld* W)
     A.B("bone",0,0,330,1530,1220,20,true);
     A.B("bone",0,-600,51,1530,24,102,true);
     A.B("bone",0,-600,303,1530,24,74,true);
-    A.B("glass",0,-600,184,1490,10,164,true);
-    for(int I=-4;I<=4;++I) A.B("steel",I*184,-600,184,10,31,172,true);
+    A.Sash(P(0,-600,184),P(1480,0,0),P(0,0,164),8,2,true,"face_zinc",9,28);
     // Lintel and stepped drip cap above the archive glazing. The north
     // escape stair is on the opposite side of this room.
     A.B("dark",0,-621,93,1520,42,14);
@@ -1259,6 +1449,55 @@ static void SiloFittings(FKit& K,int E)
         K.Beam("rust",P(E+D*105,3289,365),P(E+D*105,3204,424),11);
 }
 
+static void MillTower(FKit& K)
+{
+    // Formerly a solid block with luminous panels. Keep the same outside
+    // dimensions, but put the risers and floor plates behind real openings.
+    for(int E:{392,1430}) K.B("painted",E,4010,1070,34,1510,2150,true);
+    K.B("painted",911,4748,1070,1004,34,2150,true);
+    K.B("face_steel",911,4010,2131,1072,1510,28,true);
+    for(int H:{8,388,901,1426,2010})
+        K.B("face_concrete",911,4010,H,1004,1442,26,true);
+    for(int E:{844,949,1215})
+    {
+        K.C("rust",E,3832,1063,38,2122);
+        for(int H:{342,775,1208,1641,2074}) K.C("face_zinc",E,3832,H,45,19);
+    }
+    auto Wall=[&](int L,int R,double Bottom,double Top)
+    {
+        K.B("painted",(L+R)*.5,3272,(Bottom+Top)*.5,R-L,34,Top-Bottom,true);
+    };
+    Wall(409,525,-5,2145);
+    Wall(525,785,-5,1077.5);
+    Wall(525,785,1962.5,2145);
+    Wall(785,995,-5,2145);
+    Wall(1385,1413,-5,2145);
+    K.Window(655,3255,1520,260,885,4,9);
+    // A shallow projecting bay on the right has a separate return at each
+    // floor. The oxide-red cladding terminates at every sill and head.
+    int Previous=-5;
+    for(int H:{388,901,1426,2010})
+    {
+        const int Sill=H-193,Head=H-81;
+        Wall(995,1385,Previous,Sill);
+        Previous=Head;
+        K.Window(1190,3205,H-137,390,112,6,2);
+        for(int X:{988,1392}) K.B("face_steel",X,3233,H-137,16,74,129);
+        for(int Z:{Sill-7,Head+7}) K.B("face_zinc",1190,3233,Z,398,65,14);
+        K.B("face_steel",966,3222,H,1050,57,19);
+        for(int X:{514,794,944,1399})
+            K.Beam("rust",P(X,3256,H-56),P(X,3198,H),10);
+    }
+    Wall(995,1385,Previous,2145);
+    for(int X:{884,1414}) K.B("oxblood",X,3240,1530,X==884?148:32,45,1120);
+    for(int H:{1034,1385,1598,1778,2019}) K.B("oxblood",1178,3240,H,440,45,67);
+    for(int X:{455,811,966,1404})
+    {
+        K.B("face_steel",X,3245,1068,21,35,2135);
+        for(int I=1;I<=12;++I) K.B("face_zinc",X,3226,I*164,39,9,23);
+    }
+}
+
 static void Mill(UWorld* W)
 {
     // Preserve the freight court and the side exit to Brooklyn behind the mill.
@@ -1332,11 +1571,8 @@ static void Mill(UWorld* W)
     Command(W);
     Utilities(W);
     Archive(W);
-    K.B("painted",911,4010,1070,1072,1510,2150,true);
-    // Rear tower contains service risers. Keep its side clear of the command room.
-    K.B("oxblood",1120,3240,1530,620,45,1120);
+    MillTower(K);
     K.B("steel",2260,3910,1020,790,820,912,true);
-    K.Window(655,3246,1520,260,885);
     K.Rail(-626,2822,613,2100);
     K.Rail(2300,2950,588,2000);
     for (int E:{800,1220,1530})
@@ -1372,11 +1608,6 @@ static void Mill(UWorld* W)
     K.Rail(2060,2610,1534,300);
     // Recessed window bays, utility risers and maintenance landings.
     for (int E:{430,903,1320,1410}) K.C("zinc",E,3200,1110,13,2010);
-    for (int H:{388,901,1426,2010})
-    {
-        K.B("steel",966,3222,H,1050,57,19);
-        K.Window(1190,3205,H-137,390,112);
-    }
     for (int I=0;I<8;++I) K.B("brass",517+I*139,3210,2072,6,6,98);
     K.Rail(1090,3230,2150,1300);
     K.Rail(2190,3060,2020,1500);

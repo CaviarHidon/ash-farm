@@ -6,6 +6,7 @@ from -Y. Uniform scaling preserves the circular sections on narrow lots.
 from math import cos, sin, tau
 
 import ny_civic_rooms as rooms
+import ny_drylands as dry
 
 
 class _Lot:
@@ -494,12 +495,12 @@ def _airport(p):
 
 def _stadium(p):
     # Open bowl, two missing sections and a pair of tunnels behind home plate.
-    p.box("brush", 0, 0, .042, 49, 35, .1)
+    p.box("park_loam", 0, 0, .042, 49, 35, .1)
     rooms.stadium(p)
     for i in range(4):
         a, b = tau*i/4, tau*(i+1)/4
         v = (11*cos(a), 11*sin(a)-3, .15)
-        p.beam("straw", v, (11*cos(b),11*sin(b)-3,.15), 2.8, .16)
+        p.beam("park_silt", v, (11*cos(b),11*sin(b)-3,.15), 2.8, .16)
         p.box("paper", v[0], v[1], .28, 1.28, 1.28, .1, (0,0,45))
     for i in range(24):
         if i in (3, 4, 17, 18):
@@ -544,21 +545,15 @@ def _salt_ground(p, w, h, large):
             f = r.uniform(.85,.96)
             rim = [(x+f*(u-x),y+f*(v-y),r.uniform(.084,.14)) for u,v in corners]
             mat = r.choice(("gravel","bone","bone","ochre","canvas","sandstone"))
-            p.mesh(mat,rim+[(x,y,r.uniform(.125,.26))],
+            finish={"bone":"park_crust","ochre":"park_silt","canvas":"park_crust"}.get(mat,mat)
+            p.mesh(finish,rim+[(x,y,r.uniform(.125,.26))],
                    [(0,1,4),(1,2,4),(2,3,4),(3,0,4)])
             if r.random()<.22:
                 _grass(p,a[0],a[1],r.uniform(.61,1.42))
 
 
 def _grass(p,x,y,size):
-    # Dry grasses lean with the prevailing wind. Each spear has three sides.
-    for j in range(4):
-        a = tau*j/4
-        u,v = x+.28*size*cos(a),y+.28*size*sin(a)
-        p.mesh("straw" if j%2 else "brush",
-               [(u-.11*size,v,.07),(u+.11*size,v,.07),(u,v+.22*size,.07),
-                (u+(.52+.29*cos(a))*size,v+.27*sin(a)*size,size*(.76+.12*j))],
-               [(0,1,3),(1,2,3),(2,0,3)])
+    dry.tuft(p,x,y,size)
 
 
 def _wild_park(p, w, h):
@@ -570,14 +565,18 @@ def _wild_park(p, w, h):
         # Irregular fans form low grass hummocks, eroded sand and scorched ground.
         base = [(x+a*cos(i*tau/n)*r.uniform(.68,1), y+b*sin(i*tau/n)*r.uniform(.68,1), z)
                 for i in range(n)]
-        p.mesh(mat,base+[(x+.14*a,y-.19*b,z+rise)],[(i,(i+1)%n,n) for i in range(n)])
+        dry.bank(p,mat,base,(x+.14*a,y-.19*b,z+rise))
 
-    def crown(x,y,z,a):
+    def crown(x,y,z,a,root):
         base = [(x+a*cos(tau*i/6), y+a*.83*sin(tau*i/6), z+a*r.uniform(-.23,.23))
                 for i in range(6)]
-        p.mesh(r.choice(("olive","brush","brush","bark","straw")),base+
-               [(x-.29*a,y,z+a*.75),(x+.14*a,y,z-a*.78)],
-               [(i,(i+1)%6,6) for i in range(6)]+[((i+1)%6,i,7) for i in range(6)])
+        # Open, leafless forks with the same approximate crown envelope.
+        spread=r.choice((.81,.86,.91,.95,1.04))
+        branch=dry.shape_seed(x,y)
+        for tip in base:
+            end=(x+(tip[0]-x)*spread,tip[1],tip[2]+.21*a)
+            dry.spur(p,branch,root,end,.073,.022,4)
+            dry.spur(p,branch,end,(end[0]+.18*a,end[1],end[2]+.38*a),.028,.007,3)
 
     def free(x,y):
         return (abs(x)>4.5 and abs(y)>4.5 and abs(abs(x)-.382*w)>2.4
@@ -610,8 +609,7 @@ def _wild_park(p, w, h):
         if r.random()<.39:
             mound("straw",x+.7,y+.19,.071,1.46,1.68,r.uniform(.76,2.58),5)
 
-    # Charred groves. Pyramidal snags and low-poly crowns keep the extra
-    # silhouette detail affordable when looking down the entire six-block park.
+    # Charred groves above the ash, with staggered forks and light crowns.
     for _ in range(int(w*h/96)):
         x,y = r.uniform(-w*.455,w*.455),r.uniform(-h*.435,h*.435)
         if not free(x,y):
@@ -625,12 +623,11 @@ def _wild_park(p, w, h):
             for a,b,c,dx,dy,dz,rad in ((u,v,.02,t,.4,z,.55),
                                       (u+t*.43,v+.17,.43*z,2.01,-1,.43*z,.29),
                                       (u+t*.51,v+.2,.51*z,-1.9,1,.37*z,.26)):
-                ring = [(a+rad*cos(k*tau/3),b+rad*sin(k*tau/3),c) for k in range(3)]
-                p.mesh("bark",ring+[(a+dx,b+dy,c+dz)],[(0,1,3),(1,2,3),(2,0,3)])
+                dry.spur(p,dry.shape_seed(a,b),(a,b,c),(a+dx,b+dy,c+dz),rad*.64,rad*.091,6)
             if r.random()<.71:
-                crown(u+t,v+.4,z*.87,r.uniform(2.12,3.1))
+                crown(u+t,v+.4,z*.87,r.uniform(2.12,3.1),(u+.74*t,v+.296,.74*z))
                 if not j:
-                    crown(u+1.66,v-.8,z*.72,2.18)
+                    crown(u+1.66,v-.8,z*.72,2.18,(u+.43*t+1.206,v-.43,.688*z))
 
     # Evacuation camp. One torn tent has only its steel ribs left.
     for a,b in (((cx,cy),(0,cy-1)),((cx,cy),(-.382*w,cy+2)),
@@ -668,7 +665,7 @@ def _park(p, w, h):
     # Cross streets end at the kerb. Reserve a continuous gravel cross through the park.
     w, h = w/p.s, h/p.s
     large = w*h > 4600
-    p.box("olive" if large else "brush", 0, 0, .015, w-.4, h-.4, .07)
+    dry.ground(p,w,h)
     width = 4.6 if large else 2.58
     p.box("gravel", 0, 0, .065, width, h-.27, .07)
     p.box("gravel", 0, 0, .063, w-.27, width, .063)
@@ -692,14 +689,14 @@ def _park(p, w, h):
             continue
         r = p.rng.uniform(.86,2.06) if large else p.rng.uniform(.48,.9)
         top = (x+.31*r,y-.31*r,5.6*r)
-        p.beam("bark", (x,y,.01), top, .38*r)
+        tips=[]
         for side in (-1,1):
             q = (x+side*1.68*r,y+p.rng.uniform(-1,1)*r,p.rng.uniform(4.4,6.41)*r)
-            p.beam("bark", (x+.16*r,y-.16*r,2.9*r), q, .18*r)
-            p.beam("bark", q, (q[0]+.3*side,q[1]+.22,q[2]+1.25*r), .11*r)
-        if p.rng.random() < .32:
-            p.box(p.rng.choice(("olive","straw","brush") if large else ("olive","straw","leaf")),
-                  *top, 3*r, 2.7*r, 1.47*r, (8,13,35))
+            tips.append(((x+.16*r,y-.16*r,2.9*r),q,(q[0]+.3*side,q[1]+.22,q[2]+1.25*r)))
+        split=p.rng.random()<.32
+        if split:
+            p.rng.randrange(3)  # The original three crown finishes had equal weights.
+        dry.snag(p,(x,y,.01),top,tips,r,split)
     if large:
         _wild_park(p,w,h)
         # Roofless arcade.
