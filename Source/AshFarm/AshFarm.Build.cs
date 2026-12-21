@@ -25,7 +25,7 @@ public class AshFarm : ModuleRules
 			"Slate"
 		});
 
-		PrivateDependencyModuleNames.Add("SlateCore");
+		PrivateDependencyModuleNames.AddRange(new[] { "SlateCore", "MeshDescription", "StaticMeshDescription" });
 		if (Target.bBuildEditor) PrivateDependencyModuleNames.AddRange(new[] { "ImageCore", "UMGEditor", "UnrealEd", "KismetCompiler" });
 
 		PublicIncludePaths.AddRange(new string[] {

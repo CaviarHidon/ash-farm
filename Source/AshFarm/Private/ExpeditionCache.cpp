@@ -1,4 +1,6 @@
 #include "ExpeditionCache.h"
+#include "AshFarmInventorySubsystem.h"
+#include "Engine/GameInstance.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -126,7 +128,12 @@ void AExpeditionCache::OnFarmInteracted_Implementation(APlayerController* Contro
     for (int32 Index=Contents.Num()-1;Index>=0;--Index)
     {
         auto& Entry=Contents[Index];
-        const int32 Accepted=Loadout->Loot(Entry.ResourceId,Entry.Quantity);
+        const bool bStore=CacheId=="CityTimber";
+        if (bStore && (!PC->Exploring() || !PC->GetPawn() ||
+            FVector::Dist(GetActorLocation(),PC->GetPawn()->GetActorLocation())>550)) return;
+        auto* Stock=bStore ? GetGameInstance()->GetSubsystem<UAshFarmInventorySubsystem>() : nullptr;
+        const int32 Accepted=bStore ? (Stock ? Stock->AddResource("Wood",Entry.Quantity) : 0)
+                                   : Loadout->Loot(Entry.ResourceId,Entry.Quantity);
         if (Accepted>0) Received.Add(FString::Printf(TEXT("%s +%d"),*Entry.DisplayName.ToString(),Accepted));
         // The locker keeps its recipe. One-shot drops retain only unclaimed
         // cargo and never leave an already owned weapon blocking collection.

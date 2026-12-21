@@ -18,6 +18,7 @@ class ASHFARM_API UCityInfectedRegistry : public UWorldSubsystem
     GENERATED_BODY()
 public:
     TWeakObjectPtr<ACityInfectedDirector> Director;
+    TWeakObjectPtr<class ANightWatch> Watch;
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -34,9 +35,16 @@ public:
     UFUNCTION(BlueprintPure, Category="Infected") int32 GetAttackCount() const { return AttackCount; }
     UFUNCTION(BlueprintPure, Category="Infected") FVector GetSpawnPoint() const { return Home; }
     bool ApplyCombatHit(float Damage, APawn* Shooter);
+    bool ApplySupportHit(float Damage, FVector Origin);
 
 private:
     friend class ACityInfectedDirector;
+    friend class ANightWatch;
+    bool bRaider=false;
+    float RaidAge=0.f;
+    float GateOffset=0.f;
+    float MarchRate=1.f;
+    int32 NextInCell=INDEX_NONE;
     enum class EMode : uint8 { Roam, Pursue, Windup, Recover, Dead };
     EMode Mode = EMode::Roam;
     int32 Kind = 0;
@@ -63,7 +71,9 @@ private:
     bool Configure(int32 InKind, FRandomStream& Random);
     void Step(float Dt, AFarmPlayerController* PC, ACityInfectedDirector& Director, bool bEngage);
     bool MoveAlong(FVector Heading, float Distance, const FRotator& Facing);
-    void Pose();
+    void Pose(TArray<FTransform>* Batch=nullptr);
+    static UStaticMesh* RaidMesh(int32 Variant,int32 JointIndex);
+    static constexpr int32 JointCount=10;
     void Strike(AFarmPlayerController* PC);
     void FlyGlob(float Dt, AFarmPlayerController* PC, bool bCanHurt);
     bool Sees(const APawn* Pawn) const;
@@ -87,6 +97,7 @@ public:
     UFUNCTION(BlueprintPure, Category="Infected") float GetNextWaveDelay() const { return NextWave; }
 private:
     friend class ACityInfected;
+    friend class ANightWatch;
     static constexpr int32 Limit = 10;
     UPROPERTY(Transient) TArray<TObjectPtr<ACityInfected>> Residents;
     TSharedPtr<FStreamableHandle> Library;

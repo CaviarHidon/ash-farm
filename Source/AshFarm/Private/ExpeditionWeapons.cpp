@@ -2,6 +2,8 @@
 
 #include "BasinAnimal.h"
 #include "CityInfected.h"
+#include "CitySiege.h"
+#include "TowerSerpent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EclipseBasin.h"
 #include "EclipseSentry.h"
@@ -64,6 +66,10 @@ bool UExpeditionLoadoutComponent::ApplyImpact(AActor* Target, float Damage)
     bool bAccepted = false;
     if (auto* Infected = Cast<ACityInfected>(Target))
         bAccepted = Infected->ApplyCombatHit(Damage, Pawn);
+    else if (auto* Titan = Cast<ACityTitan>(Target))
+        bAccepted = Titan->ApplyCombatHit(Damage,Pawn);
+    else if (auto* Viper=Cast<ATowerSerpent>(Target))
+        bAccepted=Viper->ApplyCombatHit(Damage,Pawn);
     else if (auto* Animal = Cast<ABasinAnimal>(Target))
         bAccepted = Animal->ApplyCombatHit(Damage, Pawn);
     else if (auto* PC = Cast<AFarmPlayerController>(Pawn->GetController()); PC && IsValid(PC->Basin))
@@ -218,7 +224,8 @@ void UExpeditionLoadoutComponent::Detonate(const FVector& Origin, AActor* Direct
         auto* Actor = Overlap.GetActor();
         auto* Shape = Overlap.GetComponent();
         if (!Actor || !Shape || Visited.Contains(Actor)
-            || !(Actor->IsA<ACityInfected>() || Actor->IsA<ABasinAnimal>() || Actor->IsA<AEclipseSentry>())) continue;
+            || !(Actor->IsA<ACityInfected>() || Actor->IsA<ACityTitan>() || Actor->IsA<ATowerSerpent>()
+                || Actor->IsA<ABasinAnimal>() || Actor->IsA<AEclipseSentry>())) continue;
         if (Shape->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Block) continue;
         FHitResult Cover;
         const FVector Center = Shape->Bounds.Origin;

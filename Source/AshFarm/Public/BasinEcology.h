@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BasinCityWildlife.h"
 
 // Seconds here are dilated world seconds. The season clock alone determines daylight and regrowth.
 namespace Basin
@@ -47,7 +48,12 @@ namespace Basin
         float Quarry = 0.f;
         bool bInbound = false;
 
-        bool Flying() const { return Species=="Crane" || Species=="Kite" || Species=="Moth" || Species=="Veil"; }
+        static bool IsBird(FName Kind)
+        {
+            if (const auto* City=CitySpecies(Kind)) return City->Airborne();
+            return Kind=="Crane" || Kind=="Kite";
+        }
+        bool Flying() const { return IsBird(Species) || Species=="Moth" || Species=="Veil"; }
         bool Browser() const { return Species=="Ram" || Species=="Stag"; }
         bool Monster() const { return Species=="Maw" || Species=="Veil"; }
 
@@ -110,6 +116,25 @@ namespace Basin
             const bool Storm=Seen.Hazard=="Sandstorm";
             const bool Rain=Seen.Hazard=="AcidRain";
             const bool Surge=Seen.Hazard=="Radiation";
+            if (const auto* City=CitySpecies(Species))
+            {
+                if (Seen.bShadow || Surge) { Action="BreakAway"; return {City->Pace*1.35,390.}; }
+                if (Storm || Rain) { Action="Windward"; return {City->Pace*.7,211.}; }
+                if (!City->Active(Seen.Minute)) { Action="Glide"; return {City->Pace*.49,108.}; }
+                if (Species=="Owl")
+                {
+                    Action=Seen.Minute%24<18?"Glide":"Thermal";
+                    return {City->Pace,Action=="Glide"?-42.:140.};
+                }
+                if (Species=="Jackdaw")
+                {
+                    Action="Formation";
+                    return {City->Pace,Seen.Minute%60<30?120.:0.};
+                }
+                const bool Dip=Species=="Bat"?Seen.Minute%12<3:Seen.Minute%37<14;
+                Action=Dip?"Stoop":"Formation";
+                return {City->Pace*(Dip?1.32:1.),Dip?-213.:44.};
+            }
             if (Species=="Veil")
             {
                 PhaseLeft=FMath::Max(0.f,PhaseLeft-Dt);
@@ -158,6 +183,7 @@ namespace Basin
 
         static bool Awake(FName Kind, int32 Minute)
         {
+            if (const auto* City=CitySpecies(Kind)) return City->Active(Minute);
             if (Kind == "Stag") return Minute>=360 && Minute<1080;
             if (Kind == "Ram")
                 return (Minute >= 300 && Minute < 630) || (Minute >= 960 && Minute < 1170);
@@ -172,7 +198,8 @@ namespace Basin
         {
             const bool Beast=Species=="Maw", Fox=Species=="Fox", Digger=Species=="Armadillo";
             const bool Home=Mark<.1f;
-            const float Pace=Beast?94.f:Fox?106.f:Digger?88.f:110.f;
+            const auto* City=CitySpecies(Species);
+            const float Pace=City?City->Pace:Beast?94.f:Fox?106.f:Digger?88.f:110.f;
             auto Approach=[&](float Fraction,float Speed)
             {
                 const float Gap=End*FMath::Clamp(Fraction,0.f,1.f)-Mark;
@@ -200,7 +227,11 @@ namespace Basin
             Alarm=Seen.bDisturbed || Seen.bShadow ? 4.f : FMath::Max(0.f,Alarm-Dt);
             if (Alarm>0.f)
             {
-                if (Digger) { Action="Tuck"; return 0.f; }
+                if (Digger || Species=="Tortoise" || Species=="Porcupine")
+                {
+                    Action=Species=="Porcupine"?"Bristle":"Tuck";
+                    return 0.f;
+                }
                 Action=Home?(Young?"Rest":"Guard"):"Flee";
                 return Approach(0.f,Pace*2.2f);
             }
@@ -217,7 +248,8 @@ namespace Basin
                     Signal=="Trail" || Signal=="Sniff" ? .40f : .21f;
                 return Approach(Excursion,Pace*.92f);
             }
-            const bool Feeding=Signal=="Graze" || Signal=="Feed" || Signal=="Dig";
+            const bool Feeding=Signal=="Graze" || Signal=="Feed" || Signal=="Dig" ||
+                Signal=="Scavenge" || Signal=="Snap";
             const float Target=Progress*(Young?.87f:.98f);
             if (Home && Target<.01f)
                 Action=Young && Seen.FamilyCache>0 ? "Share" : Young?"Rest":"Guard";
@@ -235,7 +267,8 @@ namespace Basin
             const bool bFox = Species == "Fox";
             const bool bRam = Browser();
             const bool bDigger = Species == "Armadillo";
-            const float Pace = Species=="Stag" ? 104.f : bRam ? 88.f : bFox ? 112.f : bDigger ? 82.f : 99.f;
+            const auto* City=CitySpecies(Species);
+            const float Pace = City?City->Pace:Species=="Stag" ? 104.f : bRam ? 88.f : bFox ? 112.f : bDigger ? 82.f : 99.f;
             if (Seen.Day > LastDay && !bFox)
             {
                 Forage = 4;
@@ -252,9 +285,9 @@ namespace Basin
             {
                 Hold = 0.f;
                 bReturning = bCarrying;
-                if (bDigger && Seen.Hazard.IsNone())
+                if ((bDigger || Species=="Tortoise" || Species=="Porcupine") && Seen.Hazard.IsNone())
                 {
-                    Action="Tuck";
+                    Action=Species=="Porcupine"?"Bristle":"Tuck";
                     return 0.f;
                 }
                 if (bHome)
@@ -269,11 +302,11 @@ namespace Basin
             const bool bActive = Awake(Species, Seen.Minute);
             // Reserve half the patch for the second activity window. Otherwise all
             // four trips can consume the day's food before the first sunrise.
-            const bool bConserve = !bFox && (Forage == 0 || (Forage <= 2 && Seen.Minute < (Species=="Stag"?720:bRam ? 960 : bDigger ? 1000 : 1080)));
+            const bool bConserve = !bFox && (Forage == 0 || (!City && Forage <= 2 && Seen.Minute < (Species=="Stag"?720:bRam ? 960 : bDigger ? 1000 : 1080)));
             // A scout can check a scent post between hunts. Deer walk their range
             // between meals. Neither action generates prey, food or deposits.
             if (bActive && Seen.bScoutWindow && !bReturning && Rest<=0.f &&
-                ((bFox && !Seen.bPreyOutside) || (Species=="Stag" && bConserve)))
+                ((bFox && !Seen.bPreyOutside) || ((Species=="Stag" || City) && bConserve)))
             {
                 if (bAtFood)
                 {
@@ -308,6 +341,8 @@ namespace Basin
             }
             Hold += Dt;
             Action = bFox ? "Sniff" : bRam ? "Graze" : bDigger ? "Dig" : "Feed";
+            if (City)
+                Action=Species=="Raccoon"?"Scavenge":Species=="Boar"?"Dig":Species=="Skink"?"Snap":"Graze";
             if (Hold >= (bFox ? 2.f : bRam ? 9.f : bDigger ? 4.5f : 1.55f))
             {
                 Hold = 0.f;

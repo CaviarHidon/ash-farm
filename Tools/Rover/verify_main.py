@@ -29,7 +29,11 @@ def exercise():
     boom = pawn.get_component_by_class(unreal.SpringArmComponent)
     stock = actors(world, unreal.AshFarmWarehouse)[0].get_inventory()
     used = stock.get_used_capacity()
-    check("one vehicle", len(actors(world, unreal.GreylineRover)), 1)
+    fleet = [str(vehicle.get_vehicle_type()).casefold() for vehicle in actors(world,unreal.GreylineRover)]
+    check("one truck", fleet.count("truck"), 1)
+    check("one tank", fleet.count("tank"), 1)
+    check("one aircraft", fleet.count("vtol"), 1)
+    check("roadside bikes", 1 <= fleet.count("bike") <= 12, True)
     car = pc.get_rover()
     origin = car.get_actor_location()
     report["parking_cm"] = [round(c, 1) for c in (origin.x,origin.y,origin.z)]

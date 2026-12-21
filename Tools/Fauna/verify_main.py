@@ -25,7 +25,9 @@ clans = {
     "Veil": ("FieldBeasts", (12, 36), (37, 38)),
 }
 joint_counts = {"Stag": 13, "Kite": 7, "Ram": 12, "Jerboa": 9, "Fox": 13, "Armadillo": 7,
-                "Crane": 7, "Moth": 7, "Maw": 16, "Veil": 9}
+                "Crane": 7, "Moth": 7, "Maw": 16, "Veil": 9,
+                "Hare": 11, "Boar": 11, "Tortoise": 11, "Skink": 11, "Porcupine": 12, "Raccoon": 11,
+                "Jackdaw": 7, "Owl": 7, "Bat": 7, "Swallow": 7}
 
 
 def shot(ui, name):
@@ -186,13 +188,14 @@ def inspect_all(world, manager):
     check("original basin leaders", sorted(tag for tag in catalog if 100<=tag<2010),
           list(range(1010,1501,10)))
     city_tags = sorted(tag for tag in catalog if tag>=2010)
-    check("156 city leaders", city_tags, list(range(2010,3561,10)))
+    check("204 city leaders", city_tags, list(range(2010,4041,10)))
     check("all species in the city", sorted({catalog[tag][0] for tag in city_tags}),sorted(joint_counts))
     report["registered_families"] = len(catalog)
     report["range_centres_cm"] = centres
     # Allow the entire flight formation and weather lift, or a ground trace
     # of +/-65 cm with its 1 cm foot offset. Detect stale compiled centres.
     envelopes = {"Crane": (2200, 925), "Kite": (2200, 925), "Veil": (4100, 1650), "Moth": (330, 220)}
+    envelopes.update(dict.fromkeys(("Jackdaw","Owl","Bat","Swallow"), (2200,925)))
     report["ranges"] = {}
     tags = set()
     failures = []
@@ -222,6 +225,10 @@ def inspect_all(world, manager):
             tags.add(number)
             parts = a.get_components_by_class(unreal.StaticMeshComponent)
             assert len(parts) >= joint_counts[kind], number
+            if tag>=3570:
+                bodies = [p for p in parts if p.get_editor_property("static_mesh").get_name().startswith("SM_Urban_")]
+                assert len(bodies)==joint_counts[kind], number
+                assert all(p.get_num_materials() and p.get_material(0) for p in bodies), number
             assert all(p.get_editor_property("static_mesh") and
                        p.get_collision_enabled() == unreal.CollisionEnabled.NO_COLLISION for p in parts)
             if kind=="Stag":

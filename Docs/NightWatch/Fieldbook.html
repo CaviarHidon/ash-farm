@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ash Farm · Night Watch</title>
+<style>
+*{box-sizing:border-box} body{margin:0 auto;max-width:1320px;padding:2.5vh 3vw;background:#131918;color:#f5ead7;font-family:"Segoe UI",sans-serif}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-top:2px solid #e8ad66;padding:13px 0}header strong{letter-spacing:4px}small,#n{font:12px Consolas,monospace;letter-spacing:2px;color:#aec6bf}button{font:inherit;font-size:14px;cursor:pointer;background:transparent;color:inherit;padding:7px 13px;border:1px solid #52605a}button:hover,button[aria-pressed=true]{background:#e8ad66;color:#131918;border-color:#e8ad66}button:focus-visible{outline:2px solid #93cada}#shot{display:block;width:100%;height:min(63vh,53vw);object-fit:contain;background:#0d1010;margin:16px 0}footer{justify-content:space-between}h1{font:normal clamp(22px,3vw,32px) Georgia,serif;margin:0}p{font-size:16px;line-height:1.55;color:#d0ccbf;margin:9px 0 20px;max-width:80ch}#arrow{display:flex;gap:6px;align-items:center}#n{margin-right:8px}nav{gap:6px}a{color:inherit}@media(max-width:700px){body{padding:16px}nav button{font-size:12px;padding:6px}#shot{height:52vw}}
+</style>
+<header><strong>ASH FARM</strong><small>NIGHT WATCH &nbsp; / &nbsp; MAIN &nbsp; · &nbsp; UE 5.8.3</small></header>
+<nav aria-label="Scenes"></nav>
+<a id="full" title="Open the original screenshot"><img id="shot" alt=""></a>
+<footer><h1></h1><div id="arrow"><button id="light" hidden>Compare at dusk</button><span id="n"></span><button id="back" aria-label="Previous image">←</button><button id="next" aria-label="Next image">→</button></div></footer>
+<p aria-live="polite"></p>
+<small>IN-ENGINE CAPTURES &nbsp; / &nbsp; USE ← → TO STEP THROUGH THE SCENES</small>
+<script>
+const frameset=[
+["South gate","Placement","Leave the traffic lane open","Press T to preview a sentry. Press it again to change models. Place with the left mouse button. Approach a deployed unit and click its base to reclaim the timber."],
+["South gate","Raid","80 at the south gate","Cover the side streets with a machine gun. A laser aimed along the main road can pierce four infected in one burst."],
+["South gate","Midnight","144 at midnight","The final rush brings the night’s total to 336. Two timber restore a damaged gate. The sentries keep firing even when you leave town."],
+["South gate","Column","Crossfire on the avenue","Walkers push along the centre line while brutes and runners take the side streets. Keep the truck lane clear for a retreat."],
+["South gate","Front","Holding the line","Opposing pools of amber and blue light pick out the front ranks. Individual collisions keep every target in reach of the rifle and sentries."],
+["Survivor","Face","Silver at first light","The asymmetrical fringe frames sea-green eyes. A gold and turquoise drop hangs opposite the short braid."],
+["Survivor","SurvivorFront","Face study","The brows, eyelids, limbal rings and reflections follow a curved surface. The lower face is uncovered when you first enter the farm."],
+["Survivor","Detail","In the sun","A warm line below the lower lid and the shaded upper iris keep the expression readable under the silver fringe."],
+["Survivor","Profile","Side profile","The silver fringe follows the temple. The gold edge of the high collar leaves room for the head to turn."],
+["Survivor","Bust","Equinox","A half cape rests over one shoulder. The stone at the throat repeats the colour of the eyes."],
+["Survivor","Stand","From collar to boots","The gold piping continues from the high collar to the waist. Two split panels fall behind the knees."],
+["Survivor","Field","The silhouette","The boots, gloves and long coat use the player’s existing 89-joint pose."],
+["Survivor","Back","On the road","Press V to walk in third person. Press F to switch to the first-person hands."],
+["Survivor","Flight","Over the greenhouses","Press J on foot to start the jetpack. Press 1–5 to change speed, Space to climb and Ctrl to descend."],
+["Survivor","Mask","For dust storms","Press K to put on or remove the twin-filter mask. The straps and cartridges follow the head. The mask is cosmetic."],
+["Survivor","Night","Second dye","The console command FarmCharacter SWAT switches to the darker dye. FarmCharacter Astronaut restores the blue cloth."],
+["Spire Viper","ViperSpire","Four turns over Manhattan","Look west of the mast for two bright eyes. The tail climbs from the first setback almost to the tip of the Empire State Building."],
+["Spire Viper","ViperPlaza","The west plaza","Look up from the street. The first turn starts 39 metres above the pavement. The head hangs below it."],
+["Spire Viper","ViperCoils","Along the setbacks","The coils turn around the corners of each storey. The underside carries overlapping plates, with a bright stripe along the flanks."],
+["Spire Viper","ViperHood","The sentry","Twelve moving neck segments connect the head to the fixed coils. The head follows movement across the plaza."],
+["Spire Viper","ViperPortrait","Fangs and scales","Light along the jaw and two slit pupils make the head visible from the darker side streets."],
+["Spire Viper","ViperStreet","In its sights","Approach the plaza on foot. At a clear angle the viper raises its head, spreads its hood and opens its jaw."],
+["Spire Viper","ViperRing","Leave the circle","The viper commits to one spot as it opens its hood. Cross the ring before the shot arrives."],
+["Spire Viper","ViperPool","On the pavement","The spill lasts 1.6 seconds. A sidestep of 4.5 metres kept the surveyor at full health on this pass."],
+["Spire Viper","ViperSpit","Venom in flight","The shot arcs towards the marked spot. A solid wall can intercept it."],
+["Spire Viper","ViperDodge","Above the street","When the shot bursts in open air, the droplets spread out and fall."],
+["Spire Viper","ViperImpact","Direct hit","A direct hit costs 26 health. The red border marks the impact."],
+["Spire Viper","ViperPoisoned","After the hit","Three more ticks can cost another 18 health. The optional respirator does not prevent poisoning."],
+["Spire Viper","ViperCounterfire","Return fire","Use a medkit and fire at the head, neck or coils. All three share 1,400 health."],
+["Spire Viper","ViperReload","Keep moving","The first magazine runs dry before the viper falls. Clear the target area while reloading."],
+["Spire Viper","ViperRepelled","Silence above the plaza","The head drops and the remaining poison clears. The viper stays down for the rest of this session."],
+["Field ledger","FarmOverview","A shift at Greyline","Read the day and harvest targets on the left. The depot counter on the right tracks packed supplies. Choose the clock speed at the top."],
+["Field ledger","Well","Draw water","Select the pump to check its reserve. Pumping fills the well, leaving the depot balance unchanged."],
+["Field ledger","Crop","Irrigate the crop","A carrot seed has left storage. The bed gained 25 moisture and the well has five units left."],
+["Field ledger","Build","Farm and night watch","Check the timber cost beside a project. Place it directly or send the crew to build a shelter."],
+["Field ledger","Greenhouse","Under cover","Three timber buy a greenhouse. Compare the new roof with the open soil in the previous view."],
+["Field ledger","Warehouse","The warehouse ledger","The amber line measures used space. The three sealed water cans came from the trading post."],
+["Field ledger","Trade","Trade at the gate","Set the lot size before buying or selling. Each button shows the total for the lot."],
+["Field ledger","Crew","Crew assignments","Locate a worker and inspect the job queue. Select a bed before dispatching a crew."],
+["Field ledger","Hazards","Acid rain forecast","The new greenhouse protects bed 02. The remaining beds still need cover."],
+["Field ledger","Fauna","Groups and sightings","Choose a family on the left. Pick an adult or juvenile on the right to open a live view."],
+["Field ledger","Help","The field guide","Scroll from farm controls to on-foot movement, driving, flight and station notes."],
+["Field ledger","Kit","What you carry","Middle click in the field to open the kit. The marks show weapon shape, the current selection and supplies on hand."],
+["Wildlife","Raccoon","Railyard raccoon","The mask and banded tail identify a scavenger. Select Young in the field guide to compare it with a juvenile."],
+["Wildlife","Boar","Cinder boar","The family follows its leader across the park. Approaching titans can send a family running for shelter."],
+["Wildlife","Owl","Bell tower owl","A pale facial disc and broad wings stand out against the Brooklyn haze. The flight groups have their own activity windows."],
+["Motor pool","../Rover/MotorPool/TankDay","Mastiff   /   Heavy armour","Twelve road wheels and 120 track links follow each side’s travel independently. Pivot in place to see the two tracks move in opposite directions.","../Rover/MotorPool/TankDusk"],
+["Motor pool","../Rover/MotorPool/VTOLDay","Osprey   /   Lift fans","The canopy, landing skids and two fan shrouds cast distinct silhouettes. Watch the blade shadows change under the afternoon sun.","../Rover/MotorPool/VTOLDusk"],
+["Motor pool","../Rover/MotorPool/BikeDay","Kestrel   /   Street scout","Check the roadsides for a motorcycle. A contoured tank, wire spokes and paired soft panniers keep its profile narrow.","../Rover/MotorPool/BikeDusk"],
+["Motor pool","../Rover/MotorPool/TruckDay","Greyline 06   /   Recovery truck","The orange cab carries a strapped roof load and field lighting. Follow the road through the south gate.","../Rover/MotorPool/TruckDusk"],
+["Motor pool","../Rover/MotorPool/TruckRearDay","Recovery bed","A braced tailgate and lamp guards frame the load. Straps hold the canvas roll against the rack.","../Rover/MotorPool/TruckRearDusk"],
+["Motor pool","../Rover/MotorPool/TruckDriverDay","Driver side","Segmented fenders and a low step preserve the boarding position. Follow the orange stripe from the hood to the door.","../Rover/MotorPool/TruckDriverDusk"],
+["Motor pool","../Rover/MotorPool/TruckCab","Inside 06","The needles are physical props. Read live speed and gear in the lower strip. Press F to change view."],
+["Motor pool","../Rover/MotorPool/TruckChase","Through the gate","The tail lamps and stamped rear plate sit below the roll bars. Stop before leaving the truck."],
+["Motor pool","../Rover/MotorPool/TankHit","Mastiff","The gun sight tracks a Railbreaker. Four direct hits from the tank are enough to break through its 1,400 health."],
+["Motor pool","../Rover/MotorPool/VTOLHit","Osprey","Use Space to climb, Ctrl to descend and Shift to brake. Aim with the mouse. The aircraft cannot be abandoned in the air."],
+["Relay siege","GroundPortrait","Railbreaker","A heavy biped braces its legs and lifts both plated fists before striking. Follow the amber seams from the horns to the spine."],
+["Relay siege","GroundStrike","Hammer fall","The fists come down on the top floor. Watch the left edge of the roof as the first section gives way."],
+["Relay siege","AirPortrait","Storm Sail","A split crown and two folding wing joints on each side shape the silhouette. The cyan core stays visible against the city haze."],
+["Relay siege","AirStrike","Arc discharge","A branching flash runs from the creature to the relay roof. The tower loses a storey on each hit."],
+["Relay siege","Air","Storm Sail","Look for the bright core. Move clear of the lightning ring before the strike lands."],
+["Relay siege","GroundImpact","The upper deck fails","The Railbreaker takes down one storey at a time. Structural members and equipment detach in sequence."],
+["Relay siege","GroundRubble","After three strikes","The collapsed structure leaves rubble and a working console. Defeat the titan before starting repairs."],
+["Relay siege","GroundRestored","Back online","Pay two timber per missing floor at the roadside panel. Leave the foundation clear as the parts return to their original positions."]];
+const find=s=>document.querySelector(s), nav=find("nav");
+let index=0, dusk=false;
+for(const group of new Set(frameset.map(f=>f[0]))){
+ const b=document.createElement("button");b.textContent=group;b.onclick=()=>show(frameset.findIndex(f=>f[0]===group));nav.append(b);
+}
+function show(i){
+ index=(i+frameset.length)%frameset.length;
+ const [group,day,title,caption,evening]=frameset[index];
+ const file=dusk && evening ? evening : day;
+ find('#light').hidden=!evening;
+ find('#light').textContent=dusk?'Compare at noon':'Compare at dusk';
+ find("#shot").src=find("#full").href=file+".png";
+ find("#shot").alt=title;find("h1").textContent=title;find("p").textContent=caption;
+ find("#n").textContent=String(index+1).padStart(2,"0")+" / "+frameset.length;
+ for(const b of nav.children)b.setAttribute("aria-pressed",b.textContent===group);
+}
+find("#back").onclick=()=>show(index-1);
+find("#next").onclick=()=>show(index+1);
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")show(index-1);if(e.key==="ArrowRight")show(index+1)});
+find('#light').onclick=()=>{dusk=!dusk;show(index)};
+function followLink(){
+ const key=location.hash.slice(1).toLowerCase();
+ show(Math.max(0,frameset.findIndex(f=>f[0].toLowerCase().replaceAll(" ","-")===key)));
+}
+window.addEventListener("hashchange",followLink);
+followLink();
+</script></html>

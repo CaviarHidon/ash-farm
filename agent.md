@@ -166,9 +166,20 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 
 [实机踏勘](Docs/Caldera/Fieldbook.html)按 0 查看环心，按 1、2、3 切换早期领地，用方向键逐一查看八类机位。变更资源加载、远距离动作更新或天气后，可按[帧时间对照](Docs/Caldera/FrameTimes.md)重跑农场、城区、04 引道与旧盆地两圈。保留原始帧间隔，检查重复经过引道时是否还有长帧。
 
+## 南门夜防、巡护员和车队
+
+- [南门](Docs/NightWatch/Midnight.png)的对射灯只照出三路来敌的轮廓。冷暖各照向对面街口，避免最近一排的衣料过曝。保留中间的运输车通道。近景核对[混合队形](Docs/NightWatch/Front.png)，远景核对防守与收枪之后的门体状态。
+- [灰线巡护员](Docs/NightWatch/Face.png)默认露脸。按 K 切换[双滤芯半面具](Docs/NightWatch/Mask.png)。角色使用银灰分层短发、耳坠、金边长衣与单肩披风。检查[背面](Docs/NightWatch/Back.png)与 [J7](Docs/NightWatch/Flight.png)的净空。造型和授权记录见[角色源文件](ArtSource/Survivor/README.md)。第一人称沿用手部组件，摩托使用单独的坐姿骑手。
+- [盘塔巨蛇](Docs/NightWatch/Fieldbook.html#spire-viper)盘绕曼哈顿帝国大厦。塔楼本体保留原模型。若更改纽约街区或地标，复核 [Spire Viper](Tools/CitySiege/SpireViper.md) 中的塔基坐标和退台高度。运行 Serpent 场景核对街面锁定、横移闪避、毒液残留、持续伤害和反击。
+- [四车昼暮对比](Docs/NightWatch/Fieldbook.html#motor-pool)使用原场景光。检查车轮接地、驾驶舱玻璃透光、双风扇投影与坦克履带的左右差速。更改车身造型后在 Main 复测上下车、转向和炮口视线。
+- 06 号车的[车尾](Docs/Rover/MotorPool/TruckRearDay.png)和[驾驶舱](Docs/Rover/MotorPool/TruckCab.png)采用分段护板、货物绑带与低矮的双表盘。车速使用原 HUD 的实时读数，指针为装饰。
+- 城市中继楼使用两种人形巨兽。[地面型](Docs/NightWatch/GroundPortrait.png)借助长臂和脚掌表现挥拳时的蓄力，[空中型](Docs/NightWatch/AirPortrait.png)用翼膜与胸核表现雷击方向。按 [CitySiege](Tools/CitySiege/README.md) 复测预警、分层破坏与修复。
+
 ## 终端与交互
 
-复用 [FarmTerminal.cpp](Source/AshFarm/Private/FarmTerminal.cpp) 中的 `Greyline` 色板。面板 `Ink #221F1CF5`，普通按钮 `Umber #4A3E36`，凹入行 `Recess #322C27`，正文 `Cream #F6ECD8`，次级信息 `Mist #CBC1AE`。琥珀选中态配深字，危险保留红色。状态同时使用文字、图标或进度长度表达。
+复用 [FarmTerminal.cpp](Source/AshFarm/Private/FarmTerminal.cpp) 中的 `Greyline` 色板。面板 `Ink #111C1CF9`，普通按钮 `Umber #2C403E`，凹入行 `Recess #1D2C2C`，正文 `Cream #F4EAD3`，次级信息 `Mist #AFC3BA`。琥珀选中态配深字，危险保留红色。状态同时使用文字、图标或进度长度表达。
+
+[主界面图册](Docs/NightWatch/Fieldbook.html#field-ledger)记录了粮仓、巡护员披风和站内物资簿共用的麦穗纹样。手绘标记集中在 [FieldLedger.h](Source/AshFarm/Private/FieldLedger.h)，第一人称剪影和 HUD 在 [GreylineFieldPlate.h](Source/AshFarm/Private/GreylineFieldPlate.h)。选择水井或种植床时保留中央视野，探索时收起经营菜单。
 
 保持标牌和交互反馈在强光与夜景里都能读清。新增模型避开种植床、道路、视线射线和第一人称入口。保留仓库编号、灯具开关、角色净空及动物识别色。
 
@@ -176,7 +187,7 @@ Main 中保存的主光朝向为俯角 16°、偏航 33°，对应 06:00 开局�
 
 进入 Main 后先核对[农庄总图](Docs/Planning/Main.svg)。默认农庄的六块田在主路两侧，运输车朝南停在南门内。[住所](Docs/Farmstead/Lodge/README.md)和研究室入口要留出步行空间。带 `-ClassicFarm` 启动时保留北门车位。地图静态视口只显示开局前的场景。改变建筑覆盖范围后，同时复查动物路径、研究室样本点和运输车上下车空间。
 
-跨分支联调可在独立渲染编辑器打开 Main，停止 Play，再执行 [Tools/Integration/verify_main.py](Tools/Integration/verify_main.py)。脚本为各模块单独启动临时游戏，默认输出到 `Saved/Integration`。用 `ASHFARM_INTEGRATION_SUITES=Rover,Farmstead,Lodge,SeedLab,Caldera,Fauna,City` 按需选择模块。查看 `checks.json` 和各模块的 `main-pie.json` 判断是否通过。
+跨分支联调可在独立渲染编辑器打开 Main，停止 Play，再执行 [Tools/Integration/verify_main.py](Tools/Integration/verify_main.py)。脚本为各模块单独启动临时游戏，默认输出到 `Saved/Integration`。用 `ASHFARM_INTEGRATION_SUITES=Ledger,Survivor,Serpent,CitySiege,MotorPool,VehicleFire,Rover,Farmstead,Lodge,SeedLab,Caldera,Fauna,City` 按需选择模块。查看 `checks.json` 和各模块的 `main-pie.json` 判断是否通过。
 
 1. 默认地图为 `/Game/0_/Maps/Main`。环境参数和材质节点由 [import_station.py](Tools/M04/Warehouse/import_station.py) 的 `tune_light`、`make_material` 维护。改动这些参数时同步保存地图或对应材质资产，确保重新生成后画面一致。正常打开项目无需重导。
 2. [FarmSeason.cpp](Source/AshFarm/Private/FarmSeason.cpp) 的 `InitializeLighting()` 读取地图基准值并在游戏中创建月光。`Lighting()` 按农场时钟驱动日月、天光、大气和雾。保留可移动的太阳和实时捕获天光、雾体的 `GreylineDust` 标签。天空大气分别以索引 0 和 1 绘制日月，游戏中隐藏只绘制太阳的模板天空球。沙暴时雾密度为正午的 5 倍。酸雨与辐射分别带轻微灰绿和灰紫色偏，灾害结束后按当前时刻恢复，避免累乘。

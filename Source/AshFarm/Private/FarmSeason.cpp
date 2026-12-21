@@ -9,6 +9,9 @@
 #include "AshFarmInventorySubsystem.h"
 #include "CombatSubsystem.h"
 #include "CityInfected.h"
+#include "CitySiege.h"
+#include "TowerSerpent.h"
+#include "NightWatch.h"
 #include "FarmDisaster.h"
 #include "TradeStation.h"
 #include "TradeSubsystem.h"
@@ -80,9 +83,12 @@ void AFarmGameMode::StartPlay()
         ABasinAnimal::Populate(GetWorld());
         ASeedLab::Install(GetWorld(),bEstate);
         ACityInfectedDirector::Install(GetWorld());
+        ANightWatch::Install(GetWorld(),bEstate);
+        ACitySiegeDirector::Install(GetWorld());
         if (auto* Local = Cast<AFarmPlayerController>(PC))
         {
             Local->Basin = GetWorld()->SpawnActor<AEclipseBasin>(AEclipseBasin::Origin, FRotator::ZeroRotator);
+            Local->TowerSerpent=ATowerSerpent::Install(GetWorld());
             Local->RegisterRover(AGreylineRover::Install(GetWorld(),bEstate));
         }
     }

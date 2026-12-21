@@ -32,6 +32,10 @@ public:
     void BeginPlacement(bool Delegate=false) { if (!bBuildMode) HandleBuild(); bDelegateBuild=bBuildMode && Delegate; }
     bool bDelegateBuild=false;
     void OpenInventory();
+    UFUNCTION(BlueprintCallable,Category="Watch") void BeginSentry(bool Laser);
+    // Supplies geometry to the HUD without affecting selection or world traces.
+    bool ShelterFootprint(FVector& Base,FVector& Radius,bool& Available) const;
+    FString PlacementHint() const { return MountHint; }
 
     /** Toggle the event readout from the in-game console. */
     UFUNCTION(Exec)
@@ -52,6 +56,8 @@ public:
 
     UPROPERTY(Transient)
     TObjectPtr<class AEclipseBasin> Basin;
+    UPROPERTY(Transient)
+    TObjectPtr<class ATowerSerpent> TowerSerpent;
 
     UFUNCTION(BlueprintPure, Category = "Farm|Camera")
     bool IsFirstPerson() const;
@@ -124,6 +130,8 @@ public:
     void CombatProbe();
     UFUNCTION(Exec)
     void FarmCharacter(FName Look);
+    UFUNCTION(Exec)
+    void FarmMask();
     UFUNCTION(BlueprintPure,Category="Expedition|Combat")
     UExpeditionLoadoutComponent* GetExpeditionLoadout() const;
 
@@ -253,6 +261,7 @@ private:
     bool bMovingToDestination = false;
     bool bBuildMode = false;
     bool bBuildPreviewValid = false;
+    FVector PreviewExtent = FVector::ZeroVector;
     FVector BuildPreviewLocation = FVector::ZeroVector;
     FName BuildRecipeId = NAME_None;
 
@@ -290,6 +299,9 @@ private:
     void HandleContext();
     void HandleInteract();
     void HandleBuild();
+    void CycleSentry();
+    UPROPERTY(Transient) TObjectPtr<class AWatchGun> MountGhost;
+    FString MountHint;
     void HandleUpgrade();
     void HandleCancelBuild();
     void UpdateBuildPreview();

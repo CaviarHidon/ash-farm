@@ -6,6 +6,7 @@
 #include "BasinPopulation.generated.h"
 
 class ABasinAnimal;
+class UStaticMesh;
 
 namespace Basin
 {
@@ -60,6 +61,10 @@ public:
 
 private:
     friend class ABasinAnimal;
+    void CityJoints(FName Kind,TMap<FName,FVector>& Pivots) const;
+    UStaticMesh* CityPart(FName Kind,FName Joint,const TMap<FName,FVector>& Pivots);
+    UPROPERTY(Transient)
+    TMap<FName,TObjectPtr<UStaticMesh>> CityModels;
     void AddFarmRanges();
     void AddRange(int32 Id,FName Species,const FString& Name,FVector Centre,double Yaw);
     void Refresh(bool Initial);
@@ -68,6 +73,7 @@ private:
     void Dismiss(int32 Id,double Cooldown);
     void LinkResidents();
     bool bDefeatingClan=false;
+    bool bHadThreat=false;
     TMap<int32,Basin::FRangePlan> Sites;
     TMap<int32,Basin::FTrack> Tracks;
     TSharedPtr<struct FStreamableHandle> RigCache;

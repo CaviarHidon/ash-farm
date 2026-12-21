@@ -5,8 +5,6 @@
 #include "CharacterAppearanceComponent.generated.h"
 
 class USkeletalMeshComponent;
-class USkeletalMesh;
-class ACharacter;
 
 UENUM(BlueprintType)
 enum class EGreylineCharacterLook : uint8
@@ -29,11 +27,11 @@ public:
     EGreylineCharacterLook GetLook() const { return Look; }
     UFUNCTION(BlueprintPure,Category="Greyline|Character")
     USkeletalMeshComponent* GetAppearanceMesh() const { return AppearanceMesh; }
+    void ToggleMask();
 
 private:
+    void ApplyMask();
+    bool bMaskVisible=false;
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> AppearanceMesh;
     UPROPERTY(EditAnywhere,Category="Greyline|Character") EGreylineCharacterLook Look=EGreylineCharacterLook::Astronaut;
-    UPROPERTY(EditAnywhere,Category="Greyline|Character") float Scale=1.0f;
-    USkeletalMesh* LoadLookMesh(EGreylineCharacterLook NewLook) const;
-    bool ApplyMesh(EGreylineCharacterLook NewLook);
 };

@@ -164,9 +164,12 @@ bool FBasinCityRanges::RunTest(const FString& Parameters)
     }
     for (int32 Leader=1010;Leader<=1500;Leader+=10)
         TestTrue(TEXT("Original basin tags retained"),Leaders.Contains(Leader));
-    TestEqual(TEXT("All species use the extended map"),CityFamilies.Num(),10);
+    TestEqual(TEXT("All species use the extended map"),CityFamilies.Num(),20);
     for (const auto& Pair:CityFamilies)
         TestTrue(TEXT("Multiple city families per species"),Pair.Value>=2);
+    for (const auto& City:Basin::CityCatalogue())
+        TestEqual(TEXT("New species form multiple permanent colonies"),
+            CityFamilies.FindRef(City.Kind),City.Airborne()?6:4);
 
     // Independent UE world positions (north/east, cm) for the causeway, three
     // parks, Downtown, Brooklyn Bridge, Harlem, Queens and both airport gates.
@@ -201,6 +204,45 @@ bool FBasinCityRanges::RunTest(const FString& Parameters)
                 Count<=ABasinAnimal::PopulationLimit() && Selected.Num()<=Basin::MaxFamilies && Monsters<=1);
         }
     }
+    return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBasinCityWildlife,"AshFarm.Fauna.CityWildlife",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FBasinCityWildlife::RunTest(const FString& Parameters)
+{
+    TSet<FName> Names;
+    for (const auto& Kind:Basin::CityCatalogue())
+    {
+        Names.Add(Kind.Kind);
+        Basin::FBehaviour Adult,Young;
+        Adult.Species=Young.Species=Kind.Kind;
+        Basin::FSenses Seen;
+        Seen.Minute=Kind.Wake;
+        TestTrue(TEXT("Active at waking hour"),Basin::InSeason(Kind.Kind,Seen.Minute));
+        TestFalse(TEXT("Inactive at sleeping hour"),Basin::InSeason(Kind.Kind,Kind.Sleep));
+        TestFalse(TEXT("Wildlife never counts as a combat target"),Adult.Monster());
+        TestEqual(TEXT("Flight and terrain assignments match"),Kind.Airborne(),Adult.Flying());
+        if (Kind.Airborne())
+        {
+            Seen.bShadow=true;
+            TestTrue(TEXT("Flock climbs out of danger"),Adult.Air(Seen,.1f).Y>0 && Adult.Action=="BreakAway");
+            Seen.bShadow=false;
+            Seen.Hazard="Sandstorm";
+            TestTrue(TEXT("Climbs into wind"),Adult.Air(Seen,.1f).Y>0 && Adult.Action=="Windward");
+            continue;
+        }
+        TestTrue(TEXT("Start foraging"),Adult.Decide(Seen,.1f,true,false)>0);
+        TestTrue(TEXT("Juvenile follows the guide"),Young.Follow(Seen,.1f,0,500,.5f,Adult.Action,true,1.f)>0);
+        Seen.bDisturbed=true;
+        const bool Defend=Kind.Kind=="Porcupine" || Kind.Kind=="Tortoise";
+        const float Escape=Adult.Decide(Seen,.1f,false,false);
+        TestTrue(TEXT("Brace or run"),Defend?Escape==0.f:Escape<0.f);
+        Seen.Hazard="AcidRain";
+        TestTrue(TEXT("Rain overrides defense"),Adult.Decide(Seen,.1f,false,false)<0.f && Adult.Action=="Retreat");
+        TestTrue(TEXT("Young seek shelter"),Young.Follow(Seen,.1f,150,500,.5f,Adult.Action,true,1.f)<0.f);
+    }
+    TestEqual(TEXT("Ten distinct city species"),Names.Num(),10);
     return true;
 }
 #endif

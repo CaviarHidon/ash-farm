@@ -1,0 +1,55 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Tank crew",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Tank direct hit",
+      "actual": 365.0,
+      "expected": 365.0
+    },
+    {
+      "check": "Tank defeat",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Tank rounds",
+      "actual": 4,
+      "expected": 4
+    },
+    {
+      "check": "VTOL crew",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "in flight",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "VTOL direct hit",
+      "actual": 70.0,
+      "expected": 70.0
+    },
+    {
+      "check": "VTOL defeat",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "VTOL rounds",
+      "actual": 15,
+      "expected": 15
+    }
+  ],
+  "screenshots": [
+    "TankHit.png",
+    "VTOLHit.png"
+  ],
+  "result": "PASS"
+}

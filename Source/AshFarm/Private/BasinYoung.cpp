@@ -17,7 +17,13 @@ void ABasinAnimal::ShapeYoung()
     };
 
     const FName Kind = Life.Species;
-    if (Kind=="Ram")
+    if (const auto* City=Basin::CitySpecies(Kind); City && !City->Airborne())
+    {
+        Shape("Head",FVector(1.05,1.12,1.11));
+        Shape("Tail",FVector(.77,.94,.87));
+        Shape("Crest",FVector(.83,1.,.6));
+    }
+    else if (Kind=="Ram")
     {
         // Muzzle, beard and the spiral crest share one mesh.
         Shape("Head",FVector(.89,1.03,.81));
@@ -61,7 +67,7 @@ void ABasinAnimal::ShapeYoung()
         Pair("TipL","TipR",FVector(.72,.87,1.));
         Shape("Tail",FVector(.80,1.06,1.06));
     }
-    else if (Kind=="Crane" || Kind=="Kite" || Kind=="Veil")
+    else if (Basin::FBehaviour::IsBird(Kind) || Kind=="Veil")
     {
         // Outer wings rotate around local X and inherit the inner span's
         // scale. Keep the Y/Z plane circular so the wrists stay closed.

@@ -37,12 +37,13 @@ void ABasinAnimal::Fly(float Dt, const Basin::FSenses& Seen)
         OrbitPhase=FMath::Fmod(OrbitPhase+float(Motion.X)*Dt,UE_TWO_PI);
     }
     Time+=Dt;
-    if (Life.Species=="Kite")
+    const auto* City=Basin::CitySpecies(Life.Species);
+    if (Life.Species=="Kite" || City)
         Display=FMath::FInterpTo(Display,Life.Action=="Stoop"?1.f:0.f,Dt,5.f);
     const float OldLift=FlightLift;
     FlightLift=FMath::FInterpTo(FlightLift,float(Motion.Y),Dt,Veil?1.3f:2.8f);
     const float S=FMath::Sin(OrbitPhase), C=FMath::Cos(OrbitPhase);
-    const float Rate=Veil ? (Life.Action=="Swoop"?3.6f:1.72f) :
+    const float Rate=City?City->Stride*(Life.Action=="BreakAway"?1.24f:1.f):Veil ? (Life.Action=="Swoop"?3.6f:1.72f) :
         Moth ? (Life.Action=="Scatter"?36.f:22.f) : (Life.Action=="BreakAway"?15.3f:10.4f);
     WingPhase=FMath::Fmod(WingPhase+Dt*Rate*(bYoung?1.18f:1.f),UE_TWO_PI);
     const float Bob=(Veil?17.f:Moth?2.f:5.f)*FMath::Sin(WingPhase-.6f);
@@ -51,7 +52,7 @@ void ABasinAnimal::Fly(float Dt, const Basin::FSenses& Seen)
     Facing=Tangent.Rotation().Yaw;
     const float Tilt=FMath::Clamp((FlightLift-OldLift)/FMath::Max(.001f,Dt)*(Veil?.028f:Moth?.07f:.022f),-22.f,16.f);
     PitchOnSlope=FMath::FInterpTo(PitchOnSlope,Tilt+float(Tangent.Rotation().Pitch)*.55f,Dt,4.f);
-    const float Bank=(Veil?6.f:Moth?13.f:Life.Species=="Kite"?19.f:9.f)+4.f*S;
+    const float Bank=(City?City->Pace*43.f:Veil?6.f:Moth?13.f:Life.Species=="Kite"?19.f:9.f)+4.f*S;
     SetActorLocationAndRotation(P,FRotator(PitchOnSlope,Facing,Bank));
 }
 
@@ -64,7 +65,7 @@ void ABasinAnimal::PoseFlight()
     const bool Glide=Life.Action=="Glide" || Life.Action=="Swoop" ||
         (Life.Species=="Kite" && Life.Action!="BreakAway" && Life.Action!="Windward" &&
             (Life.Action!="LearnFlight" || FMath::Sin(Time)>.3f));
-    const float Sweep=Life.Species=="Kite"?19.f*Display:0.f;
+    const float Sweep=Life.Species=="Kite" || Basin::CitySpecies(Life.Species) ?19.f*Display:0.f;
     const bool Fold=Life.Action=="Fold";
     const float Spread=Life.Action=="Resonate" ? 18.f : 0.f;
     const float Arc=Veil ? Spread+Beat*(Glide?3.f:11.f) :
