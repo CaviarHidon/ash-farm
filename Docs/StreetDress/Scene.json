@@ -1,0 +1,315 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "six farm plots",
+      "actual": 6,
+      "expected": 6
+    },
+    {
+      "check": "instances",
+      "actual": 157879,
+      "expected": 157879
+    },
+    {
+      "check": "batches",
+      "actual": 644,
+      "expected": 644
+    },
+    {
+      "check": "shop threshold lights",
+      "actual": 20,
+      "expected": 20
+    },
+    {
+      "check": "valley actors",
+      "actual": 39,
+      "expected": 39
+    },
+    {
+      "check": "building collision",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Road in Main",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Fixture in Main",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Block in Main",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "Facade in Main",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "materials",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "source materials",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "storm started",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "weathering UV",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "screenshots": [
+    "NorthStreet",
+    "CityShopRow",
+    "Row",
+    "NorthCorner",
+    "Approach",
+    "Junction",
+    "MachineRoof",
+    "Sidewalk",
+    "Grate",
+    "FarmCourt",
+    "Gatehouse",
+    "CityBendStreet",
+    "Dawn",
+    "Dusk",
+    "Night",
+    "Storm",
+    "TradeValley",
+    "TradeShops",
+    "TradeBlockCourt",
+    "TradeBlockPump",
+    "TradeBlockShop",
+    "TradeBlockRuin",
+    "TradeRoadNorth",
+    "TradeRoadJunction",
+    "TradeRoadFlags",
+    "TradePlug",
+    "TradeWater",
+    "TradePlant",
+    "TradeDispatch",
+    "ShopNight",
+    "ValleySunset"
+  ],
+  "lighting": {
+    "NorthStreet": {
+      "minute": 714,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "CityShopRow": {
+      "minute": 715,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "Row": {
+      "minute": 714,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "NorthCorner": {
+      "minute": 715,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "Approach": {
+      "minute": 714,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "Junction": {
+      "minute": 714,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "MachineRoof": {
+      "minute": 715,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "Sidewalk": {
+      "minute": 714,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "Grate": {
+      "minute": 715,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "FarmCourt": {
+      "minute": 715,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "Gatehouse": {
+      "minute": 714,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "CityBendStreet": {
+      "minute": 715,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "Dawn": {
+      "minute": 376,
+      "sun": 5.7967119216918945,
+      "angle": 3.0999999046325684
+    },
+    "Dusk": {
+      "minute": 1056,
+      "sun": 5.875870227813721,
+      "angle": 3.0999999046325684
+    },
+    "Night": {
+      "minute": 1280,
+      "sun": 0.0,
+      "angle": 3.0999999046325684
+    },
+    "Storm": {
+      "minute": 717,
+      "sun": 5.4720001220703125,
+      "angle": 3.0999999046325684
+    },
+    "TradeValley": {
+      "minute": 839,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeShops": {
+      "minute": 840,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeBlockCourt": {
+      "minute": 839,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeBlockPump": {
+      "minute": 840,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeBlockShop": {
+      "minute": 839,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeBlockRuin": {
+      "minute": 840,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeRoadNorth": {
+      "minute": 839,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeRoadJunction": {
+      "minute": 840,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeRoadFlags": {
+      "minute": 839,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradePlug": {
+      "minute": 840,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeWater": {
+      "minute": 839,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradePlant": {
+      "minute": 840,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "TradeDispatch": {
+      "minute": 839,
+      "sun": 7.599999904632568,
+      "angle": 3.0999999046325684
+    },
+    "ShopNight": {
+      "minute": 1251,
+      "sun": 0.0,
+      "angle": 3.0999999046325684
+    },
+    "ValleySunset": {
+      "minute": 1045,
+      "sun": 5.999147891998291,
+      "angle": 3.0999999046325684
+    }
+  },
+  "models": {
+    "SM_TradeFacadeBelt": 3465,
+    "SM_TradeFacadeBrick": 2697,
+    "SM_TradeFacadeCapital": 772,
+    "SM_TradeFacadeCoping": 1378,
+    "SM_TradeFacadeDentils": 2087,
+    "SM_TradeFacadeFlute": 719,
+    "SM_TradeFacadeFoot": 1154,
+    "SM_TradeFacadeKeystone": 480,
+    "SM_TradeFacadeLintel": 4809,
+    "SM_TradeFacadePlinth": 1154,
+    "SM_TradeFacadeStone": 668,
+    "SM_TradeFixtureBarrier": 15,
+    "SM_TradeFixtureBench": 20,
+    "SM_TradeFixtureBreaker": 48,
+    "SM_TradeFixtureCabinet": 17,
+    "SM_TradeFixtureCompressor": 146,
+    "SM_TradeFixtureDolly": 19,
+    "SM_TradeFixtureDrum": 11,
+    "SM_TradeFixtureDustbin": 67,
+    "SM_TradeFixtureHydrant": 468,
+    "SM_TradeFixtureUtility": 10,
+    "SM_TradeFixtureWater": 303,
+    "SM_TradeRoadCross": 155,
+    "SM_TradeRoadDeck": 2938,
+    "SM_TradeRoadTee": 105,
+    "SM_TradeRoadWalk": 10403,
+    "SM_TradeBlockFlat": 4,
+    "SM_TradeBlockShop": 5,
+    "SM_TradeBlockRuin": 4,
+    "SM_TradeBlockFuel": 1,
+    "SM_TradeBlockTenant": 5,
+    "SM_TradeBlockShack": 12,
+    "SM_TradeBlockTower": 8
+  },
+  "uv_channels": {
+    "TradeBlockFlat": 2,
+    "TradeBlockFuel": 2,
+    "TradeBlockRuin": 2,
+    "TradeBlockShack": 2,
+    "TradeBlockShop": 2,
+    "TradeBlockTenant": 2,
+    "TradeBlockTower": 2
+  },
+  "result": "PASS"
+}

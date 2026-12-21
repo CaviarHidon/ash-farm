@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灰线 · 街区实机对照</title>
+<style>
+:root{color-scheme:dark;--ink:#171716;--paper:#f6ecd8;--mist:#cbc1ae;--sun:#f2b361;--line:#49453c}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(96%,1540px,calc((100vh - 262px)*1.769));min-width:min(96%,750px);margin:auto;padding:18px 0}
+header,.tools,footer,.titles{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:13px}
+h1{font-size:22px;margin:0;font-weight:600}small,#count{font:12px Consolas,monospace;letter-spacing:.1em;color:var(--sun)}
+small{display:block;margin:0 0 4px}button,a{color:inherit;text-decoration:none;font:inherit;cursor:pointer}button{border:1px solid var(--line);border-radius:4px;background:none;padding:5px 12px}
+button:hover,a:hover,button:focus-visible{color:var(--sun);border-color:var(--sun)}button[aria-pressed=true]{color:var(--ink);background:var(--sun);border-color:var(--sun)}
+#view{position:relative;overflow:hidden;background:#25221e;aspect-ratio:1525/862;--edge:38%;isolation:isolate}
+#view img{width:100%;height:100%;object-fit:contain;display:block}#left{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--edge)) 0 0)}
+#split{position:absolute;inset:0;margin:0;height:100%;width:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}#bar{position:absolute;inset:0 auto 0 var(--edge);width:2px;background:#fff8e2;pointer-events:none;box-shadow:0 0 7px #17171666}
+#bar:after{content:"‹  ›";font:bold 22px/40px system-ui;position:absolute;top:50%;text-align:center;white-space:pre;transform:translate(-50%,-50%);width:40px;border-radius:50%;background:var(--paper);color:var(--ink)}
+#view:focus-within{outline:2px solid var(--sun)}.stamp{position:absolute;top:12px;background:#171716dc;padding:3px 12px;border-radius:3px;font-size:13px;pointer-events:none}
+#old{left:12px}#new{right:12px}#view:not(.pair) .overlay,[hidden]{display:none!important}
+footer{justify-content:space-between;margin:10px 0;color:var(--mist);font-size:13px}a{text-decoration:underline;text-underline-offset:3px}
+nav{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:8px}
+nav button{flex:0 0 128px;padding:0;overflow:hidden;text-align:left;font-size:13px;border-radius:3px}
+nav img{width:100%;height:65px;object-fit:cover;display:block}nav span{display:block;margin:4px 8px}
+@media(max-width:650px){h1{font-size:18px}.tools{gap:5px}main{width:100%;padding:10px 0}header,footer,nav{padding:0 12px}footer{gap:4px}button{padding:3px 9px}}
+</style>
+<main>
+<header>
+<div><small>ASH FARM &nbsp; / &nbsp; MAIN &nbsp; · &nbsp; UE 5.8.4</small>
+<div class="titles"><span id="count"></span><h1 id="title"></h1></div></div>
+<div class="tools"><button id="compare" aria-pressed="false">拖动对比</button>
+<button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></div>
+</header>
+<div id="view">
+<img id="right" alt="更新后的实机画面"><img id="left" class="overlay" alt="更新前的实机画面">
+<span id="old" class="stamp overlay">改造前</span><span id="new" class="stamp overlay">改造后</span>
+<div id="bar" class="overlay"></div><input id="split" type="range" min="0" max="100" value="38" class="overlay" aria-label="改造前画面占比">
+</div>
+<footer><span id="note"></span><a id="full" target="_blank" rel="noopener">打开原图 ↗</a></footer>
+<nav aria-label="选择实机机位"></nav>
+</main>
+<script>
+const photos=[
+ ["Row","北街商铺","沿原来的开间加上砖墩、窗楣和檐口，门前的暖光照亮台阶与人行道。",1],
+ ["NorthStreet","农庄北街","路面保留原来的裂纹与标线。往远处看，街口能看到 Q 线高架。",1],
+ ["Junction","南场路口","路灯下是旧控制柜，右转可到医院急诊入口。",1],
+ ["Gatehouse","南门货场","隔离墩避开中间的出车通道。",1],
+ ["FarmCourt","院落全景","从高处看仓库、温室、种植床和周边街区的明暗层次。",1],
+ ["Dawn","北街清晨","清晨的低角度日光与店铺门口的灯光。",1],
+ ["Dusk","北街黄昏","逆光下沿街屋檐和远处的楼群。",1],
+ ["Night","北街入夜","冷色月光下，门楣灯照亮商铺入口。",1],
+ ["Storm","北街沙暴","沙暴里近处的道路、标牌与工作灯。",1],
+ ["TradeValley","干谷旧街","沿干涸河床保留下来的店铺、加油站和旧路。"],
+ ["ValleySunset","干谷落日","同一条旧街的傍晚。"],
+ ["TradeBlockCourt","砖面公寓","阳台栏杆、挑板与街边的设备。"],
+ ["TradeBlockShop","转角商铺","沿着半埋的石砖路走到条纹雨棚下。"],
+ ["TradeBlockRuin","战损楼体","断裂楼板、裸露钢筋和外墙破口。"],
+ ["TradeBlockPump","废弃加油站","从路边看破损的金属雨棚和加油机。"],
+ ["TradeRoadJunction","十字路口","交叉口面层与原来的标线和坡口衔接。"],
+ ["TradeRoadFlags","人行铺砖","花岗岩路缘和混凝土铺装的高差。"],
+ ["TradePlug","铸铁消防栓","锈斑、残漆和螺栓的近景。"],
+ ["TradeWater","供水井盖","井盖纹路与粗粒沥青。"],
+ ["TradePlant","空调外机","风扇网罩与磨损的机壳。"],
+ ["ShopNight","店门灯下","灯光落在店面、货物和台阶上。"]
+];
+const $=id=>document.getElementById(id),nav=document.querySelector('nav');
+let index=0,compare=false;
+function select(i){
+ index=(i+photos.length)%photos.length;
+ const [id,title,note,pair]=photos[index];
+ $('count').textContent=String(index+1).padStart(2,'0')+' / '+photos.length;
+ $('title').textContent=title;$('note').textContent=note;
+ $('full').href=$('right').src='After/'+id+'.png';
+ if(pair)$('left').src='Before/'+id+'.png';
+ $('compare').hidden=!pair;
+ document.querySelectorAll('nav button').forEach((el,j)=>el.setAttribute('aria-pressed',String(index===j)));
+ const item=nav.children[index];
+ nav.scrollLeft=item.offsetLeft-nav.offsetLeft-(nav.clientWidth-item.offsetWidth)/2;
+ update();
+}
+function update(){
+ const show=compare&&!!photos[index][3];
+ $('view').classList.toggle('pair',show);
+ $('compare').setAttribute('aria-pressed',String(show));
+ $('compare').textContent=show?'只看改造后':'拖动对比';
+ $('view').style.setProperty('--edge',$('split').value+'%');
+}
+photos.forEach(([id,name],i)=>{
+ const b=document.createElement('button'),img=document.createElement('img'),caption=document.createElement('span');
+ img.alt='';img.loading='lazy';img.src='After/'+id+'.png';caption.textContent=name;
+ b.append(img,caption);b.onclick=()=>select(i);nav.append(b);
+});
+$('split').oninput=update;$('compare').onclick=()=>{compare=!compare;update()};
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
+document.addEventListener('keydown',e=>{
+ if(e.target===$('split'))return;
+ if(e.key==='ArrowLeft')select(index-1);
+ if(e.key==='ArrowRight')select(index+1);
+});
+select(0);
+</script>
+</html>

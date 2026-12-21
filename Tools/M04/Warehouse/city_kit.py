@@ -26,6 +26,7 @@ MODULES = ("city_pavement", "city_municipal", "city_crossings", "city_railworks"
            "city_storefronts", "city_overhead", "city_streetlife", "city_publicwalls",
            "city_apronworks", "city_roadwork", "city_glasshouse", "city_roofing",
            "city_viaduct")
+DRESS = ("dress_facades", "dress_roads", "dress_fixtures")
 HEADER = Struct("<4sIII")
 BATCH = Struct("<HHI")
 INSTANCE = Struct("<10f")
@@ -170,6 +171,15 @@ class City:
             missing=set(MODULES)-set(self.origins.values())
             if missing:
                 raise ValueError("Refusing to replace the world with a subset. Missing "+str(sorted(missing)))
+            # Imported models have their own FBX and materials. Apply them only
+            # after the procedural meshes and the curb reservations are final.
+            installed=set(self.origins.values()).intersection(DRESS)
+            if not installed:
+                self.load(DRESS)
+            elif installed!=set(DRESS):
+                raise ValueError("Partial imported street schedule")
+            if sum(len(rows) for rows in self.records.values())!=len(self.seen)*INSTANCE.size:
+                raise ValueError("Instance count does not match the street schedule")
         path.parent.mkdir(parents=True,exist_ok=True)
         temporary = path.with_suffix(".tmp")
         with temporary.open("wb") as out:

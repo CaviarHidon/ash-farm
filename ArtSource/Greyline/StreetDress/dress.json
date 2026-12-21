@@ -1,0 +1,1328 @@
+{
+  "groups": [
+    {
+      "name": "TradeBlockFlat",
+      "file": "TradeBlockFlat.fbx",
+      "materials": [
+        "TradeBlockFlatSlot0",
+        "TradeBlockFlatSlot1"
+      ],
+      "bounds_m": [
+        [
+          -15.12,
+          -8.65015,
+          -0.00038
+        ],
+        [
+          15.12,
+          8.65015,
+          22.32038
+        ]
+      ],
+      "triangles": 53690
+    },
+    {
+      "name": "TradeBlockFuel",
+      "file": "TradeBlockFuel.fbx",
+      "materials": [
+        "TradeBlockFuelSlot0",
+        "TradeBlockFuelSlot1",
+        "TradeBlockFuelSlot2"
+      ],
+      "bounds_m": [
+        [
+          -10.36612,
+          -6.36638,
+          -0.56886
+        ],
+        [
+          10.36837,
+          6.35641,
+          6.00008
+        ]
+      ],
+      "triangles": 29799
+    },
+    {
+      "name": "TradeBlockRuin",
+      "file": "TradeBlockRuin.fbx",
+      "materials": [
+        "TradeBlockRuinSlot0"
+      ],
+      "bounds_m": [
+        [
+          -9.3,
+          -11.3321,
+          -0.14996
+        ],
+        [
+          12.42517,
+          6.39638,
+          13.00568
+        ]
+      ],
+      "triangles": 53748
+    },
+    {
+      "name": "TradeBlockShack",
+      "file": "TradeBlockShack.fbx",
+      "materials": [
+        "TradeBlockShackSlot0",
+        "TradeBlockShackSlot1",
+        "TradeBlockShackSlot2"
+      ],
+      "bounds_m": [
+        [
+          -2.83804,
+          -4.46191,
+          -0.05749
+        ],
+        [
+          2.68204,
+          2.32393,
+          3.28853
+        ]
+      ],
+      "triangles": 40798
+    },
+    {
+      "name": "TradeBlockShop",
+      "file": "TradeBlockShop.fbx",
+      "materials": [
+        "TradeBlockShopSlot0",
+        "TradeBlockShopSlot1"
+      ],
+      "bounds_m": [
+        [
+          -9.41949,
+          -10.6,
+          0.00057
+        ],
+        [
+          10.59949,
+          9.8,
+          14.74943
+        ]
+      ],
+      "triangles": 13121
+    },
+    {
+      "name": "TradeBlockTenant",
+      "file": "TradeBlockTenant.fbx",
+      "materials": [
+        "TradeBlockTenantSlot0",
+        "TradeBlockTenantSlot1"
+      ],
+      "bounds_m": [
+        [
+          -6.65041,
+          -6.12008,
+          0.0
+        ],
+        [
+          5.62939,
+          5.50008,
+          25.45
+        ]
+      ],
+      "triangles": 18867
+    },
+    {
+      "name": "TradeBlockTower",
+      "file": "TradeBlockTower.fbx",
+      "materials": [
+        "TradeBlockTowerSlot0"
+      ],
+      "bounds_m": [
+        [
+          -2.14098,
+          -2.85261,
+          0.0
+        ],
+        [
+          2.14094,
+          2.20011,
+          7.58
+        ]
+      ],
+      "triangles": 6888
+    },
+    {
+      "name": "TradeFacadeBelt",
+      "file": "TradeFacadeBelt.fbx",
+      "materials": [
+        "TradeFacadeBeltSlot0"
+      ],
+      "bounds_m": [
+        [
+          -1.5,
+          -0.06779,
+          0.00026
+        ],
+        [
+          1.5,
+          0.10041,
+          0.15225
+        ]
+      ],
+      "triangles": 48,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeBrick",
+      "file": "TradeFacadeBrick.fbx",
+      "materials": [
+        "TradeFacadeBrickSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.15,
+          -0.08,
+          0.0
+        ],
+        [
+          0.15,
+          0.0,
+          3.0
+        ]
+      ],
+      "triangles": 384,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeCapital",
+      "file": "TradeFacadeCapital.fbx",
+      "materials": [
+        "TradeFacadeCapitalSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.355,
+          -0.425,
+          -0.055
+        ],
+        [
+          0.355,
+          0.1,
+          0.78
+        ]
+      ],
+      "triangles": 486,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeCoping",
+      "file": "TradeFacadeCoping.fbx",
+      "materials": [
+        "TradeFacadeBeltSlot0"
+      ],
+      "bounds_m": [
+        [
+          -1.5,
+          -0.13,
+          -0.0
+        ],
+        [
+          1.5,
+          0.0,
+          0.32
+        ]
+      ],
+      "triangles": 32,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeDentils",
+      "file": "TradeFacadeDentils.fbx",
+      "materials": [
+        "TradeFacadeCapitalSlot0"
+      ],
+      "bounds_m": [
+        [
+          -1.5,
+          -0.33,
+          0.0
+        ],
+        [
+          1.5,
+          0.1,
+          0.75
+        ]
+      ],
+      "triangles": 684,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeFlute",
+      "file": "TradeFacadeFlute.fbx",
+      "materials": [
+        "TradeFacadeFluteSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.125,
+          -0.05,
+          0.0
+        ],
+        [
+          0.125,
+          0.0,
+          3.0
+        ]
+      ],
+      "triangles": 384,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeFoot",
+      "file": "TradeFacadeFoot.fbx",
+      "materials": [
+        "TradeFacadeBeltSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.2,
+          -0.13,
+          0.0
+        ],
+        [
+          0.2,
+          0.1,
+          0.75
+        ]
+      ],
+      "triangles": 134,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeKeystone",
+      "file": "TradeFacadeKeystone.fbx",
+      "materials": [
+        "TradeFacadeBeltSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.28,
+          -0.21,
+          -0.0
+        ],
+        [
+          0.28,
+          0.0,
+          0.32347
+        ]
+      ],
+      "triangles": 310,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeLintel",
+      "file": "TradeFacadeLintel.fbx",
+      "materials": [
+        "TradeFacadeBeltSlot0"
+      ],
+      "bounds_m": [
+        [
+          -1.5,
+          -0.05687,
+          0.0
+        ],
+        [
+          1.5,
+          0.11625,
+          0.16
+        ]
+      ],
+      "triangles": 28,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadePlinth",
+      "file": "TradeFacadePlinth.fbx",
+      "materials": [
+        "TradeFacadePlinthSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.2,
+          -0.13,
+          0.0
+        ],
+        [
+          0.2,
+          -0.0,
+          0.54
+        ]
+      ],
+      "triangles": 50,
+      "motion": true
+    },
+    {
+      "name": "TradeFacadeStone",
+      "file": "TradeFacadeStone.fbx",
+      "materials": [
+        "TradeFacadePlinthSlot0"
+      ],
+      "bounds_m": [
+        [
+          -1.5,
+          -0.2,
+          0.0
+        ],
+        [
+          1.5,
+          0.0,
+          0.75
+        ]
+      ],
+      "triangles": 8,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureBarrier",
+      "file": "TradeFixtureBarrier.fbx",
+      "materials": [
+        "TradeFixtureBarrierSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.7827,
+          -0.22107,
+          0.0
+        ],
+        [
+          0.7827,
+          0.22107,
+          1.11195
+        ]
+      ],
+      "triangles": 23822,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureBench",
+      "file": "TradeFixtureBench.fbx",
+      "materials": [
+        "TradeFixtureBenchSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.58247,
+          -0.24827,
+          0.0
+        ],
+        [
+          0.58247,
+          0.24827,
+          0.88929
+        ]
+      ],
+      "triangles": 630,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureBreaker",
+      "file": "TradeFixtureBreaker.fbx",
+      "materials": [
+        "TradeFixtureBreakerSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.23066,
+          -0.38999,
+          0.0
+        ],
+        [
+          0.23066,
+          0.009,
+          0.50314
+        ]
+      ],
+      "triangles": 21272,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureCabinet",
+      "file": "TradeFixtureCabinet.fbx",
+      "materials": [
+        "TradeFixtureCabinetSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.26,
+          -0.216,
+          0.0
+        ],
+        [
+          0.26,
+          0.216,
+          1.12033
+        ]
+      ],
+      "triangles": 4404,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureCompressor",
+      "file": "TradeFixtureCompressor.fbx",
+      "materials": [
+        "TradeFixtureCompressorSlot0",
+        "TradeFixtureCompressorSlot1"
+      ],
+      "bounds_m": [
+        [
+          -0.39999,
+          -0.36516,
+          0.0
+        ],
+        [
+          0.39999,
+          0.009,
+          0.9279
+        ]
+      ],
+      "triangles": 9493,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureDolly",
+      "file": "TradeFixtureDolly.fbx",
+      "materials": [
+        "TradeFixtureDollySlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.29663,
+          -0.34626,
+          0.0
+        ],
+        [
+          0.29663,
+          0.34626,
+          1.40251
+        ]
+      ],
+      "triangles": 13220,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureDrum",
+      "file": "TradeFixtureDrum.fbx",
+      "materials": [
+        "TradeFixtureDrumSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.28152,
+          -0.28152,
+          0.0
+        ],
+        [
+          0.28152,
+          0.28152,
+          0.88
+        ]
+      ],
+      "triangles": 2682,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureDustbin",
+      "file": "TradeFixtureDustbin.fbx",
+      "materials": [
+        "TradeFixtureDustbinSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.38663,
+          -0.27451,
+          0.0
+        ],
+        [
+          0.38663,
+          0.27451,
+          0.90616
+        ]
+      ],
+      "triangles": 7532,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureHydrant",
+      "file": "TradeFixtureHydrant.fbx",
+      "materials": [
+        "TradeFixtureHydrantSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.13731,
+          -0.15887,
+          0.0
+        ],
+        [
+          0.13731,
+          0.15887,
+          0.79946
+        ]
+      ],
+      "triangles": 43158,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureUtility",
+      "file": "TradeFixtureUtility.fbx",
+      "materials": [
+        "TradeFixtureUtilitySlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.46,
+          -0.216,
+          0.0
+        ],
+        [
+          0.46,
+          0.216,
+          1.12033
+        ]
+      ],
+      "triangles": 6268,
+      "motion": true
+    },
+    {
+      "name": "TradeFixtureWater",
+      "file": "TradeFixtureWater.fbx",
+      "materials": [
+        "TradeFixtureWaterSlot0"
+      ],
+      "bounds_m": [
+        [
+          -0.34538,
+          -0.34538,
+          -0.04362
+        ],
+        [
+          0.34538,
+          0.34538,
+          0.024
+        ]
+      ],
+      "triangles": 6301,
+      "motion": true
+    },
+    {
+      "name": "TradeRoadCross",
+      "file": "TradeRoadCross.fbx",
+      "materials": [
+        "TradeRoadCrossSlot0"
+      ],
+      "bounds_m": [
+        [
+          -5.9,
+          -5.9,
+          0.0
+        ],
+        [
+          5.9,
+          5.9,
+          0.0
+        ]
+      ],
+      "triangles": 150,
+      "motion": true
+    },
+    {
+      "name": "TradeRoadDeck",
+      "file": "TradeRoadDeck.fbx",
+      "materials": [
+        "TradeRoadDeckSlot0"
+      ],
+      "bounds_m": [
+        [
+          -5.0,
+          -3.75,
+          0.0
+        ],
+        [
+          5.0,
+          3.75,
+          0.0
+        ]
+      ],
+      "triangles": 2,
+      "motion": true
+    },
+    {
+      "name": "TradeRoadTee",
+      "file": "TradeRoadTee.fbx",
+      "materials": [
+        "TradeRoadTeeSlot0"
+      ],
+      "bounds_m": [
+        [
+          -5.9,
+          -3.75,
+          0.0
+        ],
+        [
+          5.9,
+          5.9,
+          0.0
+        ]
+      ],
+      "triangles": 76,
+      "motion": true
+    },
+    {
+      "name": "TradeRoadWalk",
+      "file": "TradeRoadWalk.fbx",
+      "materials": [
+        "TradeRoadWalkSlot0",
+        "TradeRoadWalkSlot1"
+      ],
+      "bounds_m": [
+        [
+          -2.4985,
+          0.213,
+          -0.1695
+        ],
+        [
+          2.4985,
+          1.56624,
+          0.114
+        ]
+      ],
+      "triangles": 870,
+      "motion": true
+    }
+  ],
+  "materials": {
+    "TradeBlockFlatSlot0": {
+      "color": "Base_36bda19e8606fc",
+      "normal": "Normal_c3ebdec6342297",
+      "orm": "Masks_b077db4ff32d1a",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": true,
+      "ao": true,
+      "two_sided": true
+    },
+    "TradeBlockFlatSlot1": {
+      "color": "Base_36bda19e8606fc",
+      "normal": "Normal_c3ebdec6342297",
+      "orm": "Masks_b077db4ff32d1a",
+      "tint": [
+        0.2199999988079071,
+        0.2199999988079071,
+        0.2199999988079071
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": true,
+      "two_sided": true
+    },
+    "TradeBlockFuelSlot0": {
+      "color": "Base_20d7b8c8dc33cd",
+      "normal": "Normal_dc408f14f1fdc7",
+      "orm": "Masks_591223bee7ba7c",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeBlockFuelSlot1": {
+      "color": null,
+      "normal": null,
+      "orm": null,
+      "tint": [
+        0.2199999988079071,
+        0.2199999988079071,
+        0.20999999344348907
+      ],
+      "metal": 0,
+      "rough": 0.30000001192092896,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeBlockFuelSlot2": {
+      "color": null,
+      "normal": null,
+      "orm": null,
+      "tint": [
+        0.019999999552965164,
+        0.019999999552965164,
+        0.019999999552965164
+      ],
+      "metal": 0,
+      "rough": 0.30000001192092896,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeBlockRuinSlot0": {
+      "color": "Base_9f6ec97526eb39",
+      "normal": "Normal_44478ec432a195",
+      "orm": "Masks_302097fa20594f",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeBlockShackSlot0": {
+      "color": "Base_f7b8b7d0c131ed",
+      "normal": "Normal_65b4b886eed05b",
+      "orm": "Masks_4b3e1699947c38",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeBlockShackSlot1": {
+      "color": null,
+      "normal": null,
+      "orm": null,
+      "tint": [
+        0.10000000149011612,
+        0.10999999940395355,
+        0.10000000149011612
+      ],
+      "metal": 0,
+      "rough": 0.11999999731779099,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeBlockShackSlot2": {
+      "color": null,
+      "normal": null,
+      "orm": null,
+      "tint": [
+        0.6200000047683716,
+        0.6000000238418579,
+        0.550000011920929
+      ],
+      "metal": 0,
+      "rough": 0.3499999940395355,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeBlockShopSlot0": {
+      "color": "Base_efc0f8b39928e9",
+      "normal": "Normal_31ac2df0285557",
+      "orm": "Masks_bd6c9f7ff0d000",
+      "tint": [
+        0.2199999988079071,
+        0.2199999988079071,
+        0.2199999988079071
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": true,
+      "two_sided": true
+    },
+    "TradeBlockShopSlot1": {
+      "color": "Base_efc0f8b39928e9",
+      "normal": "Normal_31ac2df0285557",
+      "orm": "Masks_bd6c9f7ff0d000",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": true,
+      "ao": true,
+      "two_sided": true
+    },
+    "TradeBlockTenantSlot0": {
+      "color": "Base_5bf8f8162ed0c6",
+      "normal": "Normal_c3d1151eace5bc",
+      "orm": "Masks_d8fbae0bbd2d1d",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": true,
+      "ao": true,
+      "two_sided": true
+    },
+    "TradeBlockTenantSlot1": {
+      "color": "Base_5bf8f8162ed0c6",
+      "normal": "Normal_c3d1151eace5bc",
+      "orm": "Masks_d8fbae0bbd2d1d",
+      "tint": [
+        0.2199999988079071,
+        0.2199999988079071,
+        0.2199999988079071
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": true,
+      "two_sided": true
+    },
+    "TradeBlockTowerSlot0": {
+      "color": "Base_171a48e3fd7cc5",
+      "normal": "Normal_a200e297d209d4",
+      "orm": "Masks_4275dc97f38d43",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": true,
+      "ao": true,
+      "two_sided": true
+    },
+    "TradeFacadeBeltSlot0": {
+      "color": "Base_bc4e041d468294",
+      "normal": "Normal_1f43fa78247a60",
+      "orm": "Masks_9be1951895d14c",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFacadeBrickSlot0": {
+      "color": "Base_02204a7971f406",
+      "normal": "Normal_a31341b4b1329b",
+      "orm": "Masks_658685e5f20c82",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFacadeCapitalSlot0": {
+      "color": "Base_9fa34f2f5c1c42",
+      "normal": "Normal_eef1cf6efafd3c",
+      "orm": "Masks_c82a4f94941fe8",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFacadeFluteSlot0": {
+      "color": "Base_56189b59a07675",
+      "normal": "Normal_582ac0de84d07e",
+      "orm": "Masks_73d95c9ad1d55b",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFacadePlinthSlot0": {
+      "color": "Base_6446a76c4b45a8",
+      "normal": "Normal_cecff1160db980",
+      "orm": "Masks_0f4301f928267c",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureBarrierSlot0": {
+      "color": "Base_9329260ebfc863",
+      "normal": "Normal_42ec702843df20",
+      "orm": "Masks_c08d4931833106",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureBenchSlot0": {
+      "color": "Base_9bc533313091ee",
+      "normal": "Normal_a0f53740d77fc6",
+      "orm": "Masks_52cd36125bd923",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureBreakerSlot0": {
+      "color": "Base_845c425ebc0ded",
+      "normal": "Normal_199b6fe93776aa",
+      "orm": "Masks_4601e901e2f7c1",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureCabinetSlot0": {
+      "color": "Base_6a703a4cdf20c3",
+      "normal": "Normal_1c4e377906c13e",
+      "orm": "Masks_e65428774e94b6",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureCompressorSlot0": {
+      "color": "Base_a8771db98ed7f3",
+      "normal": "Normal_14f105cda91722",
+      "orm": "Masks_51c103926b118b",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureCompressorSlot1": {
+      "color": "Base_a865fcea961b79",
+      "normal": "Normal_3af4716b42812b",
+      "orm": "Masks_6ac4cfca6a8d8b",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureDollySlot0": {
+      "color": "Base_a1c528e0c88a03",
+      "normal": "Normal_8674bbaa5562c2",
+      "orm": "Masks_30ceadb1fa303f",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureDrumSlot0": {
+      "color": "Base_a7e5a7b03bbe0c",
+      "normal": "Normal_fa4750d64c6f56",
+      "orm": "Masks_eab507df7719f0",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureDustbinSlot0": {
+      "color": "Base_51c44248305b11",
+      "normal": "Normal_a5497588e00e5e",
+      "orm": "Masks_31a6269e98a3a8",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureHydrantSlot0": {
+      "color": "Base_3198cabcaf5107",
+      "normal": "Normal_6fadc78fd5d696",
+      "orm": "Masks_9c46b014735a4e",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureUtilitySlot0": {
+      "color": "Base_78a0c93b1d8d39",
+      "normal": "Normal_e7c85b37fa5420",
+      "orm": "Masks_f85575f891c973",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeFixtureWaterSlot0": {
+      "color": "Base_cb78919f60c929",
+      "normal": "Normal_e2c1eac759b8c7",
+      "orm": "Masks_6d5856a467c928",
+      "tint": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": true
+    },
+    "TradeRoadCrossSlot0": {
+      "color": "Base_0e071999a89976",
+      "normal": "Normal_d95a01c95a8fac",
+      "orm": "Masks_60bf6fc3fb9eef",
+      "tint": [
+        1,
+        0.8999999761581421,
+        0.7799999713897705
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": false
+    },
+    "TradeRoadDeckSlot0": {
+      "color": "Base_ef475c47d6ca03",
+      "normal": "Normal_4ad98dfc8be271",
+      "orm": "Masks_5c8290a3885b4a",
+      "tint": [
+        1,
+        0.8999999761581421,
+        0.7799999713897705
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": false
+    },
+    "TradeRoadTeeSlot0": {
+      "color": "Base_851e5fe2c3022a",
+      "normal": "Normal_28f659619aea1f",
+      "orm": "Masks_f872408edead7d",
+      "tint": [
+        1,
+        0.8999999761581421,
+        0.7799999713897705
+      ],
+      "metal": 0,
+      "rough": 1,
+      "vertex": false,
+      "ao": false,
+      "two_sided": false
+    },
+    "TradeRoadWalkSlot0": {
+      "color": "Base_da2a53c81afc23",
+      "normal": "Normal_01156a391d0eda",
+      "orm": null,
+      "tint": [
+        0.7400000095367432,
+        0.6399999856948853,
+        0.5600000023841858
+      ],
+      "metal": 0,
+      "rough": 0.7200000286102295,
+      "vertex": false,
+      "ao": false,
+      "two_sided": false
+    },
+    "TradeRoadWalkSlot1": {
+      "color": "Base_b5fd971d615086",
+      "normal": "Normal_a5babedfe1478f",
+      "orm": null,
+      "tint": [
+        0.7400000095367432,
+        0.6399999856948853,
+        0.5600000023841858
+      ],
+      "metal": 0,
+      "rough": 0.8199999928474426,
+      "vertex": false,
+      "ao": false,
+      "two_sided": false
+    }
+  },
+  "textures": {
+    "Base_36bda19e8606fc": "T_Dress_Base_36bda19e8606fc.png",
+    "Normal_c3ebdec6342297": "T_Dress_Normal_c3ebdec6342297.png",
+    "Masks_b077db4ff32d1a": "T_Dress_Masks_b077db4ff32d1a.png",
+    "Base_20d7b8c8dc33cd": "T_Dress_Base_20d7b8c8dc33cd.png",
+    "Normal_dc408f14f1fdc7": "T_Dress_Normal_dc408f14f1fdc7.png",
+    "Masks_591223bee7ba7c": "T_Dress_Masks_591223bee7ba7c.png",
+    "Base_9f6ec97526eb39": "T_Dress_Base_9f6ec97526eb39.png",
+    "Normal_44478ec432a195": "T_Dress_Normal_44478ec432a195.png",
+    "Masks_302097fa20594f": "T_Dress_Masks_302097fa20594f.png",
+    "Base_f7b8b7d0c131ed": "T_Dress_Base_f7b8b7d0c131ed.png",
+    "Normal_65b4b886eed05b": "T_Dress_Normal_65b4b886eed05b.png",
+    "Masks_4b3e1699947c38": "T_Dress_Masks_4b3e1699947c38.png",
+    "Base_efc0f8b39928e9": "T_Dress_Base_efc0f8b39928e9.png",
+    "Normal_31ac2df0285557": "T_Dress_Normal_31ac2df0285557.png",
+    "Masks_bd6c9f7ff0d000": "T_Dress_Masks_bd6c9f7ff0d000.png",
+    "Base_5bf8f8162ed0c6": "T_Dress_Base_5bf8f8162ed0c6.png",
+    "Normal_c3d1151eace5bc": "T_Dress_Normal_c3d1151eace5bc.png",
+    "Masks_d8fbae0bbd2d1d": "T_Dress_Masks_d8fbae0bbd2d1d.png",
+    "Base_171a48e3fd7cc5": "T_Dress_Base_171a48e3fd7cc5.png",
+    "Normal_a200e297d209d4": "T_Dress_Normal_a200e297d209d4.png",
+    "Masks_4275dc97f38d43": "T_Dress_Masks_4275dc97f38d43.png",
+    "Base_bc4e041d468294": "T_Dress_Base_bc4e041d468294.jpg",
+    "Normal_1f43fa78247a60": "T_Dress_Normal_1f43fa78247a60.jpg",
+    "Masks_9be1951895d14c": "T_Dress_Masks_9be1951895d14c.png",
+    "Base_02204a7971f406": "T_Dress_Base_02204a7971f406.jpg",
+    "Normal_a31341b4b1329b": "T_Dress_Normal_a31341b4b1329b.jpg",
+    "Masks_658685e5f20c82": "T_Dress_Masks_658685e5f20c82.png",
+    "Base_9fa34f2f5c1c42": "T_Dress_Base_9fa34f2f5c1c42.jpg",
+    "Normal_eef1cf6efafd3c": "T_Dress_Normal_eef1cf6efafd3c.jpg",
+    "Masks_c82a4f94941fe8": "T_Dress_Masks_c82a4f94941fe8.png",
+    "Base_56189b59a07675": "T_Dress_Base_56189b59a07675.jpg",
+    "Normal_582ac0de84d07e": "T_Dress_Normal_582ac0de84d07e.jpg",
+    "Masks_73d95c9ad1d55b": "T_Dress_Masks_73d95c9ad1d55b.png",
+    "Base_6446a76c4b45a8": "T_Dress_Base_6446a76c4b45a8.jpg",
+    "Normal_cecff1160db980": "T_Dress_Normal_cecff1160db980.jpg",
+    "Masks_0f4301f928267c": "T_Dress_Masks_0f4301f928267c.png",
+    "Base_9329260ebfc863": "T_Dress_Base_9329260ebfc863.jpg",
+    "Normal_42ec702843df20": "T_Dress_Normal_42ec702843df20.jpg",
+    "Masks_c08d4931833106": "T_Dress_Masks_c08d4931833106.png",
+    "Base_9bc533313091ee": "T_Dress_Base_9bc533313091ee.jpg",
+    "Normal_a0f53740d77fc6": "T_Dress_Normal_a0f53740d77fc6.jpg",
+    "Masks_52cd36125bd923": "T_Dress_Masks_52cd36125bd923.png",
+    "Base_845c425ebc0ded": "T_Dress_Base_845c425ebc0ded.jpg",
+    "Normal_199b6fe93776aa": "T_Dress_Normal_199b6fe93776aa.jpg",
+    "Masks_4601e901e2f7c1": "T_Dress_Masks_4601e901e2f7c1.jpg",
+    "Base_6a703a4cdf20c3": "T_Dress_Base_6a703a4cdf20c3.jpg",
+    "Normal_1c4e377906c13e": "T_Dress_Normal_1c4e377906c13e.jpg",
+    "Masks_e65428774e94b6": "T_Dress_Masks_e65428774e94b6.jpg",
+    "Base_a8771db98ed7f3": "T_Dress_Base_a8771db98ed7f3.jpg",
+    "Normal_14f105cda91722": "T_Dress_Normal_14f105cda91722.jpg",
+    "Masks_51c103926b118b": "T_Dress_Masks_51c103926b118b.jpg",
+    "Base_a865fcea961b79": "T_Dress_Base_a865fcea961b79.png",
+    "Normal_3af4716b42812b": "T_Dress_Normal_3af4716b42812b.jpg",
+    "Masks_6ac4cfca6a8d8b": "T_Dress_Masks_6ac4cfca6a8d8b.jpg",
+    "Base_a1c528e0c88a03": "T_Dress_Base_a1c528e0c88a03.jpg",
+    "Normal_8674bbaa5562c2": "T_Dress_Normal_8674bbaa5562c2.jpg",
+    "Masks_30ceadb1fa303f": "T_Dress_Masks_30ceadb1fa303f.jpg",
+    "Base_a7e5a7b03bbe0c": "T_Dress_Base_a7e5a7b03bbe0c.jpg",
+    "Normal_fa4750d64c6f56": "T_Dress_Normal_fa4750d64c6f56.jpg",
+    "Masks_eab507df7719f0": "T_Dress_Masks_eab507df7719f0.jpg",
+    "Base_51c44248305b11": "T_Dress_Base_51c44248305b11.jpg",
+    "Normal_a5497588e00e5e": "T_Dress_Normal_a5497588e00e5e.jpg",
+    "Masks_31a6269e98a3a8": "T_Dress_Masks_31a6269e98a3a8.jpg",
+    "Base_3198cabcaf5107": "T_Dress_Base_3198cabcaf5107.jpg",
+    "Normal_6fadc78fd5d696": "T_Dress_Normal_6fadc78fd5d696.jpg",
+    "Masks_9c46b014735a4e": "T_Dress_Masks_9c46b014735a4e.jpg",
+    "Base_78a0c93b1d8d39": "T_Dress_Base_78a0c93b1d8d39.jpg",
+    "Normal_e7c85b37fa5420": "T_Dress_Normal_e7c85b37fa5420.jpg",
+    "Masks_f85575f891c973": "T_Dress_Masks_f85575f891c973.jpg",
+    "Base_cb78919f60c929": "T_Dress_Base_cb78919f60c929.jpg",
+    "Normal_e2c1eac759b8c7": "T_Dress_Normal_e2c1eac759b8c7.jpg",
+    "Masks_6d5856a467c928": "T_Dress_Masks_6d5856a467c928.jpg",
+    "Base_0e071999a89976": "T_Dress_Base_0e071999a89976.jpg",
+    "Normal_d95a01c95a8fac": "T_Dress_Normal_d95a01c95a8fac.jpg",
+    "Masks_60bf6fc3fb9eef": "T_Dress_Masks_60bf6fc3fb9eef.png",
+    "Base_ef475c47d6ca03": "T_Dress_Base_ef475c47d6ca03.jpg",
+    "Normal_4ad98dfc8be271": "T_Dress_Normal_4ad98dfc8be271.jpg",
+    "Masks_5c8290a3885b4a": "T_Dress_Masks_5c8290a3885b4a.png",
+    "Base_851e5fe2c3022a": "T_Dress_Base_851e5fe2c3022a.jpg",
+    "Normal_28f659619aea1f": "T_Dress_Normal_28f659619aea1f.jpg",
+    "Masks_f872408edead7d": "T_Dress_Masks_f872408edead7d.png",
+    "Base_da2a53c81afc23": "T_Dress_Base_da2a53c81afc23.jpg",
+    "Normal_01156a391d0eda": "T_Dress_Normal_01156a391d0eda.jpg",
+    "Base_b5fd971d615086": "T_Dress_Base_b5fd971d615086.jpg",
+    "Normal_a5babedfe1478f": "T_Dress_Normal_a5babedfe1478f.jpg"
+  }
+}

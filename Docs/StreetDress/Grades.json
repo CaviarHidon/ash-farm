@@ -1,0 +1,51 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "instances loaded",
+      "actual": 157879,
+      "expected": 157879
+    },
+    {
+      "check": "shelter lights",
+      "actual": 327,
+      "expected": 327
+    },
+    {
+      "check": "registered batches",
+      "actual": 644,
+      "expected": 644
+    },
+    {
+      "check": "render instances",
+      "actual": 157879,
+      "expected": 157879
+    },
+    {
+      "check": "no new blocking collision",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "curb levels within 1.7mm",
+      "actual": 0,
+      "expected": 0
+    }
+  ],
+  "screenshots": [
+    "CurbRise",
+    "Tactile",
+    "TactileCross",
+    "Gatehouse",
+    "Metro",
+    "BrookWalk"
+  ],
+  "lighting": {},
+  "classic": false,
+  "grades": {
+    "samples": 1464,
+    "ramps": 488,
+    "errors": []
+  },
+  "result": "PASS"
+}

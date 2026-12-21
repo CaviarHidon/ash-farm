@@ -1,5 +1,6 @@
 """Exercise the street preview in Main with simulated key states and live PIE."""
 from pathlib import Path
+import os
 import runpy
 import unreal
 
@@ -7,13 +8,14 @@ root=Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
 scripts=root/"Tools/M04/Warehouse"
 look=(scripts/"verify_look.py").read_text(encoding="utf-8-sig")
 exec(look.split("\ndef exercise():")[0])
-output=root/"Saved/Streetworks/Tour"
+dress=os.getenv("ASHFARM_VERIFY_DRESS_TOUR")=="1"
+output=root/("Saved/StreetDress/Tour" if dress else "Saved/Streetworks/Tour")
 
 
 def exercise():
     output.mkdir(exist_ok=True,parents=True)
     preview=runpy.run_path(str(scripts/"preview_rooms.py"),
-                           init_globals={"street_tour":True,"manual_tick":True})
+                           init_globals={"street_tour":True,"dress_tour":dress,"manual_tick":True})
     stops=preview["stops"]
     pressed=None
     index=None
@@ -46,7 +48,7 @@ def exercise():
         report["screenshots"].append(name)
 
     original=lens()
-    check("street stops",len(stops),32)
+    check("street stops",len(stops),16 if dress else 32)
     check("first person",pc.is_first_person(),True)
     yield from drive(12)
     for i,(name,eye,_) in enumerate(stops):
@@ -58,7 +60,8 @@ def exercise():
         check(name+" eye within 4 cm",(actual-eye).length()<4,True)
         check(name+" normal lens",lens(),original)
         photograph(name)
-        if name in ("Gatehouse","Metro","HarlemStoop","BusGlass","PierKnee","QueensPorch","Pressings","CurbRise"):
+        if name in ("Gatehouse","Metro","HarlemStoop","BusGlass","PierKnee","QueensPorch","Pressings","CurbRise",
+                    "Row","TradePlug","TradeBlockCourt"):
             yield from drive(4,"End")
             yield from drive(28)
             check(name+" close lens",lens(),38.)

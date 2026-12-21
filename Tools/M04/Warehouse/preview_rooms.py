@@ -17,7 +17,11 @@ try:
     # LaunchPreview selects only the first tour. Later scripts run in the
     # same editor process and must be free to choose a different route.
     route = os.environ.pop("ASHFARM_ROOM_TOUR",None)
-    streets = route=="streets" or globals().get("street_tour",False)
+    dress = route=="dress" or globals().get("dress_tour",False)
+    streets = dress or route=="streets" or globals().get("street_tour",False)
+    if dress:
+        import dress_buildings, dress_facades, dress_fixtures, dress_roads
+        from ny_views import RESIDENTIAL
     outside = streets or route=="facades" or globals().get("exterior_tour",False)
     if not outside:
         doors, _ = ny_access.entrances()
@@ -77,6 +81,20 @@ if streets:
     views = runpy.run_path(str(root/"Tools/M04/Warehouse/street_views.py"))
     frames = {k:v for group in views["GROUPS"].values() for k,v in group.items()}
     labels = views["TOUR"]
+    if dress:
+        for module in (dress_buildings,dress_facades,dress_fixtures,dress_roads):
+            frames.update(module.VIEWS)
+        frames.update(RESIDENTIAL)
+        labels = {
+            "Row":"北街 · 食品铺和旧宿舍", "NorthStreet":"通往高架的商业街",
+            "TradeShops":"店门灯下", "TradeRoadNorth":"新沥青与旧路缘",
+            "TradeRoadJunction":"北街交叉口", "TradeRoadFlags":"人行铺砖",
+            "Junction":"南场高架与急诊入口", "TradePlug":"铸铁消防栓",
+            "TradeWater":"供水井盖", "TradePlant":"锈蚀的空调外机",
+            "TradeDispatch":"农庄南门", "TradeValley":"干谷旧街",
+            "TradeBlockCourt":"六层公寓", "TradeBlockPump":"废弃加油站",
+            "TradeBlockShop":"转角店铺", "TradeBlockRuin":"战损公寓",
+        }
     stops = list(exterior_stops())
 elif outside:
     stops = list(exterior_stops())

@@ -866,12 +866,15 @@ def tune_light(actors):
         comp = actor.root_component
         if actor.get_name()=="DirectionalLight_0":
             actor.set_actor_rotation(ue.Rotator(pitch=-16,yaw=33),False)
-            comp.set_editor_property("intensity",6.8)
+            comp.set_editor_property("intensity",7.6)
             comp.set_editor_property("use_temperature",True)
-            comp.set_editor_property("temperature",5200.)
-            comp.set_editor_property("light_source_angle",1.8)
+            comp.set_editor_property("temperature",5100.)
+            comp.set_editor_property("light_source_angle",3.1)
+            comp.set_editor_property("contact_shadow_length_in_ws",True)
+            comp.set_editor_property("contact_shadow_length",24.)
+            comp.set_editor_property("shadow_bias",.38)
         elif actor.get_name()=="SkyLight_0":
-            comp.set_editor_property("intensity",1.15)
+            comp.set_editor_property("intensity",1.38)
             comp.set_editor_property("light_color",ue.Color(r=226,g=235,b=255,a=255))
         elif actor.get_name()=="SkyAtmosphere_0":
             comp.set_editor_property("mie_scattering_scale",.0047)
@@ -891,7 +894,7 @@ def tune_light(actors):
             comp.set_editor_property("directional_inscattering_exponent",6.)
             comp.set_editor_property("enable_volumetric_fog",True)
             comp.set_editor_property("volumetric_fog_albedo",ue.Color(r=236,g=211,b=181,a=255))
-            comp.set_editor_property("volumetric_fog_scattering_distribution",.42)
+            comp.set_editor_property("volumetric_fog_scattering_distribution",.54)
             comp.set_editor_property("volumetric_fog_extinction_scale",.65)
         elif actor.get_name()=="PostProcessVolume_2":
             actor.set_editor_property("unbound",True)
@@ -899,12 +902,12 @@ def tune_light(actors):
             # Fix exposure across the yard, dark doorways and the emissive sky.
             for name,value in dict(
                 auto_exposure_min_brightness=0., auto_exposure_max_brightness=0.,
-                auto_exposure_bias=.18, bloom_intensity=.14, vignette_intensity=.23,
-                color_saturation=ue.Vector4(1.,1.,1.,.82),
-                color_contrast=ue.Vector4(1.,1.,1.,1.035),
-                color_gain_shadows=ue.Vector4(.96,1.,1.08,1.),
-                color_gamma_shadows=ue.Vector4(1.,1.,1.,1.035),
-                color_gain_highlights=ue.Vector4(1.035,1.,.95,1.),
+                auto_exposure_bias=.13, bloom_intensity=.18, vignette_intensity=.25,
+                color_saturation=ue.Vector4(1.,1.,1.,.86),
+                color_contrast=ue.Vector4(1.,1.,1.,1.065),
+                color_gain_shadows=ue.Vector4(.94,1.015,1.09,1.),
+                color_gamma_shadows=ue.Vector4(1.,1.,1.,1.085),
+                color_gain_highlights=ue.Vector4(1.027,1.,.954,1.),
             ).items():
                 settings.set_editor_property("override_"+name,True)
                 settings.set_editor_property(name,value)

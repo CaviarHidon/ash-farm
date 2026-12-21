@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "method": "Transformed source envelopes, continuous route sweeps and glazing cells. Flags include alternative routes. Review possible overlaps at mesh level. Runtime farm windows and moving warehouse parts are outside this survey.",
+  "models": {
+    "TradeBlockFlat": 4,
+    "TradeBlockFuel": 1,
+    "TradeBlockRuin": 4,
+    "TradeBlockShack": 12,
+    "TradeBlockShop": 5,
+    "TradeBlockTenant": 5,
+    "TradeBlockTower": 8,
+    "TradeFacadeBelt": 3465,
+    "TradeFacadeBrick": 2697,
+    "TradeFacadeCapital": 772,
+    "TradeFacadeCoping": 1378,
+    "TradeFacadeDentils": 2087,
+    "TradeFacadeFlute": 719,
+    "TradeFacadeFoot": 1154,
+    "TradeFacadeKeystone": 480,
+    "TradeFacadeLintel": 4809,
+    "TradeFacadePlinth": 1154,
+    "TradeFacadeStone": 668,
+    "TradeFixtureBarrier": 15,
+    "TradeFixtureBench": 20,
+    "TradeFixtureBreaker": 48,
+    "TradeFixtureCabinet": 17,
+    "TradeFixtureCompressor": 146,
+    "TradeFixtureDolly": 19,
+    "TradeFixtureDrum": 11,
+    "TradeFixtureDustbin": 67,
+    "TradeFixtureHydrant": 468,
+    "TradeFixtureUtility": 10,
+    "TradeFixtureWater": 303,
+    "TradeRoadCross": 155,
+    "TradeRoadDeck": 2938,
+    "TradeRoadTee": 105,
+    "TradeRoadWalk": 10403
+  },
+  "checks": {
+    "instances": 34147,
+    "segment_pairs": 106,
+    "opening_pairs": 0,
+    "instances_after_pruning": 79,
+    "street_panes": 0,
+    "street_pane_suspects": 0
+  },
+  "routes": 3504,
+  "route_contacts": [],
+  "windows": {
+    "panes": 237641,
+    "by_kind": {
+      "0": 236496,
+      "1": 383,
+      "4": 738,
+      "5": 24
+    },
+    "suspects": []
+  },
+  "street_panes": 327,
+  "street_pane_contacts": []
+}

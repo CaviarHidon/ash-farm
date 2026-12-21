@@ -8,6 +8,8 @@
 
 [新版农庄](Docs/Farmstead/README.md) · [可进入的建筑](Docs/Farmstead/Interiors/README.md) · [玩家住所](Docs/Farmstead/Lodge/README.md)　按 Play 后装配农庄、六块田和遗种研究室。用 `-ClassicFarm` 启动可切回原农场布局。队友的城区内饰和旧盆地三座领地在两种布局中都保留。
 
+**[街区改造前后对照](Docs/StreetDress/index.html)**　双击 [查看街区改造.cmd](查看街区改造.cmd)，可在 16 个机位查看干谷旧街、北街商铺、道路和市政设施。单击画面后用 `Page Down` 和 `Page Up` 换站，`Home` 切换时段，`End` 放大。若已打开 Main，停止游玩后用“工具 → 执行 Python 脚本”运行 [preview_dress.py](Tools/M04/Warehouse/preview_dress.py)。[成品模型清单](Docs/StreetDress/Assets.md) · [接入与验证](Docs/StreetDress/README.md)
+
 **[街景巡览与实机对照](Docs/Streetworks/index.html)**　双击 [查看街道细节.cmd](查看街道细节.cmd) 从农庄南门出发。点一下画面，用 `Page Down` 和 `Page Up` 在 32 个机位间切换，`Home` 切换日间、落日、夜间和清晨。按 `End` 原地放大看细节，再按一次或换站恢复。第 25 站对准候车亭玻璃按 `H` 击碎。
 
 工程已经打开时，启动器只唤回原窗口。先在 Main 停止游玩，再用“工具 → 执行 Python 脚本”运行 [preview_streets.py](Tools/M04/Warehouse/preview_streets.py)。如果菜单里没有这一项，请启用 Python Editor Script Plugin 并重启编辑器。[重建说明](M04_仓库接入.md#街景与设施) · [验证记录](Docs/Streetworks/checks.html)
