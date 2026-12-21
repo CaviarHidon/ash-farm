@@ -10,6 +10,7 @@ from pathlib import Path
 
 import ny_curve
 import ny_housing
+import ny_maple
 import ny_lanes
 import ny_plan as plan
 import ny_transit as rail
@@ -181,6 +182,10 @@ def base(m,cells,lots,edges):
             continue
         if (i,j) in housing:
             for unit in housing[i,j]:
+                if unit.seed == ny_maple.SEED and (i,j) == ny_maple.LOT:
+                    sx,sy=project(ny_maple.X-5,ny_maple.Y+12)
+                    roofs[AMBER].append(f"M{sx} {sy}h10v12h-10ZM{sx+10.7} {sy}h4v6h-4Z")
+                    continue
                 color = "#b36e4c" if unit.ruined else "#3c3531"
                 roofs[color].append("M"+points(footprint(unit))+"Z")
             continue

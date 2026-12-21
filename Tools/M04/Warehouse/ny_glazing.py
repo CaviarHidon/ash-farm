@@ -140,6 +140,8 @@ def basin(table):
 def finish(scene):
     warehouse(scene.glazing)
     basin(scene.glazing)
+    import ny_maple
+    ny_maple.panes(scene.glazing)
     scene.glazing.write()
 
 

@@ -371,9 +371,13 @@ def _crown(d,r,style,wall,x,y,w,h,base,levels,damage,historic=False):
 
 def _residences(d):
     import ny_housing
+    import ny_maple
     import ny_roofs
     import ny_ruins
     for home in ny_housing.inventory()[0][d.lot]:
+        if home.seed == ny_maple.SEED and d.lot == ny_maple.LOT:
+            assert home.ruined
+            continue  # Replaced in Main by the separately furnished two-storey home.
         d.orient(home.x,home.y,home.yaw)
         x,y,w,h = home.x,home.y,home.w,home.h
         r = Random(home.seed*257)

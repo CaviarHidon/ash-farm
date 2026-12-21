@@ -1,0 +1,70 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "routes": {
+    "NY_FarmSouth": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 6,
+      "goals": 6,
+      "feet": [
+        0,
+        -9946,
+        2
+      ]
+    },
+    "NY_FarmNorthViaSouth": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "reached": 10,
+      "goals": 10,
+      "feet": [
+        593,
+        6000,
+        2
+      ]
+    },
+    "Interior_row_0": {
+      "start_xy": [
+        -11116.1009,
+        162575.4405
+      ],
+      "reached": 4,
+      "goals": 4,
+      "feet": [
+        -11087,
+        162642,
+        14
+      ]
+    }
+  },
+  "passed": true,
+  "layout": "Farmstead",
+  "farm_camera": [
+    1400.0,
+    -50.0,
+    45.0,
+    55.0
+  ],
+  "travel_camera": [
+    325.0,
+    -7.0,
+    0.0,
+    90.0
+  ],
+  "moving": [
+    "SM_TurbineRotor",
+    "SM_GateRotor",
+    "SM_Drift",
+    "SM_Splinters",
+    "SM_Meteors"
+  ],
+  "spawn_feet": [
+    0,
+    -2000,
+    1
+  ]
+}

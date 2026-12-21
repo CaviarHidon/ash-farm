@@ -4,6 +4,7 @@ $project = Join-Path $projectDir 'AshFarm.uproject'
 $previewScript = Join-Path $PSScriptRoot 'preview_station.py'
 if ($env:ASHFARM_NYC_VIEW) { $previewScript = Join-Path $PSScriptRoot 'open_nyc.py' }
 if ($env:ASHFARM_ROOM_TOUR) { $previewScript = Join-Path $PSScriptRoot 'preview_rooms.py' }
+if ($env:ASHFARM_ROOM_TOUR -eq 'maple') { $previewScript = Join-Path $projectDir 'Tools\Maple\preview.py' }
 
 function Find-Editor([string]$association) {
     $buildsKey = Get-Item -LiteralPath 'HKCU:\Software\Epic Games\Unreal Engine\Builds' -ErrorAction SilentlyContinue
@@ -67,6 +68,7 @@ public static extern bool ShowWindowAsync(System.IntPtr window, int command);
                 # Leave the editor running after positioning the camera.
                 $editorArgs = '"{0}" /Game/0_/Maps/Main -EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities -ExecCmds="py {1}"' -f $project, $previewScript.Replace('\','/')
             }
+            if ($env:ASHFARM_ROOM_TOUR -eq 'maple') { $editorArgs += ' -ddc=InstalledNoZenLocalFallback -NoAutoReimport' }
             Start-Process -FilePath $editor -ArgumentList $editorArgs -WorkingDirectory $projectDir -WindowStyle Normal
         } finally {
             $gate.ReleaseMutex()

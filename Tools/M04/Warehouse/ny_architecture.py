@@ -365,7 +365,6 @@ def build(scene):
     import ny_landmark_detail
     cells,parcels,_ = ny_plan.network()
     lost_city.buildings(scene,cells,parcels,Survey)
-    ny_northstreet.salvage(scene,district)
     for name,points in ny_access.entrances()[0].items():
         kind=name.split()[-1]
         if kind.startswith(("row_","house_","tower_","tenement_")):

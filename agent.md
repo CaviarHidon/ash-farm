@@ -79,7 +79,7 @@
 | 低层与高层 | 从街口分辨坡顶、老虎窗和高低错落的楼翼。内院凹口能看见侧窗与阴影 | [皇后区](Docs/Look/CityQueensRoofs.png) · [哈莱姆](Docs/Look/CityHarlemRoofs.png) · [布朗克斯](Docs/Look/CityBronxCourts.png) |
 | 全毁住宅 | 只剩残墙、倒伏楼板、钢筋和碎砖，轮廓明显低于邻楼。夜间原房间没有工作灯，邻楼入口仍可辨 | [街边](Docs/Look/CityRuin.png) · [连片坍塌](Docs/Look/CityRuinBlock.png) · [同机位夜景](Docs/Look/CityRuinNight.png) |
 
-[住宅清单](Tools/M04/Warehouse/ny_housing.py)保留原有的 233 处坍塌宅地。按六个城区分件的在用主建筑数分配新增废墟，1,160 栋中有 387 栋改为废墟，包括 333 栋住宅和 54 栋办公楼。全城共 620 处废墟，保留 773 栋主建筑。保持各片区约三分之一的新增战损比例，优先改造低层重复建筑，同一地块最多新增一处。保护农庄周边、63 栋老街住宅、公共设施、地标和 70 米以上办公主楼。用[曼哈顿清晨远景](Docs/Look/CitySunrise.png)复查塔冠和桥群轮廓。全毁地块仅生成[瓦砾和断墙](Tools/M04/Warehouse/ny_ruins.py)，移除相应门位、室内陈设、灯光和窗带。修改清单后同步更新街区、近景、室内痕迹、灯位、[交通图](Docs/Look/NYC.svg)和[净空报告](ArtSource/Greyline/Checks/ny_clearance.json)。
+[住宅清单](Tools/M04/Warehouse/ny_housing.py)按原有的 233 处坍塌宅地计算历史战损。按六个城区分件的在用主建筑数分配新增废墟，1,160 栋中有 387 栋改为废墟，包括 333 栋住宅和 54 栋办公楼。其中一处历史坍塌宅地已修复为枫树小屋。全城现有 619 处废墟，774 栋主建筑。保持各片区约三分之一的新增战损比例，优先改造低层重复建筑，同一地块最多新增一处。保护农庄周边、63 栋老街住宅、公共设施、地标和 70 米以上办公主楼。用[曼哈顿清晨远景](Docs/Look/CitySunrise.png)复查塔冠和桥群轮廓。全毁地块仅生成[瓦砾和断墙](Tools/M04/Warehouse/ny_ruins.py)，移除相应门位、室内陈设、灯光和窗带。修改清单后同步更新街区、近景、室内痕迹、灯位、[交通图](Docs/Look/NYC.svg)和[净空报告](ArtSource/Greyline/Checks/ny_clearance.json)。
 
 ### 农庄与北侧商业街
 
@@ -88,6 +88,14 @@
 [农庄周边](Docs/Look/FarmQuarter.png)在 288 × 320 米范围内覆盖 44 个城市网格。沿货运路转入北街时，要能从侧面辨认竖招。面向[杂货铺和宿舍](Docs/Look/NorthCorner.png)时，能从雨棚下看进各自的工作区。货箱、储物柜和[补水设备](Docs/Look/Refill.png)靠墙放置，保持入户小径、人行道和通向 Q 线的坡道畅通。
 
 [面包房](Docs/Look/CityEastBakery.png)、[咖啡馆](Docs/Look/CityNorthCafe.png)、[自行车行](Docs/Look/CityCycleShop.png)和[邮政所](Docs/Look/CityPost.png)分别用麦穗、杯碟、车架和信封图案识别。用[门前视角](Docs/Look/NorthCanopy.png)核对破窗边、店招与门楣灯的层次。对照[黄昏](Docs/Look/NorthSunset.png)和[夜间](Docs/Look/NorthNight.png)，让路灯、窗光和门头保留亮度差异。外围从远处先读出高低错落的楼体与废墟，背巷减少冷凝机、阳台和突出管线。
+
+### 北街的枫树小屋
+
+![从车道一侧看枫树小屋的山墙、门廊和独立车库](Docs/Maple/Front.png)
+
+这栋两层住宅位于基地北侧商业街后方的 [13, -7 地块](Docs/Maple/README.md)。奶油白横板、炭灰坡顶、深绿百叶和石柱门廊在秋叶之间保持清晰。草坪和成片花木限于这座宅院，周围街区继续保留战损和旱地。对照[黄昏街面](Docs/Maple/Evening.png)，保留门灯、车库窗和路旁矮灯的明暗层次。
+
+进门能看到[壁炉和沙发](Docs/Maple/Living.png)，沿木地板经过[中岛厨房](Docs/Maple/Kitchen.png)和餐桌可走到[后院露台](Docs/Maple/Garden.png)。[楼梯](Docs/Maple/Stair.png)连接两层，楼上走廊通向[主卧](Docs/Maple/Room.png)、[书房](Docs/Maple/Studio.png)、[宠物手作间](Docs/Maple/Pets.png)、[衣帽间](Docs/Maple/Closet.png)和[浴室](Docs/Maple/Bath.png)。白天核对格窗投影和窗外树冠，入夜检查壁炉、台灯和顶灯的照明范围。改动后从门前步行上楼，逐个检查房间入口，再下楼穿过餐厅到后院。
 
 ### 战后建筑与室内
 

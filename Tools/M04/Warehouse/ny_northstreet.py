@@ -255,24 +255,3 @@ def shop(d,lot,kind,style,x,front,w,blown):
             f.box("face_steel",u,.683,.815,.917,.692,.106)
             for w,h in ((.32,.104),(.104,.32)):
                 f.box("paper",u,1.019,.474,w,.012,h)
-
-
-def salvage(scene,district):
-    """The fourth North Street lot is a cellar. No intact rooms or utility lights."""
-    for home in ny_housing.inventory()[0][13,-7]:
-        if not home.ruined:
-            continue
-        d = district(scene,home.x,home.y)
-        d.orient(home.x,home.y,home.yaw)
-        f = _Front(d,home.x,home.y-.46*home.h)
-        for s in (-1,1):
-            f.tie("rust",(s*1.641,.087,.12),(s*1.641,.087,1.581),.082)
-            f.tie("rust",(s*1.641,.087,.799),(s*1.641,-.49,.135),.069)
-        f.box("face_wood",0,.157,1.109,3.794,.073,.647)
-        f.box("dark",0,.21,1.11,3.519,.055,.523)
-        f.lettering("paper","NORTH ST   /   UNSAFE",0,.255,1.119,.19)
-        for j in range(-6,7):
-            f.tie("old_paint",(j*.257-.062,.194,.535),(j*.257+.056,.194,.672),.086)
-        f.box("rust",0,.135,.612,3.636,.063,.224)
-        for i in (0,1):
-            _bin(f,2.89+i*.952,-.141,.155,None)
