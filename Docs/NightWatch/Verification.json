@@ -1,0 +1,88 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "world": "/Game/0_/Maps/Main",
+  "note": "Main sessions grouped by run. The latest update covers Survivor, Serpent, Rover and VehicleFire. Other suites are earlier results. VehicleFire targets city titans. The Serpent test uses walking and elevated player positions without jetpack immunity. The harness stages cameras, time and encounters.",
+  "pie_checks": 527,
+  "scenarios": {
+    "MotorPool": {
+      "run": "Greyline04",
+      "result": "PASS",
+      "checks": 37,
+      "screenshots": 22
+    },
+    "CityWildlife": {
+      "run": "Frontier3",
+      "result": "PASS",
+      "checks": 67,
+      "screenshots": 16
+    },
+    "CitySiege": {
+      "run": "Station04QA",
+      "result": "PASS",
+      "checks": 19,
+      "screenshots": 11
+    },
+    "NightWatch": {
+      "run": "GreyLedger",
+      "result": "PASS",
+      "checks": 36,
+      "screenshots": 9
+    },
+    "Arsenal": {
+      "run": "Greyline04",
+      "result": "PASS",
+      "checks": 56,
+      "screenshots": 16
+    },
+    "Traversal": {
+      "run": "MaskOne",
+      "result": "PASS",
+      "checks": 40,
+      "screenshots": 9
+    },
+    "Infected": {
+      "run": "Frontier3",
+      "result": "PASS",
+      "checks": 73,
+      "screenshots": 6
+    },
+    "VehicleFire": {
+      "run": "SilverSpire",
+      "result": "PASS",
+      "checks": 9,
+      "screenshots": 2
+    },
+    "Rover": {
+      "run": "SilverSpire",
+      "result": "PASS",
+      "checks": 73,
+      "screenshots": 8
+    },
+    "Survivor": {
+      "run": "ViperTwo",
+      "result": "PASS",
+      "checks": 23,
+      "screenshots": 11
+    },
+    "Ledger": {
+      "run": "Station04QA",
+      "result": "PASS",
+      "checks": 61,
+      "screenshots": 19
+    },
+    "Serpent": {
+      "run": "ViperStreet",
+      "result": "PASS",
+      "checks": 33,
+      "screenshots": 19
+    }
+  },
+  "automation_passed": [
+    "AshFarm.Fauna.CityRanges",
+    "AshFarm.Fauna.CityWildlife",
+    "AshFarm.Rover.BasinGrade",
+    "AshFarm.Rover.MotorPool",
+    "AshFarm.Rover.RoundTrip"
+  ],
+  "spire_update_checks": 138
+}

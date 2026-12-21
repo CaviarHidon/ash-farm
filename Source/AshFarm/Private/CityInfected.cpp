@@ -1,4 +1,5 @@
 #include "CityInfected.h"
+#include "ExpeditionCache.h"
 
 #include "CityStreets.h"
 #include "Components/CapsuleComponent.h"
@@ -155,6 +156,21 @@ void ACityInfectedDirector::Populate(AFarmPlayerController* PC)
 void ACityInfectedDirector::OnDefeat(FVector Position)
 {
     ++Defeated;
+    // Field salvage lives in the world until collected or the encounter expires.
+    if (Defeated%2==0)
+    {
+        if (auto* Box=GetWorld()->SpawnActor<AExpeditionCache>(Position+FVector(0,0,20),FRotator::ZeroRotator))
+        {
+            FCombatLootEntry Bundle;
+            Bundle.ResourceId="Wood";
+            Bundle.Category="Material";
+            Bundle.Kind=ECombatLootKind::Supply;
+            Bundle.Quantity=2;
+            Bundle.DisplayName=FText::FromString(TEXT("Stored timber"));
+            Box->Configure("CityTimber",{Bundle});
+            Box->SetLifeSpan(180.f);
+        }
+    }
     Cooldowns.Add({Position,0.f});
     NextWave=FMath::Max(NextWave,7.f);
 }
@@ -239,6 +255,9 @@ bool ACityInfected::Configure(int32 InKind, FRandomStream& Random)
     Steering=Random.RandRange(0,1) ? 1.f : -1.f;
     Goal=Home;
     SetActorScale3D(FVector(Infected::Types[Kind].Scale));
+    // Raid bodies share one draw batch per variant and joint. Keep individual
+    // damage queries and the original health, movement and attack logic.
+    if (bRaider) return true;
     for (const auto& Joint:Infected::Joints)
     {
         auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Infected::MeshPath(Kind,Joint));
@@ -298,6 +317,12 @@ bool ACityInfected::ApplyCombatHit(float Damage,APawn* Shooter)
     if (!Shooter || IsDead() || Damage<=0 || !FMath::IsFinite(Damage)) return false;
     auto* PC=Cast<AFarmPlayerController>(Shooter->GetController());
     if (!PC || PC->IsDriving() || PC->IsJetpackActive() || PC->IsIncapacitated()) return false;
+    return ApplySupportHit(Damage,Shooter->GetActorLocation());
+}
+
+bool ACityInfected::ApplySupportHit(float Damage,FVector Origin)
+{
+    if (IsDead() || Damage<=0 || !FMath::IsFinite(Damage) || Origin.ContainsNaN()) return false;
     Health=FMath::Max(0.f,Health-Damage);
     if (IsDead())
     {
@@ -305,13 +330,14 @@ bool ACityInfected::ApplyCombatHit(float Damage,APawn* Shooter)
         Hitbox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         if (Glob) Glob->SetHiddenInGame(true);
         SpitAge=0;
-        if (auto* Director=ACityInfectedDirector::Find(GetWorld())) Director->OnDefeat(GetActorLocation());
+        if (!bRaider)
+            if (auto* Director=ACityInfectedDirector::Find(GetWorld())) Director->OnDefeat(GetActorLocation());
     }
     else
     {
         Flinch=.23f;
         Memory=4.f;
-        Goal=Shooter->GetActorLocation();
+        Goal=Origin;
     }
     return true;
 }
@@ -335,7 +361,11 @@ bool ACityInfected::MoveAlong(FVector Heading,float Distance,const FRotator& Fac
     {
         const FVector Dir=Heading.RotateAngleAxis(Angle*Steering,FVector::UpVector);
         FVector To=From+Dir*Distance;
-        if (Doorway!=INDEX_NONE)
+        if (bRaider)
+        {
+            if (FVector::DistSquared2D(To,Home)>FMath::Square(8000.)) continue;
+        }
+        else if (Doorway!=INDEX_NONE)
         {
             // Door routes relax the street mask only. Every step must still
             // fit the enemy capsule, including on the way back outside.
@@ -511,10 +541,22 @@ void ACityInfected::Step(float Dt,AFarmPlayerController* PC,ACityInfectedDirecto
     if (PoseDelay<=0.f) { Pose(); PoseDelay=Range>2500.? .084f : .024f; }
 }
 
-void ACityInfected::Pose()
+UStaticMesh* ACityInfected::RaidMesh(int32 Variant,int32 JointIndex)
+{
+    static_assert(JointCount==Infected::Count);
+    return LoadObject<UStaticMesh>(nullptr,*Infected::MeshPath(Variant,Infected::Joints[JointIndex]));
+}
+
+void ACityInfected::Pose(TArray<FTransform>* Batch)
 {
     using namespace Infected;
-    if (Parts.Num()!=Count) return;
+    if (!Batch && Parts.Num()!=Count) return;
+    FTransform J[Count];
+    for (int32 I=0;I<Count;++I)
+    {
+        const int32 Parent=Joints[I].Parent;
+        J[I].SetTranslation(Parent<0 ? Joints[I].Pivot : Joints[I].Pivot-Joints[Parent].Pivot);
+    }
     const auto& Type=Types[Kind];
     const float Fall=IsDead()?FMath::SmoothStep(0.f,.67f,2.1f-Timer):0.f;
     const float StepSize=FMath::Clamp(Speed/Type.Chase,0.f,1.f);
@@ -526,12 +568,12 @@ void ACityInfected::Pose()
     const float Draw=(Kind==Brute?148.f:Kind==Runner?-34.f:41.f)*Crouch;
     const float Hit=Flinch/.23f;
     const float Drop=Fall*74 + FMath::Abs(Swing)*StepSize*4 + Crouch*7 + Attack*(Kind==Brute?24:6);
-    auto Rotate=[this](int32 Index,float Pitch,float Yaw=0.f,float Roll=0.f)
+    auto Rotate=[&J](int32 Index,float Pitch,float Yaw=0.f,float Roll=0.f)
     {
-        Parts[Index]->SetRelativeRotation(FRotator(Pitch,Yaw,Roll));
+        J[Index].SetRotation(FRotator(Pitch,Yaw,Roll).Quaternion());
     };
-    Parts[Torso]->SetRelativeLocationAndRotation(FVector(0,0,93.-Drop+Breath*1.35),
-        FRotator(FMath::Lerp(-Hunch+Breath*2+Hit*16+Crouch*13-Attack*29,87.f,Fall),Swing*StepSize*9,Hit*12+Breath*3));
+    J[Torso].SetTranslation(FVector(0,0,93.-Drop+Breath*1.35));
+    Rotate(Torso,FMath::Lerp(-Hunch+Breath*2+Hit*16+Crouch*13-Attack*29,87.f,Fall),Swing*StepSize*9,Hit*12+Breath*3);
     Rotate(Head,Hunch*.55f+Breath*5-Hit*16-Attack*9,FMath::Sin(Elapsed)*11,Kind==Walker?14.f:0.f);
     for (int32 Side=0;Side<2;++Side)
     {
@@ -542,8 +584,18 @@ void ACityInfected::Pose()
         const float Slash=Kind==Brute?94.f:Kind==Spitter?47.f:116.f;
         Rotate(ArmL+Side,FMath::Lerp(Reach-Gait*34+Draw+Attack*(Slash-Reach),-22.f,Fall),S*8,S*(12+23*Crouch));
         Rotate(ForearmL+Side,18+FMath::Abs(Gait)*29+Hit*30+(Kind==Runner?42.f:0.f)-Attack*15);
-        Parts[ThighL+Side]->SetRelativeLocationAndRotation(Joints[ThighL+Side].Pivot-FVector(0,0,Drop),
-            FRotator(FMath::Lerp(6+Gait*31+Knee*19+Crouch*14+Attack*21,81.f,Fall),0,S*3));
+        J[ThighL+Side].AddToTranslation(FVector(0,0,-Drop));
+        Rotate(ThighL+Side,FMath::Lerp(6+Gait*31+Knee*19+Crouch*14+Attack*21,81.f,Fall),0,S*3);
         Rotate(ShinL+Side,-11-Knee*48-Crouch*32-Attack*32-Fall*7);
+    }
+    for (int32 I=0;I<Count;++I)
+    {
+        if (!Batch) Parts[I]->SetRelativeTransform(J[I]);
+        else
+        {
+            const int32 Parent=Joints[I].Parent;
+            J[I]*=Parent<0 ? GetActorTransform() : J[Parent];
+            Batch[I].Add(J[I]);
+        }
     }
 }

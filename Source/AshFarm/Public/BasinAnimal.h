@@ -7,6 +7,7 @@
 
 class UStaticMeshComponent;
 class UBoxComponent;
+class ABasinPopulation;
 
 /** Wild inhabitants of Main. Habitat, food and sightings last for this world only. */
 UCLASS()
@@ -75,13 +76,13 @@ public:
 private:
     friend class ABasinPopulation;
     FString HabitatName;
-    bool Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, float Start, float Size);
-    bool CreateRig();
+    bool Settle(ABasinPopulation& Population, FName Kind, int32 Id, const TArray<FVector>& Trail, float Start, float Size);
+    bool CreateRig(ABasinPopulation& Population);
     void ShapeYoung();
     void FrameClan(float DeltaTime, FVector& Focus, FVector& Offset, float& Scale);
     void SenseClan(Basin::FSenses& Seen, const class APawn* Visitor);
     FString SpeciesTitle() const;
-    UStaticMeshComponent* Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset);
+    UStaticMeshComponent* Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset, class UStaticMesh* Built=nullptr);
     void MoveAlong(float DeltaSeconds, float Speed);
     void Fly(float Dt, const Basin::FSenses& Seen);
     void PoseFlight();
@@ -99,6 +100,7 @@ private:
     bool bClanView = false;
     bool bGroupThreat = false;
     bool bGroupShadow = false;
+    bool bCityThreat = false;
     float PhaseOffset = 0.f;
     float ViewDistance = 0.f;
     float InitialSize = 1.f;

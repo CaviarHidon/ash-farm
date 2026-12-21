@@ -239,6 +239,66 @@ FLIGHTS = (
 )
 
 
+# More families in the empty quadrants of existing parks. These sit on the
+# opposite side of the paths from the first survey and keep the original tags.
+CITY_PARKS = (
+    (357, "Raccoon", "Harlem Commons", (4,27), (-12,6)),
+    (358, "Tortoise", "Queens W Grove", (13,15), (12,-6)),
+    (359, "Hare", "Central Glade", (3,19), (60,6)),
+    (360, "Boar", "Central South Bank", (3,19), (9,-108)),
+    (361, "Porcupine", "Central West", (3,19), (-57,12)),
+    (362, "Skink", "Central Terrace", (3,19), (-6,60)),
+    (363, "Tortoise", "Central N Garden", (3,19), (-9,105)),
+    (364, "Raccoon", "Central NW Edge", (3,19), (-57,108)),
+    (365, "Porcupine", "Bronx South Wood", (16,34), (24,-45)),
+    (366, "Boar", "Bronx Park Hollow", (16,34), (-9,-12)),
+    (367, "Hare", "Bronx Clearing", (16,34), (-57,12)),
+    (368, "Skink", "Bronx Park Walk", (16,34), (-9,9)),
+    (369, "Boar", "Prospect SW Wood", (16,-6), (-60,-45)),
+    (370, "Raccoon", "Prospect Slope", (16,-6), (57,6)),
+)
+
+CITY_BANKS = (
+    (371,"Hare","Brooklyn Bank",987,-555),
+    (372,"Skink","Airport E Sand",1502,160),
+    (373,"Raccoon","East River Cut",420,226),
+    (374,"Tortoise","South Queens Bar",1210,-190),
+    (375,"Porcupine","Flushing Shelf",1300,876),
+    (376,"Boar","North Marsh",630,1783),
+    (377,"Hare","Queens Rise",1504,573),
+    (378,"Tortoise","West Rock Garden",-57,614),
+    (379,"Porcupine","Freight Bank",431,-398),
+    (380,"Skink","North Sand Spit",837,1785),
+)
+
+CITY_SKIES = (
+    (381,"Jackdaw","Greyline East",738,-369),
+    (382,"Bat","Southern Tracks",620,-495),
+    (383,"Owl","Prospect West",741,-200),
+    (384,"Swallow","North Gate Sky",617,-269),
+    (385,"Jackdaw","Brooklyn Arcade",788,65),
+    (386,"Bat","Old Viaduct",712,-72),
+    (387,"Owl","West Terminal",1184,8),
+    (388,"Swallow","JFK North",1320,76),
+    (389,"Jackdaw","Queens Yard",845,317),
+    (390,"Bat","Queens Court",1160,456),
+    (391,"Owl","Northern Depot",969,807),
+    (392,"Swallow","East Platform",1332,535),
+    (393,"Jackdaw","Flushing West",941,581),
+    (394,"Bat","Bronx Rail Shed",770,1480),
+    (395,"Owl","Stadium Tower",536,1340),
+    (396,"Swallow","Bronx Heights",589,1530),
+    (397,"Jackdaw","Bronx Signal",927,1276),
+    (398,"Bat","Midtown Attics",287,614),
+    (399,"Owl","North Heights",235,1016),
+    (400,"Swallow","East Avenue",318,781),
+    (401,"Jackdaw","Canal Square",139,315),
+    (402,"Bat","Lower Broadway",131,148),
+    (403,"Owl","Harlem Tower",133,1163),
+    (404,"Swallow","West Concourse",97,508),
+)
+
+
 def park_site(survey, lots, ident, kind, lot, offset):
     w,h,role = lots[lot]
     i,j = lot
@@ -322,13 +382,23 @@ def city_sites(survey):
         x,y,z,yaw = channel_site(survey,kind,(x,y),occupied)
         occupied.append((x,y))
         sites[ident] = kind,name,x,y,z,yaw
-    for ident,kind,name,x,y in FLIGHTS:
+    for ident,kind,name,lot,offset in CITY_PARKS:
+        x,y,z,yaw = park_site(survey,lots,ident,kind,lot,offset)
+        if any(hypot(x-u,y-v)<15 for u,v in occupied):
+            raise ValueError(f"Overlapping city habitat at {name}")
+        occupied.append((x,y))
+        sites[ident] = kind,name,x,y,z,yaw
+    for ident,kind,name,x,y in CITY_BANKS:
+        x,y,z,yaw = channel_site(survey,kind,(x,y),occupied)
+        occupied.append((x,y))
+        sites[ident] = kind,name,x,y,z,yaw
+    for ident,kind,name,x,y in FLIGHTS + CITY_SKIES:
         # Highest obstacle, terrain or rail anywhere under the full formation
         # and wingspan, with room for weather, a hunting dive and a bank.
         radius,margin = (49,28.5) if kind=="Veil" else (22,13.5)
         z = survey.peak(x,y,radius) + margin
         sites[ident] = kind,name,x,y,z,0
-    if len(sites) != len(PARKS)+len(WASHES)+len(FLIGHTS):
+    if len(sites) != sum(map(len, (PARKS,WASHES,FLIGHTS,CITY_PARKS,CITY_BANKS,CITY_SKIES))):
         raise ValueError("Duplicate city range ID")
     return sites
 

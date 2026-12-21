@@ -1,8 +1,10 @@
-# 灰线 06 运输车与 J7 喷气背包
+# 灰线车队、垂直起降飞机与 J7 喷气背包
 
 [全域图](../Planning/Main.png) · [路线规划与飞行估时](../Planning/Planner.html) · [动物分布](../Fauna/Ranges/README.md) · [Main 实机检查数据](main-pie.json) · [自动化检查汇总](automation.json)
 
 ## 从农庄出发
+
+[06 号改装车](MotorPool/TruckDay.png)在原底盘上加装分段护板、宽轮眉和前防撞架。可以从[车尾](MotorPool/TruckRearDay.png)检查货斗里的卷布和支撑杆，从[驾驶室](MotorPool/TruckCab.png)查看双表盘和开关护栏。双表盘是车内装饰，实时车速与档位在屏幕下沿显示。按 F 查看[跟车视角](MotorPool/TruckChase.png)。
 
 ![新版农庄南门车位与前方通道](SouthGate.png)
 
@@ -17,6 +19,45 @@
 | V 第三人称或 F 第一人称 | WASD | 跳跃 | 按住奔跑 | J 起飞，G 上车 |
 | 06 运输车 | W 前进，S 倒车，A / D 转向 | 刹车 | — | F 切换驾驶室与跟车视角，按住鼠标中键环视，滚轮调整跟车距离 |
 | J7 飞行中 | WASD 沿视角水平移动 | 上升 | 1.25 倍加力 | 左 Ctrl 下降，按 1–5 或滚轮换挡，F 切视角，J 关闭 |
+
+## 驾驶武装载具和摩托车
+
+[坦克车位](MotorPool/TankBay.png) · [飞机升空](MotorPool/VTOLFlight.png) · [街边摩托](MotorPool/BikeBay.png) · [Main 实机乘降和开火检查](MotorPool/main-pie.json)
+
+从默认农庄南门出去，面朝城外时，向右沿横街找履带坦克，向左找双涵道飞机。优先停靠在离出口约 20 米的路肩。若上方有高架或车位被障碍物占用，系统会尝试同侧备选车位。靠近车身按 G，第一人称也可用右键。停稳后按 G 或右键下车。
+
+| 车型 | 行驶与视角 | 战斗与限制 |
+|---|---|---|
+| Kestrel 摩托 | 城市路肩随机出现。W / S 前后移动，A / D 转向，空格刹车，F 切换视角 | 无车载武器。最高约 95 km/h |
+| Mastiff 坦克 | W / S 前后移动，A / D 可原地转向，空格刹车 | 移动鼠标转动炮塔，左键开火，F 切换瞄具。直击伤害 365，每发间隔 1.55 秒。5.65 米内无遮挡的其他敌人受到 175 点伤害 |
+| Osprey 垂直起降飞机 | 按住空格起飞，W / S 前后移动，A / D 转向，左 Shift 刹车。松开升降键后悬停，按住左 Ctrl 降落 | 鼠标瞄准，按住左键连射，每发 70 点伤害。落地后才能离机，找平整、宽阔且无障碍的场地 |
+
+两种车载武器均可攻击城市巨兽和感染者，不消耗背包弹药。瞄准巨兽时，准星上方显示名称与生命值，下方的短条表示冷却。命中敌人时准星周围出现琥珀色短线。若能看见目标却打不中，检查炮口前方是否有掩体。
+
+摩托沿实际街段随机选点，附近已有三辆时暂停添加。每局最多 12 辆，达到上限后仅回收 560 米外、近期不可见且从未驾驶过的摩托。停靠位置仅在当前对局保留。
+
+车辆沿用 [GreylineRover](../../Source/AshFarm/Private/GreylineRover.cpp) 的乘降与地面接触判定。[MotorPool](../../Source/AshFarm/Private/MotorPool.cpp) 处理车位、飞行和开火。[MotorPoolModels](../../Source/AshFarm/Private/MotorPoolModels.cpp) 为每个活动部位生成独立网格。摩托骑手使用专用坐姿模型，离车时恢复原角色及骨骼。运行编辑器自动化组 `AshFarm.Rover` 检查物理和操控。在 Main 停止 PIE 后执行 [verify_motorpool.py](../../Tools/Rover/verify_motorpool.py)，结果记录于 `Saved/MotorPool`。
+
+[verify_fire.py](../../Tools/Rover/verify_fire.py) 在两局 Main 中分别用 `FarmSiege Ground` 和 `FarmSiege Air` 建立遭遇。脚本将载具移至测试街区，角色登车后使用正常的瞄准、开火和冷却路径，逐项核对首发扣血、击杀与弹数。集成脚本中的测试名为 `MotorPool` 和 `VehicleFire`。
+
+### 车辆外观与昼夜检查
+
+[打开四款车的实机对比](../NightWatch/Fieldbook.html#motor-pool)，点击 **Compare at dusk** 查看同一机位在傍晚的外观。拍摄位置取自当局车位。摩托按道路随机生成，骑行时使用戴头盔的独立坐姿模型。
+
+车队使用同一套旧盆地金属材质。蓝灰车漆、锌钢、铜件、暗色橡胶和织物保留各自的粗糙度。曲面按车体截面展开 UV，车辆移动时磨损纹理随车移动。大灯与转动部件沿用游戏的车辆坐标和瞄准轴。
+
+| 车辆 | 实景参考和建模重点 |
+|---|---|
+| Kestrel | 参考 [BMW R 1300 GS Adventure](https://www.bmwmotorcycles.com/en/models/adventure/r1300gs-adventure.html) 的高位风挡、裸露机械和侧箱比例。采用分层坐垫、轮辐、胎块、避震器、皮带与帆布边包。 |
+| Mastiff | 参考 [The Tank Museum 的馆藏车辆](https://tankmuseum.org/tank-nuts/tank-collection?tpage=3) 的轮组和炮塔轮廓。12 个负重轮和 120 节履带分两组实例化，左右两组按各自的实际行程差速运动。 |
+| Osprey | 参考 [Bell V-22](https://www.bellflight.com/products/bell-boeing-v-22) 的双侧布局与 [Airbus Fenestron](https://www.airbus.com/en/newsroom/stories/2022-07-safety-innovation-2-the-fenestron) 的环形进气唇。机舱有透明舱盖、骨架、坐席、仪表，机身两侧为带导流支撑的反转风扇。 |
+| Truck 06 | 保留团队制作的车体、轮胎和悬挂。在车顶原有固定轨上增加备用轮、绑带和野外装备卷。 |
+
+这些图片仅作比例与结构参考。新几何由 [MotorCoachwork.h](../../Source/AshFarm/Private/MotorCoachwork.h) 与车队生成器构建。执行 `MotorPool` 检查时，脚本分别在正午和傍晚拍摄四辆车，文件名为车型加 `Day.png` 或 `Dusk.png`。脚本还会检查履带实例数量、碰撞设置和原地转向时的链节位移。
+
+[坦克瞄准 Railbreaker](MotorPool/TankHit.png) · [飞机瞄准 Storm Sail](MotorPool/VTOLHit.png) · [实机命中与击杀记录](MotorPool/vehicle-fire.json)
+
+本轮两次定点测试中，坦克 4 发击败 1,400 生命值的 Railbreaker。Osprey 升至 15.7 米后，15 发击败 1,050 生命值的 Storm Sail。
 
 ## 开车去城区和旧盆地
 
