@@ -197,12 +197,15 @@ class Survey(Station):
 
 def routes(scene):
     cells,parcels,edges = plan.network()
-    import ny_maple
+    import ny_maple, ny_villa
     doors,layouts = ny_access.entrances()
     # Check the original city and detail geometry all the way to the new steps.
     scene.route("residential_approaches","Maple 13,-7",
                 [(ny_maple.X+1.65,ny_maple.Y+y,z) for y,z in
                  ((-12.,0.),(-7.,.106),(-3.,.15),(-1.92,.63),(-.05,.63))])
+    scene.route("residential_approaches","Villa 11,-4",
+                [(ny_villa.X+ny_villa.DOOR,ny_villa.Y+y,z) for y,z in
+                 ((-16.,0.),(-10.,.106),(-3.2,.15),(-1.92,.69),(-.05,.69))])
     def ident(p):
         return tuple(round(v,5) for v in p[:2])
     streets={ident(ny_verges.doorstep(h)):ny_lanes.rim(lot)[h.frontage]
@@ -310,10 +313,12 @@ def main():
     # across a passage even when their UE collision is intentionally off.
     import ny_architecture
     ny_architecture.build(scene)
-    import ny_maple
+    import ny_maple, ny_villa
     porch=lost_city.District(scene,"Maple")
     for (x,y,z),size in ny_maple.approach():
         porch.block("stone",(ny_maple.X+x,ny_maple.Y+y,ny_maple.Z+z),size)
+    for (x,y,z),size in ny_villa.steps():
+        porch.block("stone",(ny_villa.X+x,ny_villa.Y+y,ny_villa.Z+z),size)
     result = scene.report()
     result["housing"] = ny_housing.survey()
     result["street_layout"] = ny_lanes.survey()

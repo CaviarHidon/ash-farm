@@ -1,0 +1,182 @@
+[
+  {
+    "home": "Maple",
+    "distance": 48.0,
+    "detail": false,
+    "proxy": true,
+    "requested": false,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 36.4,
+    "detail": false,
+    "proxy": true,
+    "requested": false,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 35.6,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 30.4,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 29.6,
+    "detail": true,
+    "proxy": false,
+    "requested": true,
+    "meshes": 13,
+    "lamps": 24,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 30.4,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 29.6,
+    "detail": true,
+    "proxy": false,
+    "requested": true,
+    "meshes": 13,
+    "lamps": 24,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 38.6,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Maple",
+    "distance": 39.4,
+    "detail": false,
+    "proxy": true,
+    "requested": false,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 48.0,
+    "detail": false,
+    "proxy": true,
+    "requested": false,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 36.4,
+    "detail": false,
+    "proxy": true,
+    "requested": false,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 35.6,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 30.4,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 29.6,
+    "detail": true,
+    "proxy": false,
+    "requested": true,
+    "meshes": 14,
+    "lamps": 25,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 30.4,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 29.6,
+    "detail": true,
+    "proxy": false,
+    "requested": true,
+    "meshes": 14,
+    "lamps": 25,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 38.6,
+    "detail": false,
+    "proxy": true,
+    "requested": true,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  },
+  {
+    "home": "Villa",
+    "distance": 39.4,
+    "detail": false,
+    "proxy": true,
+    "requested": false,
+    "meshes": 0,
+    "lamps": 0,
+    "ok": true
+  }
+]

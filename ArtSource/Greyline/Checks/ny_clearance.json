@@ -1,7 +1,7 @@
 {
   "passed": true,
   "frame": "ny_plan local XYZ in metres",
-  "faces": 3114730,
+  "faces": 3113886,
   "method": "Continuous upright rectangular clearance and projected centreline floor intervals",
   "limits": "Source geometry before FBX and text baking. Exterior and ground-floor routes. See UE Pawn sweeps separately.",
   "width_m": 0.84,
@@ -9,9 +9,9 @@
   "floor_tolerance_m": 0.2,
   "groups": {
     "residential_approaches": {
-      "total": 658,
-      "passed": 658,
-      "clear_length_xy_m": 6979.28
+      "total": 659,
+      "passed": 659,
+      "clear_length_xy_m": 6995.23
     },
     "entrances": {
       "total": 810,
@@ -1049,9 +1049,9 @@
   "housing": {
     "total": 1166,
     "historic": 63,
-    "destroyed": 565,
-    "standing": 601,
-    "restored_from_original_losses": 1,
+    "destroyed": 564,
+    "standing": 602,
+    "restored_from_original_losses": 2,
     "city_buildings": {
       "before": 1160,
       "removed": 387,
@@ -1095,14 +1095,14 @@
     "minimum_projected_gap_m": 1.2,
     "destroyed_by_district": {
       "Bronx": 108,
-      "Brooklyn": 187,
+      "Brooklyn": 186,
       "Harlem": 37,
       "Queens": 233
     },
     "standing_nonhistoric_shapes": {
       "corner": 35,
       "court": 50,
-      "gable": 80,
+      "gable": 81,
       "gambrel": 33,
       "hip": 39,
       "mansard": 38,

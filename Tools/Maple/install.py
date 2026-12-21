@@ -1,12 +1,11 @@
 """Import the generated meshes, local finishes, collision and lamps into Main."""
 from pathlib import Path
-import os,sys,json
+import os,sys,json,runpy
 import unreal as ue
 root=Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir()))
 sys.path.insert(0,str(root/"Tools/M04/Warehouse"))
 import import_station as imp
 import ny_maple as lot
-from ny_plan import world
 folder="/Game/0_/Maple"
 src=root/"Saved/Maple"
 M=imp.MAT
@@ -89,11 +88,6 @@ def material(key):
     return mat
 
 
-def position(x,y,z):
-    e,n,h=world(lot.X+x,lot.Y+y,lot.Z+z)
-    return ue.Vector(n,e,h)
-
-
 def lights():
     # Position above local finished floor, flux, radius (m), temperature.
     f,u=lot.FLOORS
@@ -143,58 +137,7 @@ def install():
                 imp.import_meshes([g],materials,scenery=True,source=src,folder=folder,smooth=True)
                 ue.log("MAPLE_ASSET "+g["name"])
     if os.getenv("MAPLE_ASSETS_ONLY"):return
-    level=ue.EditorLoadingAndSavingUtils.load_map(imp.MAIN)
-    editor=ue.get_editor_subsystem(ue.EditorActorSubsystem)
-    before=imp.main_actors()
-    original=imp.farm_snapshot(before)
-    assert original and level
-    tag="GreylineMaple"
-    old={a.get_actor_label():a for a in before if a.actor_has_tag(tag)}
-    def place(name,cls,pos):
-        a=old.pop(name,None) or editor.spawn_actor_from_class(cls,pos)
-        a.set_actor_label(name)
-        a.set_folder_path("Greyline/New York/Maple")
-        a.set_editor_property("tags",[tag])
-        a.set_actor_location_and_rotation(pos,ue.Rotator(yaw=90),False,True)
-        return a
-    for g in rows:
-        key=g["name"]
-        a=place(key,ue.StaticMeshActor,position(0,0,0))
-        comp=a.static_mesh_component
-        comp.set_static_mesh(imp.load(folder+"/SM_"+key))
-        solid=key=="MapleCollision"
-        comp.set_collision_profile_name("BlockAll" if solid else "NoCollision")
-        comp.set_visibility(not solid)
-        comp.set_editor_property("cast_shadow",not solid)
-        comp.set_editor_property("affect_distance_field_lighting",not solid)
-        comp.set_cull_distance(30000. if key in ("MapleShell","MapleRoof","MapleGrounds","MapleGarage") else 10400.)
-    for name,(point,power,radius,temp) in lights().items():
-        a=place("MapleLamp"+name,ue.PointLight,position(*point))
-        c=a.get_component_by_class(ue.PointLightComponent)
-        c.set_mobility(ue.ComponentMobility.MOVABLE)
-        c.set_editor_property("intensity_units",ue.LightUnits.LUMENS)
-        c.set_editor_property("use_temperature",True)
-        c.set_editor_property("cast_shadows",name in ("Porch","Lounge","Kitchen","Suite","Table","Studio","Pets","Linen","Vanity"))
-        # Keep the work lights subordinate to the sun, with warm tungsten
-        # accents and more neutral ceiling fixtures over linen and paint.
-        if name in ("Porch","Coach","Rear","PathL","PathR"):
-            power*=.21
-            temp+=360
-        elif name in ("NightstandL","NightstandR","FloorLamp","LinenRail","Range","StudioDesk","Hearth"):
-            power*=.29
-            temp+=520
-        else:
-            power*=.195 if name in ("Kitchen","Bath","Vanity","Suite","Lounge","Hall","Pets","Linen") else .24
-            temp+=1590
-        for attr,v in dict(intensity=power,temperature=temp,source_radius=6 if radius<2 else 13,
-            specular_scale=.16,
-            attenuation_radius=radius*100,volumetric_scattering_intensity=.055,indirect_lighting_intensity=.44,
-            max_draw_distance=3600,max_distance_fade_range=975).items():
-            c.set_editor_property(attr,float(v))
-    assert not old,old.keys()
-    assert original==imp.farm_snapshot(imp.main_actors())
-    assert ue.EditorLoadingAndSavingUtils.save_map(level,imp.MAIN)
-    ue.log("MAPLE_INSTALLED "+str((len(rows),len(lights()))))
+    runpy.run_path(str(root/"Tools/Villa/install.py"))["place"]()
 
 
 if __name__=="__main__":

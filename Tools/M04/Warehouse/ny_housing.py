@@ -286,12 +286,14 @@ def survey():
     assert set(by_district)==set(STOCK)
     assert set(shapes)=={style for stock in STOCK.values() for row in stock for style in row}
     # Keep the seeded historical damage roll stable for every other building.
-    import ny_maple
+    import ny_maple, ny_villa
     assert any(h.seed==ny_maple.SEED and h.ruined for h in homes[ny_maple.LOT])
     by_district[cells[ny_maple.LOT]]-=1
-    shapes["gable"]+=1
-    return dict(total=total, historic=historic, destroyed=losses-1, standing=total-losses+1,
-                restored_from_original_losses=1,
+    assert any(h.seed==ny_villa.SEED and h.ruined for h in homes[ny_villa.LOT])
+    by_district[cells[ny_villa.LOT]]-=1
+    shapes["gable"]+=2
+    return dict(total=total, historic=historic, destroyed=losses-2, standing=total-losses+2,
+                restored_from_original_losses=2,
                 city_buildings=report,
                 nearby_pairs=len(gaps),minimum_projected_gap_m=round(min(gaps),3),
                 destroyed_by_district=dict(sorted(by_district.items())),

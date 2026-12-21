@@ -79,7 +79,7 @@
 | 低层与高层 | 从街口分辨坡顶、老虎窗和高低错落的楼翼。内院凹口能看见侧窗与阴影 | [皇后区](Docs/Look/CityQueensRoofs.png) · [哈莱姆](Docs/Look/CityHarlemRoofs.png) · [布朗克斯](Docs/Look/CityBronxCourts.png) |
 | 全毁住宅 | 只剩残墙、倒伏楼板、钢筋和碎砖，轮廓明显低于邻楼。夜间原房间没有工作灯，邻楼入口仍可辨 | [街边](Docs/Look/CityRuin.png) · [连片坍塌](Docs/Look/CityRuinBlock.png) · [同机位夜景](Docs/Look/CityRuinNight.png) |
 
-[住宅清单](Tools/M04/Warehouse/ny_housing.py)按原有的 233 处坍塌宅地计算历史战损。按六个城区分件的在用主建筑数分配新增废墟，1,160 栋中有 387 栋改为废墟，包括 333 栋住宅和 54 栋办公楼。其中一处历史坍塌宅地已修复为枫树小屋。全城现有 619 处废墟，774 栋主建筑。保持各片区约三分之一的新增战损比例，优先改造低层重复建筑，同一地块最多新增一处。保护农庄周边、63 栋老街住宅、公共设施、地标和 70 米以上办公主楼。用[曼哈顿清晨远景](Docs/Look/CitySunrise.png)复查塔冠和桥群轮廓。全毁地块仅生成[瓦砾和断墙](Tools/M04/Warehouse/ny_ruins.py)，移除相应门位、室内陈设、灯光和窗带。修改清单后同步更新街区、近景、室内痕迹、灯位、[交通图](Docs/Look/NYC.svg)和[净空报告](ArtSource/Greyline/Checks/ny_clearance.json)。
+[住宅清单](Tools/M04/Warehouse/ny_housing.py)按原有的 233 处坍塌宅地计算历史战损。按六个城区分件的在用主建筑数分配新增废墟，1,160 栋中有 387 栋改为废墟，包括 333 栋住宅和 54 栋办公楼。两处历史坍塌宅地已修复为枫树小屋和玫瑰别墅。全城现有 618 处废墟，775 栋主建筑。保持各片区约三分之一的新增战损比例，优先改造低层重复建筑，同一地块最多新增一处。保护农庄周边、63 栋老街住宅、公共设施、地标和 70 米以上办公主楼。用[曼哈顿清晨远景](Docs/Look/CitySunrise.png)复查塔冠和桥群轮廓。全毁地块仅生成[瓦砾和断墙](Tools/M04/Warehouse/ny_ruins.py)，移除相应门位、室内陈设、灯光和窗带。修改清单后同步更新街区、近景、室内痕迹、灯位、[交通图](Docs/Look/NYC.svg)和[净空报告](ArtSource/Greyline/Checks/ny_clearance.json)。
 
 ### 农庄与北侧商业街
 
@@ -96,6 +96,16 @@
 这栋两层住宅位于基地北侧商业街后方的 [13, -7 地块](Docs/Maple/README.md)。奶油白横板、炭灰坡顶、深绿百叶和石柱门廊在秋叶之间保持清晰。草坪和成片花木限于这座宅院，周围街区继续保留战损和旱地。对照[黄昏街面](Docs/Maple/Evening.png)，保留门灯、车库窗和路旁矮灯的明暗层次。
 
 进门能看到[壁炉和沙发](Docs/Maple/Living.png)，沿木地板经过[中岛厨房](Docs/Maple/Kitchen.png)和餐桌可走到[后院露台](Docs/Maple/Garden.png)。[楼梯](Docs/Maple/Stair.png)连接两层，楼上走廊通向[主卧](Docs/Maple/Room.png)、[书房](Docs/Maple/Studio.png)、[宠物手作间](Docs/Maple/Pets.png)、[衣帽间](Docs/Maple/Closet.png)和[浴室](Docs/Maple/Bath.png)。白天核对格窗投影和窗外树冠，入夜检查壁炉、台灯和顶灯的照明范围。改动后从门前步行上楼，逐个检查房间入口，再下楼穿过餐厅到后院。
+
+### 布鲁克林的玫瑰别墅
+
+![玫瑰别墅的高低山墙、老虎窗和白色门廊](Docs/Villa/Front.png)
+
+[11, -4 地块](Docs/Villa/README.md)采用奶油色墙面、栗红瓦顶、偏左的高山墙和小山墙，右侧老虎窗下接白栏门廊。核对[前庭](Docs/Villa/Porch.png)的玫瑰、修剪灌木和敞开的院门，[黄昏](Docs/Villa/Dusk.png)和[夜间](Docs/Villa/Night.png)应能区分庭灯、门廊吊灯和室内窗光。花木止于院墙，保留周围街区的战损。
+
+一层的[音乐客厅](Docs/Villa/Music.png)以红色花毯、环窗书架、[钢琴和大提琴](Docs/Villa/Piano.png)为主，后厅对照[石砌壁炉和扶手椅](Docs/Villa/Hearth.png)。[楼梯](Docs/Villa/Stair.png)通往二层，斜顶下分别复查[阅读角的格纹椅](Docs/Villa/Reading.png)、[卧室的花墙和飘窗](Docs/Villa/Bedroom.png)、[画室的紫帘和深木古董柜](Docs/Villa/Gallery.png)。从院门连续走到楼上五间房，再下楼穿过客厅和厨房，到后廊吊椅旁出门。
+
+这两栋独立住宅共用 [StreetResidence](Source/AshFarm/Private/StreetResidence.cpp)。按本地玩家与正门的水平距离，36 米内异步预载，30 米内切至精细网格和灯光，离开 30 米恢复远景，超过 39 米释放加载请求。保留简化碰撞和可破坏窗格。复查两栋住宅的[距离切换](Tools/Villa/stream_test.py)，确保近景可用之前始终有外壳，远离后没有室内灯光或重复组件。普通街屋继续按街区分块。
 
 ### 战后建筑与室内
 
