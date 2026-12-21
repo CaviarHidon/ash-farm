@@ -242,7 +242,9 @@ FLIGHTS = (
 # More families in the empty quadrants of existing parks. These sit on the
 # opposite side of the paths from the first survey and keep the original tags.
 CITY_PARKS = (
-    (357, "Raccoon", "Harlem Commons", (4,27), (-12,6)),
+    # Keep tag 357 on the north lawn of Central Park. The only clear lane
+    # at (4,27) overlaps family 214, and the other quadrants meet trees.
+    (357, "Raccoon", "Harlem Commons", (3,19), (-24,109)),
     (358, "Tortoise", "Queens W Grove", (13,15), (12,-6)),
     (359, "Hare", "Central Glade", (3,19), (60,6)),
     (360, "Boar", "Central South Bank", (3,19), (9,-108)),
