@@ -11,6 +11,14 @@ from random import Random
 
 import ny_plan as plan
 import ny_frontage
+import ny_cedar
+import ny_maple
+import ny_villa
+
+
+# Select the original unit, not its whole block. Cedar shares its lot with
+# a standing tenement. Keep all three historic rolls in the damage pool.
+RESTORED = frozenset((site.LOT, site.SEED) for site in (ny_maple, ny_villa, ny_cedar))
 
 
 @dataclass(frozen=True)
@@ -286,14 +294,13 @@ def survey():
     assert set(by_district)==set(STOCK)
     assert set(shapes)=={style for stock in STOCK.values() for row in stock for style in row}
     # Keep the seeded historical damage roll stable for every other building.
-    import ny_maple, ny_villa
-    assert any(h.seed==ny_maple.SEED and h.ruined for h in homes[ny_maple.LOT])
-    by_district[cells[ny_maple.LOT]]-=1
-    assert any(h.seed==ny_villa.SEED and h.ruined for h in homes[ny_villa.LOT])
-    by_district[cells[ny_villa.LOT]]-=1
-    shapes["gable"]+=2
-    return dict(total=total, historic=historic, destroyed=losses-2, standing=total-losses+2,
-                restored_from_original_losses=2,
+    for lot,seed in RESTORED:
+        assert any(h.seed==seed and h.ruined for h in homes[lot])
+        by_district[cells[lot]]-=1
+    restored=len(RESTORED)
+    shapes["gable"]+=restored
+    return dict(total=total, historic=historic, destroyed=losses-restored, standing=total-losses+restored,
+                restored_from_original_losses=restored,
                 city_buildings=report,
                 nearby_pairs=len(gaps),minimum_projected_gap_m=round(min(gaps),3),
                 destroyed_by_district=dict(sorted(by_district.items())),

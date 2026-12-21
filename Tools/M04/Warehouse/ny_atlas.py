@@ -10,7 +10,7 @@ from pathlib import Path
 
 import ny_curve
 import ny_housing
-import ny_maple, ny_villa
+import ny_maple, ny_villa, ny_cedar
 import ny_lanes
 import ny_plan as plan
 import ny_transit as rail
@@ -182,6 +182,10 @@ def base(m,cells,lots,edges):
             continue
         if (i,j) in housing:
             for unit in housing[i,j]:
+                if unit.seed == ny_cedar.SEED and (i,j)==ny_cedar.LOT:
+                    sx,sy=project(ny_cedar.X-5.5,ny_cedar.Y+13)
+                    roofs[AMBER].append(f"M{sx} {sy}h11v13h-4v1.5h-7Z")
+                    continue
                 if unit.seed == ny_villa.SEED and (i,j)==ny_villa.LOT:
                     sx,sy=project(ny_villa.X-6,ny_villa.Y+12)
                     roofs[AMBER].append(f"M{sx} {sy}h12v14h-12Z")

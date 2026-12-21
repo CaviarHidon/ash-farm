@@ -371,11 +371,10 @@ def _crown(d,r,style,wall,x,y,w,h,base,levels,damage,historic=False):
 
 def _residences(d):
     import ny_housing
-    import ny_maple, ny_villa
     import ny_roofs
     import ny_ruins
     for home in ny_housing.inventory()[0][d.lot]:
-        if (d.lot,home.seed) in ((ny_maple.LOT,ny_maple.SEED),(ny_villa.LOT,ny_villa.SEED)):
+        if (d.lot,home.seed) in ny_housing.RESTORED:
             assert home.ruined
             continue  # Replaced in Main by the separately furnished two-storey home.
         d.orient(home.x,home.y,home.yaw)
