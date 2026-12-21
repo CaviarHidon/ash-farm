@@ -2,6 +2,16 @@
 
 [当前街区合并版与实机检查](Docs/Integration/README.md)
 
+**帝国大厦的盘塔巨蛇**　[Spire Viper 实机图](Docs/NightWatch/Fieldbook.html#spire-viper) · [战斗说明](Tools/CitySiege/SpireViper.md)。从曼哈顿帝国大厦西侧广场接近，看到颈褶张开就往侧面走出亮绿色的圈。等毒液消散再回到原位。命中蛇头、颈部或盘绕的蛇身都能削减同一条生命值。
+
+**城市巨兽**　[裂轨者与风帆兽实机图](Docs/NightWatch/Fieldbook.html#relay-siege)展示了 Railbreaker 双拳砸楼和 Storm Sail 的空中雷击。靠近警戒圈时尽快离开落点，击退巨兽后再到中继楼旁修复。
+
+**灰线站物资簿**　[界面实机图](Docs/NightWatch/Fieldbook.html#field-ledger)展示了选井、种植、建造、库存和野外装备。按 `I` 看库存，外出时按鼠标中键打开装备。
+
+**夜间防守与城市远征**　南门外按 `T` 预览或切换无限弹药的机枪和激光塔，左键部署，右键取消。20:00、22:00 和午夜各有 80、112、144 只感染者进攻，一夜合计 336 只。到门外横街找坦克与垂直起降飞机，按 `G` 上车，在城里击退巨兽，再用木料修复中继楼。[防守与维修指南](Docs/NightWatch/README.md) · [十种城市动物](Docs/Fauna/CityWildlife.md) · [巨兽与中继楼](Tools/CitySiege/README.md)
+
+**灰线巡护员**　按 `V` 查看银发、单肩披风和金边长衣。角色默认露脸，按 `K` 可戴上或取下半面具。面具仅用于外观。按 `F` 切换第一人称，按 `J` 启用喷气背包。[角色与南门实机图](Docs/NightWatch/Fieldbook.html#survivor) · [车辆昼暮对比](Docs/NightWatch/Fieldbook.html#motor-pool) · [角色建模与来源](ArtSource/Survivor/README.md)
+
 **探索更新**　[运输车](Docs/Rover/README.md)可经 04 引道往返城区和旧盆地。感染者能追进沿街店铺，角色成功返场会自动补满已持有武器的弹药。
 
 **第一人称战斗**　进入 Main，按 `F` 后面向农场水泵东侧的 `ARMORY` 箱，左键领取武器和补给。滚轮切换武器，中键打开可点选的装备面板。按 `M` 使用医疗包，`H` 保留给破窗。[武器、生命与操作说明](Docs/Arsenal/README.md) · [第一人称启动](查看生活区.cmd)

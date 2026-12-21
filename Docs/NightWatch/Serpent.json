@@ -1,0 +1,1242 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "Main",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "one tower guardian",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "asleep at the farm",
+      "actual": "Dormant",
+      "expected": "Dormant"
+    },
+    {
+      "check": "fresh serpent",
+      "actual": 1400.0,
+      "expected": 1400.0
+    },
+    {
+      "check": "fresh player",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "armory supplies carbine",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "carbine equipped",
+      "actual": "Carbine",
+      "expected": "Carbine"
+    },
+    {
+      "check": "loaded magazine",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "combat still in first person",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "combat clock",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "portrait leaves boss asleep",
+      "actual": "Dormant",
+      "expected": "Dormant"
+    },
+    {
+      "check": "attack from the street",
+      "actual": "Windup",
+      "expected": "Windup"
+    },
+    {
+      "check": "on foot",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "mark on pavement",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "walk clear of spill",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no damage on street",
+      "actual": 100.0,
+      "expected": 100.0
+    },
+    {
+      "check": "real attack triggered",
+      "actual": "Windup",
+      "expected": "Windup"
+    },
+    {
+      "check": "venom keeps original target",
+      "actual": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ],
+      "expected": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    {
+      "check": "escaped ring",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "dodge avoids impact and pool",
+      "actual": [
+        100.0,
+        false
+      ],
+      "expected": [
+        100.0,
+        false
+      ]
+    },
+    {
+      "check": "venom impact",
+      "actual": 74.0,
+      "expected": 74.0
+    },
+    {
+      "check": "poison tick",
+      "actual": 68.0,
+      "expected": 68.0
+    },
+    {
+      "check": "poison tick",
+      "actual": 62.0,
+      "expected": 62.0
+    },
+    {
+      "check": "poison tick",
+      "actual": 56.0,
+      "expected": 56.0
+    },
+    {
+      "check": "poison expires",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "medkit restores 40 HP",
+      "actual": 96.0,
+      "expected": 96.0
+    },
+    {
+      "check": "carbine consumes ammo",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "defeat phase",
+      "actual": "Repelled",
+      "expected": "Repelled"
+    },
+    {
+      "check": "serpent health exhausted",
+      "actual": 0.0,
+      "expected": 0.0
+    },
+    {
+      "check": "defeat clears poison",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "carbine reloaded",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "no post-defeat damage",
+      "actual": 52.0,
+      "expected": 52.0
+    }
+  ],
+  "screenshots": [
+    "Tower.png",
+    "Spire.png",
+    "Coils.png",
+    "Plaza.png",
+    "Hood.png",
+    "Portrait.png",
+    "Street.png",
+    "Ring.png",
+    "Pool.png",
+    "Windup.png",
+    "Spit.png",
+    "Dodge.png",
+    "Fangs.png",
+    "Venom.png",
+    "Impact.png",
+    "Poisoned.png",
+    "Counterfire.png",
+    "Reload.png",
+    "Repelled.png"
+  ],
+  "frames": {
+    "Tower.png": {
+      "label": "Tower",
+      "seconds": 7.022,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Spire.png": {
+      "label": "Spire",
+      "seconds": 7.549,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Coils.png": {
+      "label": "Coils",
+      "seconds": 8.061,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Plaza.png": {
+      "label": "Plaza",
+      "seconds": 8.581,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Hood.png": {
+      "label": "Hood",
+      "seconds": 9.109,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Portrait.png": {
+      "label": "Portrait",
+      "seconds": 9.628,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Street.png": {
+      "label": "Street",
+      "seconds": 11.403,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82100.0,
+        -41920.0,
+        103.05
+      ],
+      "skull_cm": [
+        85229.76,
+        -42228.19,
+        2945.68
+      ],
+      "lock_cm": [
+        82099.99,
+        -41920.0,
+        15.9
+      ]
+    },
+    "Ring.png": {
+      "label": "Ring",
+      "seconds": 12.951,
+      "phase": "Spit",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82100.0,
+        -41476.1,
+        103.05
+      ],
+      "skull_cm": [
+        85013.99,
+        -42370.25,
+        2839.38
+      ],
+      "lock_cm": [
+        82099.99,
+        -41920.0,
+        15.9
+      ]
+    },
+    "Pool.png": {
+      "label": "Pool",
+      "seconds": 13.853,
+      "phase": "Recover",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82100.0,
+        -41473.18,
+        103.05
+      ],
+      "skull_cm": [
+        85227.46,
+        -42343.32,
+        2917.86
+      ],
+      "lock_cm": [
+        82099.99,
+        -41920.0,
+        15.9
+      ]
+    },
+    "Windup.png": {
+      "label": "Windup",
+      "seconds": 14.588,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ],
+      "skull_cm": [
+        85158.1,
+        -42140.61,
+        3080.78
+      ],
+      "lock_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    "Spit.png": {
+      "label": "Spit",
+      "seconds": 16.265,
+      "phase": "Spit",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        84976.84,
+        -42149.65,
+        2987.2
+      ],
+      "lock_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    "Dodge.png": {
+      "label": "Dodge",
+      "seconds": 17.027,
+      "phase": "Recover",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85190.56,
+        -42175.22,
+        3078.94
+      ],
+      "lock_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    "Fangs.png": {
+      "label": "Fangs",
+      "seconds": 21.615,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85278.61,
+        -42109.51,
+        3124.45
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    "Venom.png": {
+      "label": "Venom",
+      "seconds": 22.596,
+      "phase": "Spit",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85070.7,
+        -41995.46,
+        3033.8
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    "Impact.png": {
+      "label": "Impact",
+      "seconds": 22.973,
+      "phase": "Recover",
+      "player": 74.0,
+      "serpent": 1400.0,
+      "poisoned": true,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85194.69,
+        -42006.41,
+        3074.46
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    "Poisoned.png": {
+      "label": "Poisoned",
+      "seconds": 24.084,
+      "phase": "Recover",
+      "player": 68.0,
+      "serpent": 1400.0,
+      "poisoned": true,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85196.61,
+        -42141.04,
+        3052.28
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    "Counterfire.png": {
+      "label": "Counterfire",
+      "seconds": 27.484,
+      "phase": "Windup",
+      "player": 96.0,
+      "serpent": 1365.0,
+      "poisoned": false,
+      "rounds": 59,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85333.77,
+        -42101.75,
+        3050.09
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    "Reload.png": {
+      "label": "Reload",
+      "seconds": 31.476,
+      "phase": "Recover",
+      "player": 64.0,
+      "serpent": 350.0,
+      "poisoned": true,
+      "rounds": 30,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85222.49,
+        -42130.02,
+        3082.31
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    "Repelled.png": {
+      "label": "Repelled",
+      "seconds": 36.413,
+      "phase": "Repelled",
+      "player": 52.0,
+      "serpent": 0.0,
+      "poisoned": false,
+      "rounds": 20,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85940.44,
+        -42350.49,
+        2039.51
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    }
+  },
+  "stages": [
+    {
+      "label": "Tower",
+      "seconds": 7.022,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "label": "Spire",
+      "seconds": 7.549,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "label": "Coils",
+      "seconds": 8.061,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "label": "Plaza",
+      "seconds": 8.581,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "label": "Hood",
+      "seconds": 9.109,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "label": "Portrait",
+      "seconds": 9.628,
+      "phase": "Dormant",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        73200.0,
+        -51600.0,
+        14500.0
+      ],
+      "skull_cm": [
+        85147.5,
+        -42512.62,
+        3021.76
+      ],
+      "lock_cm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "label": "street approach",
+      "seconds": 11.319,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82100.0,
+        -41920.0,
+        103.05
+      ],
+      "skull_cm": [
+        85226.39,
+        -42231.15,
+        2946.23
+      ],
+      "lock_cm": [
+        82099.99,
+        -41920.0,
+        15.9
+      ]
+    },
+    {
+      "label": "Street",
+      "seconds": 11.403,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82100.0,
+        -41920.0,
+        103.05
+      ],
+      "skull_cm": [
+        85229.76,
+        -42228.19,
+        2945.68
+      ],
+      "lock_cm": [
+        82099.99,
+        -41920.0,
+        15.9
+      ]
+    },
+    {
+      "label": "Ring",
+      "seconds": 12.951,
+      "phase": "Spit",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82100.0,
+        -41476.1,
+        103.05
+      ],
+      "skull_cm": [
+        85013.99,
+        -42370.25,
+        2839.38
+      ],
+      "lock_cm": [
+        82099.99,
+        -41920.0,
+        15.9
+      ]
+    },
+    {
+      "label": "Pool",
+      "seconds": 13.853,
+      "phase": "Recover",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82100.0,
+        -41473.18,
+        103.05
+      ],
+      "skull_cm": [
+        85227.46,
+        -42343.32,
+        2917.86
+      ],
+      "lock_cm": [
+        82099.99,
+        -41920.0,
+        15.9
+      ]
+    },
+    {
+      "label": "approach",
+      "seconds": 14.555,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ],
+      "skull_cm": [
+        85156.85,
+        -42147.43,
+        3081.64
+      ],
+      "lock_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    {
+      "label": "Windup",
+      "seconds": 14.588,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ],
+      "skull_cm": [
+        85158.1,
+        -42140.61,
+        3080.78
+      ],
+      "lock_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    {
+      "label": "Spit",
+      "seconds": 16.265,
+      "phase": "Spit",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        84976.84,
+        -42149.65,
+        2987.2
+      ],
+      "lock_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    {
+      "label": "Dodge",
+      "seconds": 17.027,
+      "phase": "Recover",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85190.56,
+        -42175.22,
+        3078.94
+      ],
+      "lock_cm": [
+        82500.0,
+        -40800.0,
+        1910.0
+      ]
+    },
+    {
+      "label": "Fangs",
+      "seconds": 21.615,
+      "phase": "Windup",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85278.61,
+        -42109.51,
+        3124.45
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "Venom",
+      "seconds": 22.596,
+      "phase": "Spit",
+      "player": 100.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85070.7,
+        -41995.46,
+        3033.8
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "Impact",
+      "seconds": 22.973,
+      "phase": "Recover",
+      "player": 74.0,
+      "serpent": 1400.0,
+      "poisoned": true,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85194.69,
+        -42006.41,
+        3074.46
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "poison 68.0",
+      "seconds": 24.084,
+      "phase": "Recover",
+      "player": 68.0,
+      "serpent": 1400.0,
+      "poisoned": true,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85196.61,
+        -42141.04,
+        3052.28
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "Poisoned",
+      "seconds": 24.084,
+      "phase": "Recover",
+      "player": 68.0,
+      "serpent": 1400.0,
+      "poisoned": true,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85196.61,
+        -42141.04,
+        3052.28
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "poison 62.0",
+      "seconds": 25.184,
+      "phase": "Recover",
+      "player": 62.0,
+      "serpent": 1400.0,
+      "poisoned": true,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85193.7,
+        -42123.89,
+        2995.2
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "poison 56.0",
+      "seconds": 26.284,
+      "phase": "Recover",
+      "player": 56.0,
+      "serpent": 1400.0,
+      "poisoned": false,
+      "rounds": 60,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85195.27,
+        -42003.16,
+        3096.02
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "Counterfire",
+      "seconds": 27.484,
+      "phase": "Windup",
+      "player": 96.0,
+      "serpent": 1365.0,
+      "poisoned": false,
+      "rounds": 59,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85333.77,
+        -42101.75,
+        3050.09
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "Reload",
+      "seconds": 31.476,
+      "phase": "Recover",
+      "player": 64.0,
+      "serpent": 350.0,
+      "poisoned": true,
+      "rounds": 30,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85222.49,
+        -42130.02,
+        3082.31
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    },
+    {
+      "label": "Repelled",
+      "seconds": 36.413,
+      "phase": "Repelled",
+      "player": 52.0,
+      "serpent": 0.0,
+      "poisoned": false,
+      "rounds": 20,
+      "player_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ],
+      "skull_cm": [
+        85940.44,
+        -42350.49,
+        2039.51
+      ],
+      "lock_cm": [
+        82500.0,
+        -40060.33,
+        1910.0
+      ]
+    }
+  ],
+  "result": "PASS"
+}

@@ -1,5 +1,7 @@
 #include "FarmPlayerController.h"
 #include "FarmGlazing.h"
+#include "CitySiege.h"
+#include "NightWatch.h"
 #include "CombatSubsystem.h"
 #include "CharacterAppearanceComponent.h"
 #include "ExpeditionCache.h"
@@ -14,7 +16,6 @@
 #include "GreylineRover.h"
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
-#include "DrawDebugHelpers.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -53,6 +54,13 @@ void AFarmPlayerController::FarmCharacter(FName Look)
     else if (Look.ToString().Equals(TEXT("Astronaut"),ESearchCase::IgnoreCase))
         Appearance->SetLook(EGreylineCharacterLook::Astronaut);
 #endif
+}
+
+void AFarmPlayerController::FarmMask()
+{
+    if (!GetPawn() || IsDriving() || IsIncapacitated() || bKitMenu || (Terminal && Terminal->Modal())) return;
+    if (auto* Appearance=GetPawn()->FindComponentByClass<UCharacterAppearanceComponent>())
+        Appearance->ToggleMask();
 }
 
 void AFarmPlayerController::FarmDisaster(FName Type, int32 Minutes)
@@ -159,6 +167,7 @@ void AFarmPlayerController::SetupInputComponent()
     ExploreAction = AddAction(TEXT("FarmExploreView"), EKeys::V);
 
     Input->BindAction(SelectAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleSelect);
+    Input->BindAction(AddAction(TEXT("FarmSentry"),EKeys::T),ETriggerEvent::Started,this,&AFarmPlayerController::CycleSentry);
     Input->BindAction(ContextAction, ETriggerEvent::Started, this, &AFarmPlayerController::HandleContext);
     for (auto Event : {ETriggerEvent::Completed, ETriggerEvent::Canceled})
     {
@@ -181,6 +190,7 @@ void AFarmPlayerController::SetupInputComponent()
     Input->BindAction(ExploreAction, ETriggerEvent::Started, this, &AFarmPlayerController::FarmExplore);
     Input->BindAction(AddAction(TEXT("FarmFirstPersonView"), EKeys::F), ETriggerEvent::Started, this, &AFarmPlayerController::FarmFirstPerson);
     Input->BindAction(AddAction(TEXT("FarmStrikeWindow"), EKeys::H), ETriggerEvent::Started, this, &AFarmPlayerController::HandleStrikeWindow);
+    Input->BindAction(AddAction(TEXT("FarmMaskToggle"), EKeys::K), ETriggerEvent::Started, this, &AFarmPlayerController::FarmMask);
     Input->BindAction(AddAction(TEXT("FarmInventory"), EKeys::I), ETriggerEvent::Started, this, &AFarmPlayerController::OpenInventory);
     Input->BindAction(AddAction(TEXT("FarmRover"), EKeys::G), ETriggerEvent::Started, this, &AFarmPlayerController::ToggleRover);
     auto* Space = AddAction(TEXT("FarmBrake"), EKeys::SpaceBar);
@@ -332,6 +342,17 @@ void AFarmPlayerController::HandleSelect()
     FHitResult Hit;
     if (bBuildMode)
     {
+        if (MountGhost)
+        {
+            UpdateBuildPreview();
+            auto* Watch=ANightWatch::Find(GetWorld());
+            if (bBuildPreviewValid && Watch && Watch->Deploy(BuildPreviewLocation,MountGhost->IsLaser()))
+            {
+                CancelBuildMode();
+                if (Terminal) Terminal->Notify(TEXT("Sentry online    /    Unlimited ammunition"));
+            }
+            return;
+        }
         if (bBuildPreviewValid && TraceFarmActor(Hit) && Hit.GetActor()
             && Hit.GetActor()->ActorHasTag(TEXT("FarmGround")))
         {
@@ -448,7 +469,7 @@ bool AFarmPlayerController::UseFieldTarget(bool bSecondary)
     {
         StartReach();
         // Loot has no inspection page. Selecting a crate would open the stock ledger.
-        if (Target->IsA<AExpeditionCache>())
+        if (Target->IsA<AExpeditionCache>() || Target->IsA<ACityRelay>() || Target->IsA<AWatchGun>())
             IFarmInteractable::Execute_OnFarmInteracted(Target,this);
         else if (SelectFarmActor(Target) && (bSecondary || Target->IsA<AAshFarmWarehouse>()))
             InteractWithSelected();
@@ -544,6 +565,28 @@ bool AFarmPlayerController::UpgradeSelectedBed()
     return Buildings && Bed && Buildings->InstallGreenhouse(Bed);
 }
 
+void AFarmPlayerController::CycleSentry()
+{
+    BeginSentry(MountGhost && !MountGhost->IsLaser());
+}
+
+void AFarmPlayerController::BeginSentry(bool Laser)
+{
+    if (IsDriving() || IsIncapacitated() || bKitMenu || bJetpackActive || IsVaulting() ||
+        (Terminal && Terminal->Modal()) || !ANightWatch::Find(GetWorld())) return;
+    if (bBuildMode) CancelBuildMode();
+    ClearSelection();
+    StopFire();
+    StopAim();
+    MountGhost=GetWorld()->SpawnActor<AWatchGun>(FVector(0,0,-2000),FRotator::ZeroRotator);
+    if (!MountGhost) return;
+    MountGhost->Assemble(Laser,true);
+    bBuildMode=true;
+    bDelegateBuild=false;
+    BuildRecipeId=Laser?"WatchBeam":"WatchMG";
+    UpdateBuildPreview();
+}
+
 void AFarmPlayerController::HandleBuild()
 {
     if (IsVaulting()) return;
@@ -568,10 +611,25 @@ void AFarmPlayerController::HandleCancelBuild()
 
 void AFarmPlayerController::CancelBuildMode()
 {
+    if (MountGhost)
+    {
+        MountGhost->Destroy();
+        MountGhost=nullptr;
+    }
+    MountHint.Reset();
     bBuildMode = false;
     bDelegateBuild=false;
     bBuildPreviewValid = false;
-    if (GEngine) GEngine->AddOnScreenDebugMessage(9021, 1.5f, FColor::Silver, TEXT("Placement cancelled"));
+    PreviewExtent=FVector::ZeroVector;
+}
+
+bool AFarmPlayerController::ShelterFootprint(FVector& Base,FVector& Radius,bool& Available) const
+{
+    if (!bBuildMode || MountGhost || PreviewExtent.IsNearlyZero()) return false;
+    Base=BuildPreviewLocation;
+    Radius=PreviewExtent;
+    Available=bBuildPreviewValid;
+    return true;
 }
 
 void AFarmPlayerController::UpdateBuildPreview()
@@ -579,15 +637,35 @@ void AFarmPlayerController::UpdateBuildPreview()
     FHitResult Hit;
     UFarmBuildingSubsystem* Buildings = GetWorld() ? GetWorld()->GetSubsystem<UFarmBuildingSubsystem>() : nullptr;
     bBuildPreviewValid = false;
+    if (MountGhost)
+    {
+        const auto* Watch=ANightWatch::Find(GetWorld());
+        const bool Laser=MountGhost->IsLaser();
+        const bool Ground=Watch && TraceFarmActor(Hit) && Hit.ImpactNormal.Z>.93 && FMath::Abs(Hit.ImpactPoint.Z)<30 &&
+            (!Exploring() || (GetPawn() && FVector::DistSquared(GetPawn()->GetActorLocation(),Hit.ImpactPoint)<1300.*1300.));
+        const FString Problem=Ground ? Watch->SiteError(Hit.ImpactPoint,Laser) : TEXT("Aim at level ground nearby");
+        MountGhost->SetActorHiddenInGame(!Ground);
+        bBuildPreviewValid=Problem.IsEmpty();
+        if (Ground)
+        {
+            BuildPreviewLocation=Hit.ImpactPoint;
+            MountGhost->SetActorLocationAndRotation(BuildPreviewLocation,FRotator(0,Watch->GetGate().X<0?180:0,0));
+            MountGhost->SetIndicator(bBuildPreviewValid);
+        }
+        MountHint=FString::Printf(TEXT("%s   /   %d timber     T  Switch     RMB  Cancel     %s"),
+            Laser?TEXT("Laser"):TEXT("Auto MG"),AWatchGun::Cost(Laser),bBuildPreviewValid?TEXT("LMB  Place"):*Problem);
+        return;
+    }
+    MountHint=TEXT("Shelter     Aim at open ground     RMB Cancel");
+    PreviewExtent=FVector::ZeroVector;
     if (!Buildings || !TraceFarmActor(Hit) || !Hit.GetActor() || !Hit.GetActor()->ActorHasTag(TEXT("FarmGround"))) return;
     const FVector Extent = Buildings->GetPreviewExtent(BuildRecipeId);
     if (Extent.IsNearlyZero()) return;
     BuildPreviewLocation = Hit.Location;
     bBuildPreviewValid = Buildings->CanBuild(BuildRecipeId, BuildPreviewLocation);
-    const FColor Color = bBuildPreviewValid ? FColor::Green : FColor::Red;
-    DrawDebugBox(GetWorld(), BuildPreviewLocation + FVector(0.0f, 0.0f, Extent.Z), Extent, Color, false, 0.0f, 0, 3.0f);
-    if (GEngine) GEngine->AddOnScreenDebugMessage(9021, 0.0f, Color,
-        bBuildPreviewValid ? TEXT("Shelter   /   LMB to place   /   RMB or Esc to cancel") : TEXT("Shelter   /   Check the site and supplies"));
+    PreviewExtent=Extent;
+    MountHint=bBuildPreviewValid?TEXT("Shelter     LMB Place     RMB Cancel"):
+        TEXT("Shelter     Check the site and timber     RMB Cancel");
 }
 
 void AFarmPlayerController::HandleUpgrade()
@@ -669,6 +747,8 @@ void AFarmPlayerController::RegisterRover(AGreylineRover* Vehicle)
 
 AGreylineRover* AFarmPlayerController::GetRover() const
 {
+    if (!IsDriving())
+        if (auto* Vehicle=AGreylineRover::Nearby(Cast<ACharacter>(GetPawn()))) return Vehicle;
     return Rover.Get();
 }
 
@@ -689,8 +769,8 @@ float AFarmPlayerController::GetRoverSpeedKmh() const
 
 bool AFarmPlayerController::CanEnterRover() const
 {
-    return Rover.IsValid() && !bJetpackActive && !bBuildMode && !IsVaulting() && (!Terminal || !Terminal->Modal())
-        && Rover->CanBoard(Cast<ACharacter>(GetPawn()));
+    return Rover.IsValid() && !IsDriving() && !bJetpackActive && !bBuildMode && !IsVaulting() && (!Terminal || !Terminal->Modal())
+        && AGreylineRover::Nearby(Cast<ACharacter>(GetPawn()))!=nullptr;
 }
 
 void AFarmPlayerController::ToggleRover()
@@ -702,21 +782,23 @@ void AFarmPlayerController::ToggleRover()
     {
         if (!Rover->Dismount())
         {
-            if (Terminal) Terminal->Notify(FMath::Abs(GetRoverSpeedKmh())>.972f
-                ? TEXT("Hold Space to stop before exiting") : TEXT("No room to exit. Move the truck."));
+            if (Terminal) Terminal->Notify(Rover->Aircraft() ? TEXT("Shift to brake. Hold Ctrl to land on clear ground.")
+                : FMath::Abs(GetRoverSpeedKmh())>.972f ? TEXT("Hold Space to stop before exiting") : TEXT("No room to exit. Move the vehicle."));
             return;
         }
         SetViewTarget(GetPawn());
         NextAimCheck = 0.;
-        if (Terminal) Terminal->Notify(TEXT("Truck 06 parked"));
+        if (Terminal) Terminal->Notify(FString::Printf(TEXT("%s parked"),Rover->Callsign()));
     }
     else
     {
-        if (!Rover->Board(Cast<ACharacter>(GetPawn()), bFirstPerson))
+        auto* Nearby=AGreylineRover::Nearby(Cast<ACharacter>(GetPawn()));
+        if (!Nearby || !Nearby->Board(Cast<ACharacter>(GetPawn()), bFirstPerson))
         {
-            if (Terminal) Terminal->Notify(TEXT("Move closer to Truck 06 and press G"));
+            if (Terminal) Terminal->Notify(TEXT("Move beside a vehicle and press G"));
             return;
         }
+        Rover=Nearby;
         bMovingToDestination = false;
         RemoveJetpack();
         bSprinting = bSprintRequested = false;
@@ -724,7 +806,8 @@ void AFarmPlayerController::ToggleRover()
         AimHint = NAME_None;
         ClearSelection();
         SetViewTarget(Rover.Get());
-        if (Terminal) Terminal->Notify(TEXT("MMB drag to look   /   Wheel to zoom   /   RMB to exit"));
+        if (Terminal) Terminal->Notify(Rover->Armed() ? TEXT("Mouse to aim   /   LMB to fire   /   F for gun sight")
+            : TEXT("MMB drag to look   /   Wheel to zoom   /   RMB to exit"));
     }
     DriveInput = FVector2D::ZeroVector;
     bBrakeRequested = false;
@@ -743,12 +826,15 @@ void AFarmPlayerController::UpdateRover(float DeltaSeconds)
     {
         if (GetViewTarget()!=Rover.Get()) SetViewTarget(Rover.Get());
         float DX = 0.f, DY = 0.f;
-        if (IsInputKeyDown(EKeys::MiddleMouseButton)) GetInputMouseDelta(DX,DY);
+        if (Rover->Armed() || IsInputKeyDown(EKeys::MiddleMouseButton)) GetInputMouseDelta(DX,DY);
         const int32 Yaw = IsInputKeyDown(EKeys::Right) - IsInputKeyDown(EKeys::Left);
         const int32 Pitch = IsInputKeyDown(EKeys::Up) - IsInputKeyDown(EKeys::Down);
         Rover->LookAround(Yaw*105.f*Dt + DX*.6f, Pitch*65.f*Dt + DY*.6f);
     }
-    Rover->Drive(Dt, float(DriveInput.X), bMenu ? 0.f : float(DriveInput.Y), bBrakeRequested || bMenu);
+    const float Vertical=float(int32(bBrakeRequested || IsInputKeyDown(EKeys::SpaceBar))-int32(IsInputKeyDown(EKeys::LeftControl)));
+    Rover->SetFlightAndFire(bMenu?0.f:Vertical,!bMenu && (IsInputKeyDown(EKeys::LeftMouseButton) || WasInputKeyJustPressed(EKeys::LeftMouseButton)));
+    Rover->Drive(Dt,bMenu?0.f:float(DriveInput.X),bMenu?0.f:float(DriveInput.Y),
+        bMenu || (Rover->Aircraft()?IsInputKeyDown(EKeys::LeftShift):bBrakeRequested));
     DriveInput = FVector2D::ZeroVector;
     bBrakeRequested = false;
 }
@@ -1041,6 +1127,8 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
             Hint="BreakWindow";
         else if (const auto* Crate=Cast<AExpeditionCache>(Focus))
             Hint=Crate->bCollected?"Empty":Crate->RestockRemaining()>0.f?"Restock":Crate->CacheId=="FarmArmory"?"Armory":"Supply";
+        else if (Cast<ACityRelay>(Focus)) Hint="CityRelay";
+        else if (Cast<AWatchGun>(Focus)) Hint="Sentry";
         else if (Cast<AAshFarmWarehouse>(Focus)) Hint="Store";
         else if (const auto* Lab=Cast<ASeedLab>(Focus))
         {
@@ -1088,21 +1176,12 @@ void AFarmPlayerController::Tick(float DeltaSeconds)
             bMovingToDestination = false;
         }
     }
-    if (bFirstPerson) return;
-    if (AActor* Actor = GetSelectedFarmActor())
-    {
-        FVector Center, Extent;
-        Actor->GetActorBounds(false, Center, Extent);
-        DrawDebugBox(GetWorld(), Center, Extent + FVector(5.0f), FColor::Yellow, false, 0.0f, 0, 2.0f);
-    }
-    else
-    {
-        SelectedActor.Reset();
-    }
+    if (!bFirstPerson && !GetSelectedFarmActor()) SelectedActor.Reset();
 }
 
 void AFarmPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    if (MountGhost) CancelBuildMode();
     if (IsDriving()) Rover->Dismount(true);
     if (Terminal) { Terminal->DeactivateWidget(); Terminal->RemoveFromParent(); Terminal = nullptr; }
     RestoreFarmView();

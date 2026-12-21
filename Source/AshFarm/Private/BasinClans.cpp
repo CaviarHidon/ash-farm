@@ -120,6 +120,7 @@ void ABasinAnimal::SenseClan(Basin::FSenses& Seen,const APawn* Visitor)
         Seen.bShadow=Head->bGroupShadow;
         return;
     }
+    Seen.bShadow=bCityThreat;
     const auto NearFamily=[&](const AActor* Target,float Radius)
     {
         const FVector Location=Target->GetActorLocation();
@@ -133,7 +134,10 @@ void ABasinAnimal::SenseClan(Basin::FSenses& Seen,const APawn* Visitor)
         return false;
     };
     if (Visitor && !Life.Monster())
-        Seen.bDisturbed=NearFamily(Visitor,Life.Species=="Stag"?750.f:Life.Browser()?540.f:Life.Species=="Fox"?400.f:265.f);
+    {
+        const auto* City=Basin::CitySpecies(Life.Species);
+        Seen.bDisturbed=NearFamily(Visitor,City?City->Alert:Life.Species=="Stag"?750.f:Life.Browser()?540.f:Life.Species=="Fox"?400.f:265.f);
+    }
     for (auto Weak : Neighbours)
     {
         const auto* Other=Weak.Get();
@@ -178,11 +182,12 @@ void ABasinAnimal::SetClanView(bool bShow)
 void ABasinAnimal::FrameClan(float Dt,FVector& Focus,FVector& Offset,float& Scale)
 {
     const FName Kind=Life.Species;
-    const bool Veil=Kind=="Veil", Maw=Kind=="Maw", Crane=Kind=="Crane" || Kind=="Kite", Moth=Kind=="Moth";
+    const bool Veil=Kind=="Veil", Maw=Kind=="Maw", Crane=Basin::FBehaviour::IsBird(Kind), Moth=Kind=="Moth";
+    const auto* City=Basin::CitySpecies(Kind);
     // Constant extents avoid zooming in and out with the individual wing beats.
-    const double HalfHeight=Veil?270.:Maw?198.:Crane?65.:Moth?24.:
+    const double HalfHeight=City?City->HalfHeight:Veil?270.:Maw?198.:Crane?65.:Moth?24.:
         Kind=="Stag"?127.:Kind=="Ram"?91.:Kind=="Fox"?49.:Kind=="Jerboa"?23.:29.;
-    const double Radius=Veil?1080.:Maw?340.:Crane?181.:Moth?62.:
+    const double Radius=City?City->Radius:Veil?1080.:Maw?340.:Crane?181.:Moth?62.:
         Kind=="Stag"?148.:Kind=="Ram"?130.:Kind=="Fox"?85.:Kind=="Jerboa"?46.:83.;
     const auto CentreOf=[&](const ABasinAnimal* A)
     {

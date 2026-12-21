@@ -1,6 +1,7 @@
 #include "BasinPopulation.h"
 #include "CombatSubsystem.h"
 #include "BasinSelection.h"
+#include "CitySiege.h"
 #include "Engine/World.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
@@ -47,8 +48,8 @@ void ABasinPopulation::AddRange(int32 Id,FName Species,const FString& Name,FVect
     Site.Centre=Centre;
     Site.Species=Species;
     const bool Moth=Species=="Moth", Veil=Species=="Veil", Maw=Species=="Maw";
-    const bool Bird=Species=="Crane" || Species=="Kite";
-    const bool Small=Species=="Jerboa" || Species=="Armadillo" || Species=="Fox";
+    const bool Bird=Basin::FBehaviour::IsBird(Species);
+    const bool Small=Species=="Jerboa" || Species=="Armadillo" || Species=="Fox" || Basin::CitySpecies(Species)!=nullptr;
     const int32 Count=Basin::FamilySize(Species,Id);
     const FVector Forward=FRotator(0,Yaw,0).Vector();
     const FVector Side(-Forward.Y,Forward.X,0.);
@@ -111,7 +112,7 @@ bool ABasinPopulation::Settle(int32 Id)
         Animal->bYoung=Member.Young;
         const auto* Saved=Tracks.Find(Member.Tag);
         if (!Animal->Leader.IsValid() || (Member.Guide && !Animal->Guide.IsValid()) ||
-            !Animal->Settle(Site.Species,Member.Tag,Member.Route,Saved?Saved->Progress:Member.Start,Member.Size))
+            !Animal->Settle(*this,Site.Species,Member.Tag,Member.Route,Saved?Saved->Progress:Member.Start,Member.Size))
             break;
         if (Saved)
         {
@@ -216,6 +217,25 @@ void ABasinPopulation::Tick(float DeltaSeconds)
     if (bPreview) return;
 #endif
     if (!IsWatching()) Refresh(false);
+    // Sample the city once per population check, even when the guide pins
+    // its subjects. Only a leader needs to see danger to alert the family.
+    TArray<FVector,TInlineAllocator<2>> Threats;
+    for (TActorIterator<ACityTitan> It(GetWorld()); It; ++It)
+        if (!It->IsDead()) Threats.Add(It->GetActorLocation());
+    if (!Threats.IsEmpty() || bHadThreat)
+    {
+        for (TActorIterator<ABasinAnimal> It(GetWorld()); It; ++It)
+        {
+            if (!It->IsLeader() || !Basin::CitySpecies(It->GetSpecies())) continue;
+            const FVector Location=It->GetActorLocation();
+            const double Reach=It->IsAirborne()?7200.:4600.;
+            It->bCityThreat=Threats.ContainsByPredicate([Location,Reach](const FVector& P)
+            {
+                return FVector::DistSquared2D(P,Location)<Reach*Reach;
+            });
+        }
+    }
+    bHadThreat=!Threats.IsEmpty();
 }
 
 void ABasinPopulation::Refresh(bool Initial)
@@ -270,7 +290,7 @@ void ABasinPopulation::Refresh(bool Initial)
                     const auto* Saved=Tracks.Find(M.Tag);
                     const float T=Saved?Saved->Progress:M.Start;
                     const auto& R=M.Route;
-                    if (Site.Species=="Crane" || Site.Species=="Kite" || Site.Species=="Moth" || Site.Species=="Veil")
+                    if (Basin::FBehaviour::IsBird(Site.Species) || Site.Species=="Moth" || Site.Species=="Veil")
                     {
                         const float Phi=T*UE_TWO_PI;
                         Visible|=Close(R[0]+R[1]*FVector(FMath::Cos(Phi),FMath::Sin(Phi),FMath::Sin(2.f*Phi)));
@@ -340,13 +360,18 @@ FString ABasinAnimal::Distribution(UWorld* World,FName Tab)
     const auto* PC=World->GetFirstPlayerController();
     const FVector Visitor=PC && PC->GetPawn()?PC->GetPawn()->GetActorLocation():FVector::ZeroVector;
     struct FEntry { FName Kind; const TCHAR* Name; const TCHAR* When; };
-    static const FEntry Index[]={
+    static const TArray<FEntry> Index=[]{
+        TArray<FEntry> List={
         {"Ram",TEXT("Starridge Sheep"),TEXT("Dawn & dusk")},{"Stag",TEXT("Starhorn Deer"),TEXT("Day")},
         {"Armadillo",TEXT("Saltback Armadillo"),TEXT("Dusk to morning")},{"Jerboa",TEXT("Glowtail Jerboa"),TEXT("Night to dawn")},
         {"Fox",TEXT("Ash Fox"),TEXT("Night to dawn")},{"Crane",TEXT("Sailwing Crane"),TEXT("Day")},
         {"Kite",TEXT("Rustwing Kite"),TEXT("Day")},{"Moth",TEXT("Mirror Moth"),TEXT("Night to dawn")},
         {"Maw",TEXT("Riftjaw"),TEXT("Dusk to dawn")},{"Veil",TEXT("Eclipse Wraith"),TEXT("Night")}
-    };
+        };
+        for (const auto& Species:Basin::CityCatalogue())
+            List.Add({Species.Kind,Species.Name,Species.Window});
+        return List;
+    }();
     TArray<FString> Lines;
     for (const auto& Row:Index)
     {

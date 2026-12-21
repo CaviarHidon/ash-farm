@@ -10,6 +10,8 @@
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 namespace GreylineDrive
 {
@@ -80,16 +82,34 @@ bool AGreylineRover::BindMeshes()
 AGreylineRover* AGreylineRover::Install(UWorld* World, bool bEstate)
 {
     if (!World) return nullptr;
-    for (TActorIterator<AGreylineRover> It(World); It; ++It) return *It;
+    for (TActorIterator<AGreylineRover> It(World); It; ++It)
+        if (It->Kind==EGreylineDrive::Truck) return *It;
     // The farmstead mill occupies the old north bay. Leave the centre path open
     // and face out through the south gate, retaining the original bay in ClassicFarm.
     FVector Point = bEstate ? FVector(-8180,135,0) : FVector(4200,450,0);
-    FRotator Pose(0,bEstate ? 180. : 0.,0);
+    auto* Vehicle=SpawnAt(World,EGreylineDrive::Truck,Point,bEstate ? 180.f : 0.f);
+    if (Vehicle && UGameplayStatics::GetCurrentLevelName(World,true)==TEXT("Main")) Vehicle->InstallMotorPool();
+    return Vehicle;
+}
+
+AGreylineRover* AGreylineRover::SpawnAt(UWorld* World, EGreylineDrive Model, FVector Point, float Heading)
+{
+    FRotator Pose(0,Heading,0);
     auto* Vehicle = World->SpawnActor<AGreylineRover>(Point, Pose);
     if (!Vehicle) return nullptr;
-    if (!Vehicle->BindMeshes() || !Vehicle->FitTerrain(Point, Pose, true))
+    Vehicle->Kind=Model;
+    if (Model!=EGreylineDrive::Truck)
     {
-        UE_LOG(LogTemp, Warning, TEXT("Greyline 06: missing rover mesh or obstructed parking bay."));
+        Vehicle->Hull->SetBoxExtent(Model==EGreylineDrive::Bike ? FVector(114,38,52)
+            : Vehicle->Aircraft() ? FVector(278,260,86) : FVector(232,141,85));
+        if (Model==EGreylineDrive::Bike)
+            Vehicle->Hull->SetRelativeLocation(FVector(0,0,73));
+        Vehicle->ChaseDistance=Model==EGreylineDrive::Bike ? 515.f : Vehicle->Aircraft() ? 1030.f : 825.f;
+    }
+    if (!Vehicle->FitTerrain(Point, Pose, true) ||
+        !Vehicle->MakeShell())
+    {
+        if (Model==EGreylineDrive::Truck) UE_LOG(LogTemp, Warning, TEXT("Greyline 06: missing rover mesh or obstructed parking bay."));
         Vehicle->Destroy();
         return nullptr;
     }
@@ -103,7 +123,8 @@ bool AGreylineRover::CanBoard(const ACharacter* Visitor) const
     if (!IsValid(Visitor) || Occupied() || !Visitor->GetCharacterMovement()->IsMovingOnGround()) return false;
     const FVector From = Visitor->GetActorLocation();
     const FVector To = Hull->GetComponentLocation();
-    if (FVector::DistSquared2D(From, GetActorLocation()) > FMath::Square(300.) ||
+    const double Range=Aircraft()?430.:Kind==EGreylineDrive::Bike?195.:Armed()?355.:300.;
+    if (FVector::DistSquared2D(From, GetActorLocation()) > FMath::Square(Range) ||
         FMath::Abs(FVector::DotProduct(From-To,GetActorUpVector()))>130.) return false;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(RoverDoor), false, this);
     Query.AddIgnoredActor(Visitor);
@@ -117,6 +138,7 @@ bool AGreylineRover::Board(ACharacter* Visitor, bool bFirstPerson)
     bWasHidden = Visitor->IsHidden();
     bHadCollision = Visitor->GetActorEnableCollision();
     Driver = Visitor;
+    bUsed=true;
     Visitor->GetCharacterMovement()->StopMovementImmediately();
     Visitor->GetCharacterMovement()->DisableMovement();
     Visitor->SetActorEnableCollision(false);
@@ -145,6 +167,9 @@ bool AGreylineRover::FindExit(FVector& Exit) const
     {
         // Continue the road plane out to the door. A front exit on 04 is
         // almost a metre below the cab when facing the old basin.
+        if (Aircraft()) Offset*=Offset.Y==0.?1.45:1.75;
+        else if (Kind==EGreylineDrive::Tank) Offset*=1.24;
+        else if (Kind==EGreylineDrive::Bike) Offset*=.67;
         FVector Across = Level.RotateVector(Offset);
         Across.Z = -FVector::DotProduct(Up,Across) / Up.Z;
         const FVector Side = GetActorLocation() + Across;
@@ -170,7 +195,7 @@ bool AGreylineRover::FindExit(FVector& Exit) const
         const float Correction = Radius * (1.f / float(Floor.ImpactNormal.Z) - 1.f);
         const FVector Target = Floor.ImpactPoint + FVector(0,0,Half + Correction + 3.f);
         if (GetWorld()->OverlapBlockingTestByChannel(Target, FQuat::Identity, ECC_Pawn, Shape, Space)) continue;
-        if (GetWorld()->SweepTestByChannel(Centre, Target, FQuat::Identity, ECC_Pawn,
+        if (GetWorld()->SweepTestByChannel(Centre + FVector(0,0,Kind==EGreylineDrive::Bike?26:0), Target, FQuat::Identity, ECC_Pawn,
             FCollisionShape::MakeCapsule(Radius,FMath::Max(Radius,Half-22.f)), Path)) continue;
         Exit = Target;
         return true;
@@ -181,16 +206,21 @@ bool AGreylineRover::FindExit(FVector& Exit) const
 void AGreylineRover::Park()
 {
     Speed = Steer = 0.f;
+    Climb=LiftSpeed=Flash=Confirmation=0.f;
+    Sighted.Reset();
+    bTrigger=false;
+    if (Trail) Trail->SetHiddenInGame(true);
+    if (Blast) Blast->SetHiddenInGame(true);
+    Driver.Reset();
     PoseWheels();
     for (auto& Light : Lamps) Light->SetVisibility(false);
     SetCabin(false);
-    Driver.Reset();
 }
 
 bool AGreylineRover::Dismount(bool bForce)
 {
     ACharacter* Visitor = Driver.Get();
-    if (!Visitor || (!bForce && FMath::Abs(Speed)>27.f)) return false;
+    if (!Visitor || (!bForce && (!bLanded || FMath::Abs(Speed)>27.f))) return false;
     FVector Exit = BoardingPoint;
     if (!bForce && !FindExit(Exit)) return false;
     Visitor->SetActorLocation(Exit, false, nullptr, ETeleportType::TeleportPhysics);
@@ -204,6 +234,7 @@ bool AGreylineRover::Dismount(bool bForce)
 void AGreylineRover::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     Dismount(true);
+    if (GetWorld()) GetWorldTimerManager().ClearTimer(BikeClock);
     Super::EndPlay(EndPlayReason);
 }
 
@@ -223,7 +254,9 @@ bool AGreylineRover::FitTerrain(FVector& Origin, FRotator& Pose, bool bInitial)
     FVector Patch[4];
     for (int i=0; i<4; ++i)
     {
-        FVector Expected = Origin + Pose.RotateVector(Patches[i]);
+        const FVector Scale = Kind==EGreylineDrive::Bike ? FVector(79./116.,9./85.,1)
+            : Armed() ? FVector(1.33,1.31,1) : FVector::OneVector;
+        FVector Expected = Origin + Pose.RotateVector(Patches[i]*Scale);
         if (!bInitial) Expected.Z += Suspension[i]*GetActorUpVector().Z;
         FHitResult Hit;
         const bool bContact = ReadRoad(Expected,Hit);
@@ -274,7 +307,7 @@ bool AGreylineRover::FitTerrain(FVector& Origin, FRotator& Pose, bool bInitial)
     for (float& Offset : Compression) Offset -= Lift;
 
     const FCollisionShape Box = FCollisionShape::MakeBox(Hull->GetUnscaledBoxExtent());
-    const FVector Centre = Origin + Up * HullHeight;
+    const FVector Centre = Origin + Up * Hull->GetRelativeLocation().Z;
     // A sweep does not rotate its box in transit. Use the intermediate
     // attitude, then check the final corners on turning and grade changes.
     const FQuat Destination = Pose.Quaternion();
@@ -295,6 +328,24 @@ bool AGreylineRover::FitTerrain(FVector& Origin, FRotator& Pose, bool bInitial)
 void AGreylineRover::PoseWheels()
 {
     using namespace GreylineDrive;
+    if (Kind==EGreylineDrive::Bike)
+    {
+        const float Bank=FMath::Clamp(Steer*FMath::Abs(Speed)*.00085f,-22.f,22.f);
+        const FQuat Lean=FRotator(0,0,Bank).Quaternion();
+        Body->SetRelativeRotation(Lean);
+        for (int I=0;I<2;++I)
+        {
+            // Lean the fork and axle together around the contact patch.
+            // Rim spin stays local to the hub, even while steering.
+            const FVector Patch(I?-79:79,0,(Suspension[2*I]+Suspension[2*I+1])*.5);
+            const FQuat Steering=FRotator(0,I?0:Steer,0).Quaternion();
+            const FQuat Roll=FRotator(Spin[2*I],0,0).Quaternion();
+            Wheels[I]->SetRelativeLocationAndRotation(Patch+Lean.RotateVector(FVector(0,0,35)),Lean*Steering*Roll);
+        }
+        return;
+    }
+    if (Kind==EGreylineDrive::Tank) { PoseTreads(); return; }
+    if (Aircraft()) return;
     const float Curve = FMath::Tan(FMath::DegreesToRadians(Steer)) / Wheelbase;
     for (int i=0; i<4; ++i)
     {
@@ -308,35 +359,53 @@ void AGreylineRover::PoseWheels()
 void AGreylineRover::Step(float Dt, float Throttle, float Turn, bool bBrake)
 {
     using namespace GreylineDrive;
+    if (Aircraft()) { AirStep(Dt,Throttle,Turn,bBrake); return; }
+    const bool Bike=Kind==EGreylineDrive::Bike;
+    const bool Tank=Kind==EGreylineDrive::Tank;
     const float OldSpeed = Speed;
-    const float Demand = bBrake ? 0.f : Throttle * (Throttle>=0.f ? 1700.f : 580.f);
-    const float Acceleration = bBrake ? 1550.f : Demand==0.f ? 220.f : Demand*Speed<0.f ? 900.f : 440.f;
+    const float TopSpeed=Bike?2650.f:Tank?1440.f:1700.f;
+    const float Demand = bBrake ? 0.f : Throttle * (Throttle>=0.f ? TopSpeed : 580.f);
+    const float Acceleration = bBrake ? (Bike?2150.f:1550.f) : Demand==0.f ? 220.f : Demand*Speed<0.f ? 900.f : Bike?820.f:440.f;
     Speed = FMath::FInterpConstantTo(Speed, Demand, Dt, Acceleration);
     const float MaxAngle = FMath::Lerp(34.f, 7.f, FMath::Clamp((FMath::Abs(Speed)-350.f)/1350.f,0.f,1.f));
     Steer = FMath::FInterpConstantTo(Steer, MaxAngle*Turn, Dt, 115.f);
     const float Travel = .5f * (Speed + OldSpeed) * Dt;
-    if (FMath::IsNearlyZero(Travel)) return;
+    if (FMath::IsNearlyZero(Travel) && !(Tank && Turn!=0.f)) return;
 
     // Bicycle model about the rear axle. Turn signs reverse automatically in reverse gear.
-    const float Curve = FMath::Tan(FMath::DegreesToRadians(Steer)) / Wheelbase;
-    const float DeltaYaw = FMath::RadiansToDegrees(Travel * Curve);
+    const float Base=Bike ? 158.f : Wheelbase;
+    const float Curve = FMath::Tan(FMath::DegreesToRadians(Steer)) / Base;
+    const float DeltaYaw = Tank ? Turn*55.f*Dt : FMath::RadiansToDegrees(Travel * Curve);
     FRotator Pose = GetActorRotation();
-    const FVector Rear = GetActorLocation() - Pose.Vector() * (Wheelbase*.5f);
+    const float Pivot=Tank?0.f:Base*.5f;
+    const FVector Rear = GetActorLocation() - Pose.Vector() * Pivot;
     Pose.Yaw += DeltaYaw * .5;
     const FVector End = Rear + Pose.Vector() * Travel;
     Pose.Yaw += DeltaYaw * .5;
-    FVector Origin = End + Pose.Vector() * (Wheelbase*.5f);
+    FVector Origin = End + Pose.Vector() * Pivot;
     if (!FitTerrain(Origin, Pose, false))
     {
         Speed = 0.f;
         return;
     }
     SetActorLocationAndRotation(Origin, Pose);
+    if (Tank)
+    {
+        // Differential travel also handles a stationary pivot. A rejected
+        // sweep never advances either the drive wheels or the track links.
+        for (int I=0;I<2;++I)
+        {
+            const float Distance=Travel-(I?112.f:-112.f)*FMath::DegreesToRadians(DeltaYaw);
+            BeltTravel[I]+=Distance;
+            Spin[I]=FMath::Fmod(Spin[I]-FMath::RadiansToDegrees(Distance/32.f),360.f);
+        }
+        return;
+    }
     for (int i=0; i<4; ++i)
     {
-        const float Side = 1.f - float(Patches[i].Y) * Curve;
-        const float Ratio = i<2 ? FMath::Sqrt(FMath::Square(Side) + FMath::Square(Wheelbase*Curve)) : Side;
-        Spin[i] = FMath::Fmod(Spin[i] - FMath::RadiansToDegrees(Travel*Ratio / Radius), 360.f);
+        const float Side = Bike ? 1.f : 1.f - float(Patches[i].Y) * Curve;
+        const float Ratio = i<2 ? FMath::Sqrt(FMath::Square(Side) + FMath::Square(Base*Curve)) : Side;
+        Spin[i] = FMath::Fmod(Spin[i] - FMath::RadiansToDegrees(Travel*Ratio / (Bike?35.f:Radius)), 360.f);
     }
 }
 
@@ -345,7 +414,7 @@ void AGreylineRover::Drive(float Dt, float Throttle, float Turn, bool bBrake)
     if (!Occupied() || Dt<=0.f) return;
     // Fixed upper bound on travel per sweep (19 cm), even in the fast season modes.
     Dt = FMath::Min(Dt,.2f);
-    const int32 Count = FMath::Max(1, FMath::CeilToInt(Dt * 90.f));
+    const int32 Count = FMath::Max(1, FMath::CeilToInt(Dt * (Kind==EGreylineDrive::Bike ? 140.f : 90.f)));
     const FTransform Before = GetActorTransform();
     const float PreviousSteer = Steer;
     for (int32 StepIndex=0; StepIndex<Count; ++StepIndex)
@@ -356,7 +425,12 @@ void AGreylineRover::Drive(float Dt, float Throttle, float Turn, bool bBrake)
         Driver->SetActorLocation(GetActorTransform().TransformPosition(GreylineDrive::Seat), false, nullptr, ETeleportType::TeleportPhysics);
 
     PanHold -= Dt;
-    if (PanHold<=0.f && FMath::Abs(Speed)>30.f)
+    if (Armed())
+    {
+        WeaponFX(Dt);
+        UpdateTurret(Dt);
+    }
+    if (!Armed() && PanHold<=0.f && FMath::Abs(Speed)>30.f)
     {
         LookYaw = FMath::FInterpTo(LookYaw, 0.f, Dt, 3.f);
         LookPitch = FMath::FInterpTo(LookPitch, 0.f, Dt, 3.f);
@@ -366,20 +440,22 @@ void AGreylineRover::Drive(float Dt, float Throttle, float Turn, bool bBrake)
 void AGreylineRover::SetCabin(bool bEnable)
 {
     bCabin = bEnable;
+    if (Rider) Rider->SetHiddenInGame(bCabin || !Occupied());
     LookYaw = LookPitch = PanHold = 0.f;
 }
 
 void AGreylineRover::ChangeDistance(float Delta)
 {
-    if (!bCabin) ChaseDistance = FMath::Clamp(ChaseDistance+Delta, 425.f, 1050.f);
+    if (!bCabin) ChaseDistance = FMath::Clamp(ChaseDistance+Delta, Armed()?700.f:425.f, Armed()?1750.f:1050.f);
 }
 
 void AGreylineRover::LookAround(float Yaw, float Pitch)
 {
     if (Yaw==0.f && Pitch==0.f) return;
     LookYaw = FRotator::NormalizeAxis(LookYaw + Yaw);
-    if (bCabin) LookYaw = FMath::Clamp(LookYaw,-96.f,96.f);
-    LookPitch = FMath::Clamp(LookPitch+Pitch, bCabin ? -28.f : -50.f, bCabin ? 35.f : 23.f);
+    if (bCabin && !Armed()) LookYaw = FMath::Clamp(LookYaw,-96.f,96.f);
+    if (Armed()) LookPitch=FMath::Clamp(LookPitch+Pitch, Aircraft()?-65.f:-15.f, Aircraft()?48.f:47.f);
+    else LookPitch = FMath::Clamp(LookPitch+Pitch, bCabin ? -28.f : -50.f, bCabin ? 35.f : 23.f);
     PanHold = 1.3f;
 }
 
@@ -387,13 +463,14 @@ void AGreylineRover::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
     if (bCabin)
     {
-        OutResult.Location = GetActorTransform().TransformPosition(FVector(1,-36,150));
-        OutResult.Rotation = (GetActorQuat() * FRotator(-12 + LookPitch,LookYaw,0).Quaternion()).Rotator();
-        OutResult.FOV = 100.f;
+        OutResult.Location = GetActorTransform().TransformPosition(Armed()?FVector(0,0,Aircraft()?228:246):
+            Kind==EGreylineDrive::Bike?FVector(14,0,164):FVector(1,-36,150));
+        OutResult.Rotation = (GetActorQuat() * FRotator((Armed()?-4:-12) + LookPitch,LookYaw,0).Quaternion()).Rotator();
+        OutResult.FOV = Armed()?60.f:100.f;
         return;
     }
-    const FVector Focus = GetActorLocation() + FVector(0,0,130) + GetActorForwardVector()*75;
-    FRotator Look(-20 + LookPitch, GetActorRotation().Yaw + LookYaw, 0);
+    const FVector Focus = GetActorLocation() + FVector(0,0,Armed()?285:130) + GetActorForwardVector()*75;
+    FRotator Look((Aircraft()?-19:Armed()?-5:-20) + LookPitch, GetActorRotation().Yaw + LookYaw, 0);
     FCollisionQueryParams Query(SCENE_QUERY_STAT(RoverCamera), false, this);
     if (Driver.IsValid()) Query.AddIgnoredActor(Driver.Get());
     FHitResult Hit;

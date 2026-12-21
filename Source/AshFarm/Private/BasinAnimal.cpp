@@ -63,6 +63,7 @@ namespace Basin
     FString ActionName(FName Key)
     {
         static const TMap<FName,FString> Names = {
+            {"Bristle",TEXT("Raising quills")},{"Snap",TEXT("Snapping at insects")},{"Scavenge",TEXT("Scavenging")},
             {"Thermal",TEXT("Riding a thermal")},{"Stoop",TEXT("Swooping")},
             {"Watch",TEXT("Alert")},{"Graze",TEXT("Grazing")},{"Feed",TEXT("Gathering seeds")},
             {"Herd",TEXT("Roaming in a group")},{"Scout",TEXT("Patrolling the den")},{"Trail",TEXT("Tracking a jerboa")},{"Sniff",TEXT("Sniffing")},
@@ -117,10 +118,10 @@ void ABasinAnimal::GatherRigPaths(TArray<FSoftObjectPath>& Assets)
         Add(Name);
 }
 
-UStaticMeshComponent* ABasinAnimal::Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset)
+UStaticMeshComponent* ABasinAnimal::Mesh(const FString& Asset, USceneComponent* Parent, FVector Offset,UStaticMesh* Built)
 {
     const FString PathName = TEXT("/Game/0_/Fauna/SM_") + Asset;
-    UStaticMesh* Model = LoadObject<UStaticMesh>(nullptr,*PathName);
+    UStaticMesh* Model = Built ? Built : LoadObject<UStaticMesh>(nullptr,*PathName);
     if (!Model) return nullptr;
     auto* Part = NewObject<UStaticMeshComponent>(this);
     Part->SetMobility(EComponentMobility::Movable);
@@ -135,9 +136,11 @@ UStaticMeshComponent* ABasinAnimal::Mesh(const FString& Asset, USceneComponent* 
     return Part;
 }
 
-bool ABasinAnimal::CreateRig()
+bool ABasinAnimal::CreateRig(ABasinPopulation& Population)
 {
-    for (const auto& Joint : Basin::Rig)
+    const bool City=Basin::CitySpecies(Life.Species)!=nullptr;
+    if (City) Population.CityJoints(Life.Species,Joints);
+    else for (const auto& Joint : Basin::Rig)
         if (Joint.Species == Life.Species) Joints.Add(Joint.Key,Joint.Pivot);
     if (!Joints.Contains("Body")) return false;
     // Resolve parent links without depending on the order of the exported parts.
@@ -150,8 +153,10 @@ bool ABasinAnimal::CreateRig()
             const FName Parent = Basin::Parent(Life.Species,Joint.Key,Joints);
             if (!Parent.IsNone() && !Parts.Contains(Parent)) continue;
             const auto Name = Life.Species.ToString() + TEXT("_") + Joint.Key.ToString();
+            UStaticMesh* Built=City?Population.CityPart(Life.Species,Joint.Key,Joints):nullptr;
+            if (City && !Built) return false;
             auto* Component = Mesh(Name,Parent.IsNone() ? GetRootComponent() : Parts[Parent].Get(),
-                Joint.Value - Joints.FindRef(Parent));
+                Joint.Value - Joints.FindRef(Parent),Built);
             if (!Component) return false;
             Parts.Add(Joint.Key,Component);
         }
@@ -162,7 +167,7 @@ bool ABasinAnimal::CreateRig()
     return true;
 }
 
-bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, float Start, float Size)
+bool ABasinAnimal::Settle(ABasinPopulation& Population,FName Kind, int32 Id, const TArray<FVector>& Trail, float Start, float Size)
 {
     Life.Species = Kind;
     Number = Id;
@@ -178,7 +183,7 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
     if (IsLeader() && Kind=="Veil") Call=LoadObject<USoundWave>(nullptr,TEXT("/Game/0_/Fauna/S_VeilHum"));
     if (Life.Flying())
     {
-        if (Trail.Num()!=2 || !CreateRig()) return false;
+        if (Trail.Num()!=2 || !CreateRig(Population)) return false;
         Centre=Trail[0];
         Radii=Trail[1];
         OrbitPhase=Start*UE_TWO_PI;
@@ -206,7 +211,7 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
             Marks.Add(Length);
         }
     }
-    if (Length < 100.f || !CreateRig()) return false;
+    if (Length < 100.f || !CreateRig(Population)) return false;
     if (IsMonster() && IsLeader() && !bYoung && Kind==TEXT("Maw"))
     {
         // The default wildlife actor suppresses every collision query, even on a
@@ -417,12 +422,13 @@ void ABasinAnimal::MoveAlong(float Dt, float Speed)
         PitchOnSlope=FMath::FInterpTo(PitchOnSlope,float(Outward.Rotation().Pitch*Dot),Dt,12.f);
     }
     Time += Dt;
-    const float Stride = (Life.Species=="Stag" ? 178.f : Life.Browser() ? 150.f : Life.Species=="Fox" ? 106.f :
+    const auto* City=Basin::CitySpecies(Life.Species);
+    const float Stride = (City?City->Stride:Life.Species=="Stag" ? 178.f : Life.Browser() ? 150.f : Life.Species=="Fox" ? 106.f :
         Life.Species=="Maw" ? 195.f : Life.Species=="Armadillo" ? 57.f : 64.f)*SizeFactor;
     Cycle = FMath::Fmod(Cycle + FMath::Abs(Old-Distance)/Stride,1.f);
     Gait = FMath::FInterpTo(Gait,Old==Distance ? 0.f : 1.f,Dt,14.f);
     const bool bLower = Life.Action == "Graze" || Life.Action == "Feed" || Life.Action == "Sniff" ||
-        Life.Action=="Dig" || Life.Action=="Practice" || Life.Action=="Share";
+        Life.Action=="Dig" || Life.Action=="Practice" || Life.Action=="Share" || Life.Action=="Scavenge" || Life.Action=="Snap";
     Feeding = FMath::FInterpTo(Feeding,bLower ? 1.f : 0.f,Dt,4.5f);
     const bool bDown = Life.Action=="Rest" || Life.Action=="Hunker" || Life.Action=="Shelter"
         || Life.Action=="Cover" || Life.Action=="Tuck" || Life.Action=="Burrow" || Life.Action=="Hide";
@@ -435,12 +441,14 @@ void ABasinAnimal::Pose(float DeltaSeconds)
     if (Life.Monster() || Life.Species=="Armadillo") { PoseFrontier(DeltaSeconds); return; }
     const bool Ram = Life.Browser();
     const bool Mouse = Life.Species=="Jerboa";
+    const auto* City=Basin::CitySpecies(Life.Species);
+    const bool Hare=Life.Species=="Hare",Skink=Life.Species=="Skink";
     const float Phase = UE_TWO_PI*Cycle;
     const float Sway = FMath::Sin(Phase);
     const float Breath = FMath::Sin(Time*(Life.Species=="Stag"?2.1f:Ram?2.7f:4.6f));
     // A single ballistic arc per two-footed bound. Feet tuck and extend on the same beat.
-    const float Hop = Mouse ? Gait*4.f*Cycle*(1.f-Cycle) : 0.f;
-    SetActorRotation(FRotator(PitchOnSlope,Facing,0));
+    const float Hop = Mouse || Hare ? Gait*4.f*Cycle*(1.f-Cycle) : 0.f;
+    SetActorRotation(FRotator(PitchOnSlope,Facing+(Skink?Gait*8.f*Sway:0.f),0));
     const auto Turn = [&](FName Key,float Pitch,float Yaw=0.f,float Roll=0.f)
     {
         if (auto* Part=Parts.Find(Key)) (*Part)->SetRelativeRotation(FRotator(Pitch,Yaw,Roll));
@@ -454,6 +462,24 @@ void ABasinAnimal::Pose(float DeltaSeconds)
     Turn("EarR",-3.f*Breath,-5.f*Breath,-11.f*FMath::Sin(4.f*Time)-Crouch*24.f);
     Turn("Tail",Mouse ? -6.f*Hop : 5.f*Breath-5.f*Gait,
          (Ram?9.f:18.f)*FMath::Sin(Time*1.7f)+9.f*Gait*Sway);
+    if (City)
+    {
+        const float Dig=Life.Action=="Dig"?FMath::Sin(12.f*Time)*14.f:0.f;
+        const float Snap=Life.Action=="Snap"?FMath::Max(0.f,FMath::Sin(18.f*Time)):0.f;
+        Turn("Head",Breath*1.8f-Feeding*(Skink?9.f:26.f)-9.f*Snap+Dig,Scan*19.f*FMath::Sin(Time),Breath*3.f);
+        if (Skink)
+        {
+            Turn("Tail",0.f,-27.f*Sway*Gait+5.f*Breath);
+            Parts["Head"]->SetRelativeLocation(Joints["Head"]+FVector(4.*Snap,0,0));
+        }
+        if (Life.Species=="Tortoise")
+            Parts["Head"]->SetRelativeLocation(Joints["Head"]-FVector(16.*Crouch,0,2.*Crouch));
+        if (Life.Species=="Porcupine")
+        {
+            Display=FMath::FInterpTo(Display,Life.Action=="Bristle"?1.f:0.f,DeltaSeconds,8.f);
+            Turn("Crest",Breath*1.2f-19.f*Display);
+        }
+    }
     static const FName Upper[]={"FL","FR","BL","BR"};
     static const FName Lower[]={"FLL","FRL","BLL","BRL"};
     float Lowest = MAX_flt;
@@ -466,7 +492,7 @@ void ABasinAnimal::Pose(float DeltaSeconds)
             continue;
         }
         // Diagonal pairs take turns. Flex the second segment only in the swing phase.
-        const float Sign = (I==0 || I==3) ? 1.f : -1.f;
+        const float Sign = (Hare?Front:(I==0 || I==3)) ? 1.f : -1.f;
         const float Wave = Sign*Sway;
         const float Swing = FMath::Max(0.f,Sign*FMath::Cos(Phase));
         const float Bend = (Front ? -1.f : 1.f) * (Swing*Gait*32.f+Crouch*16.f);
@@ -477,20 +503,21 @@ void ABasinAnimal::Pose(float DeltaSeconds)
         // of the sole matter: the toe may touch down before the heel.
         const FVector Hip = Joints[Upper[I]], Knee = Joints[Lower[I]];
         const FVector NewKnee = Hip + FRotator(HipAngle,0,0).RotateVector(Knee-Hip);
-        const float PadX = Ram ? (Front ? 57.f : -54.f) : (Front ? 27.f : -26.f);
+        const float PadX = City ? float(Hip.X) : Ram ? (Front ? 57.f : -54.f) : (Front ? 27.f : -26.f);
         for (float Side : {-1.f,1.f})
         {
-            const FVector Sole(PadX+Side*(Ram?8.f:5.f),Knee.Y,0);
+            const FVector Sole(PadX+Side*(City?3.5f:Ram?8.f:5.f),Knee.Y,0);
             const FVector Paw=NewKnee+FRotator(HipAngle+Bend,0,0).RotateVector(Sole-Knee);
             Lowest=FMath::Min(Lowest,float(Paw.Z));
         }
     }
-    const float Height = Mouse ? Hop*17.f : -Lowest;
+    const float Height = Mouse ? Hop*17.f : -Lowest+Hop*14.f;
     Parts["Body"]->SetRelativeLocation(FVector(0,0,SizeFactor*Height));
 }
 
 FString ABasinAnimal::SpeciesTitle() const
 {
+    if (const auto* City=Basin::CitySpecies(Life.Species)) return City->Name;
     static const TMap<FName,FString> Names={
         {"Stag",TEXT("Starhorn Deer")},{"Kite",TEXT("Rustwing Kite")},
         {"Fox",TEXT("Ash Fox")},{"Ram",TEXT("Starridge Sheep")},{"Jerboa",TEXT("Glowtail Jerboa")},
@@ -518,6 +545,7 @@ FString ABasinAnimal::WarningText(const FVector& Visitor) const
 
 FString ABasinAnimal::Account() const
 {
+    if (const auto* City=Basin::CitySpecies(Life.Species)) return City->Notes;
     if (Life.Species=="Stag") return TEXT("Adults watch the hills while fawns forage. Approach and the whole herd bolts.");
     if (Life.Species=="Kite") return TEXT("Adults soar on thermals and swoop. Chicks practice gliding overhead.");
     if (Life.Browser()) return TEXT("Lambs learn to graze by following adults. A single footstep can scatter the herd.");
@@ -586,6 +614,13 @@ void ABasinAnimal::CalcCamera(float DeltaTime,FMinimalViewInfo& OutResult)
     const float Azimuth=Life.Flying()?Facing+49.f:LensYaw+(Deer?21.f:0.f);
     const float Height=Veil?(bOtherBank?180.f:-176.f):Moth?390.f:Life.Species=="Kite"?151.f:Crane?168.f:Maw?93.f:Armadillo?106.f:bYoung?130.f:64.f;
     FVector Offset=FRotator(0,Azimuth+(bOtherBank?180.f:0.f),0).Vector()*455.f*Scale+FVector(0,0,Scale*Height);
+    if (const auto* City=Basin::CitySpecies(Life.Species))
+    {
+        Scale=SizeFactor*FMath::Max(City->Radius/170.f,City->HalfHeight/87.f);
+        Focus=GetActorLocation()+FVector(0,0,City->Airborne()?0.:City->HalfHeight*SizeFactor);
+        Offset=FRotator(0,Azimuth+(bOtherBank?180.f:0.f),0).Vector()*455.f*Scale+
+            FVector(0,0,Scale*(City->Airborne()?185.f:bYoung?236.f:118.f));
+    }
     // Adult deer take the two outside lanes. A low cross-track lens on a fawn
     // would look straight through the closest adult, which has no collision.
     if (Deer && !bClanView)

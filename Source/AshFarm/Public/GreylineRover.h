@@ -8,6 +8,11 @@ class ACharacter;
 class UBoxComponent;
 class USpotLightComponent;
 class UStaticMeshComponent;
+class UInstancedStaticMeshComponent;
+class USoundWave;
+class AHUD;
+
+enum class EGreylineDrive : uint8 { Truck, Bike, Tank, VTOL };
 
 /** Kinematic electric utility vehicle. The origin is the centre of the four tyre contact patches. */
 UCLASS(Transient, NotBlueprintable)
@@ -18,6 +23,20 @@ class ASHFARM_API AGreylineRover : public AActor
 public:
     AGreylineRover();
     static AGreylineRover* Install(UWorld* World, bool bEstate = false);
+    static AGreylineRover* SpawnAt(UWorld* World, EGreylineDrive Kind, FVector Point, float Heading);
+    static AGreylineRover* Nearby(const ACharacter* Visitor);
+    UFUNCTION(BlueprintPure, Category="Farm|Rover")
+    FName GetVehicleType() const;
+    UFUNCTION(BlueprintPure, Category="Farm|Rover")
+    float GetHeightMeters() const { return Clearance * .01f; }
+    UFUNCTION(BlueprintPure, Category="Farm|Rover")
+    int32 GetShotsFired() const { return Shots; }
+    const TCHAR* Callsign() const;
+    bool Armed() const { return Kind==EGreylineDrive::Tank || Aircraft(); }
+    bool Aircraft() const { return Kind==EGreylineDrive::VTOL; }
+    void DrawGuns(AHUD* HUD, float X, float Y) const;
+    UFUNCTION(BlueprintCallable, Category="Farm|Rover", meta=(DevelopmentOnly))
+    void SetFlightAndFire(float Vertical, bool bShoot);
 
     bool CanBoard(const ACharacter* Visitor) const;
     bool Board(ACharacter* Visitor, bool bFirstPerson);
@@ -27,6 +46,7 @@ public:
     float SpeedKmh() const { return Speed * .036f; }
     void SetCabin(bool bEnable);
     void ChangeDistance(float Delta);
+    UFUNCTION(BlueprintCallable, Category="Farm|Rover", meta=(DevelopmentOnly))
     void LookAround(float Yaw, float Pitch);
     /** Also used by the Main route regression to supply fixed-duration driving inputs. */
     UFUNCTION(BlueprintCallable, Category="Farm|Rover", meta=(DevelopmentOnly))
@@ -38,6 +58,31 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+    EGreylineDrive Kind=EGreylineDrive::Truck;
+    bool MakeShell();
+    void PoseTreads();
+    UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> RunningGear;
+    UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> Tracks;
+    double BeltTravel[2]{};
+    void InstallMotorPool();
+    void RefreshBikes();
+    void AirStep(float Dt, float Throttle, float Turn, bool bBrake);
+    void UpdateTurret(float Dt);
+    void WeaponFX(float Dt);
+    bool bUsed=false;
+    float Climb=0, Clearance=0, LiftSpeed=0;
+    bool bLanded=true, bTrigger=false;
+    float Cooldown=0, Flash=0, Confirmation=0;
+    TWeakObjectPtr<AActor> Sighted;
+    int32 Shots=0;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Turret;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Barrel;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Trail;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Blast;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Rider;
+    UPROPERTY(Transient) TObjectPtr<USoundWave> GunSound;
+    FTimerHandle BikeClock;
+    FRandomStream BikeDraw;
     bool BindMeshes();
     bool FitTerrain(FVector& Origin, FRotator& Pose, bool bInitial);
     bool FindExit(FVector& Exit) const;

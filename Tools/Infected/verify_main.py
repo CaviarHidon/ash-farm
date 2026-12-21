@@ -219,6 +219,37 @@ def exercise():
     check("no immediate refill",director.get_spawn_count(),wave)
     check("body removed",not unreal.SystemLibrary.is_valid(target),True)
 
+    # A second city kill creates a real field pickup. Verify storage overflow
+    # and retry at the same crate via the first-person interaction path.
+    depot=actors(world,unreal.AshFarmWarehouse)[0].get_inventory()
+    initial=depot.get_quantity("Wood")
+    capacity=depot.get_capacity()
+    target=targets["Spitter"]
+    isolate(target)
+    target.set_actor_location(arena,False,True)
+    pawn.set_actor_location(arena+unreal.Vector(-264,0,101),False,True)
+    deadline=clock()+6
+    while clock()<deadline and not target.is_dead():
+        aim(target.get_actor_location()+unreal.Vector(0,0,107))
+        yield from frames(2)
+        pc.fire_expedition_rifle()
+    check("second city defeat",director.get_defeat_count(),count+2)
+    supply,=[a for a in actors(world,unreal.ExpeditionCache)
+             if str(a.get_editor_property("cache_id"))=="CityTimber"]
+    centre=supply.get_actor_bounds(True)[0]
+    pawn.set_actor_location(centre+unreal.Vector(-204,0,72),False,True)
+    aim(centre)
+    yield from frames(6)
+    check("limit stock to one free slot",depot.set_capacity(depot.get_used_capacity()+1),True)
+    yield from input_action(pc,"FarmSelect")
+    check("partial delivery",depot.get_quantity("Wood"),initial+1)
+    check("remainder retained",supply.get_editor_property("collected"),False)
+    check("restore capacity",depot.set_capacity(capacity),True)
+    yield from wait(.58)
+    yield from input_action(pc,"FarmSelect")
+    check("retry delivery",depot.get_quantity("Wood"),initial+2)
+    check("crate empty",supply.get_editor_property("collected"),True)
+
     # Stage only the beginning. All subsequent enemy movement is live.
     target=targets["Runner"]
     for label,key,(outer,door,inside),start_at in entrances:

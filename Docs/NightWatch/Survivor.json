@@ -1,0 +1,156 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "checks": [
+    {
+      "check": "map",
+      "actual": "/Game/0_/Maps/Main.Main",
+      "expected": "/Game/0_/Maps/Main.Main"
+    },
+    {
+      "check": "visible garment",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "surveyor",
+      "actual": "SK_Survivor",
+      "expected": "SK_Survivor"
+    },
+    {
+      "check": "same joints",
+      "actual": 89,
+      "expected": 89
+    },
+    {
+      "check": "one body",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "finishes",
+      "actual": 8,
+      "expected": 8
+    },
+    {
+      "check": "bound surfaces",
+      "actual": [
+        "M_Jacket",
+        "M_Woven",
+        "M_Waxed",
+        "M_Metal",
+        "M_Complexion",
+        "M_Optic",
+        "M_Haircut",
+        "M_Visor"
+      ],
+      "expected": [
+        "M_Jacket",
+        "M_Woven",
+        "M_Waxed",
+        "M_Metal",
+        "M_Complexion",
+        "M_Optic",
+        "M_Haircut",
+        "M_Visor"
+      ]
+    },
+    {
+      "check": "unmasked on spawn",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "only visor hidden",
+      "actual": [
+        7
+      ],
+      "expected": [
+        7
+      ]
+    },
+    {
+      "check": "head follows pose",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hand_l follows pose",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "hand_r follows pose",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "foot_r follows pose",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "pelvis follows pose",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "spine_05 follows pose",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "index_01_l follows pose",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "mask equipped with K",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "alternate dye",
+      "actual": "M_Night",
+      "expected": "M_Night"
+    },
+    {
+      "check": "mask retained after dye change",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "check": "mask removed by command",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "restored field gear",
+      "actual": "M_Jacket",
+      "expected": "M_Jacket"
+    },
+    {
+      "check": "unmasked after restore",
+      "actual": false,
+      "expected": false
+    },
+    {
+      "check": "first person",
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "screenshots": [
+    "Field.png",
+    "Stand.png",
+    "Face.png",
+    "Front.png",
+    "Bust.png",
+    "Profile.png",
+    "Detail.png",
+    "Back.png",
+    "Mask.png",
+    "Night.png",
+    "FirstPerson.png"
+  ],
+  "result": "PASS"
+}

@@ -3,7 +3,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/Character.h"
-#include "Misc/PackageName.h"
+#include "Materials/MaterialInterface.h"
 
 UCharacterAppearanceComponent::UCharacterAppearanceComponent()
 {
@@ -13,52 +13,70 @@ UCharacterAppearanceComponent::UCharacterAppearanceComponent()
 void UCharacterAppearanceComponent::BeginPlay()
 {
     Super::BeginPlay();
-    ApplyMesh(Look);
+    SetLook(Look);
 }
 
-USkeletalMesh* UCharacterAppearanceComponent::LoadLookMesh(EGreylineCharacterLook NewLook) const
+void UCharacterAppearanceComponent::ToggleMask()
 {
-    // Some upstream checkouts contain only the mesh packages. Keep the
-    // character's working animation blueprint until its suit rig is available.
-    const TCHAR* Rig=NewLook==EGreylineCharacterLook::Astronaut
-        ? TEXT("/Game/0_/Characters/Astronaut_CC0_Skeleton")
-        : TEXT("/Game/0_/Characters/SWAT_CC0_Skeleton");
-    if (!FPackageName::DoesPackageExist(Rig)) return nullptr;
-    const TCHAR* Path=NewLook==EGreylineCharacterLook::Astronaut
-        ? TEXT("/Game/0_/Characters/SK_Astronaut_CC0.SK_Astronaut_CC0")
-        : TEXT("/Game/0_/Characters/SK_SWAT_CC0.SK_SWAT_CC0");
-    return LoadObject<USkeletalMesh>(nullptr,Path);
+    bMaskVisible=!bMaskVisible;
+    ApplyMask();
 }
 
-bool UCharacterAppearanceComponent::ApplyMesh(EGreylineCharacterLook NewLook)
+void UCharacterAppearanceComponent::ApplyMask()
 {
-    ACharacter* Character=Cast<ACharacter>(GetOwner());
-    if (!Character || !Character->GetMesh()) return false;
-    USkeletalMesh* Mesh=LoadLookMesh(NewLook);
-    if (!Mesh || !Mesh->GetSkeleton()) return false;
-    if (!AppearanceMesh)
-    {
-        AppearanceMesh=NewObject<USkeletalMeshComponent>(GetOwner(),TEXT("GreylineCharacterAppearance"));
-        AppearanceMesh->SetupAttachment(Character->GetRootComponent());
-        Character->GetMesh()->SetVisibility(false);
-        AppearanceMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        AppearanceMesh->SetGenerateOverlapEvents(false);
-        AppearanceMesh->SetCanEverAffectNavigation(false);
-        AppearanceMesh->SetCastShadow(true);
-        AppearanceMesh->RegisterComponent();
-    }
-    AppearanceMesh->SetSkeletalMesh(Mesh);
-    // The imported suit's feet sit at local Z=0; the Character capsule origin is at half height.
-    AppearanceMesh->SetRelativeLocation(FVector(0,0,-96));
-    AppearanceMesh->SetRelativeRotation(FRotator::ZeroRotator);
-    AppearanceMesh->SetRelativeScale3D(FVector(Scale));
-    AppearanceMesh->SetLeaderPoseComponent(Character->GetMesh());
-    return true;
+    if (!AppearanceMesh) return;
+    const int32 Visor=AppearanceMesh->GetMaterialIndex(TEXT("Visor"));
+    if (Visor==INDEX_NONE) return;
+    // We target the final slot by name. INDEX_NONE bypasses per-section LOD
+    // remapping, so every section sharing the visor material follows this switch.
+    for (int32 LOD=0; LOD<AppearanceMesh->GetNumLODs(); ++LOD)
+        AppearanceMesh->ShowMaterialSection(Visor,INDEX_NONE,bMaskVisible,LOD);
 }
 
 bool UCharacterAppearanceComponent::SetLook(EGreylineCharacterLook NewLook)
 {
-    if (!ApplyMesh(NewLook)) return false;
+    ACharacter* Character=Cast<ACharacter>(GetOwner());
+    USkeletalMeshComponent* Driver=Character ? Character->GetMesh() : nullptr;
+    if (!Driver || !Driver->GetSkeletalMeshAsset()) return false;
+
+    if (!AppearanceMesh)
+    {
+        USkeletalMesh* Outfit=LoadObject<USkeletalMesh>(nullptr,
+            TEXT("/Game/0_/Survivor/SK_Survivor.SK_Survivor"));
+        if (!Outfit || !Outfit->GetSkeleton()) return false;
+        // The FBX uses the existing character's bind pose. Keep the animation
+        // blueprint, weapon sockets, root motion and capsule on the original rig.
+        const auto& Skeleton=Outfit->GetRefSkeleton();
+        for (int32 Index=0; Index<Skeleton.GetRawBoneNum(); ++Index)
+        {
+            const FName Bone=Skeleton.GetBoneName(Index);
+            if (Driver->GetBoneIndex(Bone)==INDEX_NONE)
+            {
+                UE_LOG(LogTemp,Warning,TEXT("Survivor rig missing joint %s on driver"),*Bone.ToString());
+                return false;
+            }
+        }
+        AppearanceMesh=NewObject<USkeletalMeshComponent>(Character,TEXT("GreylineCharacterAppearance"));
+        AppearanceMesh->SetupAttachment(Driver);
+        AppearanceMesh->SetSkeletalMesh(Outfit);
+        AppearanceMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        AppearanceMesh->SetGenerateOverlapEvents(false);
+        AppearanceMesh->SetCanEverAffectNavigation(false);
+        AppearanceMesh->SetLeaderPoseComponent(Driver);
+        AppearanceMesh->RegisterComponent();
+        Driver->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+        Driver->SetVisibility(false,false);
+    }
+
+    // Retain both console look names used by existing maps and captured sequences.
+    AppearanceMesh->EmptyOverrideMaterials();
+    if (NewLook==EGreylineCharacterLook::SWAT)
+    {
+        if (UMaterialInterface* Night=LoadObject<UMaterialInterface>(nullptr,
+            TEXT("/Game/0_/Survivor/M_Night.M_Night")))
+            AppearanceMesh->SetMaterialByName(TEXT("Jacket"),Night);
+    }
+    ApplyMask();
     Look=NewLook;
     return true;
 }
