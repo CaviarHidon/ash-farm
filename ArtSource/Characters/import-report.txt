@@ -1,0 +1,2 @@
+Astronaut_CC0|<Struct 'BoxSphereBounds' (0x000002DBDB7B7280) {origin: {x: -0.000008, y: 6.646017, z: 94.271393}, box_extent: {x: 83.773361, y: 20.641562, z: 94.314499}, sphere_radius: 127.825173}>
+SWAT_CC0|<Struct 'BoxSphereBounds' (0x000002DBDB7B9AC0) {origin: {x: -0.000008, y: 9.711819, z: 92.552618}, box_extent: {x: 83.773361, y: 18.087460, z: 92.692377}, sphere_radius: 126.241867}>

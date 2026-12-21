@@ -10,8 +10,8 @@
 void ABasinPopulation::AddFarmRanges()
 {
     using FRoute=TArray<FVector>;
-    const TMap<int32,FString> Names={{1,TEXT("西侧缓坡")},{3,TEXT("北门干沟")},{5,TEXT("北门狐穴")},
-        {6,TEXT("南坡盐滩")},{7,TEXT("农场上空")},{9,TEXT("南门外")},{11,TEXT("南线岩道")},{12,TEXT("盆地上空")}};
+    const TMap<int32,FString> Names={{1,TEXT("West Slope")},{3,TEXT("North Gate Wash")},{5,TEXT("North Gate Den")},
+        {6,TEXT("South Salt Flat")},{7,TEXT("Farm Skies")},{9,TEXT("South Gate")},{11,TEXT("Southern Pass")},{12,TEXT("Basin Skies")}};
     bool Estate=false;
     for (TActorIterator<APlantBed> It(GetWorld()); It; ++It)
         if (It->ActorHasTag("ProductionField")) { Estate=true; break; }
@@ -157,13 +157,13 @@ FString ABasinAnimal::ClanTitle() const
     int32 Adults=0,Young=0;
     for (auto Member : Family)
         if (Member.IsValid()) { if (Member->bYoung) ++Young; else ++Adults; }
-    return FString::Printf(TEXT("%s群   ·   成体 %d  幼体 %d"),*SpeciesTitle(),Adults,Young);
+    return FString::Printf(TEXT("%s   ·   Adults %d   Young %d"),*SpeciesTitle(),Adults,Young);
 }
 
 FString ABasinAnimal::NamePlate() const
 {
-    const TCHAR* FamilyRole=bYoung ? TEXT("幼体") : IsLeader() ? TEXT("成体首领") :
-        Guide.IsValid() ? TEXT("成体护卫") : TEXT("成体采集者");
+    const TCHAR* FamilyRole=bYoung ? TEXT("Juvenile") : IsLeader() ? TEXT("Adult leader") :
+        Guide.IsValid() ? TEXT("Adult guard") : TEXT("Adult forager");
     return FString::Printf(TEXT("%s  %02d   ·   %s"),*SpeciesTitle(),Number,FamilyRole);
 }
 

@@ -1,4 +1,5 @@
 #include "BasinPopulation.h"
+#include "CombatSubsystem.h"
 #include "BasinSelection.h"
 #include "Engine/World.h"
 #include "Engine/AssetManager.h"
@@ -136,6 +137,38 @@ bool ABasinPopulation::Settle(int32 Id)
     return true;
 }
 
+bool ABasinPopulation::EnsureCombatProbeMaw()
+{
+    for (auto& Pair:Sites)
+    {
+        auto& Site=Pair.Value;
+        if (Site.Species!=TEXT("Maw") || Site.bCombatDefeated) continue;
+        Site.EligibleAt=0.;
+        if (Site.Residents.IsEmpty() && !Settle(Pair.Key)) return false;
+        LinkResidents();
+        return !Site.Residents.IsEmpty();
+    }
+    return false;
+}
+
+bool ABasinPopulation::DefeatClan(int32 Id)
+{
+    auto* Site=Sites.Find(Id);
+    if (!Site || Site->bCombatDefeated || Site->Species!="Maw") return false;
+    const FVector TrophySite=Site->Centre;
+    Site->bCombatDefeated=true;
+    bDefeatingClan=true;
+    for (auto Weak:Site->Residents)
+        if (ABasinAnimal* Animal=Weak.Get()) Animal->Destroy();
+    Site->Residents.Reset();
+    Site->EligibleAt=DBL_MAX;
+    bDefeatingClan=false;
+    if (auto* Combat=GetWorld()->GetSubsystem<UCombatSubsystem>())
+        Combat->RegisterMonsterTrophy(Id,TrophySite);
+    LinkResidents();
+    return true;
+}
+
 void ABasinPopulation::Dismiss(int32 Id,double Cooldown)
 {
     auto& Site=Sites[Id];
@@ -212,6 +245,7 @@ void ABasinPopulation::Refresh(bool Initial)
     for (const auto& Pair:Sites)
     {
         const auto& Site=Pair.Value;
+        if (Site.bCombatDefeated) continue;
         const double Range=FVector::Dist2D(Visitor,Site.Centre);
         const bool Live=!Site.Residents.IsEmpty();
         bool Protected=false;
@@ -307,11 +341,11 @@ FString ABasinAnimal::Distribution(UWorld* World,FName Tab)
     const FVector Visitor=PC && PC->GetPawn()?PC->GetPawn()->GetActorLocation():FVector::ZeroVector;
     struct FEntry { FName Kind; const TCHAR* Name; const TCHAR* When; };
     static const FEntry Index[]={
-        {"Ram",TEXT("星脊岩羊"),TEXT("晨昏")},{"Stag",TEXT("星枝鹿"),TEXT("白昼")},
-        {"Armadillo",TEXT("盐甲犰狳"),TEXT("傍晚至早晨")},{"Jerboa",TEXT("灯尾跳鼠"),TEXT("夜间至清晨")},
-        {"Fox",TEXT("烬耳狐"),TEXT("夜间至清晨")},{"Crane",TEXT("风帆鹤"),TEXT("白昼")},
-        {"Kite",TEXT("锈翼鸢"),TEXT("白昼")},{"Moth",TEXT("镜斑月蛾"),TEXT("夜间至清晨")},
-        {"Maw",TEXT("裂颚地魁"),TEXT("傍晚至清晨")},{"Veil",TEXT("蚀月浮魇"),TEXT("夜间")}
+        {"Ram",TEXT("Starridge Sheep"),TEXT("Dawn & dusk")},{"Stag",TEXT("Starhorn Deer"),TEXT("Day")},
+        {"Armadillo",TEXT("Saltback Armadillo"),TEXT("Dusk to morning")},{"Jerboa",TEXT("Glowtail Jerboa"),TEXT("Night to dawn")},
+        {"Fox",TEXT("Ash Fox"),TEXT("Night to dawn")},{"Crane",TEXT("Sailwing Crane"),TEXT("Day")},
+        {"Kite",TEXT("Rustwing Kite"),TEXT("Day")},{"Moth",TEXT("Mirror Moth"),TEXT("Night to dawn")},
+        {"Maw",TEXT("Riftjaw"),TEXT("Dusk to dawn")},{"Veil",TEXT("Eclipse Wraith"),TEXT("Night")}
     };
     TArray<FString> Lines;
     for (const auto& Row:Index)
@@ -328,9 +362,9 @@ FString ABasinAnimal::Distribution(UWorld* World,FName Tab)
         });
         if (Nearby.Num()<2) continue;
         const FVector Delta=Nearby[0]->Centre-Visitor;
-        static const TCHAR* Compass[]={TEXT("北"),TEXT("东北"),TEXT("东"),TEXT("东南"),TEXT("南"),TEXT("西南"),TEXT("西"),TEXT("西北")};
+        static const TCHAR* Compass[]={TEXT("N"),TEXT("NE"),TEXT("E"),TEXT("SE"),TEXT("S"),TEXT("SW"),TEXT("W"),TEXT("NW")};
         const int32 Bearing=(FMath::RoundToInt(Delta.Rotation().Yaw/45.)+8)%8;
-        Lines.Add(FString::Printf(TEXT("%s   ·   %s   ·   %s（%s %.0f m）、%s 等 %d 处"),
+        Lines.Add(FString::Printf(TEXT("%s   ·   %s   ·   %s (%s %.0f m), %s & more · %d sites"),
             Row.Name,Row.When,*Nearby[0]->Name,Compass[Bearing],Delta.Size2D()*.01,*Nearby[1]->Name,Nearby.Num()));
     }
     return FString::Join(Lines,TEXT("\n"));

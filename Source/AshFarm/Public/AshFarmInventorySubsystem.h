@@ -59,6 +59,8 @@ public:
     UFUNCTION(BlueprintPure, Category = "仓库")
     int32 GetQuantity(FName ResourceId) const;
 
+    FString ResourceLabel(FName ResourceId) const;
+
     UFUNCTION(BlueprintPure, Category = "仓库")
     bool HasResource(FName ResourceId) const { return Quantities.Contains(ResourceId); }
 

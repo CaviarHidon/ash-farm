@@ -18,7 +18,7 @@ from warden import sweep
 # The seal sentries cross both player approaches. The other four pass to
 # either side of the observatory and forge, outside the two bosses' courts.
 LOOPS = (
-    (-40,29,21,11.8,58), (0,-25,18,9,17),
+    (-109,228,21,11.8,0), (-77,215,18,9,0),
     (65,130,18,9,17), (95,238,24,13.8,0),
     (-193,-115,24,13.8,90), (-93,-93,18,12,90),
 )
@@ -47,7 +47,7 @@ class Terrain(Survey):
         basin.perimeter(self,self.ground)
         for e,n,z in blight.NODES:
             self.mark(e,n,270,270,z+390)
-        for e,n,w,d in ((0,0,3200,1070),(0,1850,1880,430),
+        for e,n,w,d in ((329,291,1700,1700),(-12600,15000,3200,1070),(-12600,16850,1880,430),
                         (9100,17800,3300,3350),(-14500,-12500,3000,3060),
                         (-14500,-12500,305,4080)):
             self.mark(e,n,w,d,18000)

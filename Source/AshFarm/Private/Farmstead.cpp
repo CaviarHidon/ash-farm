@@ -1,5 +1,6 @@
 #include "Farmstead.h"
 #include "FarmGlazing.h"
+#include "AshFarm.h"
 #include "PlantBed.h"
 #include "PlantBase.h"
 #include "Components/BoxComponent.h"
@@ -49,7 +50,18 @@ struct FKit
 {
     AActor* Owner;
     TMap<FString,UInstancedStaticMeshComponent*> Groups;
-    explicit FKit(AActor* In):Owner(In) {}
+    bool bStructural;
+    explicit FKit(AActor* In,bool bCastStructuralShadows=false):Owner(In),bStructural(bCastStructuralShadows) {}
+    FKit(const FKit&)=delete;
+    FKit& operator=(const FKit&)=delete;
+
+    ~FKit()
+    {
+        // All transforms are local. Register the completed batches once, so the
+        // renderer, physics and navigation never see a partially built facade.
+        for (const auto& Pair:Groups)
+            Pair.Value->RegisterComponent();
+    }
 
     UInstancedStaticMeshComponent* Batch(const FString& Mat,bool Round=false,bool Solid=false,UStaticMesh* Crop=nullptr)
     {
@@ -67,8 +79,7 @@ struct FKit
             Part->SetCanEverAffectNavigation(Solid);
             Part->SetGenerateOverlapEvents(false);
             if (!Solid) Part->SetVisibleInRayTracing(false);
-            Part->SetCastShadow(Solid && Mat!=TEXT("glass"));
-            Part->RegisterComponent();
+            Part->SetCastShadow((Solid || bStructural) && Mat!=TEXT("glass"));
         }
         return Part;
     }
@@ -1182,6 +1193,344 @@ static void Windmill(UWorld* W,int E)
     }),1.f/30,true);
 }
 
+// A single box defines both faces and the clean top edge. Keep the forklift
+// apron clear on both sides. The lab ramp and the truck lane are farther east/west.
+static void FreightDivider(FKit& K)
+{
+    constexpr int E=1280,N=-7080;
+    K.B("concrete",E,N,54.5,350,36,111,true);
+    for (int D:{-1,1})
+    {
+        const double Face=N+D*18.5;
+        K.B("concrete_dark",E,Face,13,350,1,26);
+        K.B("oxblood",E,Face,80,350,1,36);
+        for (int X:{-153,-116,116,153}) K.B("bone",E+X,Face+D,80,13,1,34,false,FRotator(0,0,D*26));
+        for (int X:{-132,132})
+        {
+            K.B("dark",E+X,Face+D,40,44,2,12);
+            K.B("brass",E+X,Face+D*2,42,38,1,3);
+        }
+        K.B("rust",E+D*171,N,54,8,39,109);
+        K.B("steel",E+D*171,N,109,8,39,2);
+    }
+}
+
+// Pressed metal numerals are part of the assembly, so they also read at a
+// distance without a text-render component or a separate font material.
+static void BayNumber(FKit& K,int E,int N,int Z)
+{
+    K.B("dark",E,N,Z,357,18,202);
+    K.B("oxblood",E,N-11,Z,341,8,186);
+    for (int D:{-1,1})
+    {
+        K.B("bone",E-69+D*49,N-18,Z,19,6,137);
+        K.B("bone",E-69,N-18,Z+D*63,96,6,17);
+        for (int T:{-1,1}) K.B("zinc",E+D*153,N-17,Z+T*77,6,4,6);
+    }
+    K.B("bone",E+99,N-18,Z,19,6,143);
+    K.B("bone",E+74,N-18,Z-21,113,6,18);
+    K.Beam("bone",P(E+25,N-18,Z-21),P(E+83,N-18,Z+65),7,17);
+}
+
+static void HeaderTank(FKit& K,FKit& Frame)
+{
+    // The original filter drum sits astride the transfer truss. Carry the
+    // header tank down to the archive roof on four braced steel legs.
+    constexpr int E=-895,N=3600;
+    for (int D:{-1,1})
+    {
+        for (int T:{-1,1})
+        {
+            const int X=E+D*208,Y=N+T*170;
+            Frame.B("steel",X,Y,1581,28,32,1282);
+            K.B("concrete_dark",X,Y,987,83,87,91);
+            for (int Z:{1035,1660,2170}) K.B("rust",X,Y,Z,46,53,24);
+            K.Beam("dark",P(X,Y,1050),P(E-D*208,Y,1660),17);
+            K.Beam("steel",P(X,Y,1940),P(E+D*309,N+T*225,2230),23);
+        }
+        K.B("dark",E,N+D*170,1660,480,34,32);
+    }
+    Frame.C("dark",E,N,2240,390,34);
+    K.C("tread",E,N,2262,386,10);
+    // A flared riveted shell with a narrow repair belt around the equator.
+    Frame.C("painted",E,N,2516,290,508);
+    K.C("oxblood",E,N,2380,293,75);
+    for (int H:{2290,2416,2592,2765}) K.C("zinc",E,N,H,298,11);
+    for (int J=0;J<5;++J) K.C(J%2?"steel":"zinc",E,N,2780+J*16,312-J*52,19);
+    for (int I=0;I<16;++I)
+    {
+        const double A=I*PI/8;
+        auto Rim=[&](double R,double Z,double Step=0.)
+        {
+            return P(E+R*FMath::Cos(A+Step),N+R*FMath::Sin(A+Step),Z);
+        };
+        K.Beam("steel",Rim(292,2280),Rim(292,2770),6);
+        K.Beam("dark",Rim(307,2790),Rim(55,2863),6);
+        K.Beam("steel",Rim(376,2250),Rim(376,2368),8);
+        for (int H:{2310,2368}) K.Beam(H==2368?"brass":"steel",Rim(376,H),Rim(376,H,PI/8),6);
+    }
+    // Floodlit shield faces the south gate, aligned with the freight road.
+    for (int D:{-1,1}) K.B("steel",E+D*139,N-275,2560,15,104,235);
+    BayNumber(K,E,N-319,2560);
+    K.B("dark",E,N-344,2682,393,85,19);
+    K.B("warm",E,N-362,2669,330,21,6);
+    K.Light(E,N-430,2650,7400,397);
+    K.C("dark",E,N,2883,83,56);
+    K.C("warm",E,N,2934,42,52);
+    K.C("steel",E,N,2968,67,16);
+    K.C("rust",E,N,3143,9,341);
+    for (int D:{-1,1}) K.Beam("dark",P(E+D*225,N,2794),P(E,N,3150),4);
+    K.B("steel",E,N,3205,176,12,10);
+    K.C("warm",E,N,3323,12,23);
+
+    // Utility pipes terminate at the gallery, never across its doors.
+    for (int I=0;I<2;++I)
+    {
+        int X=-1664+I*57;
+        K.C(I?"rust":"steel",X,2780,295,15,590);
+        for (int Z:{86,352,552}) K.C("zinc",X,2780,Z,21,10);
+        K.Beam("dark",P(X,2780,582),P(X+90,2820,662),23);
+        K.Beam("steel",P(X+90,2820,662),P(X+90,3088,662),23);
+    }
+    for (int D:{-1,1})
+    {
+        K.B("concrete_dark",-620+D*631,2810,40,922,16,85);
+        Frame.B("steel",-620+D*204,2789,292,40,59,582);
+        K.B("rust",-620+D*204,2755,120,43,9,210);
+        K.B("bone",-620+D*204,2747,155,40,6,26);
+        K.Beam("steel",P(-620+D*205,2790,257),P(-620+D*205,2690,332),11);
+    }
+    Frame.B("painted",-620,2736,343,514,189,19,false,FRotator(7,0,0));
+    K.B("dark",-620,2644,330,529,18,22);
+    K.B("warm",-620,2644,316,183,12,7);
+    K.Light(-620,2697,288,3500,379);
+    K.B("oxblood",-620,2806,548,2163,18,33);
+    // Wrap the projecting command deck in a proper edge girder and sun baffles.
+    K.B("dark",2220,3100,1476,1550,41,60);
+    for (int J=0;J<10;++J)
+    {
+        const int X=1516+151*J;
+        K.B("steel",X,3095,1476,11,45,65);
+        if (X>1850 && X<2240) continue;
+        Frame.B("steel",X,3079,1780,9,83,272,false,FRotator(0,16,0));
+    }
+    Frame.B("painted",2210,3034,1967,1671,127,19);
+    K.B("zinc",2210,2968,1962,1683,10,26);
+    for (int X:{1530,1830,2250,2890})
+        K.Beam("steel",P(X,3110,1870),P(X,2987,1955),11);
+    for (int X:{2750,2850,2950})
+        K.B("warm",X,3075,1477,63,12,10);
+}
+
+static void LodgeExterior(FKit& K,FKit& Frame,int N,int Style)
+{
+    constexpr int E=3070;
+    // The open fan above each gable was visible from the street. Step the
+    // weatherboard lengths to meet the sheet roof and cap both rakes.
+    for (int D:{-1,1})
+    {
+        const int X=E+D*451;
+        Frame.B("dark",X,N,350,18,1028,26);
+        K.B("zinc",X+D*11,N,353,13,1036,12);
+        K.B("dark",E+D*427,N,82,10,896,12);
+        for (int Y:{-428,-252,252,428})
+        {
+            K.B("rust",E+D*428,N+Y,205,12,17,287);
+            K.Beam("steel",P(E+D*421,N+Y,296),P(X,N+Y,350),8);
+        }
+        // Downpipes are tight to the foundation, clear of the sill and porch.
+        K.C("steel",X,N+385,184,8,340);
+        for (int H:{73,286}) K.C("brass",X,N+385,H,11,8);
+        K.Beam("steel",P(X,N+385,18),P(X+D*21,N+385,5),12);
+        Frame.B(Style==2?"painted":"wood",E+D*446,N,262,74,485,9,false,FRotator(0,0,D*13));
+        K.B("zinc",E+D*439,N,119,38,472,8);
+        K.B("brass",E+D*484,N,253,5,490,7);
+        for (int Y:{-220,220}) K.Beam("steel",P(E+D*419,N+Y,202),P(E+D*474,N+Y,253),5);
+        // Framed shutters are folded against the wall, leaving the glass clear.
+        for (int Y:{-321,321})
+        {
+            K.B(Style==0?"olive":"painted",E+D*438,N+Y,178,8,121,125);
+            for (int J=0;J<5;++J) K.B("dark",E+D*443,N+Y,131+J*23,4,115,5);
+            K.Beam("wood",P(E+D*448,N+Y-58,119),P(E+D*448,N+Y+58,238),7);
+        }
+        for (int J=0;J<6;++J) K.B("wood",E,N+D*477,386+23*J,764-119*J,13,24);
+        for (int S:{-1,1})
+        {
+            K.Beam("dark",P(E,N+D*512,532),P(E+S*451,N+D*512,359),19,15);
+            K.Beam("wood",P(E,N+D*489,393),P(E+S*203,N+D*489,446),13);
+        }
+        K.B("steel",E,N+D*494,439,59,25,105);
+        for (int H:{413,438,463}) K.B("zinc",E,N+D*510,H,53,8,5);
+        // Bring the porch eave down onto the existing posts.
+        K.Beam("wood",P(E+D*223,N-657,222),P(E+D*223,N-542,311),11);
+        K.C("rust",E+D*223,N-660,26,13,45);
+        K.C("brass",E+D*223,N-660,116,8,9);
+    }
+    K.B("zinc",E,N,539,41,1052,14);
+    K.B("steel",E,N-675,279,493,13,18);
+    K.B("warm",E,N-666,269,87,9,5);
+    // Flashed flue, weather hood, and a short run of individual standing seams.
+    K.B("dark",E+233,N+233,456,105,110,16,false,FRotator(0,0,21));
+    K.C("rust",E+233,N+233,621,35,19);
+    for (int D:{-1,1}) K.C("steel",E+233+D*22,N+233,648,3,44);
+    K.C("steel",E+233,N+233,673,47,10);
+    for (int I=-5;I<=5;++I)
+        K.Beam("steel",P(E+17,N+I*89,536),P(E+432,N+I*89,377),4);
+    // Vary the three buildings at the shared entrance without touching the doors.
+    if (Style==2)
+    {
+        K.B("oxblood",E+306,N-495,312,110,15,89);
+        for (int I:{0,1}) K.B("bone",E+306,N-505,312,I?58:14,7,I?14:58);
+    }
+    else
+    {
+        K.B(Style?"olive":"painted",E-304,N-493,305,147,13,58);
+        for (int I=0;I<=Style;++I) K.B("bone",E-324+I*33,N-502,305,16,6,40);
+    }
+}
+
+static void Perimeter(FKit& K,FKit& Frame)
+{
+    // Attach the wall's service spine to the panel joints. Keep the raised
+    // bolsters outside the playable yard and the interior brackets above head height.
+    for (int D:{-1,1})
+    {
+        const int E=3970*D;
+        for (int I=0;I<35;++I)
+        {
+            const int N=-8900+I*400;
+            K.B("dark",E-D*44,N,91,16,397,13);
+            K.B("rust",E+D*35,N,304,13,390,19);
+            if ((I+(D>0?1:0))%4==0)
+            {
+                Frame.B("concrete_dark",E+D*49,N-196,246,64,76,506);
+                Frame.Beam("concrete_dark",P(E+D*127,N-196,5),P(E+D*66,N-196,319),62,69);
+                K.B("rust",E+D*64,N-196,389,57,84,66);
+                K.B("steel",E,N-196,497,192,109,15);
+                K.B("oxblood",E-D*37,N,293,12,324,105);
+                K.B("bone",E-D*46,N-106,293,7,23,82);
+            }
+            if (I%2==0)
+            {
+                K.B("steel",E,N-196,518,12,17,109);
+                K.B("steel",E,N+4,557,9,400,9);
+                K.B("steel",E,N+4,509,8,400,6);
+                K.B("steel",E,N+204,518,12,17,109);
+                K.Beam("steel",P(E,N-196,488),P(E,N-97,555),7);
+            }
+        }
+        // Hooded light stations on the sheltered face of the retaining wall.
+        for (int I=0;I<5;++I)
+        {
+            const int N=-8260+I*2570;
+            Frame.B("painted",D*3917,N,457,173,361,22);
+            K.B("rust",D*3833,N,451,11,373,42);
+            for (int S:{-1,1})
+            {
+                K.Beam("dark",P(D*3958,N+S*121,318),P(D*3840,N+S*121,452),13);
+                K.B("steel",D*3841,N+S*166,508,9,9,117);
+            }
+            K.B("brass",D*3841,N,565,8,342,8);
+            K.Beam("steel",P(D*3920,N,580),P(D*3802,N,710),9);
+            K.B("dark",D*3750,N,708,109,63,15);
+        }
+    }
+
+    // Open trussed lintels above the two sliding gates. All moving and vehicle
+    // clearances remain those of the original gate leaves and their stops.
+    for (int N:{-9110,4930})
+    {
+        const int E=N>0?650:0;
+        for (int D:{-1,1})
+        {
+            const int X=E+480*D;
+            Frame.B("dark",X,N,656,142,146,101);
+            K.B("zinc",X,N,715,166,179,19);
+            K.B("rust",X,N,535,179,165,44);
+            K.B("steel",X,N,758,61,61,72);
+            K.B("warm",X,N,812,31,31,45);
+            K.B("steel",X,N,839,48,48,10);
+            for (int J:{-1,1}) K.B("steel",X+D*68,N+J*75,309,17,18,626);
+            K.Beam("dark",P(X,N,535),P(E+D*322,N,668),32);
+            K.B("steel",X+D*356,N,465,557,182,35);
+            for (int H:{87,190,374}) K.B("dark",X,N-86,H,151,24,16);
+            K.B("warm",X,N-100,383,82,8,6);
+        }
+        for (int H:{660,784}) Frame.B("steel",E,N,H,863,123,24);
+        for (int I=0;I<8;++I)
+        {
+            int X=E-420+I*105;
+            for (int D:{-1,1})
+                K.Beam("rust",P(X,N+D*42,I%2?660:784),P(X+105,N+D*42,I%2?784:660),14);
+        }
+        BayNumber(K,E,N-66,727);
+        for (int D:{-1,1})
+        {
+            K.B("dark",E+263*D,N-74,646,131,45,19);
+            K.B("warm",E+263*D,N-77,633,102,31,8);
+        }
+    }
+}
+
+static void CausewayFinish(FKit& K)
+{
+    // One sub-base ties the concrete pavers into the soil instead of leaving
+    // bright sky or dark open slots between them. The original ground owns collision.
+    K.B("concrete_dark",0,-4560,-4,672,9120,11);
+    for (int I=0;I<30;++I)
+    {
+        const int N=-8910+300*I;
+        K.B("slate",0,N,3.8,11,300,1.3);
+        K.B("slate",0,N+150,3.6,566,4,1.3);
+        for (int D:{-1,1})
+        {
+            K.B("gravel",D*365,N,-3,54,298,7.3);
+            K.B("steel",D*306,N,3,7,299,3);
+            K.B("rust",D*325,N+148,3,33,12,5);
+            // Chipped edge paint on the slips where the field crossings meet the lane.
+            if (I%7==1 || I%7==5)
+                for (int J=0;J<3;++J)
+                    K.B("chalk",D*248,N-44+J*44,5.6,17,25,.8,false,FRotator(0,D*17,0));
+        }
+    }
+    K.B("tread",0,-9129,1,580,139,5);
+    K.B("concrete_dark",0,-30,1,608,66,5);
+    for (int D:{-1,1})
+    {
+        K.B("steel",D*289,-9129,4,8,134,3);
+        for (int N:{-8420,-6550,-4450,-2250,-180})
+        {
+            int E=D*355;
+            K.B("concrete_dark",E,N,13,59,61,29);
+            K.C("steel",E,N,32,25,11);
+            K.C("brass",E,N,100,16,13);
+            K.C("warm",E,N,111,12,9);
+            K.C("steel",E,N,119,16,9);
+            K.B("steel",E,N,254,21,24,80);
+            K.B("painted",E,N-15,255,37,8,63);
+            K.B("bone",E,N-21,265,24,4,8);
+            K.B("steel",D*266,N,389,82,46,6);
+        }
+    }
+    // Distribution cables connect each gate winch to the wall conduit.
+    for (int N:{-9110,4930})
+    {
+        const int E=N>0?650:0;
+        for (int D:{-1,1})
+        {
+            K.B("steel",E+D*1248,N,494,19,21,76);
+            FVector Last=P(E+D*480,N,574);
+            for (int I=1;I<=8;++I)
+            {
+                double T=I/8.;
+                FVector Next=P(E+D*(480+768*T),N,574-50*T-163*T*(1-T));
+                K.Beam("rubber",Last,Next,5);
+                Last=Next;
+            }
+        }
+    }
+}
+
 static void Campus(UWorld* W)
 {
     FKit K(Assembly(W));
@@ -1222,6 +1571,15 @@ static void Campus(UWorld* W)
         for (int N=-8530;N<-150;N+=310)
             K.B("tread",D*325,N,2,27,289,2);
     }
+    // Only the larger overhangs and braces cast shadows. Small dressing shares
+    // the campus batches and does not participate in ray tracing or navigation.
+    FKit Frame(Assembly(W),true);
+    Perimeter(K,Frame);
+    CausewayFinish(K);
+    LodgeExterior(K,Frame,-450,1);
+    LodgeExterior(K,Frame,-2460,0);
+    LodgeExterior(K,Frame,-4540,2);
+    FreightDivider(K);
     Hothouse(K,-3420);
     Hothouse(K,-2560);
     Lodge(W,-450,1);
@@ -1623,6 +1981,8 @@ static void Mill(UWorld* W)
         if (I%2==0) K.Light(166+I*194,2520,207+I*156,5800,440);
     }
     K.Light(2020,2910,1760,5100,525);
+    FKit Frame(Assembly(W),true);
+    HeaderTank(K,Frame);
 }
 
 // Dressing only. The continuous FarmGround underneath owns all traces and navigation.
@@ -1793,6 +2153,7 @@ bool Install(UWorld* World)
     for (TActorIterator<AStaticMeshActor> It(World);It;++It)
         if (It->ActorHasTag("FarmGround")) { Ground=*It; break; }
     if (!Ground) return false;
+    const double AssemblyStart=FPlatformTime::Seconds();
     for (TActorIterator<AStaticMeshActor> It(World);It;++It)
     {
         UStaticMesh* Surface=It->GetStaticMeshComponent()->GetStaticMesh();
@@ -1829,6 +2190,7 @@ bool Install(UWorld* World)
     Groundwork(World);
     Campus(World);
     Mill(World);
+    UE_LOG(LogAshFarm, Log, TEXT("Farmstead assembly %.2f ms"), (FPlatformTime::Seconds()-AssemblyStart)*1000.);
     return true;
 }
 }

@@ -47,7 +47,7 @@ $script = (Resolve-Path .\Tools\M04\Warehouse\import_dress.py).Path
 | 检查 | 本次结果 |
 | --- | --- |
 | [场景与材质](../../Tools/M04/Warehouse/verify_dress.py) | 15 项通过，31 张截图。检查了装配数量、灯具、整楼碰撞、材质槽及第二套 UV。默认输出到 `Saved/StreetDress/After`。 |
-| [巡览](../../Tools/M04/Warehouse/verify_street_tour.py) | 以 `ASHFARM_VERIFY_DRESS_TOUR=1` 启动编辑器，16 站共 60 项通过，包含切站、时段和变焦。 |
+| [巡览](../../Tools/M04/Warehouse/verify_street_tour.py) | 以 `ASHFARM_VERIFY_DRESS_TOUR=1` 启动编辑器，16 站共 61 项通过，包含切站、时段和变焦。 |
 | [昼夜与天气](../../Tools/M04/Warehouse/verify_look.py) | 39 项通过，111 张截图。覆盖农庄、四区、布鲁克林桥、月夜和沙暴。 |
 | [破窗交互](../../Tools/M04/Warehouse/verify_glazing.py) | 118 项通过，包含原有建筑与候车亭。 |
 | [路缘坡口](../../Tools/M04/Warehouse/verify_streetworks.py) | 488 个坡口，1,464 个高度样本均在 1.7 mm 容差内。 |

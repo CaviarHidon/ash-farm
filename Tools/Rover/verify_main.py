@@ -50,6 +50,7 @@ def exercise():
     yield from frames(25)
     yield from shot(ui, "Parked")
     pawn.set_actor_location(origin+unreal.Vector(0,sign*200,127), False, True)
+    yield from frames(3)  # discard the old floor state after teleporting
     yield from until(lambda:pc.can_enter_rover(),"grounded and door reachable", 12)
     yield from input_action(pc,"FarmRover")
     check("G enters", pc.is_driving(), True)

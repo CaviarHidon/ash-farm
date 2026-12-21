@@ -199,13 +199,13 @@ void UFieldWork::Step(float Delta)
     const bool Construction=Kind=="Shelter";
     if (!Construction && (!Bed || !Bed->AcceptsWork(Kind) || (Kind=="Collect" && Order->Crop.Get()!=Bed->CurrentPlant)))
     {
-        D->Finish(Job,TEXT("目标失效或状态已变"));
+        D->Finish(Job,TEXT("Target changed or unavailable"));
         return;
     }
     if (Phase=="ToPump" || Phase=="ToSite")
     {
         const bool Fetch=Phase=="ToPump";
-        if (Fetch && !Pump.IsValid()) { D->Finish(Job,TEXT("水源失效")); return; }
+        if (Fetch && !Pump.IsValid()) { D->Finish(Job,TEXT("Water source lost")); return; }
         if (FVector::Dist2D(Pawn->GetActorLocation(),Goal)<48)
         {
             if (AI) AI->StopMovement();
@@ -216,7 +216,7 @@ void UFieldWork::Step(float Delta)
             Duration=Fetch?1.1f:Construction?5.f:2.f;
             D->Signal();
         }
-        else if ((Stopped && Elapsed>.7f) || Elapsed>65) D->Finish(Job,TEXT("路径中断"));
+        else if ((Stopped && Elapsed>.7f) || Elapsed>65) D->Finish(Job,TEXT("Path blocked"));
         return;
     }
     if (Elapsed<Duration)
@@ -228,7 +228,7 @@ void UFieldWork::Step(float Delta)
     {
         if (!Pump.IsValid() || Pump->GetDurability()<=0 || Pawn->GetDistanceTo(Pump.Get())>245)
         {
-            D->Finish(Job,TEXT("水源不可用"));
+            D->Finish(Job,TEXT("Water unavailable"));
             return;
         }
         // Pump transfer publishes synchronously. Lock this order against reentrant cancellation.
@@ -241,15 +241,15 @@ void UFieldWork::Step(float Delta)
         Order=D->Find(TransferId);
         if (!Order) return;
         Order->bSettling=false;
-        if (Carried<=0) { D->Finish(Job,TEXT("取水失败")); return; }
-        if (!Move(Destination,Farmstead::WorkingExtent(Bed),"ToSite")) D->Finish(Job,TEXT("无法到达农田"));
+        if (Carried<=0) { D->Finish(Job,TEXT("Could not draw water")); return; }
+        if (!Move(Destination,Farmstead::WorkingExtent(Bed),"ToSite")) D->Finish(Job,TEXT("Field unreachable"));
         D->Signal();
         return;
     }
     if (FVector::Dist2D(Pawn->GetActorLocation(),Goal)>80 ||
         (Bed && FVector::Dist2D(Bed->GetActorLocation(),Order->Site)>40))
     {
-        D->Finish(Job,TEXT("工位已移动"));
+        D->Finish(Job,TEXT("Station moved"));
         return;
     }
     auto* Buildings=GetWorld()->GetSubsystem<UFarmBuildingSubsystem>();
@@ -271,20 +271,20 @@ void UFieldWork::Step(float Delta)
         Ok=Used>0;
     }
     else Ok=Bed->PlantSeed(Kind);
-    D->Finish(Job,Ok?TEXT("已完成"):TEXT("未结算，请检查余量、种子或场地"),Ok);
+    D->Finish(Job,Ok?TEXT("Complete"):TEXT("Check stock, seeds or site"),Ok);
 }
 
 FString UFarmDispatch::Title(FName K)
 {
-    if (K=="Repair") return TEXT("维修");
-    if (K=="Irrigate") return TEXT("浇水");
-    if (K=="Collect") return TEXT("收获");
+    if (K=="Repair") return TEXT("Repair");
+    if (K=="Irrigate") return TEXT("Water");
+    if (K=="Collect") return TEXT("Harvest");
     for (const auto& Crop:ASeedLab::Crops)
-        if (K==Crop.Row) return FString(TEXT("播种"))+Crop.Name;
-    if (K=="Carrot") return TEXT("播种胡萝卜");
-    if (K=="Cabbage") return TEXT("播种卷心菜");
-    if (K=="Upgrade") return TEXT("安装温室");
-    return TEXT("搭建庇护所");
+        if (K==Crop.Row) return FString(TEXT("Sow "))+Crop.Name;
+    if (K=="Carrot") return TEXT("Sow Carrot");
+    if (K=="Cabbage") return TEXT("Sow Cabbage");
+    if (K=="Upgrade") return TEXT("Greenhouse");
+    return TEXT("Build shelter");
 }
 
 void UFarmDispatch::OnWorldBeginPlay(UWorld& W)
@@ -366,7 +366,7 @@ int32 UFarmDispatch::Submit(FName Kind,APlantBed* Bed,FVector Site)
     if (Bed) O.Crop=Bed->CurrentPlant;
     O.Site=Site;
     int32 Id=O.Id;
-    Last=FString::Printf(TEXT("#%02d   %s   /   等待分配"),Id,*Title(Kind));
+    Last=FString::Printf(TEXT("#%02d   %s   /   Queued"),Id,*Title(Kind));
     Signal();
     return Id;
 }
@@ -375,7 +375,7 @@ bool UFarmDispatch::Cancel(int32 Id)
 {
     auto* O=Find(Id);
     if (!O || O->bSettling) return false;
-    Finish(Id,TEXT("已取消"));
+    Finish(Id,TEXT("Canceled"));
     return true;
 }
 
@@ -399,13 +399,13 @@ void UFarmDispatch::Schedule()
     if (Crew.Num()<2) StartCrew();
     if (Crew.IsEmpty() && GetWorld()->TimeSeconds>20 && Queue.Num())
     {
-        Finish(Queue[0].Id,TEXT("导航未就绪"));
+        Finish(Queue[0].Id,TEXT("Navigation pending"));
         return;
     }
     TArray<int32> Invalid;
     for (const auto& O:Queue)
         if ((O.Kind!="Shelter" && !O.Bed.IsValid()) || O.Assigned.IsStale()) Invalid.Add(O.Id);
-    for (auto Id:Invalid) Finish(Id,TEXT("工人或工位失效"));
+    for (auto Id:Invalid) Finish(Id,TEXT("Worker or site lost"));
     for (auto Weak:Crew)
     {
         auto* Worker=Weak.Get();
@@ -423,10 +423,10 @@ void UFarmDispatch::Schedule()
             Started=Task->Pump.IsValid() && Task->Move(Task->Pump->GetActorLocation(),FVector(70,70,0),"ToPump");
         }
         else Started=Task->Move(O->Site,O->Kind=="Shelter"?FVector(170,170,0):Farmstead::WorkingExtent(O->Bed.Get()),"ToSite");
-        if (!Started) Finish(Task->Job,TEXT("无可达路径或水源"));
+        if (!Started) Finish(Task->Job,TEXT("No route or water source"));
         else
         {
-            Last=FString::Printf(TEXT("W-%02d    /    已领取 #%02d    %s"),Worker->Number,O->Id,*Title(O->Kind));
+            Last=FString::Printf(TEXT("W-%02d    /    Took #%02d    %s"),Worker->Number,O->Id,*Title(O->Kind));
             Signal();
         }
     }

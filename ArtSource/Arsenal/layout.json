@@ -1,0 +1,352 @@
+{
+  "units": "cm",
+  "axes": "Unreal",
+  "groups": [
+    {
+      "name": "FP_SupportL",
+      "file": "FP_SupportL.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -68.5249,
+          -54.389,
+          -24.5355
+        ],
+        [
+          4.3293,
+          3.5633,
+          5.2782
+        ]
+      ],
+      "materials": [
+        "olive",
+        "rubber",
+        "dark",
+        "orange"
+      ],
+      "triangles": 3772
+    },
+    {
+      "name": "FP_OpenL",
+      "file": "FP_OpenL.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -61.8636,
+          -37.5443,
+          -27.9345
+        ],
+        [
+          18.033,
+          8.2969,
+          3.6621
+        ]
+      ],
+      "materials": [
+        "olive",
+        "rubber",
+        "dark",
+        "orange"
+      ],
+      "triangles": 3772
+    },
+    {
+      "name": "FP_GripR",
+      "file": "FP_GripR.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -67.7737,
+          -3.5633,
+          -33.9889
+        ],
+        [
+          4.3293,
+          33.3206,
+          5.2782
+        ]
+      ],
+      "materials": [
+        "olive",
+        "rubber",
+        "dark",
+        "orange"
+      ],
+      "triangles": 3772
+    },
+    {
+      "name": "FP_OpenR",
+      "file": "FP_OpenR.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -61.8636,
+          -8.2969,
+          -27.9345
+        ],
+        [
+          18.033,
+          37.5443,
+          3.6621
+        ]
+      ],
+      "materials": [
+        "olive",
+        "rubber",
+        "dark",
+        "orange"
+      ],
+      "triangles": 3772
+    },
+    {
+      "name": "FP_Rifle",
+      "file": "FP_Rifle.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -16.5,
+          -3.975,
+          -6.635
+        ],
+        [
+          65.0,
+          3.975,
+          19.49
+        ]
+      ],
+      "materials": [
+        "rubber",
+        "dark",
+        "steel",
+        "orange",
+        "zinc",
+        "painted",
+        "signal"
+      ],
+      "triangles": 13728
+    },
+    {
+      "name": "FP_Mag",
+      "file": "FP_Mag.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -4.0851,
+          -1.765,
+          -8.5247
+        ],
+        [
+          4.3268,
+          1.765,
+          7.7563
+        ]
+      ],
+      "materials": [
+        "dark",
+        "rubber",
+        "orange",
+        "steel"
+      ],
+      "triangles": 396
+    },
+    {
+      "name": "FP_Rocket",
+      "file": "FP_Rocket.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -17.0,
+          -14.7,
+          -6.635
+        ],
+        [
+          58.0,
+          7.91,
+          21.91
+        ]
+      ],
+      "materials": [
+        "rubber",
+        "dark",
+        "steel",
+        "orange",
+        "zinc",
+        "oxblood",
+        "old_paint",
+        "signal"
+      ],
+      "triangles": 21852
+    },
+    {
+      "name": "FP_Laser",
+      "file": "FP_Laser.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -9.965,
+          -6.46,
+          -6.635
+        ],
+        [
+          61.0,
+          6.46,
+          22.87
+        ]
+      ],
+      "materials": [
+        "rubber",
+        "dark",
+        "steel",
+        "orange",
+        "zinc",
+        "white",
+        "cyan",
+        "brass"
+      ],
+      "triangles": 25148
+    },
+    {
+      "name": "FP_Knife",
+      "file": "FP_Knife.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          -4.559,
+          -3.517,
+          -6.635
+        ],
+        [
+          4.559,
+          3.517,
+          33.63
+        ]
+      ],
+      "materials": [
+        "rubber",
+        "dark",
+        "steel",
+        "orange",
+        "zinc"
+      ],
+      "triangles": 1182
+    },
+    {
+      "name": "FP_Flash",
+      "file": "FP_Flash.fbx",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "bounds": [
+        [
+          0.0,
+          -3.2991,
+          -3.3748
+        ],
+        [
+          13.0,
+          4.0363,
+          4.2341
+        ]
+      ],
+      "materials": [
+        "warm",
+        "signal"
+      ],
+      "triangles": 380
+    }
+  ],
+  "rifle": {
+    "muzzle": [
+      65,
+      0,
+      10
+    ],
+    "support": [
+      27,
+      0,
+      0
+    ],
+    "mag": [
+      13,
+      0,
+      -0.5
+    ],
+    "sight": [
+      0,
+      0,
+      17
+    ]
+  },
+  "rocket": {
+    "muzzle": [
+      58,
+      0,
+      14
+    ],
+    "support": [
+      30,
+      0,
+      0
+    ],
+    "sight": [
+      0,
+      -11,
+      16
+    ]
+  },
+  "laser": {
+    "muzzle": [
+      61,
+      0,
+      11
+    ],
+    "support": [
+      28,
+      0,
+      0
+    ],
+    "sight": [
+      0,
+      0,
+      20
+    ]
+  }
+}

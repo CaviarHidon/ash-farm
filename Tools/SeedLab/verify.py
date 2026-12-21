@@ -25,6 +25,13 @@ def exercise():
     state.set_editor_property("minute", 695)
     beds = [b for b in actors(world, unreal.PlantBed) if not b.get_editor_property("current_plant")]
     stock = actors(world, unreal.AshFarmWarehouse)[0].get_inventory()
+    # Check live offers first. A merge can leave DT_TradeItems older than the CSV,
+    # causing a missing button to look like a failed sale later in the run.
+    market = next(m for m in unreal.ObjectIterator(unreal.TradeSubsystem) if m.get_outer() == world)
+    prices = {str(q.get_editor_property("resource_id")): q.get_editor_property("sell_price")
+              for q in market.get_offers()}
+    for item, price in (("Crop_Potato", 11), ("Crop_Corn", 17), ("Crop_Beet", 19)):
+        check("trade quote " + item, prices.get(item), price)
     labs = actors(world, unreal.SeedLab)
     check("stations", len(labs), 5)
     desk, hatch, a, b, c = [min(labs, key=lambda lab: abs(lab.get_actor_location().x-x))
@@ -109,12 +116,15 @@ def exercise():
         check("yield "+row, stock.get_quantity("Crop_"+row), [3, 4, 3][i])
         ui.command("Close")
     station = actors(world, unreal.TradeStation)[0]
-    pc.select_farm_actor(station)
+    check("select trade station", pc.select_farm_actor(station), True)
     yield from frames(4)
+    check("trade page", str(ui.get_page()), "Trade")
     for row, amount in [("Potato", 3), ("Corn", 4), ("Beet", 3)]:
+        before = pc.player_state.get_balance()
         ui.command("TestClick_Sell_Crop_"+row)
         yield from frames(3)
         check("sale "+row, stock.get_quantity("Crop_"+row), amount-1)
+        check("sale revenue " + row, pc.player_state.get_balance()-before, prices["Crop_"+row])
     ui.command("Close")
     yield from view((-2930, 888, 143), (-3100, 985, 87))
     yield from use(desk)

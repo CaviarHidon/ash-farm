@@ -1,4 +1,6 @@
 #include "EclipseBasin.h"
+#include "CalderaLayout.h"
+#include "ExpeditionLoadout.h"
 #include "AshFarmInventorySubsystem.h"
 #include "EclipseWarden.h"
 #include "EclipseFlock.h"
@@ -18,14 +20,15 @@ const FVector AEclipseBasin::Origin(-73000,21000,-10500);
 namespace Caldera
 {
     // UE map coordinates in cm, north along +X, east along +Y. FBXs use the basin's 90 degree yaw.
-    const FVector Rooms[] = {{1870,-1280,5}, {1870,1280,0}};
+    using CalderaLayout::Sanctuary;
+    const FVector Rooms[] = {Sanctuary+FVector(1870,-1280,5),Sanctuary+FVector(1870,1280,0)};
     const FVector Gate(-340,0,0);
     const FVector Handle(147,0,142);
-    const FVector Altar(590,-375,4);
+    const FVector Altar=Sanctuary+FVector(590,-375,4);
     const FVector Logs[] = {{1200,-21900,1686}, {-6600,21400,464}};
     const FVector Nests[] = {{16000,-15300,1180}, {8000,7500,212}, {-9000,-13700,95}};
-    const TCHAR* const Branches[] = {TEXT("检疫站"),TEXT("观测宫"),TEXT("高炉")};
-    const FVector Floor(0,0,4);
+    const TCHAR* const Branches[] = {TEXT("Quarantine"),TEXT("Observatory"),TEXT("Furnace")};
+    const FVector Floor=Sanctuary+FVector(0,0,4);
     const FLinearColor Cold(.06f,.84f,1.f);
     const FLinearColor Hot(1.f,.25f,.055f);
     constexpr float Radius = 260.f;
@@ -36,8 +39,8 @@ namespace Caldera
         FRotator Look;
         PC->GetPlayerViewPoint(Eye,Look);
         const double Angle = FRotator::NormalizeAxis(Delta.Rotation().Yaw - Look.Yaw);
-        const TCHAR* Turn = FMath::Abs(Angle)<24 ? TEXT("前方") : FMath::Abs(Angle)>145 ? TEXT("身后")
-            : Angle>0 ? TEXT("右侧") : TEXT("左侧");
+        const TCHAR* Turn = FMath::Abs(Angle)<24 ? TEXT("ahead") : FMath::Abs(Angle)>145 ? TEXT("behind")
+            : Angle>0 ? TEXT("on the right") : TEXT("on the left");
         return FString::Printf(TEXT("%s %.0f m"), Turn, Delta.Size2D()*.01);
     }
 }
@@ -88,9 +91,13 @@ void AEclipseBasin::BeginPlay()
 {
     Super::BeginPlay();
     using namespace Caldera;
-    for (const TCHAR* Name : {TEXT("EclipseHall"),TEXT("RimWest"),TEXT("RimEast"),TEXT("RimSouth")})
+    Part(TEXT("EclipseHall"),Sanctuary);
+    Part(TEXT("CalderaRing"),CalderaLayout::Regent);
+    Part(TEXT("AstralRegent"),CalderaLayout::Regent+FVector(0,0,CalderaLayout::PlinthHeight));
+    Lamp(CalderaLayout::Regent+FVector(0,0,695),Cold,1470,19000);
+    for (const TCHAR* Name : {TEXT("RimWest"),TEXT("RimEast"),TEXT("RimSouth")})
         Part(Name,FVector::ZeroVector);
-    Stars=Part(TEXT("SunWheel"),FVector(0,0,8100),false,true);
+    Stars=Part(TEXT("SunWheel"),Sanctuary+FVector(0,0,8100),false,true);
     for (int32 I=0; I<2; ++I)
     {
         Part(I==0?TEXT("TideHouse"):TEXT("FluxHouse"),Rooms[I]);
@@ -103,7 +110,7 @@ void AEclipseBasin::BeginPlay()
     }
     Part(TEXT("Votive"),Altar);
     Lamp(Altar+FVector(0,0,154),Cold,425,2100);
-    Heart=Lamp(FVector(0,0,430),Hot,1280,8500);
+    Heart=Lamp(Sanctuary+FVector(0,0,430),Hot,1280,8500);
     Danger=Part(TEXT("Pulse"),Floor,false,true);
     Ward=Part(TEXT("Ward"),Floor,false,true);
     Danger->SetVisibility(false);
@@ -111,7 +118,9 @@ void AEclipseBasin::BeginPlay()
     InstallTide();
     InstallTrials();
     InstallTerritories();
-    for (const TCHAR* Name : {TEXT("MasonryNave"),TEXT("MasonryRelays"),TEXT("MasonryCourts"),
+    for (const TCHAR* Name : {TEXT("MasonryNave"),TEXT("MasonryRelays")})
+        Part(Name,Sanctuary,false)->SetCastShadow(true);
+    for (const TCHAR* Name : {TEXT("MasonryCourts"),
                               TEXT("RimFootings"),TEXT("RimHyphae")})
         Part(Name,FVector::ZeroVector,false)->SetCastShadow(true);
     // Side light is tied to the observation instruments and furnace mouths, not to the camera.
@@ -119,7 +128,7 @@ void AEclipseBasin::BeginPlay()
     Lamp(FVector(17430,8810,1320),Hot,1020,4300);
     Lamp(FVector(-12870,-14830,470+1960),Hot,1490,31800);
     Lamp(FVector(-11920,-14100,510+1960),Cold,1240,11300);
-    Lamp(FVector(-440,390,584),Cold,1010,15300);
+    Lamp(Sanctuary+FVector(-440,390,584),Cold,1010,15300);
     // Prime the flock before the first crossing of Route 04, and the encounter rigs
     // without spawning the bosses. The streamable handle belongs to this world.
     TArray<FSoftObjectPath> Assets;
@@ -234,23 +243,23 @@ FString AEclipseBasin::Prompt(ESite Site) const
 {
     switch (Site)
     {
-        case ESite::WestDoor: return Open[0]?TEXT("关闭净水闸"):TEXT("升起净水闸");
-        case ESite::EastDoor: return Open[1]?TEXT("关闭供能闸"):TEXT("升起供能闸");
-        case ESite::Water: return Powered[0]?TEXT("重读净水日志"):TEXT("转动手轮，接通冷却水");
-        case ESite::Flux: return Powered[1]?TEXT("重读供能日志"):TEXT("转动手轮，给星轮供能");
-        case ESite::WestLog: return TEXT("读取守望廊残卷");
-        case ESite::EastLog: return TEXT("读取引水殿残卷");
+        case ESite::WestDoor: return Open[0]?TEXT("Close water gate"):TEXT("Raise water gate");
+        case ESite::EastDoor: return Open[1]?TEXT("Close power gate"):TEXT("Raise power gate");
+        case ESite::Water: return Powered[0]?TEXT("Review water log"):TEXT("Turn valve to restore cooling");
+        case ESite::Flux: return Powered[1]?TEXT("Review power log"):TEXT("Turn valve to power the star wheel");
+        case ESite::WestLog: return TEXT("Read Watch Gallery fragment");
+        case ESite::EastLog: return TEXT("Read Aqueduct fragment");
         case ESite::NorthNest:
         case ESite::EastNest:
         case ESite::SouthNest:
         {
             const int32 I=static_cast<int32>(Site)-static_cast<int32>(ESite::NorthNest);
-            return FString::Printf(TEXT("%s%s孢巢"),Isolated[I] || GetPollution()==0?TEXT("查看休眠的"):TEXT("压制"),Caldera::Branches[I]);
+            return FString::Printf(TEXT("%s%s spore nest"),Isolated[I] || GetPollution()==0?TEXT("Inspect dormant "):TEXT("Suppress "),Caldera::Branches[I]);
         }
         case ESite::Altar:
-            if (Phase==EEclipsePhase::Claimed) return TEXT("回放封存记录");
-            if (Phase==EEclipsePhase::Cleansed) return TEXT("回收净水 × 3");
-            return GetRelays()==2 ? TEXT("唤醒冠蚀守望者") : TEXT("检查圣所封印");
+            if (Phase==EEclipsePhase::Claimed) return TEXT("Replay containment log");
+            if (Phase==EEclipsePhase::Cleansed) return TEXT("Collect 3 clean water");
+            return GetRelays()==2 ? TEXT("Wake the Crown Warden") : TEXT("Check sanctuary seal");
         default: return {};
     }
 }
@@ -262,13 +271,19 @@ void AEclipseBasin::Note(FString Text, float Seconds)
     NextReadout=0;
 }
 
+void AEclipseBasin::StrikePlayer(float Damage)
+{
+    const auto* Player=Cast<AFarmPlayerController>(GetWorld()->GetFirstPlayerController());
+    if (auto* Kit=Player ? Player->GetExpeditionLoadout() : nullptr) Kit->TakeHit(Damage,this);
+}
+
 bool AEclipseBasin::Interact(AFarmPlayerController* Player)
 {
     if (!Player || !Player->GetPawn() || Player->IsDriving() || Player->IsJetpackActive()) return false;
     const FVector P=Player->GetPawn()->GetActorLocation()-Origin;
     if (Fighting())
     {
-        if (Phase==EEclipsePhase::Exposed && FVector::Dist2D(P,GetCounterPoint()-Origin)<=155 && P.Z<225)
+        if (Phase==EEclipsePhase::Exposed && CalderaLayout::AtCounter(P,GetCounterPoint()-Origin))
             Counter();
         return true;
     }
@@ -282,7 +297,7 @@ bool AEclipseBasin::Interact(AFarmPlayerController* Player)
         {
             const int32 I=Site==ESite::EastDoor;
             Open[I]=!Open[I];
-            Note(Open[I]?TEXT("闸门上升中   /   入内寻找手轮"):TEXT("闸门关闭中"),1.3f);
+            Note(Open[I]?TEXT("Gate opening   /   Find the valve inside"):TEXT("Gate closing"),1.3f);
             break;
         }
         case ESite::Water:
@@ -292,8 +307,8 @@ bool AEclipseBasin::Interact(AFarmPlayerController* Player)
             Powered[I]=true;
             Lights[I]->SetLightColor(Caldera::Cold);
             Lights[I]->SetIntensity(7600);
-            Note(I?TEXT("02  供能日志   /   核火熄灭后，星轮仍在转。\n井底的翅声和发电机同步了。")
-                  :TEXT("01  净水日志   /   他们把最后一渠清水送往农场。\n留在这里的人，封死了回流管。"));
+            Note(I?TEXT("02 POWER   /   The star wheel kept turning after the flash.\nWings beat in time with the generator below.")
+                  :TEXT("01 WATER   /   They sent the last clean water to the farm.\nThose who stayed behind sealed the return pipe."));
             break;
         }
         case ESite::WestLog:
@@ -301,8 +316,8 @@ bool AEclipseBasin::Interact(AFarmPlayerController* Player)
         {
             const int32 I=Site==ESite::EastLog;
             Read[I]=true;
-            Note(I?TEXT("东廊   /   向北 53 米，镜斑月蛾仍在滤池边孵化。\n守望者的翅上也有同样的眼斑。\n已译出脉冲频率   /   反击窗口延长 2 秒")
-                  :TEXT("西廊   /   最后一列运种车过桥时，天亮了两次。\n向南 62 米，断脊上只剩锈翼鸢的巢。\n已译出脉冲频率   /   反击窗口延长 2 秒"),8);
+            Note(I?TEXT("EAST HALL   /   Mirror Moths hatch by the filters 53 m north.\nThe Warden bears the same eyespots.\nPulse decoded   /   Counter window +2 s")
+                  :TEXT("WEST HALL   /   Dawn came twice as the last seed truck crossed.\nOnly Rustwing nests remain on the ridge 62 m south.\nPulse decoded   /   Counter window +2 s"),8);
             break;
         }
         case ESite::NorthNest:
@@ -311,20 +326,20 @@ bool AEclipseBasin::Interact(AFarmPlayerController* Player)
         {
             const int32 I=static_cast<int32>(Site)-static_cast<int32>(ESite::NorthNest);
             if (Isolated[I] || GetPollution()==0)
-                Note(TEXT("囊体已经干瘪，外壳下听不到搏动。"));
+                Note(TEXT("The sac has shriveled. No pulse beneath the shell."));
             else
             {
                 Isolated[I]=true;
-                Note(I==0?TEXT("04 输送脉已切断   /   逐潮鳐开始回迁。"):
-                    I==1?TEXT("东部菌林休眠   /   观测宫下方的菌脉已熄灭。"):
-                         TEXT("南部菌林休眠   /   高炉的输送脉已断。"));
+                Note(I==0?TEXT("Route 04 severed   /   Tide Rays are returning"):
+                    I==1?TEXT("East grove dormant   /   Veins below the observatory have gone dark"):
+                         TEXT("South grove dormant   /   The furnace supply vein is cut"));
             }
             break;
         }
         case ESite::Altar:
             if (Phase==EEclipsePhase::Cleansed) Collect();
-            else if (Phase==EEclipsePhase::Claimed) Note(TEXT("封存记录   /   入夜后，农场第一次收到了清水。"));
-            else if (GetRelays()!=2) Note(TEXT("星轮停转   /   在北门外的两座闸室接通水和电。"));
+            else if (Phase==EEclipsePhase::Claimed) Note(TEXT("Containment log   /   After dark, clean water finally reached the farm."));
+            else if (GetRelays()!=2) Note(TEXT("Star wheel offline   /   Restore water and power beyond the north gate"));
             else StartFight();
             break;
         default: return false;
@@ -358,12 +373,12 @@ void AEclipseBasin::ResetFight(bool Defeat)
     Heart->SetIntensity(8500);
     Phase=EEclipsePhase::Dormant;
     Integrity=Seals=3;
-    Note(Defeat?TEXT("护盾耗尽   /   回祭台重新启动挑战"):TEXT("已脱离圣所   /   水电保留，可再次挑战"));
+    Note(Defeat?TEXT("Shields down   /   Return to the altar to retry"):TEXT("Left sanctuary   /   Utilities online. You can try again."));
 }
 
 FVector AEclipseBasin::GetCounterPoint() const
 {
-    return Origin+FVector(-260,Seals==2?-610:610,12);
+    return Origin+Caldera::Sanctuary+FVector(-260,Seals==2?-610:610,12);
 }
 
 bool AEclipseBasin::TryWeaponHit(AActor* HitActor, APawn* Shooter)
@@ -375,7 +390,7 @@ bool AEclipseBasin::TryWeaponHit(AActor* HitActor, APawn* Shooter)
     if (TrialShot(HitActor,P)) return true;
     if (SentryShot(HitActor,P)) return true;
     if (Phase!=EEclipsePhase::Exposed || !Warden.IsValid() || HitActor!=Warden.Get()
-        || FMath::Abs(P.X)>1000 || FMath::Abs(P.Y)>1400 || P.Z>330 || P.Z<0)
+        || !CalderaLayout::OnNave(P))
         return false;
     Counter();
     return true;
@@ -385,19 +400,19 @@ void AEclipseBasin::Counter()
 {
     Ward->SetVisibility(false);
     --Seals;
-    if (Warden.IsValid()) Warden->SetPhase(Seals,false,Origin);
+    if (Warden.IsValid()) Warden->SetPhase(Seals,false,Origin+Caldera::Sanctuary);
     if (Seals==0)
     {
         Warden.Reset(); // The guardian finishes its own departure animation.
         Phase=EEclipsePhase::Cleansed;
         Heart->SetLightColor(Caldera::Cold);
         Heart->SetIntensity(14000);
-        Note(TEXT("污染源已封存   /   北门祭台有一箱净水"));
+        Note(TEXT("Source sealed   /   Collect water at the north altar"));
         return;
     }
     Phase=EEclipsePhase::Tracking;
     Clock=2.4f;
-    Note(TEXT("反击命中   /   守望者正在重新锁定"),1.6f);
+    Note(TEXT("Counter landed   /   Warden retargeting"),1.6f);
 }
 
 void AEclipseBasin::UpdateFight(const FVector& P, float Dt)
@@ -409,21 +424,22 @@ void AEclipseBasin::UpdateFight(const FVector& P, float Dt)
     {
         Phase=EEclipsePhase::Charging;
         Clock=1.55f+.25f*Seals;
-        Target=FVector(P.X,P.Y,13);
+        Target=FVector(P.X,P.Y,Sanctuary.Z+13);
         Danger->SetRelativeLocation(Target);
         Danger->SetVisibility(true);
         Warden->SetPhase(Seals,true,Origin+Target);
     }
     else if (Phase==EEclipsePhase::Charging)
     {
-        Warden->SetPhase(Seals,false,Origin);
+        Warden->SetPhase(Seals,false,Origin+Caldera::Sanctuary);
         Danger->SetVisibility(false);
         if (FVector::DistSquared2D(P,Target)<=FMath::Square(Radius))
         {
+            StrikePlayer(16.f);
             if (--Integrity==0) { ResetFight(true); return; }
             Phase=EEclipsePhase::Tracking;
             Clock=1.9f;
-            Note(TEXT("被脉冲击中   /   圈出现后立刻横移"),1.6f);
+            Note(TEXT("Pulse hit   /   Strafe as soon as the ring appears"),1.6f);
         }
         else
         {
@@ -438,7 +454,7 @@ void AEclipseBasin::UpdateFight(const FVector& P, float Dt)
         Ward->SetVisibility(false);
         Phase=EEclipsePhase::Tracking;
         Clock=2.1f;
-        Note(TEXT("错过反击   /   等待下次脉冲"),1.6f);
+        Note(TEXT("Counter missed   /   Wait for the next pulse"),1.6f);
     }
     NextReadout=0;
 }
@@ -449,12 +465,12 @@ void AEclipseBasin::Collect()
     // AddResource accepts partial stacks. Reserve the complete space before issuing one event.
     if (!Stock || Stock->GetFreeCapacity()<3 || !Stock->HasResource("Water"))
     {
-        Note(TEXT("需要 3 格仓容   /   水箱已保留，请腾出空间再来"));
+        Note(TEXT("Free 3 storage slots   /   Water reserved"));
         return;
     }
     Phase=EEclipsePhase::Claimed;
     Stock->AddResource("Water",3);
-    Note(TEXT("净水 × 3 已送入农场仓库   /   本季封存完成"));
+    Note(TEXT("3 clean water stored   /   Source sealed for the season"));
 }
 
 void AEclipseBasin::MoveRelays(const FVector& P, float Dt)
@@ -467,7 +483,7 @@ void AEclipseBasin::MoveRelays(const FVector& P, float Dt)
         if (!Open[I] && Lift[I]>0 && FMath::Abs(D.X)<117 && FMath::Abs(D.Y)<178 && D.Z<405)
         {
             Open[I]=true;
-            Note(TEXT("安全锁已触发   /   请先离开门槛"),2);
+            Note(TEXT("Safety lock active   /   Step clear of the doorway"),2);
         }
         const float Goal=Open[I]?1.f:0.f;
         if (Lift[I]!=Goal)
@@ -493,54 +509,60 @@ void AEclipseBasin::UpdateDisplay(AFarmPlayerController* Player, const FVector& 
         if (Remaining>0) Display+=TEXT("\n")+Message;
         return;
     }
-    Display=FString::Printf(TEXT("%s      污染 %d%%"),Causeway?TEXT("04 引道    /    布鲁克林南缘"):TEXT("旧盆地    /    蚀日圣所"),GetPollution());
+    const TCHAR* District=TEXT("Old Basin");
+    if (Causeway) District=TEXT("Route 04    /    South Brooklyn");
+    else if (FVector::DistSquared2D(P,CalderaLayout::Regent)<FMath::Square(4400.))
+        District=TEXT("Old Basin    /    Astral Regent");
+    else if (FVector::DistSquared2D(P,Sanctuary)<FMath::Square(4500.))
+        District=TEXT("Old Basin    /    Eclipse Sanctuary");
+    Display=FString::Printf(TEXT("%s      Pollution %d%%"),District,GetPollution());
     if (Fighting())
     {
-        Display+=FString::Printf(TEXT("\n冠蚀守望者    封印 %d / 3     护盾 %d / 3"),Seals,Integrity);
+        Display+=FString::Printf(TEXT("\nCrown Warden    Seals %d / 3     Shields %d / 3"),Seals,Integrity);
         if (Phase==EEclipsePhase::Charging)
-            Display+=FString::Printf(TEXT("\n%.1f 秒   %s"),Clock,FVector::Dist2D(P,Target)<=Radius
-                ? TEXT("危险！立即跑出橙圈") : TEXT("已避开，保持在圈外"));
+            Display+=FString::Printf(TEXT("\n%.1f s   %s"),Clock,FVector::Dist2D(P,Target)<=Radius
+                ? TEXT("Danger! Leave the orange ring") : TEXT("Clear. Stay outside."));
         else if (Phase==EEclipsePhase::Exposed)
         {
             const FVector D=GetCounterPoint()-Origin-P;
-            Display+=FString::Printf(TEXT("\n%.1f 秒   %s"),Clock,D.Size2D()<=155 && P.Z<225
-                ? TEXT("E   反射脉冲") : *(TEXT("进入青色光环   ")+Bearing(D,Player)));
+            Display+=FString::Printf(TEXT("\n%.1f s   %s"),Clock,CalderaLayout::AtCounter(P,GetCounterPoint()-Origin)
+                ? TEXT("RMB / E   Reflect pulse") : *(TEXT("Enter the cyan ring   ")+Bearing(D,Player)));
         }
-        else Display+=TEXT("\n锁定中   /   等地面出现橙圈再移动");
+        else Display+=TEXT("\nTargeting   /   Move when the orange ring appears");
     }
     else
     {
         const ESite Site=Nearest(Player);
-        if (P.Size2D()>4500)
+        if (FVector::DistSquared2D(P,Sanctuary)>FMath::Square(4500.))
         {
-            Display+=TEXT("\n圣所   ")+Bearing(-P,Player)+FString::Printf(TEXT("      残卷 %d / 2"),GetRecords());
+            Display+=TEXT("\nSanctuary   ")+Bearing(Sanctuary-P,Player)+FString::Printf(TEXT("      Fragments %d / 2"),GetRecords());
             const FVector D=Logs[P.Y>0?1:0]-P;
-            if (D.Size2D()<9500) Display+=TEXT("\n残卷   ")+Bearing(D,Player);
-            if (GetPollution()==0) Display+=TEXT("\n污染源已封存   /   向城传播已停止");
+            if (D.Size2D()<9500) Display+=TEXT("\nFragment   ")+Bearing(D,Player);
+            if (GetPollution()==0) Display+=TEXT("\nSource sealed   /   Spread to the city stopped");
             else
             {
                 int32 NearestNest=INDEX_NONE;
                 for (int32 I=0; I<3; ++I)
                     if (!Isolated[I] && (NearestNest==INDEX_NONE ||
                         FVector::DistSquared2D(P,Nests[I])<FVector::DistSquared2D(P,Nests[NearestNest]))) NearestNest=I;
-                Display+=FString::Printf(TEXT("\n孢巢 %d / 3 已压制    %s"),GetIsolatedNests(),
-                    Isolated[0]?TEXT("向城传播已阻断"):TEXT("菌脉正沿 04 引道北上"));
+                Display+=FString::Printf(TEXT("\nNests suppressed %d / 3    %s"),GetIsolatedNests(),
+                    Isolated[0]?TEXT("City protected"):TEXT("Spreading north along Route 04"));
                 if (NearestNest!=INDEX_NONE)
-                    Display+=FString::Printf(TEXT("\n%s孢巢    %s"),Branches[NearestNest],*Bearing(Nests[NearestNest]-P,Player));
+                    Display+=FString::Printf(TEXT("\n%s nest    %s"),Branches[NearestNest],*Bearing(Nests[NearestNest]-P,Player));
             }
         }
         else if (Phase==EEclipsePhase::Claimed)
-            Display+=FString::Printf(TEXT("\n本季已净化    /    残卷 %d / 2"),GetRecords());
+            Display+=FString::Printf(TEXT("\nCleared this season    /    Fragments %d / 2"),GetRecords());
         else if (GetRelays()<2)
         {
-            const int32 I=Powered[0] || (!Powered[1] && P.Y>0) ? 1 : 0;
-            const bool Inside=FMath::Abs(P.Y-Rooms[I].Y)<370 && P.X>1530 && P.X<2190;
-            Display+=FString::Printf(TEXT("\n水电 %d / 2    %s%s    %s"),GetRelays(),I?TEXT("02 供能"):TEXT("01 净水"),
-                Inside?TEXT("手轮"):TEXT("闸门"),*Bearing(Rooms[I]+(Inside?Handle:Gate)-P,Player));
+            const int32 I=Powered[0] || (!Powered[1] && P.Y>Sanctuary.Y) ? 1 : 0;
+            const bool Inside=FMath::Abs(P.Y-Rooms[I].Y)<370 && P.X>Sanctuary.X+1530 && P.X<Sanctuary.X+2190;
+            Display+=FString::Printf(TEXT("\nUtilities %d / 2    %s %s    %s"),GetRelays(),I?TEXT("02 Power"):TEXT("01 Water"),
+                Inside?TEXT("valve"):TEXT("gate"),*Bearing(Rooms[I]+(Inside?Handle:Gate)-P,Player));
         }
-        else Display+=TEXT("\n北门祭台   ")+Bearing(Altar-P,Player);
-        if (Site!=ESite::None) Display+=TEXT("\nE    ")+Prompt(Site);
-        else if (Player->IsJetpackActive() || Player->IsDriving()) Display+=TEXT("\n请步行接近机关");
+        else Display+=TEXT("\nNorth altar   ")+Bearing(Altar-P,Player);
+        if (Site!=ESite::None) Display+=TEXT("\nRMB / E    ")+Prompt(Site);
+        else if (Player->IsJetpackActive() || Player->IsDriving()) Display+=TEXT("\nApproach the controls on foot");
         else TerritoryHint(Player,P);
     }
     if (Remaining>0) Display+=TEXT("\n")+Message;
@@ -557,8 +579,8 @@ void AEclipseBasin::Tick(float DeltaSeconds)
     Remaining-=Dt;
     if (Fighting())
     {
-        if (!Warden.IsValid() || !PC->Exploring() || PC->IsJetpackActive() || PC->IsDriving()
-            || FMath::Abs(P.X)>1000 || FMath::Abs(P.Y)>1400 || P.Z>330 || P.Z<0)
+        if (!Warden.IsValid() || !PC->Exploring() || PC->IsJetpackActive() || PC->IsDriving() || PC->IsIncapacitated()
+            || !CalderaLayout::OnNave(P))
             ResetFight(false);
         else UpdateFight(P,Dt);
     }

@@ -1,0 +1,590 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "map": "/Game/0_/Maps/Main",
+  "base": "8e3e4cb",
+  "automation": {
+    "succeeded": 53,
+    "succeededWithWarnings": 0,
+    "failed": 0,
+    "notRun": 0
+  },
+  "pie": {
+    "Arsenal": {
+      "result": "PASS",
+      "checks": 45,
+      "screenshots": 15
+    },
+    "Combat": {
+      "result": "PASS",
+      "checks": 26,
+      "screenshots": 0
+    },
+    "Rover": {
+      "result": "PASS",
+      "checks": 70,
+      "screenshots": 8
+    },
+    "Lodge": {
+      "result": "PASS",
+      "checks": 2,
+      "screenshots": 7
+    },
+    "Farmstead": {
+      "result": "PASS",
+      "checks": 20,
+      "screenshots": 13
+    },
+    "Traversal": {
+      "result": "PASS",
+      "checks": 40,
+      "screenshots": 9
+    },
+    "Infected": {
+      "result": "PASS",
+      "checks": 43,
+      "screenshots": 4
+    }
+  },
+  "movement": {
+    "takeoff": {
+      "dt": 0.0167,
+      "z": 103.95,
+      "speed_z": 395.5
+    },
+    "jump_rise_cm": 60.0,
+    "first_landing": [
+      -6953.0,
+      1280.0,
+      97.2
+    ],
+    "checks": [
+      {
+        "check": "first person",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "grounded near -5300",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "flat path",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "regular jump",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "no vault on open ground",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "no double jump",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "jump height",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "jump landed",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "grounded near -7200",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "low wall",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "right click vault",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "no fire",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "no mid-climb jetpack",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "cleared wall",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "brace with both hands",
+        "actual": [
+          "SM_FP_OpenL",
+          "SM_FP_OpenR"
+        ],
+        "expected": [
+          "SM_FP_OpenL",
+          "SM_FP_OpenR"
+        ]
+      },
+      {
+        "check": "opposite side",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "grounded near -6960",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "W + Space",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "south side",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "grounded near -7200",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "space alone still jumps",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "shoulder camera",
+        "actual": false,
+        "expected": false
+      },
+      {
+        "check": "shoulder climb",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "shoulder reaches far side",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "six beds",
+        "actual": 6,
+        "expected": 6
+      },
+      {
+        "check": "intact armory",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "Courtyard sky lights",
+        "actual": [
+          0,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "check": "Courtyard forward shading",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Perimeter sky lights",
+        "actual": [
+          0,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "check": "Perimeter forward shading",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Silos sky lights",
+        "actual": [
+          0,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "check": "Silos forward shading",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Residence sky lights",
+        "actual": [
+          0,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "check": "Residence forward shading",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Aerial sky lights",
+        "actual": [
+          0,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "check": "Aerial forward shading",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Afterglow sky lights",
+        "actual": [
+          0,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "check": "Afterglow forward shading",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Lamps sky lights",
+        "actual": [
+          0,
+          1
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "check": "Lamps forward shading",
+        "actual": true,
+        "expected": true
+      }
+    ]
+  },
+  "street": {
+    "checks": [
+      {
+        "check": "Main",
+        "actual": "/Game/0_/Maps/Main.Main",
+        "expected": "/Game/0_/Maps/Main.Main"
+      },
+      {
+        "check": "one director",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "first person",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "armory",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "safe farm",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "first batch",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "minimum spawn range",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "street alignment",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "off camera spawn",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "minimum spawn range",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "street alignment",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "off camera spawn",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "mutations",
+        "actual": [
+          "Brute",
+          "Runner",
+          "Spitter",
+          "Walker"
+        ],
+        "expected": [
+          "Brute",
+          "Runner",
+          "Spitter",
+          "Walker"
+        ]
+      },
+      {
+        "check": "population cap",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ten joints",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rig meshes",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ten joints",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rig meshes",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ten joints",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rig meshes",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ten joints",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rig meshes",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "ten joints",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "rig meshes",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "solid cover between player and walker",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "wall blocks melee longer than attack windup",
+        "actual": 71.0,
+        "expected": 71.0
+      },
+      {
+        "check": "Spitter warning",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Spitter damage",
+        "actual": 17.0,
+        "expected": 17.0
+      },
+      {
+        "check": "Runner warning",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Runner damage",
+        "actual": 12.0,
+        "expected": 12.0
+      },
+      {
+        "check": "runner closes on player",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Brute warning",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Brute damage",
+        "actual": 32.0,
+        "expected": 32.0
+      },
+      {
+        "check": "Walker warning",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "Walker damage",
+        "actual": 14.0,
+        "expected": 14.0
+      },
+      {
+        "check": "weapon damage",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "defeated",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "one defeat",
+        "actual": 1,
+        "expected": 1
+      },
+      {
+        "check": "cooldown",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "no immediate refill",
+        "actual": 8,
+        "expected": 8
+      },
+      {
+        "check": "body removed",
+        "actual": true,
+        "expected": true
+      },
+      {
+        "check": "distant actors retired",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "check": "no base invasion",
+        "actual": 8,
+        "expected": 8
+      }
+    ],
+    "waves": [
+      [
+        "Runner",
+        "Spitter"
+      ],
+      [
+        "Runner",
+        "Spitter",
+        "Brute",
+        "Walker",
+        "Walker"
+      ]
+    ],
+    "encounter": [
+      {
+        "health": 60.0,
+        "ammo": 59
+      },
+      {
+        "health": 25.0,
+        "ammo": 58
+      },
+      {
+        "health": 0.0,
+        "ammo": 57
+      }
+    ],
+    "skills": {
+      "Spitter": {
+        "warning": "Spitter  /  Incoming acid",
+        "damage": 17.0,
+        "range": 640
+      },
+      "Runner": {
+        "warning": "Runner  /  Step sideways",
+        "damage": 12.0,
+        "range": 229
+      },
+      "Brute": {
+        "warning": "Brute  /  Leave the impact zone",
+        "damage": 32.0,
+        "range": 255
+      },
+      "Walker": {
+        "warning": "Walker  /  Dodge the bite",
+        "damage": 14.0,
+        "range": 145
+      }
+    }
+  },
+  "total": 246
+}

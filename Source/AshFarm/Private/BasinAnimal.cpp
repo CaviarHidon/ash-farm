@@ -1,15 +1,19 @@
 #include "BasinAnimal.h"
+#include "BasinPopulation.h"
+#include "CombatSubsystem.h"
 
 #include "Algo/BinarySearch.h"
 #include "Camera/CameraTypes.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FarmDisaster.h"
 #include "FarmPlayerController.h"
+#include "ExpeditionLoadout.h"
 #include "FarmSeason.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
@@ -59,24 +63,24 @@ namespace Basin
     FString ActionName(FName Key)
     {
         static const TMap<FName,FString> Names = {
-            {"Thermal",TEXT("乘热流盘升")},{"Stoop",TEXT("收翼掠空")},
-            {"Watch",TEXT("警戒")},{"Graze",TEXT("采食")},{"Feed",TEXT("收集草籽")},
-            {"Herd",TEXT("结群巡行")},{"Scout",TEXT("沿巢巡查")},{"Trail",TEXT("追踪跳鼠")},{"Sniff",TEXT("嗅探")},
-            {"Gather",TEXT("出洞觅食")},{"Cache",TEXT("运籽归巢")},{"Return",TEXT("返回栖地")},
-            {"Flee",TEXT("受惊撤离")},{"Retreat",TEXT("紧急避灾")},{"Rest",TEXT("休息")},
-            {"Hunker",TEXT("伏低避沙")},{"Shelter",TEXT("避开辐射")},{"Cover",TEXT("躲避酸雨")},
-            {"Dig",TEXT("掘食")},{"Tuck",TEXT("缩甲防御")},{"Patrol",TEXT("巡界")},
-            {"Challenge",TEXT("张颚示警")},{"Rush",TEXT("突进")},{"Bellow",TEXT("震吼")},
-            {"Recover",TEXT("喘息")},{"Withdraw",TEXT("退回岩窝")},{"Burrow",TEXT("伏地蛰藏")},
-            {"Enraged",TEXT("狂躁巡界")},{"Orbit",TEXT("巡空")},{"Resonate",TEXT("低鸣蓄势")},
-            {"Swoop",TEXT("俯冲")},{"Soar",TEXT("回升")},{"Ascend",TEXT("升入云层")},
-            {"Formation",TEXT("结伴飞行")},{"Glide",TEXT("滑翔")},{"Windward",TEXT("迎风爬升")},
-            {"BreakAway",TEXT("急转避让")},{"Lure",TEXT("展翅引光")},{"Bloom",TEXT("辐射展翅")},
-            {"Fold",TEXT("收翅低飞")},{"Scatter",TEXT("惊飞")},{"Hover",TEXT("低空盘旋")},
-            {"Follow",TEXT("跟随亲体")},{"Practice",TEXT("模仿觅食")},{"Guard",TEXT("守望幼群")},
-            {"Hide",TEXT("藏入岩窝")},{"Shield",TEXT("掩护幼群")},{"Play",TEXT("巢边嬉戏")},
-            {"StayHigh",TEXT("高空避让")},{"Share",TEXT("巢边分食")},{"Escort",TEXT("伴飞护幼")},
-            {"LearnFlight",TEXT("随群练飞")},{"Regroup",TEXT("归队")},{"Nursery",TEXT("守巢")}
+            {"Thermal",TEXT("Riding a thermal")},{"Stoop",TEXT("Swooping")},
+            {"Watch",TEXT("Alert")},{"Graze",TEXT("Grazing")},{"Feed",TEXT("Gathering seeds")},
+            {"Herd",TEXT("Roaming in a group")},{"Scout",TEXT("Patrolling the den")},{"Trail",TEXT("Tracking a jerboa")},{"Sniff",TEXT("Sniffing")},
+            {"Gather",TEXT("Foraging")},{"Cache",TEXT("Caching seeds")},{"Return",TEXT("Returning home")},
+            {"Flee",TEXT("Fleeing")},{"Retreat",TEXT("Seeking shelter")},{"Rest",TEXT("Resting")},
+            {"Hunker",TEXT("Bracing for sand")},{"Shelter",TEXT("Evading radiation")},{"Cover",TEXT("Sheltering from acid rain")},
+            {"Dig",TEXT("Digging for food")},{"Tuck",TEXT("Curling up")},{"Patrol",TEXT("Patrolling")},
+            {"Challenge",TEXT("Warning display")},{"Rush",TEXT("Charging")},{"Bellow",TEXT("Roaring")},
+            {"Recover",TEXT("Catching breath")},{"Withdraw",TEXT("Retreating to den")},{"Burrow",TEXT("Hunkering down")},
+            {"Enraged",TEXT("Agitated patrol")},{"Orbit",TEXT("Air patrol")},{"Resonate",TEXT("Growling")},
+            {"Swoop",TEXT("Diving")},{"Soar",TEXT("Climbing")},{"Ascend",TEXT("Entering clouds")},
+            {"Formation",TEXT("Flocking")},{"Glide",TEXT("Gliding")},{"Windward",TEXT("Climbing into wind")},
+            {"BreakAway",TEXT("Banking away")},{"Lure",TEXT("Basking")},{"Bloom",TEXT("Wings irradiated")},
+            {"Fold",TEXT("Skimming ground")},{"Scatter",TEXT("Taking flight")},{"Hover",TEXT("Circling low")},
+            {"Follow",TEXT("Following parent")},{"Practice",TEXT("Learning to forage")},{"Guard",TEXT("Watching young")},
+            {"Hide",TEXT("Hiding in den")},{"Shield",TEXT("Guarding young")},{"Play",TEXT("Playing near den")},
+            {"StayHigh",TEXT("Evading at altitude")},{"Share",TEXT("Sharing food")},{"Escort",TEXT("Escorting young")},
+            {"LearnFlight",TEXT("Flight training")},{"Regroup",TEXT("Regrouping")},{"Nursery",TEXT("Guarding nest")}
         };
         return Names.FindRef(Key);
     }
@@ -203,6 +207,25 @@ bool ABasinAnimal::Settle(FName Kind, int32 Id, const TArray<FVector>& Trail, fl
         }
     }
     if (Length < 100.f || !CreateRig()) return false;
+    if (IsMonster() && IsLeader() && !bYoung && Kind==TEXT("Maw"))
+    {
+        // The default wildlife actor suppresses every collision query, even on a
+        // new component. Enable the leader's visibility box only. Its articulated
+        // meshes remain NoCollision, so neither the pawn nor the rover is blocked.
+        SetActorEnableCollision(true);
+        CombatHitbox=NewObject<UBoxComponent>(this,TEXT("MawCombatHitbox"));
+        CombatHitbox->SetupAttachment(GetRootComponent());
+        CombatHitbox->SetBoxExtent(FVector(215.f,145.f,165.f));
+        CombatHitbox->SetRelativeLocation(FVector(0,0,125.f));
+        CombatHitbox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        CombatHitbox->SetCollisionObjectType(ECC_WorldDynamic);
+        CombatHitbox->SetCollisionResponseToAllChannels(ECR_Ignore);
+        CombatHitbox->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+        CombatHitbox->SetGenerateOverlapEvents(false);
+        CombatHitbox->SetCanEverAffectNavigation(false);
+        CombatHitbox->RegisterComponent();
+        bCombatReady=true;
+    }
     Distance = Start*Length;
     const FVector Travel = (Path.Last()-Path[0]).GetSafeNormal2D();
     Heading = Facing = Travel.Rotation().Yaw;
@@ -237,6 +260,20 @@ void ABasinAnimal::HabitatProp(const FString& Asset, FVector Position, float Sca
     Prop->SetWorldRotation(FRotator(0,Heading,0));
     Prop->SetWorldScale3D(FVector(Scale));
     if (Asset == TEXT("Grass")) WildGrass = Prop;
+}
+
+bool ABasinAnimal::ApplyCombatHit(float Damage,AActor* Source)
+{
+    if (!IsMonster() || !IsLeader() || bYoung || bCombatDefeated || !FMath::IsFinite(Damage) || Damage<=0.f) return false;
+    CombatHealth=FMath::Max(0.f,CombatHealth-Damage);
+    if (CombatHealth>0.f) return true;
+    bCombatDefeated=true;
+    for (TActorIterator<ABasinPopulation> It(GetWorld()); It; ++It)
+    {
+        It->DefeatClan(ClanId);
+        break;
+    }
+    return true;
 }
 
 FVector ABasinAnimal::Point(float Along) const
@@ -314,6 +351,12 @@ void ABasinAnimal::Tick(float DeltaSeconds)
         USoundWave* Cue=Life.Action=="Bellow" ? Roar.Get() :
             Life.Action=="Challenge" || Life.Action=="Resonate" ? Call.Get() : nullptr;
         if (Cue && Gain>0.f) UGameplayStatics::PlaySound2D(this,Cue,Gain);
+    }
+    if (Life.Species==TEXT("Maw") && IsLeader() && Visitor && Life.Action==TEXT("Bellow") && Seen.VisitorRange<235.f && GetWorld()->GetTimeSeconds()>=NextAttackAt)
+    {
+        if (UExpeditionLoadoutComponent* Loadout=PC->GetExpeditionLoadout())
+            Loadout->TakeHit(28.f,this);
+        NextAttackAt=GetWorld()->GetTimeSeconds()+1.35f;
     }
     // Keep behaviour, travel, age and sound at full frequency. Only the costly visual
     // joint writes run less often at distance. Observing a family opts out.
@@ -449,10 +492,10 @@ void ABasinAnimal::Pose(float DeltaSeconds)
 FString ABasinAnimal::SpeciesTitle() const
 {
     static const TMap<FName,FString> Names={
-        {"Stag",TEXT("星枝鹿")},{"Kite",TEXT("锈翼鸢")},
-        {"Fox",TEXT("烬耳狐")},{"Ram",TEXT("星脊岩羊")},{"Jerboa",TEXT("灯尾跳鼠")},
-        {"Armadillo",TEXT("盐甲犰狳")},{"Crane",TEXT("风帆鹤")},{"Moth",TEXT("镜斑月蛾")},
-        {"Maw",TEXT("裂颚地魁")},{"Veil",TEXT("蚀月浮魇")}};
+        {"Stag",TEXT("Starhorn Deer")},{"Kite",TEXT("Rustwing Kite")},
+        {"Fox",TEXT("Ash Fox")},{"Ram",TEXT("Starridge Sheep")},{"Jerboa",TEXT("Glowtail Jerboa")},
+        {"Armadillo",TEXT("Saltback Armadillo")},{"Crane",TEXT("Sailwing Crane")},{"Moth",TEXT("Mirror Moth")},
+        {"Maw",TEXT("Riftjaw")},{"Veil",TEXT("Eclipse Wraith")}};
     return Names.FindRef(Life.Species);
 }
 
@@ -467,26 +510,26 @@ FString ABasinAnimal::WarningText(const FVector& Visitor) const
 {
     const float Range=Basin::VisitorDistance(GetActorLocation(),Visitor,Life.Flying());
     if (!IsLeader() || !Life.Monster() || Range>2450.f) return {};
-    const TCHAR* Advice=Life.Flying() ? TEXT("留意头顶") :
-        Life.Action=="Challenge" ? TEXT("后退脱离警戒圈") : TEXT("避开岩道中线");
+    const TCHAR* Advice=Life.Flying() ? TEXT("Watch the sky") :
+        Life.Action=="Challenge" ? TEXT("Back out of its territory") : TEXT("Keep to the trail edges");
     return FString::Printf(TEXT("%s    %s   %.0f m    /    %s    ·    %s"),*NamePlate(),
-        Life.Flying()?TEXT("水平距离"):TEXT("距离"),Range*.01f,*Basin::ActionName(Life.Action),Advice);
+        Life.Flying()?TEXT("Ground range"):TEXT("Distance"),Range*.01f,*Basin::ActionName(Life.Action),Advice);
 }
 
 FString ABasinAnimal::Account() const
 {
-    if (Life.Species=="Stag") return TEXT("成鹿抬角巡视草坡，幼鹿跟随亲体觅食。靠近会惊动全群。");
-    if (Life.Species=="Kite") return TEXT("成鸢乘热流盘升后收翼掠空，幼鸟在上方练习滑翔。");
-    if (Life.Browser()) return TEXT("幼羊跟随成羊练习采食。任一只发现脚步，全群撤离。");
-    if (Life.Species=="Fox") return TEXT("一只沿巢巡查，发现附近的跳鼠便追踪。另一只守着幼狐。");
-    if (Life.Monster() && bYoung) return Life.Flying()? TEXT("首领俯冲时，幼兽留在高空，由成体伴飞。"):
-        TEXT("首领示警时，幼兽先回岩窝，护卫留下掩护。");
-    if (Life.Species=="Maw") return TEXT("张颚时后退可中止突进。辐射会扩大它的警戒圈。");
-    if (Life.Species=="Veil") return TEXT("头顶传来低鸣时即将俯冲。辐射也会诱发俯冲。");
-    if (Life.Species=="Armadillo") return TEXT("晨昏在盐滩掘食。脚步或地魁靠近时会缩进背甲。");
-    if (Life.Species=="Crane") return TEXT("成鹤带幼鹤巡飞。浮魇飞近时全群爬升。");
-    if (Life.Species=="Moth") return TEXT("晨昏在低处展翼，受惊时上飞。酸雨来时贴地收翅。");
-    return TEXT("夜间采集荒草籽，近狐时逃回洞口。藏籽处会萌芽。");
+    if (Life.Species=="Stag") return TEXT("Adults watch the hills while fawns forage. Approach and the whole herd bolts.");
+    if (Life.Species=="Kite") return TEXT("Adults soar on thermals and swoop. Chicks practice gliding overhead.");
+    if (Life.Browser()) return TEXT("Lambs learn to graze by following adults. A single footstep can scatter the herd.");
+    if (Life.Species=="Fox") return TEXT("One adult hunts jerboas near the den while the other guards the kits.");
+    if (Life.Monster() && bYoung) return Life.Flying()? TEXT("When the leader dives, the young stay high with an escort."):
+        TEXT("At the first warning, guards cover the young as they retreat.");
+    if (Life.Species=="Maw") return TEXT("Back away when its jaws open to prevent a charge. Radiation extends its reach.");
+    if (Life.Species=="Veil") return TEXT("A low growl overhead signals a dive. Radiation can also trigger one.");
+    if (Life.Species=="Armadillo") return TEXT("Digs on salt flats at dawn and dusk. Curls up at footsteps or a nearby Riftjaw.");
+    if (Life.Species=="Crane") return TEXT("Adults lead the young on patrol. The flock climbs to avoid Eclipse Wraiths.");
+    if (Life.Species=="Moth") return TEXT("Basks near the ground at twilight. Flies up when startled and folds its wings in acid rain.");
+    return TEXT("Gathers seeds at night and flees from foxes. Buried seeds can sprout.");
 }
 
 bool ABasinAnimal::Record()
@@ -498,9 +541,9 @@ bool ABasinAnimal::Record()
 
 FString ABasinAnimal::Notes() const
 {
-    const FString Last = Journal.IsEmpty()? TEXT("尚无记录") : TEXT("上次记录  ")+Basin::ActionName(Journal.Last());
-    const FString Seeds = Life.Species=="Jerboa" ? FString::Printf(TEXT("   /   全巢藏籽 %d"),GetFamilyCache()) : FString();
-    return FString::Printf(TEXT("本局已见 %d 种行为    ·    %s%s"),Journal.Num(),*Last,*Seeds);
+    const FString Last = Journal.IsEmpty()? TEXT("No sightings") : TEXT("Last seen  ")+Basin::ActionName(Journal.Last());
+    const FString Seeds = Life.Species=="Jerboa" ? FString::Printf(TEXT("   /   Seeds cached  %d"),GetFamilyCache()) : FString();
+    return FString::Printf(TEXT("Behaviors seen  %d    ·    %s%s"),Journal.Num(),*Last,*Seeds);
 }
 
 void ABasinAnimal::BecomeViewTarget(APlayerController* PC)

@@ -1,0 +1,309 @@
+"""Run in Main, PIE stopped. Use actual waves, player weapons and incoming damage."""
+from pathlib import Path
+import math
+import shutil
+import sys
+import unreal
+
+root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+exec((root/"Tools/M07/verify_main.py").read_text(encoding="utf-8-sig").split("def exercise():")[0])
+output = Path(os.environ.get("ASHFARM_INFECTED_OUTPUT", root/"Saved/Infected"))
+output.mkdir(exist_ok=True, parents=True)
+report.update(screenshots=[], waves=[], encounter=[])
+
+
+def street_fixtures():
+    # Check against the mesh plan, independently of the game's packed tables.
+    sys.path.insert(0,str(root/"Tools/M04/Warehouse"))
+    try:
+        import ny_access, ny_curve, ny_lanes, ny_plan, ny_verges
+        rooms=ny_access.entrances()[0]
+        lines=[ny_lanes.line(a,b) for a,b in ny_lanes.links()]
+    finally:
+        sys.path.pop(0)
+
+    def ue(point):
+        y,x,z=ny_plan.world(*point)
+        return unreal.Vector(x,y,z)
+
+    def on_centreline(p):
+        local=(p.y/100-ny_plan.ORIGIN[0],p.x/100-ny_plan.ORIGIN[1])
+        for line in lines:
+            if math.dist(line[0],local)>80:
+                continue
+            q=ny_curve.frame(line,ny_verges.nearest(line,local))[:2]
+            if math.dist(q,local)<=2.16:  # 215 cm spawn offset, plus cm rounding
+                return True
+        return False
+
+    # (2, 7) is rubble. Keep both fixtures tied to a standing building's
+    # parcel and doorway rather than its assigned shop or interior style.
+    def portal(prefix):
+        points, = [path[-3:] for key,path in rooms.items() if key.startswith(prefix)]
+        return points
+    tower=portal("NY_Downtown (2, 8) 1 tower_")
+    house=portal("NY_Brooklyn (15, -4) 1 row_")
+    # The +6 m approach along this bend is covered by ny_clearance.routes.
+    bend=ny_lanes.line((16,-3),(15,-3))
+    start=ny_curve.frame(bend,ny_verges.nearest(bend,house[0])+6.)[:2]
+    return on_centreline, (
+        ("Doorway","doorway",tuple(map(ue,tower)),unreal.Vector(70250,-51330,2)),
+        ("BrooklynDoor","brooklyn",tuple(map(ue,house)),ue((*start,.02))),
+    )
+
+
+def shot(ui, name):
+    path = root/"Saved/Greyline.png"
+    previous = path.stat().st_mtime_ns if path.exists() else 0
+    ui.command("Capture")
+    yield from until(lambda: path.exists() and path.stat().st_mtime_ns != previous, "capture", 20)
+    shutil.copyfile(path, output/(name+".png"))
+    report["screenshots"].append(name+".png")
+
+
+def exercise():
+    check("Main",editor.get_editor_world().get_path_name(),"/Game/0_/Maps/Main.Main")
+    on_centreline,entrances=street_fixtures()
+    world,pc,_,mode=yield from start()
+    mode.speed(1)
+    state=unreal.GameplayStatics.get_game_state(world)
+    # Let the initial farm setup and clock tick finish before jumping to noon.
+    yield from until(lambda:state.get_editor_property("minute")>=361,"farm clock started",60)
+    state.set_editor_property("minute",712)
+    yield from until(lambda:state.get_editor_property("minute")>712,"daylight",10)
+    ui=pc.get_editor_property("terminal")
+    pawn=unreal.GameplayStatics.get_player_pawn(world,0)
+    boom=pawn.get_component_by_class(unreal.SpringArmComponent)
+    kit=pc.get_expedition_loadout()
+    directors=actors(world,unreal.CityInfectedDirector)
+    check("one director",len(directors),1)
+    director=directors[0]
+    start_position=pawn.get_actor_location()
+    clock=lambda: unreal.GameplayStatics.get_time_seconds(world)
+
+    def wait(seconds):
+        end=clock()+seconds
+        yield from until(lambda:clock()>=end,"advance simulation")
+
+    def aim(at):
+        eye=pawn.get_actor_location()+unreal.Vector(0,0,68)
+        boom.set_world_rotation(unreal.MathLibrary.find_look_at_rotation(eye,at),False,True)
+
+    yield from input_action(pc,"FarmFirstPersonView")
+    check("first person",pc.is_first_person(),True)
+    # Suspend gravity only to position the camera. The jetpack remains switched off.
+    movement=pawn.get_component_by_class(unreal.CharacterMovementComponent)
+    movement.set_movement_mode(unreal.MovementMode.MOVE_FLYING)
+    locker=next(a for a in actors(world,unreal.ExpeditionCache)
+                if str(a.get_editor_property("cache_id"))=="FarmArmory")
+    center=locker.get_actor_bounds(True)[0]
+    pawn.set_actor_location(center+unreal.Vector(-165,0,65),False,True)
+    aim(center)
+    yield from frames(6)
+    yield from input_action(pc,"FarmSelect")
+    yield from wait(.8)
+    check("armory",kit.has_rifle(),True)
+    check("safe farm",director.get_spawn_count(),0)
+
+    crossing=unreal.Vector(58000,-52800,103)
+    pawn.set_actor_location(crossing,False,True)
+    aim(crossing+unreal.Vector(1400,0,68))
+    yield from until(lambda:director.get_active_count()>0,"first street wave",22)
+    first=actors(world,unreal.CityInfected)
+    report["waves"].append([str(a.get_variant()) for a in first])
+    check("first batch",2<=len(first)<=3,True)
+    for a in first:
+        p=a.get_spawn_point()
+        dist=math.hypot(p.x-crossing.x,p.y-crossing.y)
+        check("minimum spawn range",dist>=1749,True)
+        check("street alignment",on_centreline(p),True)
+        check("off camera spawn",p.x-crossing.x<dist*.32,True)
+    yield from until(lambda:director.get_spawn_count()>=4,"second street wave",25)
+    crowd=actors(world,unreal.CityInfected)
+    report["waves"].append([str(a.get_variant()) for a in crowd])
+    check("mutations",sorted({str(a.get_variant()) for a in crowd}),["Brute","Runner","Spitter","Walker"])
+    check("population cap",director.get_active_count()<=director.get_limit(),True)
+    for enemy in crowd:
+        pieces=enemy.get_components_by_class(unreal.StaticMeshComponent)
+        check("ten joints",len(pieces)>=10,True)
+        check("rig meshes",all(p.get_editor_property("static_mesh") for p in pieces),True)
+
+    # Keep one naturally spawned subject on a second street crossing, the others
+    # on the old one (80 m away, in the director's sleep range). This isolates
+    # damage sources while retaining the same live simulation and player controls.
+    arena=unreal.Vector(66000,-52800,2)
+    parking=[]
+    def isolate(subject):
+        for actor in actors(world,unreal.CityInfected):
+            if actor==subject or actor.is_dead() or actor in parking:
+                continue
+            actor.set_actor_location(crossing+unreal.Vector(0,100*len(parking),-101),False,True)
+            parking.append(actor)
+        if subject in parking:
+            parking.remove(subject)
+
+    targets={str(enemy.get_variant()):enemy for enemy in crowd}
+    target=targets["Walker"]
+    isolate(target)
+    # Only the PIE copy of this crate moves. Its box already blocks Visibility,
+    # the exact collision channel used by the attacker's line-of-sight test.
+    wall=next(a for a in actors(world,unreal.ExpeditionCache)
+              if str(a.get_editor_property("cache_id"))=="CityWestSupply")
+    pos=wall.get_actor_location()
+    scale=wall.get_actor_scale3d()
+    box=wall.get_component_by_class(unreal.BoxComponent)
+    extent=box.get_unscaled_box_extent()
+    wall.set_actor_scale3d(unreal.Vector(16/extent.x,850/extent.y,175/extent.z))
+    wall.set_actor_location(arena+unreal.Vector(-74,0,0),False,True)
+    target.set_actor_location(arena,False,True)
+    pawn.set_actor_location(arena+unreal.Vector(-149,0,101),False,True)
+    aim(arena+unreal.Vector(0,0,104))
+    try:
+        yield from frames(5)
+        hit=pc.trace_farm_actor()
+        check("solid cover between player and walker",bool(hit and wall.get_path_name()+"." in hit.export_text()),True)
+        before=kit.get_health()
+        end=clock()+1.8
+        while clock()<end:
+            target.set_actor_location(arena,False,True)
+            yield
+        check("wall blocks melee longer than attack windup",kit.get_health(),before)
+    finally:
+        wall.set_actor_scale3d(scale)
+        wall.set_actor_location(pos,False,True)
+
+    # Verify the full attack sequence for each mutation. No direct damage calls.
+    # The walker goes last so that the next test can kill it with the carbine.
+    report["skills"]={}
+    for kind,reach,damage in [("Spitter",640,17),("Runner",229,12),("Brute",255,32),("Walker",145,14)]:
+        target=targets[kind]
+        isolate(target)
+        target.set_actor_location(arena,False,True)
+        pawn.set_actor_location(arena+unreal.Vector(-reach,0,101),False,True)
+        aim(arena+unreal.Vector(0,0,129 if kind=="Brute" else 105))
+        if kit.get_health()<=75:
+            kit.use_medkit()
+        before=kit.get_health()
+        attacks=target.get_attack_count()
+        yield from until(lambda:str(target.get_action())=="Windup" and kind in str(director.get_warning()),
+                         kind+" telegraph",12)
+        warning=str(director.get_warning())
+        check(kind+" warning",kind in warning,True)
+        yield from frames(1)
+        yield from shot(ui,kind)
+        yield from until(lambda:target.get_attack_count()>attacks and kit.get_health()<before,kind+" hit",12)
+        report["skills"][kind]=dict(warning=warning,damage=before-kit.get_health(),range=reach,
+                                    location=str(target.get_actor_location()))
+        check(kind+" damage",before-kit.get_health(),float(damage))
+        if kind=="Runner":
+            check("runner closes on player",target.get_actor_location().x<arena.x-5,True)
+        if kind!="Walker":
+            isolate(None)
+            yield from wait(1)
+
+    # Aim and fire through the same controller path as normal gameplay.
+    count=director.get_defeat_count()
+    health=target.get_health()
+    end=clock()+7
+    while clock()<end and not target.is_dead():
+        aim(target.get_actor_location()+unreal.Vector(0,0,101))
+        yield from frames(2)
+        if pc.fire_expedition_rifle():
+            report["encounter"].append(dict(health=target.get_health(),ammo=kit.get_ammo()))
+    check("weapon damage",target.get_health()<health,True)
+    check("defeated",target.is_dead(),True)
+    check("one defeat",director.get_defeat_count(),count+1)
+    check("cooldown",director.get_next_wave_delay()>0,True)
+    wave=director.get_spawn_count()
+    yield from wait(2.6)
+    check("no immediate refill",director.get_spawn_count(),wave)
+    check("body removed",not unreal.SystemLibrary.is_valid(target),True)
+
+    # Stage only the beginning. All subsequent enemy movement is live.
+    target=targets["Runner"]
+    for label,key,(outer,door,inside),start_at in entrances:
+        # Keep the rest of the wave asleep (61–93 m) during each chase.
+        # The original combat intersection is too far from the next block.
+        parking.clear()
+        crossing=unreal.Vector(78000,-52800,103)
+        if key=="brooklyn":
+            crossing=unreal.Vector(18000,14400,103)
+            check("Brooklyn runner starts on bend",on_centreline(start_at),True)
+        isolate(target)
+        depth=math.hypot(inside.x-door.x,inside.y-door.y)
+        nx,ny=(inside.x-door.x)/depth,(inside.y-door.y)/depth
+        def along(p):
+            return (p.x-door.x)*nx+(p.y-door.y)*ny
+
+        if key=="brooklyn":
+            check("rotated entrance",min(abs(nx),abs(ny))>.3,True)
+        target.set_actor_location(start_at,False,True)
+        pawn.set_actor_location(outer+unreal.Vector(0,0,100),False,True)
+        aim(target.get_actor_location()+unreal.Vector(0,0,115))
+        yield from until(lambda:str(target.get_action())=="Pursue","runner sees player on street",10)
+        check(label+" starts outside",along(target.get_actor_location())<-300,True)
+        doorway=report[key]=dict(threshold=[round(door.x),round(door.y)],trail=[],occluded=False,crossed=False)
+        before=kit.get_health()
+        previous=target.get_actor_location()
+        end=clock()+11.
+        for step in range(1,8):
+            offset=along(outer)+step*148
+            pawn.set_actor_location(door+unreal.Vector(nx*offset,ny*offset,100),False,True)
+            aim(door+unreal.Vector(0,0,103))
+            yield
+        while clock()<end and kit.get_health()==before:
+            p=target.get_actor_location()
+            if len(doorway["trail"])<180:
+                doorway["trail"].append([round(p.x,1),round(p.y,1),round(p.z,1)])
+            if not doorway["occluded"]:
+                obstruction=unreal.SystemLibrary.line_trace_single(world,p+unreal.Vector(0,0,130),
+                    pawn.get_actor_location(),unreal.TraceTypeQuery.ECC_VISIBILITY,False,
+                    [pawn,target],unreal.DrawDebugTrace.NONE,False)
+                if obstruction and obstruction.to_dict()["blocking_hit"]:
+                    doorway["occluded"]=True
+            if along(previous)<0<=along(p):
+                doorway["crossed"]=True
+                side=abs((p.x-door.x)*ny-(p.y-door.y)*nx)
+                check(label+" crosses the opening",side<58,True)
+                check(label+" no remote damage through wall",kit.get_health(),before)
+                yield from shot(ui,label)
+            previous=p
+            yield
+        check(label+" facade interrupted line of sight",doorway["occluded"],True)
+        check(label+" reached door from street",doorway["crossed"],True)
+        check(label+" chase continues deep inside room",along(target.get_actor_location())>410,True)
+        check(label+" indoor attack",kit.get_health()<before,True)
+        check(label+" cap maintained indoors",director.get_active_count()<=director.get_limit(),True)
+    wave=director.get_spawn_count()
+    pawn.set_actor_location(start_position,False,True)
+    yield from frames(8)
+    check("distant actors retired",len(actors(world,unreal.CityInfected)),0)
+    yield from wait(1)
+    check("no base invasion",director.get_spawn_count(),wave)
+    yield from stop()
+
+
+def tick(dt):
+    if flow.gi_running:
+        return
+    try:
+        next(flow)
+        return
+    except StopIteration:
+        report["result"]="PASS"
+    except Exception:
+        report.update(result="FAIL",error=traceback.format_exc())
+        unreal.log_error(report["error"])
+        if level.is_in_play_in_editor():
+            level.editor_request_end_play()
+    unreal.unregister_slate_post_tick_callback(handle)
+    (output/"main-pie.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf8")
+    unreal.log("INFECTED_PIE "+report["result"])
+    if os.environ.get("ASHFARM_INFECTED_QUIT")=="1":
+        unreal.SystemLibrary.quit_editor()
+
+
+if level.is_in_play_in_editor():
+    raise RuntimeError("Stop PIE before running")
+flow=exercise()
+handle=unreal.register_slate_post_tick_callback(tick)

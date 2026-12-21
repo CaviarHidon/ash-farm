@@ -16,6 +16,9 @@ namespace GreylineDrive
     constexpr float Wheelbase = 232.f;
     constexpr float Radius = 41.f;
     constexpr float HullHeight = 119.f;
+    // Both axes of the old basin height field can grade at 49% (34.7°
+    // along the diagonal). Leave a little room for the tarmac over the soil.
+    constexpr double MinUp = .79863551; // cos(37°)
     const FVector Patches[] = {{116,-85,0}, {116,85,0}, {-116,-85,0}, {-116,85,0}};
     const FVector Seat(0,-36,96);
 }
@@ -100,10 +103,11 @@ bool AGreylineRover::CanBoard(const ACharacter* Visitor) const
     if (!IsValid(Visitor) || Occupied() || !Visitor->GetCharacterMovement()->IsMovingOnGround()) return false;
     const FVector From = Visitor->GetActorLocation();
     const FVector To = Hull->GetComponentLocation();
-    if (FVector::DistSquared2D(From, To) > FMath::Square(300.) || FMath::Abs(From.Z-To.Z)>130.) return false;
+    if (FVector::DistSquared2D(From, GetActorLocation()) > FMath::Square(300.) ||
+        FMath::Abs(FVector::DotProduct(From-To,GetActorUpVector()))>130.) return false;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(RoverDoor), false, this);
     Query.AddIgnoredActor(Visitor);
-    return !GetWorld()->LineTraceTestByChannel(From, To, ECC_Pawn, Query);
+    return !GetWorld()->SweepTestByChannel(From, To, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(30.f), Query);
 }
 
 bool AGreylineRover::Board(ACharacter* Visitor, bool bFirstPerson)
@@ -134,18 +138,40 @@ bool AGreylineRover::FindExit(FVector& Exit) const
     Path.AddIgnoredActor(this);
     const FVector Centre = Hull->GetComponentLocation();
     const FRotator Level(0, GetActorRotation().Yaw, 0);
+    const FVector Up = GetActorUpVector();
+    if (Up.Z<GreylineDrive::MinUp) return false;
     for (FVector Offset : {FVector(0,-185,0), FVector(0,185,0), FVector(-110,-185,0), FVector(-110,185,0),
                            FVector(110,-185,0), FVector(110,185,0), FVector(-265,0,0), FVector(265,0,0)})
     {
-        const FVector Side = GetActorLocation() + Level.RotateVector(Offset);
+        // Continue the road plane out to the door. A front exit on 04 is
+        // almost a metre below the cab when facing the old basin.
+        FVector Across = Level.RotateVector(Offset);
+        Across.Z = -FVector::DotProduct(Up,Across) / Up.Z;
+        const FVector Side = GetActorLocation() + Across;
         FHitResult Floor;
-        if (!GetWorld()->LineTraceSingleByChannel(Floor, Side + FVector(0,0,85), Side - FVector(0,0,85), ECC_Pawn, Path)
-            || !Driver->GetCharacterMovement()->IsWalkable(Floor)) continue;
+        if (!GetWorld()->LineTraceSingleByChannel(Floor, Side + FVector(0,0,56), Side - FVector(0,0,56), ECC_Pawn, Path)
+            || !Driver->GetCharacterMovement()->IsWalkable(Floor)
+            || Floor.GetComponent()->IsSimulatingPhysics() || Cast<APawn>(Floor.GetActor())) continue;
+        // A ray alone could dismount onto a thin rail or the lip of a drop.
+        bool bSupported = true;
+        for (FVector Axis : {FVector::ForwardVector, -FVector::ForwardVector, FVector::RightVector, -FVector::RightVector})
+        {
+            const FVector Foot = Floor.ImpactPoint + Axis*(Radius*.55f);
+            FHitResult Edge;
+            if (!GetWorld()->LineTraceSingleByChannel(Edge,Foot+FVector(0,0,33),Foot-FVector(0,0,33),ECC_Pawn,Path)
+                || !Driver->GetCharacterMovement()->IsWalkable(Edge))
+            {
+                bSupported = false;
+                break;
+            }
+        }
+        if (!bSupported) continue;
         // On a slope the bottom hemisphere touches the incline above its lowest point.
         const float Correction = Radius * (1.f / float(Floor.ImpactNormal.Z) - 1.f);
         const FVector Target = Floor.ImpactPoint + FVector(0,0,Half + Correction + 3.f);
         if (GetWorld()->OverlapBlockingTestByChannel(Target, FQuat::Identity, ECC_Pawn, Shape, Space)) continue;
-        if (GetWorld()->SweepTestByChannel(Centre, Target, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(Radius), Path)) continue;
+        if (GetWorld()->SweepTestByChannel(Centre, Target, FQuat::Identity, ECC_Pawn,
+            FCollisionShape::MakeCapsule(Radius,FMath::Max(Radius,Half-22.f)), Path)) continue;
         Exit = Target;
         return true;
     }
@@ -186,15 +212,40 @@ bool AGreylineRover::FitTerrain(FVector& Origin, FRotator& Pose, bool bInitial)
     using namespace GreylineDrive;
     FCollisionQueryParams Road(SCENE_QUERY_STAT(RoverGround), false, this);
     if (Driver.IsValid()) Road.AddIgnoredActor(Driver.Get());
-    const FVector Range(0,0,bInitial ? 145 : 45);
+    // Sample close to each tyre's previous contact, not from sky height.
+    // Elevated trains, highway decks and tunnels share the same XY footprint.
+    const FVector Range(0,0,bInitial ? 145 : 41);
+    auto ReadRoad = [&](const FVector& Point, FHitResult& Hit)
+    {
+        return GetWorld()->LineTraceSingleByChannel(Hit, Point+Range, Point-Range, ECC_Pawn, Road)
+            && !Hit.bStartPenetrating && Hit.ImpactNormal.Z >= .68;
+    };
     FVector Patch[4];
     for (int i=0; i<4; ++i)
     {
-        const FVector Expected = Origin + Pose.RotateVector(Patches[i]);
+        FVector Expected = Origin + Pose.RotateVector(Patches[i]);
+        if (!bInitial) Expected.Z += Suspension[i]*GetActorUpVector().Z;
         FHitResult Hit;
-        if (!GetWorld()->LineTraceSingleByChannel(Hit, Expected+Range, Expected-Range, ECC_Pawn, Road)
-            || Hit.ImpactNormal.Z < .68) return false;
-        Patch[i] = Hit.ImpactPoint;
+        const bool bContact = ReadRoad(Expected,Hit);
+        if (bContact) Patch[i] = Hit.ImpactPoint;
+        if (bContact && (bInitial || Expected.Z-Hit.ImpactPoint.Z<=19.)) continue;
+        // At a joint between separate FBX slabs a ray can miss both triangles
+        // or touch the desert below the road. Only bridge a tyre-sized seam
+        // when there is real support at the same grade on BOTH sides.
+        if (!bContact && Hit.bBlockingHit) return false;
+        bool bSeam = false;
+        for (const FVector Offset : {FVector(6,0,0), FVector(0,6,0)})
+        {
+            FHitResult A,B;
+            if (!ReadRoad(Expected+Offset,A) || !ReadRoad(Expected-Offset,B) ||
+                FMath::Abs(A.ImpactPoint.Z-B.ImpactPoint.Z)>11.) continue;
+            const FVector Average = (A.ImpactPoint+B.ImpactPoint)*.5;
+            if (FMath::Abs(Expected.Z-Average.Z)>18.) continue;
+            Patch[i] = Average;
+            bSeam = true;
+            break;
+        }
+        if (!bContact && !bSeam) return false;
     }
 
     // Fit a plane through the front/back and right/left axle midpoints. The
@@ -202,7 +253,7 @@ bool AGreylineRover::FitTerrain(FVector& Origin, FRotator& Pose, bool bInitial)
     const FVector Longitudinal = Patch[0] + Patch[1] - Patch[2] - Patch[3];
     const FVector Lateral = Patch[1] + Patch[3] - Patch[0] - Patch[2];
     const FVector Up = FVector::CrossProduct(Longitudinal, Lateral).GetSafeNormal();
-    if (Up.Z < .85) return false;
+    if (Up.Z < MinUp) return false;
     Origin.Z = (Patch[0].Z + Patch[1].Z + Patch[2].Z + Patch[3].Z) * .25;
     FVector Forward = FRotator(0, Pose.Yaw, 0).Vector();
     Forward.Z = -FVector::DotProduct(Forward,Up) / Up.Z;
@@ -211,22 +262,30 @@ bool AGreylineRover::FitTerrain(FVector& Origin, FRotator& Pose, bool bInitial)
     float Lift = 0.f;
     for (int i=0; i<4; ++i)
     {
-        Compression[i] = float((Patch[i].Z - Origin.Z - Pose.RotateVector(Patches[i]).Z) / Up.Z);
-        if (FMath::Abs(Compression[i]) > 10.f) return false;
+        // Measure perpendicular to the fitted road, so that a change in
+        // pitch alone does not consume suspension travel.
+        Compression[i] = float(FVector::DotProduct(Patch[i]-Origin,Up));
+        if (FMath::Abs(Compression[i]) > 16.f) return false;
         Lift = FMath::Max(Lift, Compression[i] - 2.f);
     }
     // The rear deck clears the tyre by 2.5 cm. Lift the sprung body over a
     // diagonal bump while the unloaded corner extends to stay on the ground.
-    Origin.Z += Lift * Up.Z;
+    Origin.Z += Lift / Up.Z;
     for (float& Offset : Compression) Offset -= Lift;
 
     const FCollisionShape Box = FCollisionShape::MakeBox(Hull->GetUnscaledBoxExtent());
     const FVector Centre = Origin + Up * HullHeight;
-    if (bInitial)
+    // A sweep does not rotate its box in transit. Use the intermediate
+    // attitude, then check the final corners on turning and grade changes.
+    const FQuat Destination = Pose.Quaternion();
+    const bool bRotate = !Destination.Equals(GetActorQuat(), 1.e-5);
+    if (!bInitial)
     {
-        if (GetWorld()->OverlapBlockingTestByChannel(Centre, Pose.Quaternion(), ECC_Pawn, Box, Road)) return false;
+        const FQuat Orientation = bRotate ? FQuat::Slerp(GetActorQuat(), Destination, .5) : Destination;
+        if (GetWorld()->SweepTestByChannel(Hull->GetComponentLocation(), Centre, Orientation, ECC_Pawn, Box, Road))
+            return false;
     }
-    else if (GetWorld()->SweepTestByChannel(Hull->GetComponentLocation(), Centre, Pose.Quaternion(), ECC_Pawn, Box, Road))
+    if ((bInitial || bRotate) && GetWorld()->OverlapBlockingTestByChannel(Centre, Destination, ECC_Pawn, Box, Road))
         return false;
 
     for (int i=0; i<4; ++i) Suspension[i] = Compression[i];

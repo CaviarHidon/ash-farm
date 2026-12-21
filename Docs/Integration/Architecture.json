@@ -1,0 +1,722 @@
+{
+  "engine": "5.8.3-58210709+++UE5+Release-5.8",
+  "build": "AshFarmEditor Win64 Development",
+  "parents": [
+    "62f5ec3",
+    "0b51dd3"
+  ],
+  "automation": {
+    "succeeded": 55,
+    "failed": 0,
+    "notRun": 0,
+    "tests": [
+      "AshFarm.Camera.FirstPersonRoundTrip",
+      "AshFarm.Combat.FieldKit",
+      "AshFarm.Combat.LockedRecovery",
+      "AshFarm.Combat.MawWarningAndDamageWindow",
+      "AshFarm.Combat.ResourceDefinitions",
+      "AshFarm.Fauna.ActivityWindows",
+      "AshFarm.Fauna.AlarmCooldown",
+      "AshFarm.Fauna.ArmadilloDig",
+      "AshFarm.Fauna.ArmadilloTuck",
+      "AshFarm.Fauna.CityRanges",
+      "AshFarm.Fauna.ClanAlarm",
+      "AshFarm.Fauna.ClanFoxDen",
+      "AshFarm.Fauna.ClanGrowth",
+      "AshFarm.Fauna.ClanMawDefense",
+      "AshFarm.Fauna.ClanSharing",
+      "AshFarm.Fauna.CraneAndMoth",
+      "AshFarm.Fauna.Flyover",
+      "AshFarm.Fauna.FoxTrail",
+      "AshFarm.Fauna.HazardPriority",
+      "AshFarm.Fauna.MawCommitment",
+      "AshFarm.Fauna.MawPatrol",
+      "AshFarm.Fauna.PatchRenewal",
+      "AshFarm.Fauna.RangeBudget",
+      "AshFarm.Fauna.RangeEdges",
+      "AshFarm.Fauna.SeedCache",
+      "AshFarm.Fauna.VeilFlight",
+      "AshFarm.Fauna.WildDensity",
+      "AshFarm.Homestead.ReserveBays",
+      "AshFarm.Infected.StreetSelection",
+      "AshFarm.M03.BedHarvestAndReplant",
+      "AshFarm.M03.Configuration",
+      "AshFarm.M03.EnvironmentAndLifecycle",
+      "AshFarm.M03.M02WaterRegression",
+      "AshFarm.M04.GreylineStockDisplay",
+      "AshFarm.M04.InventoryCapacityAndQueries",
+      "AshFarm.M04.PlantConsumeAndWarehouseHarvest",
+      "AshFarm.M05.SelectSwitchAndDestroy",
+      "AshFarm.M06.BuildAndUpgrade",
+      "AshFarm.M06.GreylineInteractionAndBuilding",
+      "AshFarm.M07.BedSelectionTrace",
+      "AshFarm.M07.CropMaturityLifecycle",
+      "AshFarm.M07.ExactTagRouting",
+      "AshFarm.M07.InventoryConstructionEvents",
+      "AshFarm.M07.PumpStateTransitions",
+      "AshFarm.M07.SubscriberLifecycle",
+      "AshFarm.M11.DailyStock",
+      "AshFarm.M11.HarvestSellBuyReplant",
+      "AshFarm.M11.RejectedTransactions",
+      "AshFarm.M12.GreenhouseAndShelter",
+      "AshFarm.M12.PumpRepair",
+      "AshFarm.M12.ScheduleAndEvents",
+      "AshFarm.Rover.BasinGrade",
+      "AshFarm.Rover.RoundTrip",
+      "AshFarm.Travel.JetpackRoundTrip",
+      "AshFarm.Travel.VaultClearance"
+    ]
+  },
+  "near_city_meshes": 35,
+  "near_city_triangles": 3100490,
+  "measurements": {
+    "before_first_load": {
+      "farm_start_ms": 388.68,
+      "routes": {
+        "farm": {
+          "n": 280,
+          "median_ms": 27.37,
+          "p95_ms": 35.01,
+          "max_ms": 88.11,
+          "over_50ms": 2
+        },
+        "city": {
+          "n": 420,
+          "median_ms": 24.88,
+          "p95_ms": 37.47,
+          "max_ms": 73.4,
+          "over_50ms": 3
+        },
+        "road": {
+          "n": 480,
+          "median_ms": 23.86,
+          "p95_ms": 34.91,
+          "max_ms": 62.78,
+          "over_50ms": 2
+        },
+        "basin": {
+          "n": 300,
+          "median_ms": 22.86,
+          "p95_ms": 32.62,
+          "max_ms": 116.24,
+          "over_50ms": 4
+        },
+        "combined": {
+          "n": 1480,
+          "median_ms": 24.71,
+          "p95_ms": 36.22,
+          "max_ms": 116.24,
+          "over_50ms": 11
+        }
+      }
+    },
+    "before_warm": {
+      "farm_start_ms": 520.69,
+      "routes": {
+        "farm": {
+          "n": 280,
+          "median_ms": 26.95,
+          "p95_ms": 33.19,
+          "max_ms": 46.2,
+          "over_50ms": 0
+        },
+        "city": {
+          "n": 420,
+          "median_ms": 23.47,
+          "p95_ms": 30.56,
+          "max_ms": 58.54,
+          "over_50ms": 2
+        },
+        "road": {
+          "n": 480,
+          "median_ms": 23.87,
+          "p95_ms": 33.6,
+          "max_ms": 63.63,
+          "over_50ms": 3
+        },
+        "basin": {
+          "n": 300,
+          "median_ms": 22.82,
+          "p95_ms": 31.04,
+          "max_ms": 108.14,
+          "over_50ms": 1
+        },
+        "combined": {
+          "n": 1480,
+          "median_ms": 24.14,
+          "p95_ms": 32.97,
+          "max_ms": 108.14,
+          "over_50ms": 6
+        }
+      }
+    },
+    "after": {
+      "farm_start_ms": 217.58,
+      "routes": {
+        "farm": {
+          "n": 280,
+          "median_ms": 17.81,
+          "p95_ms": 22.84,
+          "max_ms": 49.39,
+          "over_50ms": 0
+        },
+        "city": {
+          "n": 420,
+          "median_ms": 16.79,
+          "p95_ms": 21.62,
+          "max_ms": 35.09,
+          "over_50ms": 0
+        },
+        "road": {
+          "n": 480,
+          "median_ms": 16.95,
+          "p95_ms": 22.7,
+          "max_ms": 46.49,
+          "over_50ms": 0
+        },
+        "basin": {
+          "n": 300,
+          "median_ms": 16.87,
+          "p95_ms": 22.17,
+          "max_ms": 64.62,
+          "over_50ms": 1
+        },
+        "combined": {
+          "n": 1480,
+          "median_ms": 17.03,
+          "p95_ms": 22.47,
+          "max_ms": 64.62,
+          "over_50ms": 1
+        }
+      }
+    }
+  },
+  "PIE": {
+    "Roads": {
+      "result": "PASS",
+      "checks": 19,
+      "screenshots": 0
+    },
+    "Infected": {
+      "result": "PASS",
+      "checks": 61,
+      "screenshots": 6
+    },
+    "Rover": {
+      "result": "PASS",
+      "checks": 70,
+      "screenshots": 8
+    },
+    "Farmstead": {
+      "result": "PASS",
+      "checks": 20,
+      "screenshots": 13
+    },
+    "Lodge": {
+      "result": "PASS",
+      "checks": 2,
+      "screenshots": 7
+    },
+    "Arsenal": {
+      "result": "PASS",
+      "checks": 56,
+      "screenshots": 16
+    },
+    "Caldera": {
+      "result": "PASS",
+      "checks": 223,
+      "screenshots": 92
+    },
+    "Fauna": {
+      "result": "PASS",
+      "checks": 178,
+      "screenshots": 16
+    }
+  },
+  "vehicle_routes": {
+    "South gate road": {
+      "passed": true,
+      "length_xy_m": 48.0,
+      "end_cm": [
+        -10000,
+        4720,
+        0
+      ],
+      "remaining_cm": 79.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Brooklyn": {
+      "passed": true,
+      "length_xy_m": 600.0,
+      "end_cm": [
+        49936,
+        4800,
+        0
+      ],
+      "remaining_cm": 63.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Downtown": {
+      "passed": true,
+      "length_xy_m": 240.0,
+      "end_cm": [
+        50000,
+        -52696,
+        0
+      ],
+      "remaining_cm": 103.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Midtown to Harlem": {
+      "passed": true,
+      "length_xy_m": 440.0,
+      "end_cm": [
+        161888,
+        -52800,
+        0
+      ],
+      "remaining_cm": 111.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        2
+      ],
+      "peak_kmh": 61.2
+    },
+    "Queens JFK": {
+      "passed": true,
+      "length_xy_m": 768.0,
+      "end_cm": [
+        54000,
+        81464,
+        0
+      ],
+      "remaining_cm": 135.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bronx": {
+      "passed": true,
+      "length_xy_m": 432.0,
+      "end_cm": [
+        190000,
+        9472,
+        0
+      ],
+      "remaining_cm": 127.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Broadway": {
+      "passed": true,
+      "length_xy_m": 668.18,
+      "end_cm": [
+        117922,
+        -52776,
+        2
+      ],
+      "remaining_cm": 81.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        5
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Brooklyn": {
+      "passed": true,
+      "length_xy_m": 144.0,
+      "end_cm": [
+        50000,
+        -14424,
+        0
+      ],
+      "remaining_cm": 23.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Manhattan": {
+      "passed": true,
+      "length_xy_m": 144.0,
+      "end_cm": [
+        58000,
+        -14424,
+        0
+      ],
+      "remaining_cm": 23.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Williamsburg": {
+      "passed": true,
+      "length_xy_m": 192.0,
+      "end_cm": [
+        74000,
+        -9664,
+        0
+      ],
+      "remaining_cm": 63.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Queensboro": {
+      "passed": true,
+      "length_xy_m": 144.0,
+      "end_cm": [
+        106000,
+        -9624,
+        0
+      ],
+      "remaining_cm": 23.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge RFK": {
+      "passed": true,
+      "length_xy_m": 192.0,
+      "end_cm": [
+        122000,
+        -4864,
+        0
+      ],
+      "remaining_cm": 63.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Macombs Dam": {
+      "passed": true,
+      "length_xy_m": 48.0,
+      "end_cm": [
+        166000,
+        -24080,
+        0
+      ],
+      "remaining_cm": 79.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge University Heights": {
+      "passed": true,
+      "length_xy_m": 96.0,
+      "end_cm": [
+        178000,
+        -19320,
+        0
+      ],
+      "remaining_cm": 119.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Broadway": {
+      "passed": true,
+      "length_xy_m": 80.0,
+      "end_cm": [
+        189984,
+        -33600,
+        0
+      ],
+      "remaining_cm": 15.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Bronx Whitestone": {
+      "passed": true,
+      "length_xy_m": 160.0,
+      "end_cm": [
+        149872,
+        9600,
+        0
+      ],
+      "remaining_cm": 127.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Bridge Throgs Neck": {
+      "passed": true,
+      "length_xy_m": 360.0,
+      "end_cm": [
+        169864,
+        33600,
+        0
+      ],
+      "remaining_cm": 135.8,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Tunnel Battery": {
+      "passed": true,
+      "length_xy_m": 192.0,
+      "end_cm": [
+        46000,
+        -14487,
+        0
+      ],
+      "remaining_cm": 87.2,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -670,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Tunnel Queens Midtown": {
+      "passed": true,
+      "length_xy_m": 144.0,
+      "end_cm": [
+        94000,
+        -9647,
+        0
+      ],
+      "remaining_cm": 47.2,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -670,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "04 down": {
+      "passed": true,
+      "length_xy_m": 499.0,
+      "end_cm": [
+        -59832,
+        4800,
+        -9320
+      ],
+      "remaining_cm": 68.1,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -9320,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "04 up": {
+      "passed": true,
+      "length_xy_m": 499.0,
+      "end_cm": [
+        -10068,
+        4800,
+        0
+      ],
+      "remaining_cm": 68.1,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -9320,
+        0
+      ],
+      "peak_kmh": 61.2
+    },
+    "Basin 04 trail": {
+      "passed": true,
+      "length_xy_m": 63.82,
+      "end_cm": [
+        -69699,
+        9046,
+        -10127
+      ],
+      "remaining_cm": 56.4,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -10399,
+        -10127
+      ],
+      "peak_kmh": 61.2
+    },
+    "Basin highway": {
+      "passed": true,
+      "length_xy_m": 84.5,
+      "end_cm": [
+        -69612,
+        17000,
+        -10497
+      ],
+      "remaining_cm": 62.3,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -10570,
+        -10466
+      ],
+      "peak_kmh": 61.2
+    },
+    "Regent W-E": {
+      "passed": true,
+      "length_xy_m": 44.0,
+      "end_cm": [
+        -72709,
+        23441,
+        -10506
+      ],
+      "remaining_cm": 87.9,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -10506,
+        -10500
+      ],
+      "peak_kmh": 61.2
+    },
+    "Regent S-N": {
+      "passed": true,
+      "length_xy_m": 44.0,
+      "end_cm": [
+        -70616,
+        21329,
+        -10437
+      ],
+      "remaining_cm": 106.6,
+      "side_error_cm": 0.0,
+      "z_range_cm": [
+        -10622,
+        -10437
+      ],
+      "peak_kmh": 61.2
+    },
+    "NY_Lanes_Brooklyn": {
+      "passed": true,
+      "length_xy_m": 112.26,
+      "end_cm": [
+        10544,
+        37960,
+        0
+      ],
+      "remaining_cm": 23.9,
+      "side_error_cm": 6.3,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 12.6
+    },
+    "NY_Lanes_Queens": {
+      "passed": true,
+      "length_xy_m": 153.56,
+      "end_cm": [
+        78776,
+        19078,
+        0
+      ],
+      "remaining_cm": 6.9,
+      "side_error_cm": 9.3,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 12.6
+    },
+    "NY_Lanes_Harlem": {
+      "passed": true,
+      "length_xy_m": 121.07,
+      "end_cm": [
+        157992,
+        -38401,
+        0
+      ],
+      "remaining_cm": 7.7,
+      "side_error_cm": 7.3,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 12.6
+    },
+    "NY_Lanes_Bronx": {
+      "passed": true,
+      "length_xy_m": 154.77,
+      "end_cm": [
+        193723,
+        24622,
+        0
+      ],
+      "remaining_cm": 1.6,
+      "side_error_cm": 10.5,
+      "z_range_cm": [
+        0,
+        0
+      ],
+      "peak_kmh": 12.6
+    }
+  },
+  "indoor_pursuit": {
+    "doorway": {
+      "threshold": [
+        66900,
+        -50400
+      ],
+      "occluded": true,
+      "crossed": true
+    },
+    "brooklyn": {
+      "threshold": [
+        25289,
+        12145
+      ],
+      "occluded": true,
+      "crossed": true
+    }
+  },
+  "code": "94636e5",
+  "method": "Main PIE, D3D12 offscreen with 1600x1000 editor launch settings, 60-frame warm-up. Wall-clock intervals from two laps excluding boss interactions, nearest-rank P95. First PIE assembly timing per launch."
+}

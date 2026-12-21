@@ -14,7 +14,11 @@ def install():
     spec=json.loads((source/"trails.json").read_text(encoding="utf-8"))
     group,=spec["groups"]
     assert group["name"]=="TerritoryTrails"
-    materials={m:station.load(station.PACKAGE+"/Materials/M_"+m) for m in group["materials"]}
+    materials={}
+    for key in group["materials"]:
+        relief=station.PACKAGE+"/Caldera/MI_Relic_"+key
+        materials[key]=station.load(relief if station.LIB.does_asset_exist(relief)
+                                    else station.PACKAGE+"/Materials/M_"+key)
     mesh=station.import_meshes([group],materials,source=source,smooth=True,
                                scenery=False,folder=station.PACKAGE+"/Caldera")[group["name"]]
     body=mesh.get_editor_property("body_setup")

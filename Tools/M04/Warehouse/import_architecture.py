@@ -6,6 +6,8 @@ For geometry-only updates with unchanged pivots and room lights, set
 ASHFARM_FIT_ASSETS_ONLY=1 to keep the existing Main actors and materials.
 Brick and face_* slots use the same graph on full and partial refreshes.
 For Farmstead and Caldera bindings run import_facade_finishes separately.
+With Main open and PIE stopped, ASHFARM_FIT_OPTIMIZE_ONLY=1 updates only
+the distance-field build settings of existing non-shadowing trim tiles.
 """
 import json
 import os
@@ -53,6 +55,46 @@ def place(editor,actors,groups,meshes):
                 raise RuntimeError("Could not retire tile")
 
 
+def optimize_existing(names):
+    if ue.get_editor_subsystem(ue.LevelEditorSubsystem).is_in_play_in_editor():
+        raise RuntimeError("Stop PIE first")
+    world = ue.get_editor_subsystem(ue.UnrealEditorSubsystem).get_editor_world()
+    if world.get_path_name() != imp.MAIN + ".Main":
+        raise RuntimeError("Open Main before updating the existing tiles")
+    expected = {"SM_"+n for n in names}
+    meshes = {}
+    for actor in imp.main_actors():
+        if not isinstance(actor, ue.StaticMeshActor):
+            continue
+        comp = actor.static_mesh_component
+        mesh = comp.static_mesh
+        if not mesh or mesh.get_name() not in expected:
+            continue
+        if (not actor.actor_has_tag("GreylineArchitecture")
+                or comp.get_editor_property("cast_shadow")
+                or comp.get_editor_property("affect_distance_field_lighting")
+                or comp.get_collision_enabled()!=ue.CollisionEnabled.NO_COLLISION
+                or not mesh.get_path_name().startswith(imp.PACKAGE+"/Meshes/SM_NY_Fit_")):
+            raise RuntimeError("Unexpected use of "+mesh.get_name())
+        meshes[mesh.get_name()] = mesh
+    if set(meshes) != expected:
+        raise RuntimeError("Missing detail tiles in Main")
+
+    def signature(mesh):
+        return (mesh.get_num_triangles(0), tuple((str(s.material_slot_name),s.material_interface)
+                for s in mesh.get_editor_property("static_materials")))
+
+    before = {name:signature(mesh) for name,mesh in meshes.items()}
+    changed = [m for m in meshes.values() if imp.configure_detail_tile(m)]
+    for name,mesh in meshes.items():
+        if signature(mesh) != before[name] or before[name][0] <= 0:
+            raise RuntimeError("Geometry or materials changed on "+name)
+    for mesh in changed:
+        imp.save(mesh)
+    ue.log(f"ARCH_OPTIMIZE_PASS {len(changed)} updated / {len(meshes)} checked / "
+           f"{sum(x[0] for x in before.values())} render triangles")
+
+
 def main():
     src = imp.ART/"Architecture"
     data = json.loads((src/"architecture.json").read_text(encoding="utf-8"))
@@ -61,6 +103,9 @@ def main():
     names = {g["name"] for g in groups}
     assert groups and len(names)==len(groups) and selected<=names
     assert all(name.startswith("NY_Fit_") for name in names)
+    if os.environ.get("ASHFARM_FIT_OPTIMIZE_ONLY")=="1":
+        optimize_existing(names)
+        return
     palette=data["materials"]
     assets_only=os.environ.get("ASHFARM_FIT_ASSETS_ONLY")=="1"
     mesh_prefix=imp.PACKAGE+"/Meshes/SM_"

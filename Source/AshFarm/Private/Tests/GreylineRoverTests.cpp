@@ -29,7 +29,9 @@ bool FRoverRoundTrip::RunTest(const FString& Parameters)
         Box->RegisterComponent();
         return Box;
     };
-    Obstacle(FVector(4500,0,-10), FVector(1400,3000,10));
+    // Both front tyre rays meet the 6 cm expansion joint exactly at t=1 s.
+    Obstacle(FVector(3816.5,0,-10), FVector(716.5,3000,10));
+    Obstacle(FVector(5219.5,0,-10), FVector(680.5,3000,10));
     auto* Wall = Obstacle(FVector(5200,450,150), FVector(10,600,150));
     auto* Type = LoadClass<ACharacter>(nullptr,TEXT("/Game/TopDown/Blueprints/BP_TopDownCharacter.BP_TopDownCharacter_C"));
     if (!TestNotNull(TEXT("Main character"), Type)) return false;
@@ -59,6 +61,7 @@ bool FRoverRoundTrip::RunTest(const FString& Parameters)
         for (int i=0; i<Ticks; ++i) Car->Drive(1.f/60.f, Throttle, Steer, Brake);
     };
     Run(60,1.f);
+    TestTrue(TEXT("Tyres span a narrow deck joint"), Car->GetActorLocation().X>4419.);
     TestTrue(TEXT("Accelerate"), Car->GetActorLocation().X > 4400 && PC->GetRoverSpeedKmh()>14.f);
     PC->ToggleRover();
     TestTrue(TEXT("Stay inside while moving"), PC->IsDriving());
@@ -86,6 +89,46 @@ bool FRoverRoundTrip::RunTest(const FString& Parameters)
     PC->FarmExplore();
     PC->ToggleRover();
     TestTrue(TEXT("Return to eye view"), !PC->IsDriving() && PC->IsFirstPerson() && !PC->bShowMouseCursor);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoverGradeTest, "AshFarm.Rover.BasinGrade",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FRoverGradeTest::RunTest(const FString& Parameters)
+{
+    FTestWorldWrapper Fixture;
+    if (!Fixture.CreateTestWorld(EWorldType::Game)) return false;
+    UWorld* World = Fixture.GetTestWorld();
+    const FVector Bay(4200,450,0);
+    const FRotator Grade(34.7,0,0);
+    auto Solid = [&](FVector Centre, FVector Extent)
+    {
+        auto* Owner = World->SpawnActor<AActor>();
+        auto* Part = NewObject<UBoxComponent>(Owner);
+        Owner->SetRootComponent(Part);
+        Part->InitBoxExtent(Extent);
+        Part->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+        Part->SetWorldLocationAndRotation(Centre,Grade);
+        Part->RegisterComponent();
+    };
+    Solid(Bay + Grade.RotateVector(FVector(0,0,-10)),FVector(6000,1000,10));
+    auto* Visitor = World->SpawnActor<ACharacter>(Bay+FVector(0,200,109),FRotator::ZeroRotator);
+    if (!Visitor || !Fixture.BeginPlayInTestWorld()) return false;
+    Visitor->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+    auto* Car = AGreylineRover::Install(World);
+    if (!TestNotNull(TEXT("Vehicle fits old basin maximum grade"),Car) ||
+        !TestTrue(TEXT("Board on slope"),Car->Board(Visitor,false))) return false;
+    for (int i=0;i<150;++i) Car->Drive(1.f/60.f,1,0,false);
+    for (int i=0;i<60;++i) Car->Drive(1.f/60.f,0,0,true);
+    TestTrue(TEXT("Climb and stop with contact"),Car->GetActorLocation().Z>850. && Car->SpeedKmh()==0.f &&
+        FMath::Abs(Car->GetActorRotation().Pitch-Grade.Pitch)<.1);
+    for (int Side : {-1,1})
+        Solid(Car->GetActorTransform().TransformPosition(FVector(0,Side*185,113)),FVector(175,25,115));
+    const FVector Stopped = Car->GetActorLocation();
+    if (!TestTrue(TEXT("Exit on the inclined road when side exits blocked"),Car->Dismount())) return false;
+    TestTrue(TEXT("Exit used end of vehicle"),FMath::Abs(Visitor->GetActorLocation().X-Stopped.X)>225.);
+    TestTrue(TEXT("Safe exit stays within boarding range"),Car->CanBoard(Visitor));
     return true;
 }
 

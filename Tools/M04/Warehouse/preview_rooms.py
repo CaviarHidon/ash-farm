@@ -188,14 +188,16 @@ def tour(poll=None):
     if streets:
         shift,lens = key("Home"),key("End")
         shift_held,lens_held,close = False,False,False
-        camera = pawn.get_component_by_class(ue.CameraComponent)
-        normal = camera.get_editor_property("field_of_view")
+        # Combat updates the camera component every frame. Apply the preview
+        # zoom on the camera manager and release it when leaving the stop.
+        def zoom(enabled):
+            ue.SystemLibrary.execute_console_command(game, "FOV 38" if enabled else "FOV 0", pc)
     hours = ((695,"日间"),(1088,"落日"),(1270,"夜间"),(392,"清晨"))
     current = 0
     while levels.is_in_play_in_editor() and ed.get_game_world()==game:
         move = int(poll(next_stop))-int(poll(back))
         if streets and close and ((move and not held) or not pc.is_first_person()):
-            camera.set_field_of_view(normal)
+            zoom(False)
             close = False
         if move and not held:
             index = (index+move)%len(stops)
@@ -214,7 +216,7 @@ def tour(poll=None):
             pressed = poll(lens)
             if pressed and not lens_held and pc.is_first_person():
                 close = not close
-                camera.set_field_of_view(38. if close else normal)
+                zoom(close)
             lens_held = pressed
         yield index
 

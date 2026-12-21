@@ -28,6 +28,8 @@ public:
     void SetCabin(bool bEnable);
     void ChangeDistance(float Delta);
     void LookAround(float Yaw, float Pitch);
+    /** Also used by the Main route regression to supply fixed-duration driving inputs. */
+    UFUNCTION(BlueprintCallable, Category="Farm|Rover", meta=(DevelopmentOnly))
     void Drive(float Dt, float Throttle, float Turn, bool bBrake);
 
     virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;

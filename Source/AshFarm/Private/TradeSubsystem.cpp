@@ -34,7 +34,7 @@ void UTradeSubsystem::StartSeason(AFarmSeason* Season, AFarmLedger* Ledger, UAsh
     if (!IsValid(Season) || !IsValid(Ledger) || !IsValid(Inventory)
         || Season->GetWorld() != GetWorld() || Ledger->GetWorld() != GetWorld())
     {
-        Reject(TEXT("交易站等待农场账户接入"));
+        Reject(TEXT("Waiting for farm account"));
         return;
     }
 
@@ -42,7 +42,7 @@ void UTradeSubsystem::StartSeason(AFarmSeason* Season, AFarmLedger* Ledger, UAsh
     if (!Table || Table->GetRowStruct() != FTradeItemConfig::StaticStruct())
     {
         UE_LOG(LogTemp, Warning, TEXT("M11 invalid trade table %s"), *TradeTable.ToString());
-        Reject(TEXT("交易站报价表不可用"));
+        Reject(TEXT("Price list unavailable"));
         return;
     }
 
@@ -71,7 +71,7 @@ void UTradeSubsystem::StartSeason(AFarmSeason* Season, AFarmLedger* Ledger, UAsh
     }
     if (Offers.IsEmpty())
     {
-        Reject(TEXT("交易站暂无有效报价"));
+        Reject(TEXT("No valid offers"));
         return;
     }
     Calendar = Season;
@@ -122,7 +122,7 @@ void UTradeSubsystem::Restock(int32 Day)
     const int32 Previous = StockDay;
     StockDay = Day;
     for (auto& Offer : Offers) Offer.RemainingStock = Offer.DailyStock;
-    LastMessage = FString::Printf(TEXT("第%d天，交易站已补货"), Day);
+    LastMessage = FString::Printf(TEXT("Day %d    Trade post restocked"), Day);
     PublishTrade(*this, FarmEvents::TradeRestocked(), NAME_None, Previous, Day);
     Changed.Broadcast();
 }
@@ -150,43 +150,43 @@ bool UTradeSubsystem::Transact(FName ResourceId, int32 Quantity, bool bBuying)
     TGuardValue<bool> Guard(bSettling, true);
     auto* Ledger = Account.Get();
     auto* Inventory = Stock.Get();
-    if (!Ledger || !Inventory || !Calendar.IsValid()) return Reject(TEXT("交易站尚未接入农场"));
-    if (!Calendar->Result.IsNone()) return Reject(TEXT("本局已结束，无法交易"));
-    if (UGameplayStatics::IsGamePaused(this)) return Reject(TEXT("请先恢复游戏再交易"));
-    if (Quantity <= 0) return Reject(TEXT("交易数量必须为正整数"));
+    if (!Ledger || !Inventory || !Calendar.IsValid()) return Reject(TEXT("Trade post disconnected"));
+    if (!Calendar->Result.IsNone()) return Reject(TEXT("Season over. Trade closed."));
+    if (UGameplayStatics::IsGamePaused(this)) return Reject(TEXT("Resume to trade"));
+    if (Quantity <= 0) return Reject(TEXT("Enter a positive quantity"));
 
     auto* Offer = Offers.FindByPredicate(
         [ResourceId](const FTradeOffer& Entry) { return Entry.ResourceId == ResourceId; });
-    if (!Offer || !Inventory->HasResource(ResourceId)) return Reject(TEXT("交易站没有此商品"));
+    if (!Offer || !Inventory->HasResource(ResourceId)) return Reject(TEXT("Item unavailable"));
 
     if (bBuying)
     {
-        if (!Offer->BuyPrice) return Reject(TEXT("该商品仅供收购"));
-        if (Quantity > Offer->RemainingStock) return Reject(TEXT("商店库存不足，次日补货"));
-        if (Quantity > Inventory->GetFreeCapacity()) return Reject(TEXT("仓库剩余空间不足"));
+        if (!Offer->BuyPrice) return Reject(TEXT("Sell only"));
+        if (Quantity > Offer->RemainingStock) return Reject(TEXT("Post out of stock. Restocks tomorrow."));
+        if (Quantity > Inventory->GetFreeCapacity()) return Reject(TEXT("Storage full"));
     }
     else
     {
-        if (!Offer->bAcceptSales) return Reject(TEXT("交易站不收购该商品"));
-        if (Quantity > Inventory->GetQuantity(ResourceId)) return Reject(TEXT("仓库中该商品数量不足"));
-        if (Quantity > MAX_int32 - Offer->RemainingStock) return Reject(TEXT("商店库存已达上限"));
+        if (!Offer->bAcceptSales) return Reject(TEXT("Post does not buy this item"));
+        if (Quantity > Inventory->GetQuantity(ResourceId)) return Reject(TEXT("Not enough in storage"));
+        if (Quantity > MAX_int32 - Offer->RemainingStock) return Reject(TEXT("Post inventory full"));
     }
 
     const int64 Total = static_cast<int64>(bBuying ? Offer->BuyPrice : Offer->SellPrice) * Quantity;
-    if (Total > MAX_int32) return Reject(TEXT("单笔交易金额超出上限"));
+    if (Total > MAX_int32) return Reject(TEXT("Trade exceeds limit"));
     const int32 Delta = static_cast<int32>(bBuying ? -Total : Total);
     const int32 Before = Ledger->GetBalance();
 
     // The ledger is the last fallible operation. Nobody can observe a change
     // until the exact (pre-validated) stock delta has also been applied.
     if (!Ledger->PostBalanceDelta(Delta))
-        return Reject(bBuying ? TEXT("资金不足") : TEXT("账户余额将超出上限"));
+        return Reject(bBuying ? TEXT("Insufficient funds") : TEXT("Balance would exceed limit"));
 
     const int32 Units = bBuying ? Quantity : -Quantity;
     Offer->RemainingStock -= Units;
-    LastMessage = FString::Printf(TEXT("%s%s×%d，资金%+d"),
-        bBuying ? TEXT("买入") : TEXT("卖出"), *Offer->DisplayName.ToString(), Quantity, Delta);
-    if (LastMessage.Len() > 22) LastMessage = FString::Printf(TEXT("交易成功，资金%+d"), Delta);
+    LastMessage = FString::Printf(TEXT("%s %s x%d    Funds %+d"),
+        bBuying ? TEXT("Bought") : TEXT("Sold"), *Offer->DisplayName.ToString(), Quantity, Delta);
+    if (LastMessage.Len() > 49) LastMessage = FString::Printf(TEXT("Trade complete    Funds %+d"), Delta);
     Inventory->ApplyStockDelta(ResourceId, Units);
     if (IsValid(Ledger)) Ledger->Changed.Broadcast();
     PublishTrade(*this, FarmEvents::TradeCompleted(), ResourceId, Before, Before + Delta);

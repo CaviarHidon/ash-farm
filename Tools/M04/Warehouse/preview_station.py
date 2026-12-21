@@ -75,7 +75,7 @@ def open_preview():
                 if pc and arm:
                     if CALDERA:
                         stop = os.environ.get("ASHFARM_TIDE")
-                        command = "FarmTide "+stop if stop in tuple(map(str,range(1,12))) else "FarmBasin"
+                        command = "FarmTide "+stop if stop in tuple(map(str,range(1,13))) else "FarmBasin"
                         ue.SystemLibrary.execute_console_command(game, command, pc)
                     elif QUARTER:
                         ue.SystemLibrary.execute_console_command(game, "FarmFirstPerson", pc)

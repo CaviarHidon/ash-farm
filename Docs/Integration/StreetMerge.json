@@ -1,0 +1,149 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "local": "58224e7",
+  "upstream": "a0427ef",
+  "editor_checks": 846,
+  "suites": {
+    "Infected": {
+      "run": "TeamRetry",
+      "checks": 59,
+      "screenshots": 6,
+      "result": "PASS"
+    },
+    "Arsenal": {
+      "run": "TeamRetry",
+      "checks": 56,
+      "screenshots": 16,
+      "result": "PASS"
+    },
+    "Glazing": {
+      "run": "TeamIntegration",
+      "checks": 118,
+      "screenshots": 32,
+      "result": "PASS"
+    },
+    "Dress": {
+      "run": "TeamIntegration",
+      "checks": 15,
+      "screenshots": 31,
+      "result": "PASS"
+    },
+    "Traversal": {
+      "run": "TeamIntegration",
+      "checks": 40,
+      "screenshots": 9,
+      "result": "PASS"
+    },
+    "Streets": {
+      "run": "TeamIntegration",
+      "checks": 6,
+      "screenshots": 6,
+      "result": "PASS"
+    },
+    "Tour": {
+      "run": "TeamRetry",
+      "checks": 61,
+      "screenshots": 19,
+      "result": "PASS"
+    },
+    "Farmstead": {
+      "run": "TeamIntegration",
+      "checks": 20,
+      "screenshots": 13,
+      "result": "PASS"
+    },
+    "Rover": {
+      "run": "TeamIntegration",
+      "checks": 70,
+      "screenshots": 8,
+      "result": "PASS"
+    },
+    "Fauna": {
+      "run": "TeamIntegration",
+      "checks": 178,
+      "screenshots": 16,
+      "result": "PASS"
+    },
+    "Caldera": {
+      "run": "TeamIntegration",
+      "checks": 223,
+      "screenshots": 92,
+      "result": "PASS"
+    }
+  },
+  "native": {
+    "AshFarm.Combat.FieldKit": "Success",
+    "AshFarm.Combat.LockedRecovery": "Success",
+    "AshFarm.Combat.MawWarningAndDamageWindow": "Success",
+    "AshFarm.Combat.ResourceDefinitions": "Success",
+    "AshFarm.Infected.StreetSelection": "Success",
+    "AshFarm.Rover.BasinGrade": "Success",
+    "AshFarm.Rover.RoundTrip": "Success",
+    "AshFarm.Travel.VaultClearance": "Success"
+  },
+  "geometry": {
+    "optimized_tiles": 35,
+    "render_triangles": 1924918,
+    "street_models": 33,
+    "street_placements": 34147,
+    "routes": 3504,
+    "glazing": 237641,
+    "shelter_panes": 327,
+    "slopes": {
+      "samples": 1464,
+      "ramps": 488,
+      "errors": []
+    }
+  },
+  "roads": {
+    "width_m": 2.08,
+    "height_m": 2.1,
+    "road_tolerance_m": 0.28,
+    "groups": {
+      "street": {
+        "count": 1653,
+        "horizontal_m": 72569.58
+      },
+      "bridge": {
+        "count": 10,
+        "horizontal_m": 1560.0
+      },
+      "tunnel": {
+        "count": 2,
+        "horizontal_m": 336.0
+      },
+      "approach": {
+        "count": 1,
+        "horizontal_m": 382.0
+      },
+      "avenue": {
+        "count": 1,
+        "horizontal_m": 668.18
+      }
+    },
+    "failures": [],
+    "scope": "Swept centre corridors and centre floor along the generated polylines before FBX. No turning envelope, dynamic actors or desert terrain."
+  },
+  "entrances": {
+    "count": 805,
+    "demolished": 387,
+    "door_tests": {
+      "doorway": {
+        "threshold": [
+          70900,
+          -50400
+        ],
+        "occluded": true,
+        "crossed": true
+      },
+      "brooklyn": {
+        "threshold": [
+          25289,
+          12145
+        ],
+        "occluded": true,
+        "crossed": true
+      }
+    }
+  }
+}

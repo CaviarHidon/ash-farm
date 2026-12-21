@@ -36,21 +36,22 @@ def exercise():
     pc=unreal.GameplayStatics.get_player_controller(world,0)
     pawn=unreal.GameplayStatics.get_player_pawn(world,0)
     state=unreal.GameplayStatics.get_game_state(world)
-    camera=pawn.get_component_by_class(unreal.CameraComponent)
+    camera=unreal.GameplayStatics.get_player_camera_manager(world,0)
     ui=pc.get_editor_property("terminal")
     ui.set_visibility(unreal.SlateVisibility.COLLAPSED)
 
     def lens():
-        return round(camera.get_editor_property("field_of_view"),1)
+        return round(camera.get_fov_angle(),1)
     def photograph(name):
         ui.command("Capture")
         (root/"Saved/Greyline.png").replace(output/(name+".png"))
         report["screenshots"].append(name)
 
-    original=lens()
     check("street stops",len(stops),16 if dress else 32)
     check("first person",pc.is_first_person(),True)
     yield from drive(12)
+    original=lens()
+    check("initial view",original,90.)
     for i,(name,eye,_) in enumerate(stops):
         if i:
             yield from drive(2,"PageDown")

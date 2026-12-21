@@ -401,6 +401,21 @@ def surface_for_slot(slot, group):
     return key
 
 
+def configure_detail_tile(mesh):
+    # The NY_Fit layer is visual trim. Main already excludes these meshes
+    # from distance-field lighting, shadows and collision. The underlying
+    # borough shells still supply all three.
+    if not mesh.get_name().startswith("SM_NY_Fit_"):
+        raise ValueError(mesh.get_name())
+    editor = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem)
+    options = editor.get_lod_build_settings(mesh, 0)
+    if options.get_editor_property("distance_field_resolution_scale") == 0:
+        return False
+    options.set_editor_property("distance_field_resolution_scale", 0.0)
+    editor.set_lod_build_settings(mesh, 0, options)
+    return True
+
+
 def import_meshes(groups, materials, scenery=False, source=None, folder=None, smooth=False):
     # Legacy FBX puts each combined mesh into the verified x,-y,z coordinate system.
     ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
@@ -449,6 +464,8 @@ def import_meshes(groups, materials, scenery=False, source=None, folder=None, sm
         for i,slot in enumerate(slots):
             if mesh.get_material(i) != slot.material_interface:
                 raise RuntimeError(f"Material assignment failed on {group['name']} slot {i}")
+        if scenery and group["name"].startswith("NY_Fit_"):
+            configure_detail_tile(mesh)
         if (scenery and "motion" not in group and not group["name"].startswith("NY_Fit_")
                 and group["name"] not in ("Scrub", "Meridian", "NY_Dust", "NY_Erosion")):
             body = mesh.get_editor_property("body_setup")

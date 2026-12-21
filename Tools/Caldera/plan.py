@@ -6,7 +6,7 @@ Reads the same terrain function, routes, organic trunks and plots as the game.
 import ast
 from collections import Counter
 import json
-from math import sin, cos, radians, atan2, degrees
+from math import sin, cos, radians, atan2, degrees, hypot
 from pathlib import Path
 import re
 import sys
@@ -31,8 +31,12 @@ def data(source, variable):
 
 INK, BONE, DUST = "#201f20", "#fbf0dc", "#cdbba3"
 GOLD, CYAN, FIRE, ROSE = "#ffca78", "#95e4ef", "#ff955c", "#ff8c8c"
-COLOURS = [GOLD, CYAN, FIRE]
-LANDMARKS = ((0,0,"蚀日圣所"),(91,178,"铜穹观测宫"),(-145,-125,"螺旋高炉"))
+STONE, ORBIT = "#ebd5ac", "#d4bcfa"
+COLOURS = [GOLD, CYAN, FIRE, STONE]
+LANDMARKS = ((-126,150,"蚀日圣所"),(91,178,"铜穹观测宫"),(-145,-125,"螺旋高炉"))
+CENTRE = tuple(v/100 for v in data("avenues.py","CENTER"))
+STONE_RADIUS = data("avenues.py","RADIUS")/100
+LOCUS_RADIUS = 195.83
 SENTRIES = ("巡灯蛾","棱镜水母","焰翼蝠")
 BENEFIT = ("圣所反击时间增加 3 秒","观测盘多亮 2 秒","炉心热浪减速 25%")
 OX, OY, SCALE = 433, 455, 1.17
@@ -101,14 +105,33 @@ def terrain():
                     segments.append(f'M{a}L{b}')
         if segments:
             draw(f'<path d="{"".join(segments)}" stroke="#8e725d" opacity=".24" stroke-width="1"/>')
-    for radius in (100, 200, 300):
-        circle(OX, OY, radius*SCALE, "#887059", more='stroke-dasharray="3 6" opacity=".58"')
     for houses in (False, True):
         for arc in rim["arcs"].values():
             r = arc["houseRadius" if houses else "radius"]
             a,b = arc["bearings"][0],arc["bearings"][-1]
             path([(r*cos(radians(a+(b-a)*i/28)), r*sin(radians(a+(b-a)*i/28)))
                   for i in range(29)], "#665243", 17 if houses else 14, 'opacity=".65"')
+
+
+def locus(project,scale):
+    """The shared survey line is not a continuous road. Draw it under playable routes."""
+    x,y = project(*CENTRE)
+    draw('<g stroke-dasharray="14 5 2 5" opacity=".9">')
+    circle(x,y,LOCUS_RADIUS*scale,INK,width=4.2)
+    circle(x,y,LOCUS_RADIUS*scale,ORBIT,width=1.65)
+    draw('</g>')
+
+
+def plaza():
+    x,y = xy(*CENTRE)
+    draw(f'<g transform="translate({x} {y})" stroke-linejoin="round">')
+    circle(0,0,22*SCALE,STONE,INK,2,'stroke-dasharray="34 6" stroke-dashoffset="-3"')
+    circle(0,0,18,ORBIT,"#383344",1)
+    draw(f'<path d="M-11-11L-8 5 0 12 8 5 11-11 4-2 0-7-4-2Z" fill="#806951" stroke="{GOLD}" stroke-width="1.6"/>')
+    draw(f'<path d="M0-3L3 2 0 8-3 2Z" fill="{CYAN}"/>')
+    draw('</g>')
+    pin(*CENTRE,"外域雕像",0,-36,BONE,18,"middle",700)
+    pin(*CENTRE,"环心广场",0,50,STONE,14,"middle")
 
 
 def roads():
@@ -131,12 +154,29 @@ def roads():
     draw('</g>')
     x, y = xy(-162, 225)
     draw(f'<path d="M{x-11} {y}l11-13 11 13M{x-11} {y+12}l11-13 11 13" stroke="{ROSE}" stroke-width="3"/>')
-    pin(-162,264,"往布鲁克林",22,5,ROSE,17,weight=600)
-    pin(-162,264,"04 引道",22,25)
-    for (e,n,_), label, dx, dy in zip(nodes, ["检疫站孢巢","东部孢巢","南部孢巢"], [-17,17,-17], [5,5,-10]):
+    pin(-162,264,"往布鲁克林",22,-5,ROSE,17,weight=600)
+    pin(-162,264,"04 引道",22,15)
+
+
+def spore_nests():
+    labels = [("检疫站孢巢",-24,5,.65),("东部孢巢",17,5,1),("南部孢巢",-76,-9,.78)]
+    for (e,n,_), (label,dx,dy,size) in zip(nodes, labels):
         x,y = xy(e/100,n/100)
-        draw(f'<use href="#nest" x="{x}" y="{y}"/>')
+        if dx < -30:
+            leader = f'M{x+dx+5} {y+dy-5}l14 14H{x-10}'
+            draw(f'<path d="{leader}" stroke="{INK}" stroke-width="4"/>')
+            draw(f'<path d="{leader}" stroke="{ROSE}" stroke-width="1.25"/>')
+        draw(f'<use href="#nest" transform="translate({x} {y}) scale({size})"/>')
         pin(e/100,n/100,label,dx,dy,ROSE,15,"end" if dx<0 else "start",600)
+
+
+def avenues():
+    for k,points in data("avenues.py","ROUTES"):
+        track=[(e/100,n/100) for e,n in points]
+        path(track,INK,5.4)
+        path(track,COLOURS[k],2.65)
+    for k,e,n in data("avenues.py","HUBS"):
+        circle(*xy(e/100,n/100),4.6,COLOURS[k],INK,2)
 
 
 def blocks():
@@ -172,8 +212,14 @@ def blocks():
     pin(-16,-243,"南拱廊",0,0,GOLD,16,"middle",600)
     for (e,n,*_),name in zip(expedition.SITES,("折光门","方舟残骸","晶坑")):
         x,y=xy(e/100,n/100)
-        circle(x,y,3.6,DUST,INK,1.6)
-        pin(e/100,n/100,name,-10,5,DUST,14,"end")
+        if name == "晶坑":
+            draw(f'<g transform="translate({x} {y})" stroke="{CYAN}" fill="#284a58" stroke-width="1.6">')
+            draw('<path d="M-4 9L-13-5-7-4 1 4 9-6 14-7 8 6Z"/><path d="M-2 10L-6-4 1-15 6-4 3 8ZM1-15L1-2-2 10"/>')
+            draw('</g>')
+            pin(e/100,n/100,name,-19,5,CYAN,16,"end",600)
+        else:
+            circle(x,y,3.6,DUST,INK,1.6)
+            pin(e/100,n/100,name,-10,5,DUST,14,"end")
 
 
 def court_shapes():
@@ -197,7 +243,8 @@ def court_shapes():
             wh,d = (340,1900) if idx==1 else (610,1670)
             draw(f'<rect x="{-wh/2}" y="{d-wh/2}" width="{wh}" height="{wh}" transform="rotate({angle})" fill="{col}"/>')
         draw('</g>')
-    draw(f'<g transform="translate({OX} {OY}) scale({SCALE})" stroke="{GOLD}">')
+    x,y = xy(*LANDMARKS[0][:2])
+    draw(f'<g transform="translate({x} {y}) scale({SCALE})" stroke="{GOLD}">')
     draw('<path fill="#57412a" stroke-width="2" d="M-23-10H23V10H-23Z"/>')
     for dx in (-12.8,12.8):
         draw(f'<rect x="{dx-4}" y="-22" width="8" height="7" fill="#e8c89e"/>')
@@ -215,7 +262,7 @@ def courts():
         x,y=xy(e,n)
         col=COLOURS[i]
         circle(x,y,34,col,width=1.1,more='stroke-dasharray="2 4"')
-        dx,dy = [(49,6),(49,-8),(91,-8)][i]
+        dx,dy = [(43,31),(49,-31),(91,-8)][i]
         text(x+dx, y+dy, "ABC"[i], 18, col, 700, "middle", 'class="map en"')
         text(x+dx+19, y+dy, name, 18, col, 700, extra='class="map"')
 
@@ -246,7 +293,7 @@ def patrol(i,project,detail=False):
 def stations_on_plan():
     for i,(name,e,n,*_) in enumerate(stations):
         patrol(i,xy)
-        dx,dy = [(14,5),(14,5),(15,6),(-14,4),(14,6),(16,8)][i]
+        dx,dy = [(-15,5),(14,5),(15,6),(-14,-8),(14,6),(16,8)][i]
         col = COLOURS[i//2]
         device(*xy(e/100,n/100),col,i%2)
         pin(e/100,n/100,name,dx,dy,BONE,14,"start" if dx>0 else "end")
@@ -291,11 +338,30 @@ def emblem(idx,x,y):
     draw('</g>')
 
 
+def regent(x,y):
+    """Split crown, amber face and the shattered orb in the Regent's hand."""
+    draw(f'<g transform="translate({x} {y})" stroke-width="1.5" stroke-linejoin="round" fill="none" stroke="{STONE}">')
+    circle(0,0,55,ORBIT,"#302c37",1,'stroke-opacity=".6"')
+    circle(0,0,51,ORBIT,width=1.5,more='stroke-dasharray="1 8" opacity=".65"')
+    circle(0,-14,23,ORBIT,width=1.3,more='stroke-dasharray="28 8"')
+    draw('''<path d="M-23 39L-17 11-27 4-10-4 0 0 10-4 27 4 17 11 23 39 0 46Z" fill="#584c46"/>
+<path d="M-21 2L0 21 21 2M-18 10L0 28 18 10M-9 22L-13 40M9 22L13 40M0 29V45"/>
+<path d="M-16-43L-11-9 0 5 11-9 16-43 5-19 0-28-5-19Z" fill="#806951"/>
+<path d="M-9-13L0-16 9-13 0 2Z" fill="#332c31"/>
+<path d="M-27 4L-32 19-38 2-47-1-37 29-20 18M27 4L32 19 36 2 44-1 37 29 20 18" fill="#645247"/>
+<path d="M-47-1L-48-10-43-4-38-11-38 2M35 2L30-10 38-5 49-11 45-1"/>''')
+    draw(f'<path d="M-4-11L0-15 4-11 0-5Z" fill="{GOLD}" stroke="{GOLD}"/>')
+    circle(38,-19,10,CYAN,"#314354")
+    draw(f'<path d="M37-29L41-21 36-17 39-9M30-15L36-17" stroke="{CYAN}"/>')
+    draw(f'<ellipse cx="38" cy="-19" rx="15" ry="3" transform="rotate(-22 38 -19)" stroke="{ORBIT}"/>')
+    draw('</g>')
+
+
 def fieldnotes():
     text(869,132,"遗迹与守卫",22,BONE,700)
     text(1280,132,"步行到祭台旁按 E",15,DUST,anchor="end")
     for i,(place,coords,boss,loot,action1,action2) in enumerate((
-        ("蚀日圣所","原点　北门内祭台","冠蚀守望者","净水 × 3","接通北门两侧的水电。","躲开橙圈，在青圈内按 E 反击。"),
+        ("蚀日圣所","西 126 m　北 150 m　北门内祭台","冠蚀守望者","净水 × 3","接通北门两侧的水电。","躲开橙圈，在青圈内按 E 反击。"),
         ("铜穹观测宫","东 91 m　北 178 m　南侧祭台","窥星母鳐","净水 × 2","找到亮起的观测盘，跑进青圈。","留在圈内，等光束自动反射。"),
         ("螺旋高炉","西 145 m　南 125 m　北侧祭台","熔脊铸王","木材 × 3","橙环逼近时按空格跳过冲击波。","趁核心暴露时按 E 反击。"))):
         y = 174 + i*168
@@ -310,21 +376,15 @@ def fieldnotes():
         text(1012,y+85,action1,15,DUST)
         text(1012,y+111,action2,15,DUST)
     draw('<path d="M869 657H1280" stroke="#675849"/>')
-    text(869,695,"外环街廓",20,BONE,700)
-    text(1280,694,"西　·　东　·　南",15,GOLD,anchor="end")
-    for i in range(8):
-        x=882+54*i
-        if i!=7:
-            draw(f'<path d="M{x} 778h54" stroke="#997651" stroke-width="2"/>')
-            if i!=3:
-                draw(f'<path d="M{x} 766v-9q27-36 54 0v9" stroke="#d8bf99" stroke-width="5"/>')
-            else:
-                draw(f'<path d="M{x} 766v-9l4-5m46 0 4 5v9" stroke="#d8bf99" stroke-width="5"/>')
-            if 1<=i<=5:
-                draw(f'<path d="M{x+17} 729v-12h20v12Z" fill="#a8784d" stroke="#efdbb5" stroke-width="1.5"/>')
-        draw(f'<path d="M{x} 775v-16" stroke="#efdbb5" stroke-width="8"/>')
-    text(869,808,"每段七跨，第四跨断开。街屋对齐第二至第六跨。",15,DUST)
-    text(869,837,"相邻拱墩间距 19 米，内侧空地朝向圣所。",15,DUST)
+    text(869,695,"外域雕像",20,BONE,700)
+    text(1280,694,f"圆心　东 {CENTRE[0]} m　北 {CENTRE[1]} m",15,ORBIT,anchor="end")
+    regent(933,772)
+    draw(f'<path d="M1012 733h42" stroke="{ORBIT}" stroke-width="1.8" stroke-dasharray="14 5 2 5"/>')
+    draw(f'<path d="M1012 765h42" stroke="{STONE}" stroke-width="3"/>')
+    text(1067,739,f"遗迹布局圆　半径 {LOCUS_RADIUS} m",16,ORBIT,600)
+    text(1067,771,f"环形石道　　半径 {STONE_RADIUS} m",16,STONE,600)
+    text(1012,805,"穿过雕像下方的广场，沿石道前往",15,DUST)
+    text(1012,830,"三座遗迹，或走东南支路去晶坑。",15,DUST)
 
 
 def key():
@@ -377,16 +437,21 @@ def save(name):
 
 
 def build():
-    header("旧盆地遗迹分布与首领挑战", "北朝上。中心为蚀日圣所，东北观测宫，西南螺旋高炉。"
-           "三处拱廊围着圣所呈圆弧布置。红色菌脉在西北检疫站沿引道朝布鲁克林蔓延。"
+    header("旧盆地遗迹分布与首领挑战", "北朝上。西北圣所、东北观测宫和西南高炉与外域雕像等距。"
+           "淡紫色点划线标示三座遗迹所在的圆。广场外侧的环形石道连通三处领地和东南晶坑。"
+           "红色菌脉在西北检疫站沿引道朝布鲁克林蔓延。"
            "方形为辅助装置，三角形为召回信标，六条虚线环为巡哨的飞行路线。")
     draw('''<g clip-path="url(#border)" fill="none">
 <rect width="826" height="844" fill="url(#land)"/><rect width="826" height="844" fill="url(#grid)"/>''')
     terrain()
+    locus(xy,SCALE)
     roads()
+    avenues()
     blocks()
+    plaza()
     courts()
     stations_on_plan()
+    spore_nests()
     draw('</g><rect x="40" y="108" width="786" height="736" fill="none" stroke="#8a745d"/>')
     key()
     fieldnotes()
@@ -397,11 +462,10 @@ def detail_map(i):
     col = COLOURS[i]
     west = 40+420*i
     e,n,place = LANDMARKS[i]
-    # One scale for all three districts. The sanctuary is framed slightly west
-    # to include both east-side workshops and the highway approach to the west.
+    # One scale for all three districts. Leave room for both northern patrols.
     scale = 2.4
-    cx = west+200 - (6*scale if i==0 else 0)
-    cy = 391 + (4*scale if i>0 else 0)
+    cx = west+200
+    cy = 427 if i==0 else 391 + 4*scale
     def project(x,y):
         return cx+(x-e)*scale,cy-(y-n)*scale
     draw(f'''<defs>
@@ -411,12 +475,11 @@ def detail_map(i):
 <g clip-path="url(#district{i})" fill="none">
 <rect x="{west}" y="161" width="400" height="454" fill="url(#land)"/>
 <rect x="{west}" y="161" width="400" height="454" fill="url(#local{i})"/>''')
+    locus(project,scale)
     x,y = xy(e,n)
     draw(f'<g transform="translate({cx} {cy}) scale({scale/SCALE}) translate({-x} {-y})">')
-    draw('<use href="#strands" opacity=".43"/><use href="#courts"/>')
+    draw('<use href="#strands" opacity=".35"/><use href="#avenues"/><use href="#courts"/>')
     draw('</g>')
-    for r in (40,60,80):
-        circle(cx,cy,r*scale,col,width=.8,more='stroke-dasharray="2 7" opacity=".36"')
     for j in (2*i,2*i+1):
         patrol(j,project,True)
         name,ue,un,z,side,run,foot = stations[j]
@@ -427,11 +490,11 @@ def detail_map(i):
         w,h = 11.56*scale,9.2*scale
         draw(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{INK}" stroke="{col}" stroke-width="1.5"/>')
         device(x,y,col,j%2,.88)
-        dx,dy,anchor = [ (17,-25,"end"),(17,36,"end"),(23,5,"start"),(-21,5,"end"),
+        dx,dy,anchor = [ (-21,5,"end"),(21,5,"start"),(23,5,"start"),(-21,5,"end"),
                          (0,38,"middle"),(0,39,"middle") ][j]
         text(x+dx,y+dy,name,16,BONE,600,anchor,'class="map"')
-        branch = ("西北","南","西南","北","西","东北")[j]
-        px,py = [(-40,58),(0,-49),(65,106),(95,260),(-193,-81),(-93,-66)][j]
+        branch = ("北","东北","西南","北","西","东北")[j]
+        px,py = [(-116,249),(-66,233),(65,106),(95,260),(-196,-81),(-88,-68)][j]
         distance = trails["stats"][j]["length"]/100
         text(*project(px,py),f"{branch}线  {distance:.0f} m",15,col,600,"middle",'class="map"')
     draw('</g>')
@@ -453,25 +516,29 @@ def detail_map(i):
 
 def territories():
     header("旧盆地附属建筑与巡哨路线", "北朝上。三座遗迹的局部放大图。"
-           "每处有一座辅助建筑、一座召回塔和两条巡游路线。各工位标注相对蚀日圣所的方位与距离。")
+           "每处有一座辅助建筑、一座召回塔和两条巡游路线。各工位标注相对旧盆地原点的方位与距离。")
     draw('<defs><g id="courts" fill="none">')
     court_shapes()
     draw('</g><g id="strands" fill="none" stroke-linecap="round">')
     path([(basin.road(n*100)/100,n) for n in range(-134,132,3)],"#a69782",4)
+    path([(-162,131),(-162,300)],"#a69782",5)
     for track in expedition.PATHS.values():
         path([(x/100,y/100) for x,y in track],DUST,1.4)
     for _,track in data("blight.py","regions"):
         path(track,"#c16769",1.3,'stroke-dasharray="1 3"')
+    draw('</g><g id="avenues" fill="none" stroke-linecap="round" stroke-linejoin="round">')
+    avenues()
     draw('</g></defs>')
     text(40,61,"旧盆地",34,BONE,700)
     text(166,59,"附属建筑与巡哨路线",23,DUST,500)
-    text(1280,56,"上北下南　/　每格 20 m　/　所有方位以蚀日圣所为原点",16,DUST,anchor="end")
+    text(1280,56,"上北下南　/　每格 20 m　/　坐标采用旧盆地原点",16,DUST,anchor="end")
     draw('<path d="M40 83H1280M40 797H1280" stroke="#846f5a"/>')
     for i in range(3):
         detail_map(i)
-    text(40,840,"步行登上坡道，按 E 使用装置。",17,BONE,600)
+    text(40,840,"沿实线石道上坡，右键或 E 使用装置。",16,BONE,600)
     text(373,840,"虚线箭头为巡哨飞行方向，标注为单圈路程。",16,DUST)
-    text(1280,840,"被锁定时按 E 反制，或立刻离开橙圈。",16,FIRE,600,"end")
+    draw(f'<path d="M866 834h42" stroke="{ORBIT}" stroke-width="1.8" stroke-dasharray="14 5 2 5"/>')
+    text(922,840,f"三座遗迹与外域雕像相距约 {LOCUS_RADIUS} m。",16,ORBIT,600)
     save("Territories")
 
 
@@ -480,6 +547,7 @@ if __name__ == "__main__":
     stations,trails = territory_data()
     nodes = data("blight.py","NODES")
     assert len(nodes)==3
+    assert all(abs(hypot(e-CENTRE[0],n-CENTRE[1])-LOCUS_RADIUS) < .01 for e,n,_ in LANDMARKS)
     for zone,arc in rim["arcs"].items():
         entries = [obj for obj in rim["features"] if obj["sector"]==zone]
         counts = Counter(obj["kind"] for obj in entries)
