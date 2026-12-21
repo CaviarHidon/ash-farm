@@ -56,11 +56,11 @@ def _cushion(g, mat, p, size, lean=0, yaw=0, roundness=.38):
 def _cover(g, mat, sections, x, width, ripple=.012, fringe=False):
     # Section is a run of (y, z) across seat/bed, from the near hem to the far hem.
     verts, faces = [], []
-    n = 37 if width>.10 else 5
+    n = 19 if width>.10 else 3
     for j,(y,z) in enumerate(sections):
         for i in range(n):
             u = i/(n-1)
-            w = ripple*(sin(u*32+.15*j)+.45*sin(78*u-j*.2)+.33*cos(41*u+j*.1))
+            w = ripple*(sin(u*26+.15*j)+.45*sin(42*u-j*.2))
             verts.append((x+width*(u-.5)+.012*sin(j*.94), y+w, z+w))
             if i*j:
                 k = j*n+i
@@ -90,13 +90,13 @@ def _curtains(g):
             g.rod('iron',p(side*span,-.16,2.58),p(side*span,0,2.58),.013)
             start = side*(span-.08)
             verts, faces = [], []
-            n = 37
-            for j in range(6):
-                t = j/5
+            n = 25
+            for j in range(4):
+                t = j/3
                 for i in range(n):
                     u = i/(n-1)
                     s = start+(u-.5)*(.35+t*.12)+side*.024*sin(t*3)
-                    d = .047*sin(u*12*pi+.5*t)+.011*cos(36*u-.8*t)
+                    d = .047*sin(u*8*pi+.5*t)+.011*cos(24*u-.8*t)
                     verts.append(p(s,d,2.567-t*2.53+.008*sin(25*u)))
                     if j*i:
                         k = j*n+i
@@ -220,7 +220,6 @@ def _round_table(g,x,y):
         a = pi*.5*i+.5
         g.rod('oak',(x+.22*cos(a),y+.22*sin(a),.02),(x+.18*cos(a),y+.18*sin(a),.51),.019,.029)
     _mug(g,x-.11,y+.093,.562)
-    _spray(g,x+.065,y-.064,.562,.59,True)
     g.solid((x,y,.28),(.42,.42,.56))
 
 
@@ -295,9 +294,7 @@ def _sofa(g):
     _cushion(g,SAND,(-2.013,1.664,.722),(.259,.928,.576),12,-90,.452)
     g.box(SAND,(-1.157,3.887,.457),(.927,.199,.544),.087)
     g.box(SAND,(-2.413,1.902,.457),(.188,.972,.544),.087)
-    _cushion(g,FERN,(-1.229,1.971,.693),(.213,.513,.508),20,19,.654)
     _cushion(g,TERRA,(-1.33,2.298,.619),(.169,.411,.326),14,-17,.663)
-    _cushion(g,DUSK,(-1.173,3.52,.683),(.24,.496,.478),14,-13,.615)
     _cushion(g,FERN,(-2.082,1.899,.653),(.212,.451,.432),18,-67,.637)
     _cover(g,'linen#b1977c',[(3.017,.518),(3.244,.518),(3.479,.523),(3.69,.548),
                               (3.81,.718),(3.893,.739),(3.977,.72),(4.021,.577),
@@ -318,17 +315,13 @@ def _coffee_table(g):
     for j in (-1,1):
         v = y+j*.248
         g.box('wood',(x,v,.259),(.547,.427,.192),.018)
-        for i in range(6):
-            g.box('oak',(x,v,.183+i*.031),(.558,.437,.012))
+        for z in (.183,.338):
+            g.box('oak',(x,v,z),(.558,.437,.012))
         for i in (-1,1):
             g.box('leather',(x+i*.281,v,.294),(.014,.128,.032))
     _spray(g,x-.073,y-.328,.517,.76,True)
     _volume(g,x+.157,y+.301,.519,'olive',107)
-    _volume(g,x+.143,y+.287,.558,'rust',101)
     _mug(g,x-.129,y+.067,.519)
-    g.rod('walnut',(x-.133,y+.399,.519),(x-.133,y+.399,.57),.069,.119,18)
-    g.rod('brass',(x-.133,y+.399,.57),(x-.133,y+.399,.574),.119,n=18)
-    g.rod('leather',(x-.133,y+.399,.574),(x-.133,y+.399,.577),.104,n=18)
     g.solid((x,y,.265),(.739,1.283,.493))
 
 
@@ -342,8 +335,8 @@ def _media(g):
         u = x+i*.741
         g.box('oak',(u,4.55,.37),(.732,.052,.446),.007)
         g.box('walnut',(u,4.52,.37),(.656,.021,.362),.004)
-        for j in range(15):
-            g.box('oak',(u+(j-7)*.043,4.5,.37),(.019,.018,.32))
+        for j in range(-3,4):
+            g.box('oak',(u+j*.093,4.5,.37),(.036,.018,.32))
         g.rod(GILT,(u+.281,4.49,.437),(u+.281,4.465,.437),.015)
     g.box('oak',(x,4.766,.642),(2.341,.513,.052),.007)
     g.box('iron',(x,4.952,1.473),(1.678,.093,.974),.012)
@@ -351,7 +344,6 @@ def _media(g):
     g.box('iron',(x,4.699,.712),(1.109,.123,.087),.015)
     _volume(g,x+.895,4.769,.669,'iron',-4)
     _volume(g,x+.896,4.771,.707,'rust',11)
-    _spray(g,x-.912,4.756,.667,1.053)
     g.solid((x,4.776,.343),(2.277,.501,.663))
 
 
@@ -396,7 +388,7 @@ def _bureau(g,x,y,w,h,num_drawers,facing):
 
 def _bed(g):
     y = 2.662
-    # Upholstered platform, wrapped headboard and the little brass upholstery tacks.
+    # Upholstered platform and wrapped headboard with a brass edge.
     for a in (-.015,-2.047):
         for b in (y-.871,y+.871):
             g.rod('walnut',(a,b,.015),(a,b,.199),.042,.049)
@@ -405,11 +397,7 @@ def _bed(g):
     g.box(SAND,(.177,y,.736),(.206,2.082,1.374),.089)
     g.box(DUSK,(.082,y,.868),(.111,1.914,.961),.045)
     _cushion(g,SAND,(.021,y,.88),(.144,1.909,.97),roundness=.26)
-    for i in range(26):
-        g.ell(GILT,(.099,y+(i-12.5)*.072,1.393),(.013,.011,.011),n=6,rings=4)
-    for i in (-1,1):
-        for j in range(12):
-            g.ell(GILT,(.084,y+i*.993,1.308-.068*j),(.013,.011,.011),n=6,rings=4)
+    g.box(GILT,(.099,y,1.393),(.022,1.824,.014))
     g.box(CLOUD,(-1.045,y,.488),(2.136,1.942,.279),.093)
     _cushion(g,'ivory',(-1.128,y,.611),(2.042,1.963,.144),roundness=.328)
     # Thick lofted duvet draping over the foot and both long edges.
@@ -418,13 +406,13 @@ def _bed(g):
             (-1.221,.716),(-1.108,.707),(-.935,.705),(-.84,.719),(-.759,.751),
             (-.705,.778),(-.633,.742),(-.579,.697),(-.558,.616)]
     verts,faces = [],[]
-    n = 57
+    n = 33
     for j,(x,z) in enumerate(rows):
         for i in range(n):
             u = i/(n-1)*2-1
             f = max(0,(abs(u)-.725)/.275)
             w = u*1.3 if f==0 else copysign(.9425+.083*(1-(1-f)**5)+.05*f,u)
-            ripple = .012*sin(61*u+1.06*j)+.014*cos(37*u-.6*j)+.005*sin(98*u)
+            ripple = .012*sin(41*u+1.06*j)+.014*cos(25*u-.6*j)
             # Corners flare as the top surface turns down at the foot.
             offset = max(0,.71-z)
             verts.append((x+ripple*(offset+.35)-.061*f*f, y+w+f*ripple*1.47,
@@ -441,12 +429,10 @@ def _bed(g):
     path=[(k,v+.027) for k,v in path]
     _cover(g,FERN,path,-1.801,.55,.011,True)
     _cover(g,'linen#b5a389',[(k,v+.028) for k,v in path],-1.632,.046,.006)
-    _cover(g,'linen#b5a389',[(k,v+.028) for k,v in path],-1.683,.023,.006)
     for i in (-1,1):
         _cushion(g,CLOUD,(-.167,y+i*.448,.903),(.227,.876,.574),21,i*3,.542)
-        _cushion(g,SAND,(-.345,y+i*.432,.862),(.222,.843,.482),19,-i*4,.512)
-        _cushion(g,FERN,(-.514,y+i*.37,.84),(.215,.563,.426),16,-i*6,.607)
-    _cushion(g,TERRA,(-.697,y,.856),(.181,.538,.283),18,0,.576)
+        _cushion(g,FERN,(-.36,y+i*.37,.84),(.215,.563,.426),16,-i*6,.607)
+    _cushion(g,TERRA,(-.545,y,.856),(.181,.538,.283),18,0,.576)
     g.solid((-1.027,y,.35),(2.308,2.041,.679))
 
 
@@ -476,16 +462,12 @@ def bedroom(g):
         _bureau(g,-.014,y,.663,.646,2,90)
         _lamp(g,.011,y,.65)
     _volume(g,-.124,1.471,.65,'olive',11)
-    _mug(g,-.122,4.292,.649)
     _bureau(g,-4.57,1.577,1.751,.91,3,-90)
     _spray(g,-4.49,1.154,.911,1.177,True)
     _volume(g,-4.546,2.128,.911,'leather',8)
-    _volume(g,-4.532,2.117,.948,'olive',-4)
-    _print(g,-4.749,1.797,1.069,-90,.231,.293,19)
     g.box(GILT,(-4.842,1.548,1.812),(.069,1.015,1.159),.03)
     g.box('mirror',(-4.799,1.548,1.812),(.023,.96,1.1),.011)
     _chair(g,-3.46,.953,-22)
     _round_table(g,-2.646,.875)
     _lamp(g,-2.174,.582,0,True)
-    _spray(g,-.984,.691,0,1.847)
     _spray(g,-4.351,4.482,0,2.03)

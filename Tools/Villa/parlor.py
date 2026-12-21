@@ -38,13 +38,11 @@ def _rug(g,x,y,w,h):
     for s in (-1,1):
         for side in (0,1):
             span=(w if side else h)-.38
-            k=round(span/.152)
+            k=round(span/.204)
             for i in range(k):
                 t=span*(i/k-.5)
                 xx,yy=(x+t,y+s*(h/2-.183)) if side else (x+s*(w/2-.183),y+t)
                 star(silk if i%2 else rose,xx,yy,.071,.066,.0225,6,.62)
-                x2,y2=(xx+.066,yy) if side else (xx,yy+.066)
-                star(moss,x2,y2,.03,.03,.0232,4,.59)
                 star(rose if i%2 else gold,xx,yy,.025,.025,.024,4)
         for i in range(int(w/.036)):
             xx=x-w/2+.015+i*.036
@@ -52,16 +50,14 @@ def _rug(g,x,y,w,h):
             g.mesh(silk,[(xx,yy,.016),(xx+.026,yy,.016),
                          (xx+.028,yy+s*.082,.012),(xx+.003,yy+s*.079,.012)],[(0,1,2,3)])
     # Repeated alternating florets in the central field.
-    for i in range(-5,6):
-        for j in range(-6,7):
-            xx,yy=i*(a-.114)/5,j*(b-.117)/6
+    for i in range(-4,5):
+        for j in range(-5,6):
+            xx,yy=i*(a-.114)/4,j*(b-.117)/5
             d=(xx/a)**2+(yy/b)**2
             if d<.39: continue
             star((moss,rose,blue)[(abs(i)+abs(j))%3],x+xx,y+yy,.104,.102,.0225,4,.36)
             star(silk,x+xx,y+yy,.052,.051,.024,6,.57)
-            star(rose,x+xx,y+yy,.028,.026,.026,6,.71)
-            for s in (-1,1):
-                star(gold if (i+j)%2 else moss,x+xx+s*.063,y+yy+.061,.036,.029,.023,4,.59)
+            star(rose,x+xx,y+yy,.028,.026,.026,4,.71)
     for i,(m,r,k) in enumerate(((ink,.643,.844),(rose,.625,.837),(silk,.573,.858),
                                 (ink,.511,.773),(gold,.421,.772),(blue,.398,.77),
                                 (rose,.289,.76),(silk,.264,.745),(ink,.182,.66),
@@ -84,9 +80,9 @@ def _chandelier(g,x,y):
         dx,dy=cos(tau*i/6),sin(tau*i/6)
         def p(r,z):
             return x+dx*r,y+dy*r,z
-        for k in range(9):
+        for k in range(5):
             def tip(j):
-                return p(.064+.039*j,2.532-.107*sin(tau*j/18))
+                return p(.064+.351*j/5,2.532-.107*sin(tau*j/10))
             g.rod('iron',tip(k),tip(k+1),.011,n=6)
         g.rod('brass',p(.415,2.52),p(.415,2.569),.028,.062)
         g.rod('ivory',p(.415,2.56),p(.415,2.669),.023)
@@ -109,14 +105,14 @@ def _books(g):
     g.solid((.833,.362,1.812),(.628,.363,2.015))
     colors=('853e39','5a5133','d2ad80','be7051','343a40','ece2c3','57352d','485e67')
     def row(x,z,end,maxh):
-        while x<end-.058:
-            w=rng.uniform(.03,.064)
+        while x<end-.085:
+            w=rng.uniform(.046,.084)
             h=rng.uniform(.7,1)*maxh
             y=rng.uniform(.38,.42)
             m='linen#'+rng.choice(colors)
             b(m,(x+w/2,y,z+h/2),(w-.002,.188,h))
-            for off in (.045,h-.049):
-                b(GILT,(x+w/2,y+.095,z+off),(w-.005,.003,.009))
+            if w>.067:
+                b(GILT,(x+w/2,y+.095,z+h-.049),(w-.005,.003,.009))
             x+=w
     for z in (.125,.447):
         row(-.523,z,1.079,.299)
@@ -157,10 +153,9 @@ def _books(g):
 
 def _leg(g,x,y,z,scale=1):
     # French turned walnut legs with a brass foot.
-    profile=((.0,.016),(.08,.021),(.19,.021),(.27,.033),(.32,.021),
-             (.51,.042),(.68,.027),(.73,.042),(.8,.047),(.85,.034),(1.,.034))
+    profile=((.0,.016),(.08,.021),(.32,.021),(.51,.042),(.68,.027),(.8,.047),(1.,.034))
     for i,((a,r),(b,s)) in enumerate(zip(profile,profile[1:])):
-        g.rod(GILT if i in (0,7) else MAHOGANY,(x,y,z*a),(x,y,z*b),scale*r,scale*s,8)
+        g.rod(GILT if i in (0,4) else MAHOGANY,(x,y,z*a),(x,y,z*b),scale*r,scale*s,8)
 
 
 def _piano(g,y):
@@ -214,7 +209,7 @@ def _piano(g,y):
             for k in range(5):
                 v=t+.008*(k-2)
                 b('linen#826959',(sheet(v)-.0068,yy,.873+v),(.001,.193,.002))
-            for k in range(7):
+            for k in range(0,7,2):
                 z=t+rng.uniform(-.012,.012)
                 b('black',(sheet(z)-.009,yy+(k-3)*.026,.873+z),(.003,.011,.008))
                 b('black',(sheet(z+.011)-.009,yy+(k-3)*.026+.005,.884+z),
@@ -236,8 +231,8 @@ def _piano(g,y):
     b(CHERRY,(x,y,.416),(.377,.687,.079),.021)
     _cushion(g,'linen#b6835e',(x,y,.465),(.396,.713,.113))
     for s in (-1,1):
-        for i in range(12):
-            g.ell(GILT,(x+s*.182,y+.054*(i-5.5),.447),(.009,)*3,n=6,rings=4)
+        for i in range(6):
+            g.ell(GILT,(x+s*.182,y+.11*(i-2.5),.447),(.009,)*3,n=6,rings=4)
     g.solid((x,y,.259),(.364,.689,.518))
 
 
@@ -325,7 +320,7 @@ def _sitting(g):
                 k=len(verts)-1
                 faces.append((k-n-1,k-1,k,k-n))
     g.mesh('linen#b6a68d',verts,faces,smooth=True)
-    for x,u,z in verts[:n]:
+    for x,u,z in verts[:n:2]:
         g.rod('linen', (x,u,z),(x,u+.005,z-.062),.006,n=5)
     # Slender walnut console behind the sofa with a stack of folios.
     for s in (-1,1):
@@ -345,7 +340,6 @@ def _sitting(g):
     _volume(g,x+.011,y+.347,.422,ROSE,27)
     _volume(g,x-.013,y+.341,.458,'linen#313f42',13)
     g.rod('walnut',(x,y-.339,.422),(x,y-.339,.442),.221,.232,24)
-    _spray(g,x+.062,y-.403,.442,.53,True)
     _mug(g,x-.088,y-.286,.442)
 
 
@@ -361,7 +355,7 @@ def _score(g,y):
               (5.796,yy,z),(.013,.337,.451))
         for dx,r,m in ((.0,.155,EBONY),(.004,.131,'black'),(.008,.063,GILT),
                        (.012,.052,CHERRY),(.016,.009,'ivory')):
-            g.rod(m,(5.786-dx,yy,z+.032),(5.793-dx,yy,z+.032),r,n=28)
+            g.rod(m,(5.786-dx,yy,z+.032),(5.793-dx,yy,z+.032),r,n=16 if r>.1 else 8)
         g.box(GILT,(5.784,yy,z-.159),(.014,.154,.022))
 
 
@@ -477,8 +471,8 @@ def _fire(g,y):
     # Bronze sun mirror and paired candlesticks.
     for d,r,m in ((.02,.512,MAHOGANY),(.043,.488,GILT),(.055,.462,EBONY),(.062,.443,'mirror#aba494')):
         g.rod(m,p(0,d,2.212),p(0,d+.016,2.212),r,n=44)
-    for i in range(28):
-        a=tau*i/28
+    for i in range(12):
+        a=tau*i/12
         g.ell('brass',p(.482*cos(a),.062,2.212+.482*sin(a)),(.01,.013,.013),n=6,rings=4)
     _spray(g,*p(-.682,.281,1.588),1.149,True)
     for i in range(2):
@@ -531,9 +525,6 @@ def _wingchair(g,x,y,yaw,floral):
         for i in range(5):
             for j in range(4):
                 _flower(g,*p((i-2)*.133+(-1)**j*.019,-.256,.613+j*.131),yaw,.038)
-        for j in range(3):
-            for i in range(4):
-                _flower(g,*p((i-1.5)*.133+(-1)**j*.019,-.256,.678+j*.131),yaw,.022)
         for s in (-1,1):
             for j in range(4):
                 _flower(g,*p(s*.546,(j-1.5)*.15,.442),yaw-90*s,.042)
@@ -549,8 +540,8 @@ def _wingchair(g,x,y,yaw,floral):
         _cushion(g,'leather#c8693f',p(0,-.208,.81),(.739,.193,.756),yaw=yaw)
         _cushion(g,'linen#8b9183',p(.041,-.038,.629),(.57,.21,.258),lean=10,yaw=yaw-13)
         for s in (-1,1):
-            for i in range(7):
-                g.ell(GILT,p(s*.428,.479,.325+i*.035),(.009,)*3,n=6,rings=4)
+            for i in range(4):
+                g.ell(GILT,p(s*.428,.479,.325+i*.07),(.009,)*3,n=6,rings=4)
         for i in (-1,0,1):
             g.ell('leather#91442d',p(.19*i,-.105,.928),(.017,.008,.017),yaw,n=8,rings=4)
     g.solid(p(0,0,.457),(.902,.949,.91))
@@ -575,14 +566,11 @@ def _bichon(g,x,y,z,yaw,coat):
     for i in range(7):
         puff(cloud,-.124-.082*sin(i*.55),-.146-.087*i/7,.104+i*.029,.042,.045,.042,7)
     puff(cloud,0,.147,.248,.134,.111,.134,14)
-    rng=Random(94)
-    for i in range(11):
-        a=tau*i/11
+    for i in range(7):
+        a=tau*i/7
         puff(cloud,.092*cos(a),.144,.247+.097*sin(a),.049,.071,.048,7)
     for s in (-1,1):
         puff(wool,s*.125,.135,.218,.066,.082,.091)
-        for i in range(5):
-            puff(wool,s*rng.uniform(.105,.165),rng.uniform(.126,.174),.149+.028*i,.034,.047,.035,7)
         if coat:
             for i in range(4):
                 a=.16+.267*i
@@ -629,7 +617,6 @@ def hearth(g):
     _lamp(g,5.561,10.818,.845)
     _volume(g,5.572,10.511,.844,SAGE,35)
     _bureau(g,5.57,7.59,.963,.795,3,90)
-    _spray(g,5.569,7.691,.795,1.079,True)
     for j in range(2):
         _print(g,5.868,7.685,1.573+.49*j,90,.419,.385,3+j)
     _print(g,5.868,10.85,1.986,90,.637,.859,11)
@@ -641,9 +628,9 @@ def hearth(g):
         g.rod('brass',(x,11.714,2.653),(x,11.871,2.653),.017)
         verts=[]
         faces=[]
-        n=31
-        for j in range(13):
-            u=j/12
+        n=21
+        for j in range(9):
+            u=j/8
             d=abs(u-.647)**.618
             for i in range(n):
                 v=i/(n-1)

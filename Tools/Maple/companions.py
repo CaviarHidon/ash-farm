@@ -15,8 +15,8 @@ def _dome(g,x,y):
 
 def _basket(g,x,y,z,w,d,h,side=0):
     g.box('wood',(x,y,z+h*.5),(w,d,h),.02)
-    for j in range(1,8):
-        g.box('oak',(x,y,z+h*j/8),(w+.007,d+.007,.01))
+    for j in range(1,4):
+        g.box('oak',(x,y,z+h*j/4),(w+.007,d+.007,.01))
     g.box('oak',(x,y,z+h),(w+.013,d+.013,.023),.009)
     if side:
         g.box('leather',(x+side*w*.515,y,z+h*.68),(.015,.119,.044),.006)
@@ -31,7 +31,7 @@ def _tabby(g,x,y,z):
     pink = 'linen#bb8175'
     def p(a,b,c):
         return x+a,y+b,z+c
-    g.ell(coat,p(-.005,-.024,.117),(.191,.228,.129),n=24,rings=13)
+    g.ell(coat,p(-.005,-.024,.117),(.191,.228,.129),n=16,rings=8)
     g.ell(CLOUD,p(.028,.023,.082),(.166,.148,.087),n=18,rings=9)
     for i in range(4):
         a = -1.74+i*.39
@@ -47,9 +47,9 @@ def _tabby(g,x,y,z):
     for i,(start,end) in enumerate(zip(pts,pts[1:])):
         r = .047-i*.00135
         mat = CLOUD if i>=14 else (stripe if i%4==2 else coat)
-        g.rod(mat,start,end,r,r-.00135,11)
-        g.ell(mat,end,(r-.00135,)*3,n=10,rings=5)
-    g.ell(coat,p(.042,.131,.163),(.116,.099,.104),n=24,rings=13)
+        g.rod(mat,start,end,r,r-.00135,7)
+        g.ell(mat,end,(r-.00135,)*3,n=6,rings=3)
+    g.ell(coat,p(.042,.131,.163),(.116,.099,.104),n=16,rings=8)
     for i in (-1,1):
         # Rounded cheeks, triangular ears and inset pink pinnae.
         g.ell(CLOUD,p(.042+i*.024,.218,.144),(.034,.015,.027),n=10,rings=5)
@@ -122,8 +122,8 @@ def _tower(g):
                 a,b = x+dx,y+dy
                 z1 = (.967,1.352,1.784,2.228)[j]
                 g.rod(SAND,(a,b,h),(a,b,z1),.064,n=16)
-                for i in range(1,17):
-                    c = h+(z1-h)*i/17
+                for i in range(1,7):
+                    c = h+(z1-h)*i/7
                     g.rod('linen#aa926c',(a,b,c),(a,b,c+.009),.0655,n=10)
     g.rod('cream',(1.026,2.427,1.338),(1.026,2.427,1.069),.004)
     g.ell(TERRA,(1.026,2.427,1.005),(.062,.062,.063))
@@ -157,11 +157,10 @@ def _desk(g):
     _volume(g,2.83,1.706,.82,'rust',10)
     _volume(g,2.844,1.703,.861,'olive',18)
     _mug(g,2.735,2.608,.82)
-    _spray(g,3.013,3.282,.82,.685)
     g.box('olive',(2.856,2.29,.823),(.392,.491,.007),rot=-5)
     g.box('ivory',(2.837,2.284,.83),(.276,.224,.005),rot=14)
     g.rod('stone',(2.949,1.991,.818),(2.949,1.991,.944),.047,.054,14)
-    for j in range(10):
+    for j in range(5):
         a = j*2.4
         p = (2.949+.079*cos(a),1.991+.079*sin(a),1.014+.053*cos(4*a))
         g.rod(('oak',GILT,'olive','rust','iron')[j%5],(2.949,1.991,.835),p,.007,n=6)
@@ -170,19 +169,19 @@ def _desk(g):
     g.box('oak',(3.211,2.398,1.549),(.037,1.298,.875),.008)
     g.box('leather',(3.186,2.398,1.549),(.021,1.237,.802),.007)
     r = Random(231)
-    for j in range(3):
-        for i in range(5):
-            h = 1.304+.239*j+r.uniform(-.032,.032)
-            y1 = 1.948+i*.222+r.uniform(-.02,.02)
+    for j in range(2):
+        for i in range(4):
+            h = 1.389+.308*j+r.uniform(-.032,.032)
+            y1 = 1.948+i*.299+r.uniform(-.02,.02)
             rot = (r.uniform(-16,16),0,0)
             g.box('ivory',(3.17,y1,h),(.006,.156,.197),rot=rot)
             g.box(r.choice((FERN,TERRA,DUSK,'sage','oak')),(3.164,y1,h),(.004,.118,.137),rot=rot)
             g.ell('rust',(3.157,y1,h+.071),(.008,.009,.009),n=6,rings=4)
     g.box('oak',(3.053,2.428,2.152),(.339,1.855,.045),.006)
-    for i in range(16):
-        c = 1.726+i*.039
+    for i in range(10):
+        c = 1.726+i*.061
         h = r.uniform(.174,.274)
-        g.box(r.choice((FERN,DUSK,TERRA,'oak','sage','ivory')),(3.047,c,2.175+h/2),(.165,.036,h))
+        g.box(r.choice((FERN,DUSK,TERRA,'oak','sage','ivory')),(3.047,c,2.175+h/2),(.165,.058,h))
         g.box(GILT,(2.962,c,2.233),(.004,.03,.008))
     _spray(g,2.979,3.006,2.178,.88)
     _basket(g,3.018,2.631,2.18,.259,.38,.181,-1)
@@ -205,7 +204,7 @@ def pets(g):
         g.rod(DUSK,(x+.375*cos(a),y+.375*sin(a),.186),
               (x+.375*cos(b),y+.375*sin(b),.186),.084,n=10)
     _basket(g,.777,4.638,.021,.404,.501,.324,1)
-    for i in range(6):
+    for i in range(3):
         g.ell((FERN,TERRA,'cream')[i%3],(.811+.079*sin(i),4.63+.123*cos(i),.336),(.088,)*3,n=9,rings=6)
     for x,y,r,mat in ((1.775,3.246,.065,'sage'),(2.207,3.506,.057,'rust'),(1.575,2.781,.042,'brass')):
         g.ell(mat,(x,y,r+.016),(r,)*3)
@@ -217,22 +216,21 @@ _CLOTH = (CLOUD,SAND,'linen#b49980',FERN,'linen#383b3e',DUSK,'linen#8a6e5b','lin
 
 def _garment(g,x,y,z,mat,length,r):
     # Brass hook and triangular hanger, shoulders falling onto fluted fabric.
-    for j in range(6):
-        a,b = pi*j/6,pi*(j+1)/6
+    for j in range(4):
+        a,b = pi*j/4,pi*(j+1)/4
         g.rod(GILT,(x+.043*cos(a),y,z+.043*sin(a)),(x+.043*cos(b),y,z+.043*sin(b)),.005,n=5)
     g.rod(GILT,(x+.043,y,z),(x,y,z-.089),.005,n=5)
     for i in (-1,1):
         g.rod('oak',(x,y,z-.089),(x+i*.182,y,z-.174),.013,n=6)
-    g.rod('oak',(x-.18,y,z-.174),(x+.18,y,z-.174),.008,n=6)
     verts,faces = [],[]
-    n = 16
+    n = 10
     phase = r.uniform(0,2*pi)
     lean = r.uniform(-.022,.022)
     for j,(u,d,h) in enumerate(((.069,.024,.086),(.171,.044,.132),(.206,.039,.165),
-                                (.19,.043,.256),(.173,.033,.422),(.17,.038,length*.756),(.192,.039,length))):
+                                (.19,.043,.256),(.17,.038,length*.756),(.192,.039,length))):
         for i in range(n):
             a = 2*pi*i/n
-            k = 1+.096*sin(phase+7*a+j*.22)
+            k = 1+.096*sin(phase+4*a+j*.22)
             verts.append((x+u*cos(a)*k+lean*h,y+d*sin(a)*k,z-h+.01*sin(3*a+phase)))
             if j:
                 v = j*n+i
@@ -265,20 +263,19 @@ def _wardrobe(g,x,s):
     for y,top in ((1.521,True),(3.574,False)):
         for z in ((.156,1.197,2.229) if top else (.156,.413,2.229)):
             g.box('ivory',(x,y,z),(.478,2.011,.047),.004)
-        for i in range(4):
-            _basket(g,x,y+(i-1.5)*.464,2.258,.403,.419,.233,s)
+        for i in range(3):
+            _basket(g,x,y+(i-1)*.641,2.258,.403,.576,.233,s)
         for z in ((1.079,2.095) if top else (2.095,)):
             g.rod(GILT,(x,y-1.018,z),(x,y+1.018,z),.019,n=12)
-            count = 12 if top else 14
+            count = 6 if top else 8
             for i in range(count):
                 u = y-.917+(i+.5)*1.834/count+r.uniform(-.015,.015)
                 length = r.uniform(.618,.81) if top else r.uniform(.917,1.45)
                 _garment(g,x,u,z,r.choice(_CLOTH),length,r)
         if not top:
-            for i in range(7):
-                _shoes(g,x,y+(i-3)*.268,.18,s,r.choice(('leather','cream','walnut','olive')))
-            for i in range(2):
-                _shoes(g,x,y+(i-2)*.314,.441,s,'ivory')
+            for i in range(4):
+                _shoes(g,x,y+(i-1.5)*.417,.18,s,r.choice(('leather','cream','walnut','olive')))
+            _shoes(g,x,y-.52,.441,s,'ivory')
     # The end visible from the doorway holds a canvas tote.
     if s==1:
         g.rod(GILT,(x,.463,1.817),(x,.376,1.817),.009)
@@ -320,7 +317,7 @@ def closet(g):
         u = x+i*.418
         _basket(g,u,4.91,2.343,.377,.34,.213)
         for j in range(3):
-            for k in range(3 if (i+j)%2 else 2):
+            for k in range(2):
                 g.box(r.choice(_CLOTH),(u+r.uniform(-.014,.014),4.922,1.452+.31*j+.078*k),
                       (.364,.316,.081),.034,r.uniform(-3,3))
     _spray(g,.76,4.851,.872,.682)

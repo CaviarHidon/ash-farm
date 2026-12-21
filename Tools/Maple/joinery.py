@@ -91,6 +91,11 @@ class Part:
                 if j==rings-1: faces.append((s,u,1))
         self.mesh(mat,verts,faces,smooth=True)
 
+    motif_spacing=.28
+
+    def bevel_segments(self,amount):
+        return 5 if amount>.024 else 2
+
     def carpet(self,center,size):
         x,y,z=center
         w,d=size[:2]
@@ -114,7 +119,7 @@ class Part:
                 motif(x-w/2+.075+i*.15,y+s*(d/2-.106),.067,.044,"linen#83543a" if i%2 else "linen#596049")
             for i in range(1,int(d/.15)-1):
                 motif(x+s*(w/2-.106),y-d/2+.075+i*.15,.044,.067,"linen#705b49" if i%2 else "linen#764231")
-        nx,ny=max(1,int((w-.4)/.28)),max(1,int((d-.4)/.28))
+        nx,ny=max(1,int((w-.4)/self.motif_spacing)),max(1,int((d-.4)/self.motif_spacing))
         for i in range(nx):
             for j in range(ny):
                 motif(x+(w-.4)*((i+.5)/nx-.5),y+(d-.4)*((j+.5)/ny-.5),
@@ -140,7 +145,7 @@ class Part:
                 if amount<=.0001: continue
                 vs=[verts[i] for i in group]
                 edges={e for v in vs for e in v.link_edges}
-                bmesh.ops.bevel(bm,geom=vs+list(edges),offset=amount,segments=5 if amount>.024 else 2,
+                bmesh.ops.bevel(bm,geom=vs+list(edges),offset=amount,segments=self.bevel_segments(amount),
                                 profile=.5,affect="EDGES",clamp_overlap=False)
             bm.to_mesh(mesh)
             bm.free()
@@ -174,3 +179,33 @@ class Part:
         print("MAPLE_EXPORT",name,len(mesh.vertices),sum(len(f.vertices)-2 for f in mesh.polygons),self.slots,flush=True)
         export_part(obj,[],folder)
         return dict(name=name,file=name+".fbx",materials=self.slots)
+
+
+class Interior(Part):
+    """Spend detail on the silhouettes seen from the walking camera.
+
+    This is only used on visual room meshes. The independent collision
+    builder, exterior architecture and distant facades keep their defaults.
+    """
+    motif_spacing=.43
+
+    def bevel_segments(self,amount):
+        if amount<.015:return 1
+        return 2 if amount<.045 else 3
+
+    def box(self,mat,center,size,bevel=0,rot=0):
+        # A two-segment bevel on every book or cupboard trim costs more
+        # than the book itself. Preserve rounded upholstery and large edges.
+        if bevel<=.004 or (min(size)<.02 and bevel<.01):
+            bevel=0
+        super().box(mat,center,size,bevel,rot)
+
+    def rod(self,mat,start,end,r,r2=None,n=10):
+        radius=max(r,r2 or 0)
+        limit=5 if radius<.009 else 7 if radius<.022 else 10 if radius<.06 else 18
+        super().rod(mat,start,end,r,r2,min(n,limit))
+
+    def ell(self,mat,center,radii,rot=0,n=12,rings=7):
+        radius=max(radii)
+        sides,bands=(8,4) if radius<.045 else (10,5) if radius<.10 else (16,8)
+        super().ell(mat,center,radii,rot,min(n,sides),min(rings,bands))

@@ -56,27 +56,36 @@ def _paper(g,x,side,y1,y2,dark=False):
     b(DARK if dark else CREAM,(x+.008*side,(y1+y2)/2,.137),(.03,y2-y1,.04))
     def mark(m,d,pts):
         g.mesh(m,[(x+side*d,u,v) for u,v in pts],[tuple(range(len(pts)))])
-    # Each offset strip has two stems, paired buds and a rosette.
-    for i in range(int((y2-y1)/.315)):
-        y=y1+.166+.315*i
-        for j in range(8):
-            z=.37+.356*j+.178*(i%2)
+    # Alternate the flower heads between offset strips.
+    for i in range(int((y2-y1)/.389)):
+        y=y1+.2+.389*i
+        for j in range(6):
+            z=.37+.428*j+.214*(i%2)
             if z+.134>top(y-.149):
                 continue
             s=1 if (i+j)%2 else -1
             mark(stem,.003,[(y-.118*s,z-.156),(y-.02*s,z-.064),(y+.074*s,z+.112),
                               (y-.029*s,z-.05)])
-            for yy,zz,du,dv in ((-.055,-.09,-.074,.043),(-.02,-.055,.093,-.027),(.03,.044,-.062,.072)):
+            for yy,zz,du,dv in ((-.055,-.09,-.074,.043),(.03,.044,-.062,.072)):
                 u,v=y+yy*s,z+zz
                 a,b0=du*s,dv
                 mark(stem,.004,[(u,v),(u+.58*a-.18*b0,v+.58*b0+.18*a),
                                 (u+a,v+b0),(u+.52*a+.18*b0,v+.52*b0-.18*a)])
-            for dy,dz,r in ((.002,.001,.051),(.089,.093,.028)):
+            for dy,dz,r in (((.002,.001,.056),(.089,.093,.028)) if s>0 else ((.002,.001,.056),)):
                 u,v=y+dy*s,z+dz
                 g.mesh(petal,[(x+side*.005,u,v)]+[
                     (x+side*.005,u+r*cos(tau*k/10)*(1-.52*(k%2)),v+r*sin(tau*k/10)*(1-.52*(k%2)))
                     for k in range(10)],[(0,k+1,(k+1)%10+1) for k in range(10)])
                 mark(bud,.006,[(u-.31*r,v),(u,v+.31*r),(u+.31*r,v),(u,v-.31*r)])
+
+
+def _paint_oval(g,m,center,u,v):
+    # Flat paint inside a raised frame. The two axes set the face direction.
+    ring=[]
+    for k in range(12):
+        t=tau*k/12
+        ring.append(tuple(c+a*cos(t)+b*sin(t) for c,a,b in zip(center,u,v)))
+    g.mesh(m,ring,[tuple(range(12))])
 
 
 def _picture(g,x,y,z,w,h,side=1,subject=0):
@@ -86,7 +95,9 @@ def _picture(g,x,y,z,w,h,side=1,subject=0):
                    (.024,.826,'paint#957a5c' if subject else 'paint#728381')):
         b(m,(x+side*d,y,z),(.01,w*t,h*t))
     def oval(d,u,v,rx,rz,m,tilt=0):
-        g.ell(m,(x+side*d,y+u*w,z+v*h),(.004,w*rx,h*rz),rot=(tilt,0,0),n=12,rings=5)
+        a=radians(tilt)
+        _paint_oval(g,m,(x+side*d,y+u*w,z+v*h),
+                    (0,side*w*rx*cos(a),side*w*rx*sin(a)),(0,-h*rz*sin(a),h*rz*cos(a)))
     if subject:
         oval(.034,-.04,.157,.196,.18,DARK)
         oval(.042,.044,.137,.137,.147,'#e7b784')
@@ -184,7 +195,7 @@ def _rosette(g,x,y,z,r,m,k=8,inner=.56,a=0):
 
 def _runner(g,x,y,r,z):
     # Woven round rug with stepped kilim bands, individual tulips and knotted edge.
-    n=80
+    n=48
     g.rod(FELT,(x,y,z-.014),(x,y,z),r,n=n)
     def p(i,d,dz):
         return (x+d*r*cos(tau*i/n),y+d*r*sin(tau*i/n),z+dz)
@@ -225,7 +236,7 @@ def _wingchair(g,x,y):
             return p(center[0]+hu,center[1]+hv*cos(lean)-hw*sin(lean),center[2]+hv*sin(lean)+hw*cos(lean))
         for k in range(3):
             i,j=(k+1)%3,(k+2)%3
-            n,m=[max(3,round(dims[t]/.043)) for t in (i,j)]
+            n,m=[max(3,round(dims[t]/.065)) for t in (i,j)]
             for sign in (-1,1):
                 # Use quiet solid cloth on hidden faces.
                 plain=(k==1 and sign==-1) or (k==2 and sign==-1)
@@ -266,7 +277,6 @@ def reading(g):
     _chest(g,-2.879,1.785,.0,.952,.491,1.477,1,7)
     _picture(g,-3.104,1.81,1.938,.647,.814,1,1)
     _vase(g,-2.884,2.123,1.476,.241,'paint#557470')
-    _vase(g,-2.842,2.277,1.476,.159)
     # Petite antique side table with cabriole legs.
     x,y=-2.40,.68
     for s in (-1,1):
@@ -295,7 +305,7 @@ def reading(g):
 
 def _quilt(g,x,y):
     """A stitched eiderdown with returned hems at the foot and both sides."""
-    n,m=42,48
+    n,m=30,36
     verts,faces=[],[]
     def edge(t):
         return min(1,max(0,(abs(t)-.82)/.18))
@@ -320,7 +330,7 @@ def _quilt(g,x,y):
     # Double tuck in the sheet and two lines of satin cording.
     _cushion(g,MILK,(x+.656,y,.747),(.285,1.931,.119),lean=3)
     for u in (.602,.628):
-        _chain(g,'linen#c6a378',[(x+u,y+v*.1,.806-.004*(v/7)**2) for v in range(-9,10)],.005)
+        _chain(g,'linen#c6a378',[(x+u,y+v*.15,.806-.004*(v*1.5/7)**2) for v in range(-6,7)],.005)
     # A woollen runner, woven across the foot and overhanging the sides.
     across=((-1.036,.207),(-1.029,.43),(-1.017,.597),(-.977,.687),(-.902,.758),
             (-.666,.776),(-.358,.778),(0,.779),(.389,.78),(.661,.777),(.893,.755),(.986,.71),
@@ -333,10 +343,9 @@ def _quilt(g,x,y):
         mat='linen#dea69d' if i in (1,3,16,18) else 'linen#d3b991'
         pts=[profile(u,d,h) for d,h in across for u in (a,b)]
         g.mesh(mat,pts,[(k,k+1,k+3,k+2) for k in range(0,len(pts)-2,2)],smooth=True)
-        for u in (a,a+.012):
-            for d,h in (across[0],across[-1]):
-                p=profile(u,d,h)
-                g.rod(MILK,p,(p[0]+.008*sin(54*u),p[1],p[2]-.073),.005,n=4)
+        for d,h in (across[0],across[-1]):
+            p=profile(a,d,h)
+            g.rod(MILK,p,(p[0]+.008*sin(54*a),p[1],p[2]-.073),.005,n=4)
 
 
 def _bed(g,x,y):
@@ -382,8 +391,8 @@ def _bed(g,x,y):
             _pin(g,GILT,(v+t*.246,d,.87),.042)
             b(ROSE,(v+t*.239,y,.251),(.037,1.436,.029))
         b(CHERRY,(v,d,.773),(.532,.049,.047),.01)
-        for j in range(-2,3):
-            _lathe(g,CHERRY,v+j*.078,d,[(.351,.014),(.465,.018),(.522,.013),(.618,.022),
+        for j in range(-1,2):
+            _lathe(g,CHERRY,v+j*.14,d,[(.351,.014),(.465,.018),(.522,.013),(.618,.022),
                                         (.678,.011),(.76,.015)],7)
     for i in range(5):
         _pin(g,'linen#b79675',(v,y-.464+.232*i,.513),.012)
@@ -419,8 +428,8 @@ def bedroom(g):
     for s in (-1,1):
         b('rug#c4a17d',(2.887,2.978+1.567*s,.023),(3.56,.046,.002))
         b('rug#c4a17d',(2.887+1.777*s,2.978,.023),(.046,3.18,.002))
-        for i in range(35):
-            b(MILK,(2.887+1.854*s,1.391+.093*i,.014),(.11,.038,.004),rot=i%5-2)
+        for i in range(18):
+            b(MILK,(2.887+1.854*s,1.391+.186*i,.014),(.11,.072,.004),rot=i%5-2)
     _bed(g,4.641,2.96)
     _picture(g,5.834,2.96,1.936,.956,.68,-1)
     for i,y in enumerate((1.58,4.34)):
@@ -457,7 +466,7 @@ def bedroom(g):
     g.ell(GILT,(-.667,2.924,1.563),(.05,.405,.602),n=24,rings=12)
     g.ell('mirror',(-.612,2.924,1.563),(.027,.376,.559),n=24,rings=12)
     _carousel(g,-.443,3.46,.827)
-    for i,m in enumerate(('marble','linen','rust','metal#547269')):
+    for i,m in enumerate(('marble','metal#547269')):
         _vase(g,-.459+.048*sin(i*5),2.17+.136*i,.826,.142+.044*i,m)
     # Glass-fronted linen cupboard on the rear wall, clear of the entrance.
     b('cream',(2.689,5.407,.607),(1.119,.45,1.168),.012)
@@ -571,15 +580,15 @@ def _curio(g):
     for j in range(3):
         v=y+(j-1)*.671
         for radius,m in ((.283,ROSE),(.244,'wood#b17d4d')):
-            _chain(g,m,[(1.486,v+radius*cos(k*pi/12),1.868+radius*.645*sin(k*pi/12)) for k in range(13)],
+            _chain(g,m,[(1.486,v+radius*cos(k*pi/8),1.868+radius*.645*sin(k*pi/8)) for k in range(9)],
                    .024 if m==ROSE else .009)
         for k in range(4):
             g.ell(ROSE,(1.524,v+.105*cos(k*pi/2),2.144+.037*sin(k*pi/2)),(.014,.102,.033),
                   rot=(27 if k%2 else -27,0,0),n=8,rings=4)
         _pin(g,GILT,(1.543,v,2.144),.027)
     # Hand-glazed urns, miniature oil painting, gilded books, crystal ball.
-    for h,v,m,t in ((.767,-.862,'ivory',.304),(.767,-.58,'paint#597778',.241),(.767,-.199,'glow#c99557',.198),
-                (1.198,.849,'paint#9f6a41',.287),(1.198,.579,'ivory',.194),
+    for h,v,m,t in ((.767,-.69,'paint#597778',.304),(.767,-.199,'glow#c99557',.198),
+                (1.198,.671,'paint#9f6a41',.287),
                 (1.638,.631,'paint#7b9d95',.288),(1.638,-.738,'ivory',.263)):
         _vase(g,1.302,y+v,h,t,m)
     _picture(g,1.221,y,1.392,.331,.374,1,1)
@@ -636,7 +645,7 @@ def _drafts(g,x,y):
         for d,v,z,rx,rz,m in ((.451,.0,.618,.211,.173,'#332628'),(.461,.056,.61,.148,.131,'#d5a26e'),
               (.471,-.033,.682,.151,.097,'#34262a'),(.481,.039,.455,.072,.088,'#cb9869'),
               (.49,.012,.302,.303,.147,VELVET),(.495,.177,.383,.126,.062,'#d1a877')):
-            g.ell(m,(x+u+w*v,y-d,z*h+.024),(rx*w,.007,rz*h),n=14,rings=6)
+            _paint_oval(g,m,(x+u+w*v,y-d,z*h+.024),(rx*w,0,0),(0,0,rz*h))
     # Painter's perch on the working side.
     r('leather',(x,y+.813,.539),(x,y+.813,.621),.235,n=18)
     for i in range(4):
@@ -659,11 +668,11 @@ def _studio_rug(g,x,y):
             _rosette(g,x+.147*(i-8),y+s*1.052,.027,.056,GOLD if i%2 else FELT,4,.49)
         for i in range(13):
             _rosette(g,x+s*1.275,y+.149*(i-6),.027,.056,FELT if i%2 else GOLD,4,.49)
-    for i in range(-5,6):
-        for j in range(-4,5):
+    for i in range(-4,5):
+        for j in range(-3,4):
             if abs(i)+abs(j)>2:
-                _rosette(g,x+i*.206,y+j*.19,.024,.083,TEAL if (i+j)%2 else 'rug#ca7c57',6)
-                _rosette(g,x+i*.206,y+j*.19,.026,.029,GOLD,4)
+                _rosette(g,x+i*.254,y+j*.245,.024,.083,TEAL if (i+j)%2 else 'rug#ca7c57',6)
+                _rosette(g,x+i*.254,y+j*.245,.026,.029,GOLD,4)
     for i,(s,m) in enumerate(((.446,FELT),(.383,TEAL),(.253,GOLD),(.16,OXBLOOD))):
         _rosette(g,x,y,.026+i*.002,s,m,8,.75)
 
@@ -685,13 +694,13 @@ def gallery(g):
             _lathe(g,ROSE,5.569+s*.179,8.729+t*.717,[(.016,.033),(.069,.043),(.126,.024),
                    (.535,.041),(.576,.021),(.616,.04),(.715,.035)],8)
     rng=Random(37)
-    for j,m in enumerate(('olive','rust','iron','ivory',VELVET,'linen#719593')):
+    for j,m in enumerate(('olive','rust','ivory',VELVET)):
         u=5.439+.101*(j%2)
         y=8.159+.156*j
         r(m,(u,y,.773),(u,y,.847),.071,.064)
         r(GILT,(u,y,.846),(u,y,.869),.067)
     _vase(g,5.498,9.241,.773,.187,'paint#748378')
-    for i in range(9):
+    for i in range(4):
         h=rng.uniform(1.104,1.264)
         u,y=5.50+rng.uniform(-.106,.106),9.24+rng.uniform(-.145,.145)
         r('oak',(5.497,9.241,.89),(u,y,h),.007,n=5)

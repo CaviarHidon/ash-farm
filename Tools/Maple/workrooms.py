@@ -15,7 +15,7 @@ def _pot(g, x, y, z, size=.18, blooms=False, mat="ivory"):
         g.rod(mat,(x,y,z+size*h),(x,y,z+size*v),r*a,r*b,n=15)
     z += size
     g.rod("walnut",(x,y,z),(x,y,z+.002),.72*r)
-    for i in range(13):
+    for i in range(7):
         ang = i*2.4
         reach = (.7+(.42 if i%3==0 else 0))*size
         dx,dy = cos(ang)*reach,sin(ang)*reach
@@ -45,13 +45,13 @@ def _blind(g, x, y, z, width, left=False):
 def _mug(g,x,y,z):
     g.rod("cream",(x,y,z),(x,y,z+.099),.04,.047,n=16)
     g.rod("walnut",(x,y,z+.099),(x,y,z+.1),.041,n=16)
-    _pipe(g,[(x+.042+.036*sin(i*pi/8),y,z+.05+.036*cos(i*pi/8)) for i in range(9)],.006,"cream")
+    _pipe(g,[(x+.042+.036*sin(i*pi/5),y,z+.05+.036*cos(i*pi/5)) for i in range(6)],.006,"cream")
 
 
 def _tap(g,x,y,z,h=.345,left=False):
     def pos(u,v,w):
         return (x+v*h,y+u*h,z+w*h) if left else (x+u*h,y-v*h,z+w*h)
-    _pipe(g,[pos(0,0,0)]+[pos(0,.29-.29*cos(i*pi/12),.71+.29*sin(i*pi/12)) for i in range(13)]
+    _pipe(g,[pos(0,0,0)]+[pos(0,.29-.29*cos(i*pi/8),.71+.29*sin(i*pi/8)) for i in range(9)]
           +[pos(0,.58,.6)],.044*h)
     g.rod("brass",pos(0,.58,.66),pos(0,.58,.53),.068*h)
     for i in (-.49,0,.49):
@@ -74,15 +74,17 @@ def _front(g,x,y,z,w,h,mat="cream",handle=0,left=False):
         g.box(mat,center,(t,a,b) if left else (a,t,b))
     rail = min(.061,.19*h)
     panel(0,0,0,w,h,.024)
-    for i in (-1,1):
-        panel(i*(w-rail)*.5,0,.019,rail,h,.016)
-        panel(0,i*(h-rail)*.5,.019,w-rail*2,rail,.016)
+    if handle:
+        for i in (-1,1):
+            panel(i*(w-rail)*.5,0,.019,rail,h,.016)
+            panel(0,i*(h-rail)*.5,.019,w-rail*2,rail,.016)
     u = (w*.5-.05)*handle
     v = min(.62,h*.5-.09)*(-1 if z>1.5 else 1) if handle else 0
+    depth = .025 if handle else .012
     if left:
-        _knob(g,x+.025,y+u,z+v,True)
+        _knob(g,x+depth,y+u,z+v,True)
     else:
-        _knob(g,x+u,y-.025,z+v)
+        _knob(g,x+u,y-depth,z+v)
 
 
 def _chair(g,x,y,height=.44,facing=-1):
@@ -107,16 +109,18 @@ def _cloth(g,x,y,z,mat="olive",width=.31):
     vertices,faces = [],[]
     profile = [(0,-.075),(.002,-.035),(.01,-.01),(.028,0),(.046,-.012),
                (.057,-.053),(.064,-.148),(.059,-.275),(.065,-.382),(.067,-.404)]
+    cols = 13
     for j,(v,h) in enumerate(profile):
-        for i in range(21):
-            u = i/20
+        for i in range(cols):
+            u = i/(cols-1)
             vertices.append((x+(u-.5)*width,y-v-.012*cos(u*24+h),
                              z+h+.012*sin(u*19)*(-h*2+.1)))
             if i*j:
                 k = len(vertices)-1
-                faces.append((k-22,k-1,k,k-21))
+                faces.append((k-cols-1,k-1,k,k-cols))
     count = len(vertices)
-    edges = tuple(range(21)) + tuple(range(41,210,21)) + tuple(range(208,188,-1)) + tuple(range(168,0,-21))
+    edges = (tuple(range(cols)) + tuple(range(2*cols-1,count,cols))
+             + tuple(range(count-2,count-cols-1,-1)) + tuple(range(count-2*cols,0,-cols)))
     shell = [tuple(i+count for i in reversed(face)) for face in faces]
     shell.extend((a,b,b+count,a+count) for a,b in zip(edges,edges[1:]+edges[:1]))
     g.mesh(mat,vertices+[(u,v+.004,w-.002) for u,v,w in vertices],faces+shell)
@@ -207,13 +211,12 @@ def kitchen(g):
     # Countertop accessories.
     _pot(g,1.869,4.835,.902,.196)
     _pot(g,3.795,4.919,.902,.147,True,"sage")
-    _pot(g,.285,1.083,.902,.163)
-    for i,mat in enumerate(("sage","rust","olive")):
+    for i,mat in enumerate(("sage","rust")):
         _bottle(g,2.18+i*.111,4.982,.902,mat,.132+i*.04)
     for i in range(2):
         b("oak",(.13+i*.087,2.835+.088*i,1.146),(.05,.303,.493-i*.115),.022,rot=(0,-8,0))
     r("ivory",(.425,2.873,.9),(.425,2.873,1.093),.068,.075)
-    for i in range(6):
+    for i in (0,2,4):
         q = (.433+.068*cos(i),2.875+.094*sin(i),1.225+i*.016)
         r("oak",(.425,2.875,1),q,.009)
         e("wood",q,(.019,.032,.057),n=8,rings=4)
@@ -274,7 +277,7 @@ def kitchen(g):
 
 def _pencil_cup(g,x,y,z):
     g.rod("cream",(x,y,z),(x,y,z+.115),.038,.046)
-    for i in range(9):
+    for i in range(5):
         c = ("rust","sage","iron","oak")[i%4]
         dx,dy = .056*cos(2.4*i),.056*sin(2.4*i)
         h = z+.192+.019*(i%3)
@@ -284,10 +287,10 @@ def _pencil_cup(g,x,y,z):
 
 def _basket(g,x,y,z,w=.442,d=.348,h=.304):
     g.box("wood",(x,y,z+h*.5),(w-.015,d-.015,h),.032)
-    for i in range(10):
-        g.box("linen#ac855c",(x,y,z+.017+i*(h-.028)/9),(w,d,.015),.007)
-    for i in range(8):
-        u=(i-3.5)*w*.118
+    for i in range(5):
+        g.box("linen#ac855c",(x,y,z+.017+i*(h-.028)/4),(w,d,.015))
+    for i in range(4):
+        u=(i-1.5)*w*.236
         g.box("wood",(x+u,y,z+h*.5),(.016,d+.009,h-.019))
     g.box("walnut",(x,y-d*.5-.007,z+h*.72),(w*.271,.008,h*.12),.003)
 
@@ -416,7 +419,6 @@ def study(g):
                 b(col,(x+w*.5,4.724,z+.019+h*.5),(w-.002,.23,h))
                 b("brass",(x+w*.5,4.607,z+.019+h*.75),(w*.83,.009,.009))
                 x+=w
-    _pot(g,.307,4.784,2.637,.053)
     # Cork inspiration boards with overlapping notes, photo prints and pins.
     for x,y,left in ((.045,3.566,True),(3.609,5.098,False),(3.969,2.894,False)):
         near_right = x>3.9
@@ -428,11 +430,11 @@ def study(g):
         width = 1.382 if left else 1.065 if near_right else .592
         post("walnut",0,0,1.783,width+.058,.055,.9)
         post("wood",0,.028,1.783,width,.012,.842)
-        cols = int(width/.186)
+        cols = int(width/.255)
         for i in range(cols):
-            for j in range(3):
+            for j in range(2):
                 u = width*((i+.5)/cols-.5)+rnd.uniform(-.03,.03)
-                z = 1.78+(j-1)*.251+rnd.uniform(-.028,.028)
+                z = 1.78+(j-.5)*.324+rnd.uniform(-.028,.028)
                 a = rnd.uniform(-12,12)
                 d = .04+.004*(i%2+j%2)
                 post("ivory",u,d,z,.153,.004,.205,a)
@@ -449,12 +451,10 @@ def study(g):
     b("mirror",(.295,3.276,1.149),(.006,.686,.386))
     b("black",(.543,3.254,.795),(.137,.432,.026),.01)
     for i in range(4):
-        for j in range(12):
-            b("iron",(.501+.028*i,3.072+.033*j,.811),(.023,.028,.006))
+        b("iron",(.501+.028*i,3.254,.811),(.023,.392,.006))
     e("iron",(.552,3.633,.803),(.054,.035,.022))
     _books(g,.318,1.335,.784)
     _pencil_cup(g,.333,2.053,.784)
-    _pot(g,.301,3.982,.781,.165)
     _pipe(g,[(.226,2.527,.786),(.187,2.527,1.186),(.461,2.527,1.306)],.013)
     r("brass",(.226,2.527,.781),(.226,2.527,.808),.096)
     r("olive",(.461,2.527,1.322),(.512,2.527,1.202),.032,.115,n=18)
@@ -474,7 +474,7 @@ def study(g):
     _chair(g,x,1.297)
     _cloth(g,x-.07,1.13,.85,"olive")
     b("sage",(x,y-.314,.794),(.758,.684,.012),.004)
-    for i in range(13):
+    for i in range(0,13,2):
         b("olive",(x,y-.614+.05*i,.801),(.721,.002,.002))
         b("olive",(x-.293+.05*i,y-.314,.801),(.002,.674,.002))
     _books(g,1.564,2.894,.788)
@@ -515,7 +515,7 @@ def _washstand(g):
         # Mirror and frame corner radii are visible at the vanity entrance.
         for sign in (-1,1):
             for upper in (-1,1):
-                arc=[(.126,y+sign*(.303+.051*cos(a*pi/12)),1.656+upper*(.5+.051*sin(a*pi/12))) for a in range(7)]
+                arc=[(.126,y+sign*(.303+.051*cos(a*pi/6)),1.656+upper*(.5+.051*sin(a*pi/6))) for a in range(4)]
                 _pipe(g,arc,.009)
         for j in (-1,1):
             r("brass",(.126,y+.354*j,1.156),(.126,y+.354*j,2.156),.009)
@@ -532,8 +532,6 @@ def _washstand(g):
     b("oak",(.418,2.238,.955),(.275,.18,.034),.009)
     for i,mat in enumerate(("rust","cream","olive")):
         _bottle(g,.333+.08*i,2.234,.975,mat,.112+.028*i)
-    _bottle(g,.204,1.641,.939,"sage")
-    _bottle(g,.246,3.015,.939,"olive")
     for j in range(3):
         b("linen",(.417,.873,.959+j*.04),(.283,.215,.043),.021)
     for y in (.826,1.98,3.117):
@@ -594,7 +592,6 @@ def _tub(g):
     _pipe(g,[(1.115+.026*sin(i*pi/16),4.419+.125*sin(i*pi/16),1.466-.517*sin(i*pi/16)-.328*(i/16))
              for i in range(17)],.008,"steel")
     _cloth(g,2.194,4.045,.573,"olive",.374)
-    _pot(g,2.906,4.287,.571,.125)
     for i,col in enumerate(("rust","olive","ivory")):
         _bottle(g,2.864+.081*i,4.95,.563,col,.158+i*.018)
     # Wall niche, modest shelf and concealed cistern at the side of the bath.
@@ -639,9 +636,9 @@ def bath(g):
             elif j==-1 and i==5:
                 _pot(g,2.867,y,h+.023,.098)
             elif i<6:
-                for k in range(3):
-                    b(("linen","olive","cream")[(k//2+i)%3],(2.891,y,h+.073+.089*k),
-                      (.359,.415,.092),.042)
+                for k in range(2):
+                    b(("linen","olive","cream")[(k+i)%3],(2.891,y,h+.088+.125*k),
+                      (.359,.415,.128),.042)
     g.solid(c,(.435,1.129,2.552))
     _basket(g,2.665,.316,.023,.492,.44,.581)
     b("linen",(2.657,.311,.637),(.43,.412,.144),.064,rot=(-8,5,1))

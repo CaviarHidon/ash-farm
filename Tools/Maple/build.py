@@ -8,7 +8,7 @@ sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/"Tools/Maple"),str(ROOT/"Tools/M04/Warehouse")]
 import house, garden, garage, hearth, workrooms, companions
-from joinery import Part
+from joinery import Part, Interior
 from ny_maple import FLOORS
 
 folder=ROOT/"Saved/Maple"
@@ -24,7 +24,8 @@ for build,offset in (
         (hearth.living,(0,0,f)),(house.dining,(0,0,f)),(workrooms.kitchen,(-4.88,6.73,f)),
         (hearth.bedroom,(0,0,u)),(companions.pets,(0,0,u)),(workrooms.study,(-4.88,6.73,u)),
         (companions.closet,(-.73,6.73,u)),(workrooms.bath,(1.72,6.73,u))):
-    obj=Part(solids,offset)
+    builder=Part if build in (house.shell,house.roof,house.grounds,garden.garden,garage.garage) else Interior
+    obj=builder(solids,offset)
     build(obj)
     if build==garden.garden:
         assert not any(-4.99<x<4.99 and 0<y<12 and f<z<6.5 for x,y,z in obj.verts), "Foliage inside house"

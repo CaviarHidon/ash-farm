@@ -7,7 +7,7 @@ sys.dont_write_bytecode=True
 root=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(root/d) for d in ("Tools/Villa","Tools/Maple","Tools/M04/Warehouse")]
 import villa,attic,rose,parlor,house,workrooms,garage,companions
-from joinery import Part
+from joinery import Part, Interior
 from ny_villa import FLOORS
 
 dest=root/"Saved/Villa"
@@ -25,7 +25,8 @@ for name,build,offset in (
     ("Reading",attic.reading,(0,0,u)),("Bedroom",attic.bedroom,(0,0,u)),
     ("Gallery",attic.gallery,(0,0,u)),("Bath",workrooms.bath,(-5.88,6.73,u)),
     ("Closet",companions.closet,(-2.019,6.73,u))):
-    p=Part(solids,offset or (0,0,0))
+    builder=Part if name in ("Shell","Roof","Porch","Grounds","Garden") else Interior
+    p=builder(solids,offset or (0,0,0))
     build(p)
     parts.append(p.export("Villa"+name,dest))
 parts.append(solids.export("VillaCollision",dest))
